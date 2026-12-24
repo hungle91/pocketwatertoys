@@ -108,7 +108,7 @@ Float64List _pieceHit() => _plastic(0.05, const [
   (3760, 1.2),
 ], contact: 0.0003);
 
-/// A piece knocks on a peg or a rim, which are bigger and hollow.
+/// A piece knocks on a peg, a rim or the floor, which are bigger and hollow.
 Float64List _targetHit() => _plastic(0.08, const [
   (560, 0.9),
   (830, 1),

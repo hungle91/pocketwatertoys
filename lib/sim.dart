@@ -114,7 +114,7 @@ class TankSim {
     }
 
     final walls = world.createBody();
-    _targets = world.createBody();
+    _tank = world.createBody();
     void wall(
       Body body,
       double x1,
@@ -136,21 +136,21 @@ class TankSim {
     for (var i = 0; i < floorLine.length - 1; i++) {
       final (x1, y1) = floorLine[i];
       final (x2, y2) = floorLine[i + 1];
-      wall(walls, x1, y1, x2, y2);
+      wall(_tank, x1, y1, x2, y2);
     }
 
     if (toy == Toy.rings) {
       for (final p in pegs) {
-        wall(_targets, p.x, p.base, p.x, p.top, pegR, _pegCategory);
-        wall(_targets, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
+        wall(_tank, p.x, p.base, p.x, p.top, pegR, _pegCategory);
+        wall(_tank, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
       }
     } else {
       for (final h in hoops) {
         final bottom = h.y - netDepth;
-        wall(_targets, h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
-        wall(_targets, h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
+        wall(_tank, h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
+        wall(_tank, h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
         wall(
-          _targets,
+          _tank,
           h.x - netBottomHalf,
           bottom,
           h.x + netBottomHalf,
@@ -213,10 +213,11 @@ class TankSim {
   /// Called when a scored piece lands; [allDone] when it was the last one.
   final void Function(bool allDone)? onLand;
 
-  /// Called when two pieces meet, or a piece meets a peg or a net ([onTarget]).
+  /// Called when two pieces meet, or a piece meets a peg, a net or the floor
+  /// ([onTank]).
   /// [strength] is above 0, and 1 for the hardest hits. A scored piece that
   /// still falls is left out: [onLand] reports it.
-  final void Function(bool onTarget, double strength)? onHit;
+  final void Function(bool onTank, double strength)? onHit;
 
   /// Called once per press, when a held pump runs out of air.
   final void Function()? onEmpty;
@@ -225,7 +226,7 @@ class TankSim {
     gravity: Vector2(0, -10),
     definition: WorldDef(hitEventThreshold: _softHit),
   );
-  late final Body _targets;
+  late final Body _tank; // pegs, nets and floor, without the glass
   final pieces = <Piece>[];
   final pumps = [Pump(), Pump()];
 
@@ -235,7 +236,7 @@ class TankSim {
   int presses = 0;
   bool _clockRuns = false;
   double _sinceLanding = _landGap;
-  final _sinceHit = {true: _hitGap, false: _hitGap}; // by onTarget
+  final _sinceHit = {true: _hitGap, false: _hitGap}; // by onTank
 
   int get scored => pieces.where((p) => p.scored).length;
   int get landed => pieces.where((p) => p.landed).length;
@@ -382,16 +383,16 @@ class TankSim {
     for (final hit in world.contactEvents.hit) {
       final a = hit.shapeA.body, b = hit.shapeB.body;
       final met = pieces.where((p) => p.body == a || p.body == b);
-      final onTarget = a == _targets || b == _targets;
-      if (met.length < 2 && !onTarget) continue; // the glass or the floor
+      final onTank = a == _tank || b == _tank;
+      if (met.length < 2 && !onTank) continue; // the glass
       if (met.any((p) => p.scored && !p.landed)) continue;
-      hardest[onTarget] = math.max(hardest[onTarget]!, hit.approachSpeed);
+      hardest[onTank] = math.max(hardest[onTank]!, hit.approachSpeed);
     }
-    for (final MapEntry(key: onTarget, value: speed) in hardest.entries) {
-      final since = _sinceHit[onTarget]! + dt;
+    for (final MapEntry(key: onTank, value: speed) in hardest.entries) {
+      final since = _sinceHit[onTank]! + dt;
       final heard = speed > 0 && since >= _hitGap;
-      _sinceHit[onTarget] = heard ? 0 : since;
-      if (heard) onHit?.call(onTarget, math.min(1, speed / _hardHit));
+      _sinceHit[onTank] = heard ? 0 : since;
+      if (heard) onHit?.call(onTank, math.min(1, speed / _hardHit));
     }
   }
 

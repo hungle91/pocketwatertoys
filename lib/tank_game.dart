@@ -44,7 +44,7 @@ class TankGame extends FlameGame {
 
   final void Function()? onPress, onEmpty;
   final void Function(bool allDone)? onLand;
-  final void Function(bool onTarget, double strength)? onHit;
+  final void Function(bool onTank, double strength)? onHit;
 
   /// Called every frame, before the water moves on by [dt] seconds.
   final void Function(double dt)? onStep;

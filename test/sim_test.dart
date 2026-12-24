@@ -187,6 +187,7 @@ void main() {
 
   group('a hit', () {
     late TankSim sim;
+    late Piece ball;
     late List<(bool, double)> hits;
     var landed = 0;
     setUp(() {
@@ -194,19 +195,21 @@ void main() {
       landed = 0;
       sim = TankSim(
         Toy.hoops,
-        onHit: (onTarget, strength) => hits.add((onTarget, strength)),
+        onHit: (onTank, strength) => hits.add((onTank, strength)),
         onLand: (_) => landed++,
       );
       run(sim, 6);
+      // The top of a column: nothing falls when it is taken away.
+      ball = sim.pieces[6];
       hits.clear();
     });
     tearDown(() => sim.dispose());
 
-    void send(double x, double y, Vector2 speed) => sim.pieces.first.body
+    void send(double x, double y, Vector2 speed) => ball.body
       ..setTransform(Vector2(x, y), const Rot.identity())
       ..linearVelocity = speed;
 
-    test('on another piece is told from one on a target', () {
+    test('on another piece is told from one on a rim or the floor', () {
       final other = sim.pieces.last.body.position;
       send(other.x, other.y + 1.5, Vector2(0, -2));
       run(sim, 1);
@@ -215,6 +218,13 @@ void main() {
       hits.clear();
       send(hoops[1].x + hoopHalf, hoops[1].y + 1.5, Vector2(0, -2));
       run(sim, 1);
+      expect(hits.first.$1, isTrue);
+
+      // A bare stretch of the floor.
+      hits.clear();
+      send(2.2, 1.7, Vector2(0, -2));
+      run(sim, 1);
+      expect(hits, isNotEmpty);
       expect(hits.first.$1, isTrue);
     });
 
@@ -234,15 +244,15 @@ void main() {
       expect(hits, isEmpty);
     });
 
-    test('on the glass or the floor is not reported', () {
+    test('on the glass is not reported', () {
       send(1, 8, Vector2(-5, 0));
       run(sim, 0.5);
-      expect(sim.pieces.first.body.position.x, lessThan(1));
+      expect(ball.body.position.x, lessThan(1));
       expect(hits, isEmpty);
     });
 
     test('of a scored piece is left to its landing', () {
-      sim.pieces.first.scored = true;
+      ball.scored = true;
       send(hoops[1].x, hoops[1].y - 0.4, Vector2(0.5, -1));
       run(sim, 2);
       expect(landed, 1);
@@ -258,11 +268,11 @@ void main() {
       final rnd = Random(3);
       final sim = TankSim(
         toy,
-        onHit: (onTarget, strength) {
+        onHit: (onTank, strength) {
           count++;
           expect(strength, inInclusiveRange(0.1, 1));
-          expect(t - (last[onTarget] ?? -1), greaterThan(0.079));
-          last[onTarget] = t;
+          expect(t - (last[onTank] ?? -1), greaterThan(0.079));
+          last[onTank] = t;
         },
       );
       for (; t < 60; t += 1 / 60) {

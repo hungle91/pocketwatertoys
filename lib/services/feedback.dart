@@ -109,11 +109,12 @@ class Feedback {
   void tap() => _signal(Haptics.tap);
   void locked() => _signal(Haptics.locked, Sound.locked);
 
-  /// Two pieces met, or a piece met its target. Not felt: a rumble or the beat
-  /// of a score would be lost in it. [strength] is from 0 to 1.
-  void hit(bool onTarget, double strength) {
+  /// Two pieces met, or a piece met a part of the tank ([onTank]). Not felt: a
+  /// rumble or the beat of a score would be lost in it. [strength] is from 0
+  /// to 1.
+  void hit(bool onTank, double strength) {
     if (!_audible) return;
-    _output.play(onTarget ? Sound.targetHit : Sound.pieceHit, volume: strength);
+    _output.play(onTank ? Sound.targetHit : Sound.pieceHit, volume: strength);
   }
 
   void _signal((List<int>, List<int>) beats, [Sound? sound]) {
