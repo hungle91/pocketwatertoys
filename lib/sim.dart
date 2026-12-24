@@ -44,6 +44,7 @@ const _jetSpeed = 7.0; // water speed at the nozzle, m/s
 const _swirlGain = 8.0, _swirlTau = 1.8;
 const _drag = 2.0; // how hard water drags a piece along, 1/s
 const _ringHold = 0.4, _ballHold = 0.5; // seconds in place before it counts
+const _landGap = 0.1; // seconds between landings, so each one is heard
 
 const _pegCategory = 2; // collision category of the peg shafts
 
@@ -207,6 +208,7 @@ class TankSim {
   double time = 0;
   int presses = 0;
   bool _clockRuns = false;
+  double _sinceLanding = _landGap;
 
   int get scored => pieces.where((p) => p.scored).length;
   int get landed => pieces.where((p) => p.landed).length;
@@ -349,11 +351,14 @@ class TankSim {
   /// downwards is held up by something. [falling] has the speeds before the
   /// step.
   void _checkLandings(List<(Piece, double)> falling, double dt) {
+    _sinceLanding += dt;
     for (final (piece, before) in falling) {
+      if (_sinceLanding < _landGap) return;
       final body = piece.body, speed = body.linearVelocity.y;
       final fall = world.gravity.y * body.gravityScale * dt;
       if (speed > -0.1 && speed - before > fall / 2) {
         piece.landed = true;
+        _sinceLanding = 0;
         onLand?.call(landed == pieces.length);
       }
     }

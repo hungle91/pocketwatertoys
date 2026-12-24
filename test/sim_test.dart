@@ -157,6 +157,34 @@ void main() {
     });
   }
 
+  for (final toy in Toy.values) {
+    test('$toy: pieces that land together report one after the other', () {
+      var t = 0.0;
+      final reports = <(double, bool)>[];
+      final sim = TankSim(toy, onLand: (done) => reports.add((t, done)));
+      // Three lie on their target already, so they all score at once.
+      for (final (i, p) in sim.pieces.indexed) {
+        p.scored = p.landed = i > 2;
+      }
+      for (final (i, p) in sim.pieces.take(3).indexed) {
+        p.body.setTransform(
+          toy == Toy.rings
+              ? Vector2(pegs[0].x, pegs[0].base + 0.18 + i * 0.22)
+              : Vector2(hoops[i].x, hoops[i].y - netDepth + 0.31),
+          const Rot.identity(),
+        );
+      }
+      for (; t < 2; t += 1 / 60) {
+        sim.step(1 / 60);
+      }
+      expect(reports.map((r) => r.$2), [false, false, true]);
+      for (var i = 1; i < 3; i++) {
+        expect(reports[i].$1 - reports[i - 1].$1, closeTo(0.1, 0.02));
+      }
+      sim.dispose();
+    });
+  }
+
   // Random pumping is the worst player there is. If it always finishes, no
   // piece can end up somewhere the water cannot free it from.
   for (final toy in Toy.values) {

@@ -145,7 +145,7 @@ Việc còn lại của Phase 0:
 | Việc | Trạng thái |
 |---|---|
 | Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Chưa chạy trên iPhone thật |
-| H6: đo độ mượt trên máy thật | Chưa đo. Tác giả đã chọn làm tiếp mà không chờ |
+| H6: đo độ mượt trên máy thật | Xiaomi 13T đạt (24/12/2026): 100% của 27.655 khung hình trong 16,7 ms, chậm nhất 21 ms. Chưa đo trên iPhone 14 Pro Max. Tác giả đã chọn làm tiếp mà không chờ |
 | H1: người chơi thử | Tác giả tự đánh giá |
 | H2: video so sánh hai cách giới thiệu | Chưa làm |
 
@@ -158,7 +158,7 @@ Việc còn lại của Phase 0:
 | H3 | Người dùng chơi cả món thứ hai | Đo sau phát hành | 40% trong 3 phiên đầu | – |
 | H4 | Người dùng chịu trả 3,99 USD | Đo sau phát hành | 0,5% lượt cài | – |
 | H5 | Bể hằng ngày tăng D7 | Đo sau phát hành | D7 cao hơn 1 điểm phần trăm | – |
-| H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Chưa đo trên máy thật. 13T đạt chỉ tính là đạt một phần |
+| H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Đạt một phần: Xiaomi 13T đạt, còn iPhone 14 Pro Max và máy Android giá rẻ |
 
 - Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
 - Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.

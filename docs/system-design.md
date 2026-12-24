@@ -89,7 +89,7 @@ lib/
 - Vòng là hai hình tròn nhỏ ở hai đầu, ở giữa rỗng để cọc chui qua. Một thanh nối hai đầu va chạm với mọi thứ trừ thân cọc; thiếu nó thì các vòng lồng qua lỗ của nhau và móc vào đế cọc. Mỗi đầu chịu lực nước riêng nên vòng tự lật.
 - Bơm: giữ thì lực tăng dần, hết hơi sau 1,6 giây, nhả ra mới hồi. Bơm trái làm nước xoay theo chiều kim đồng hồ, bơm phải ngược lại.
 - Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
-- Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Đồng hồ vẫn dừng lúc vật cuối được tính, và thoát ra khi vật cuối đang rơi vẫn là xong ván.
+- Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Các vật chạm chỗ cùng lúc được báo lần lượt, cách nhau 0,1 giây, để mỗi vật có tiếng và nhịp rung riêng. Đồng hồ vẫn dừng lúc vật cuối được tính, và thoát ra khi vật cuối đang rơi vẫn là xong ván.
 - Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
 
 ### 4.2 TankConfig (chưa làm, cần từ Phase 2)
@@ -122,7 +122,7 @@ Bản mặc định của mỗi món là một hằng `TankConfig`. Không tạo
 
 - Giữ cách vẽ nước hiện tại, không dùng fragment shader.
 - Flame gọi `update(dt)` rồi `render(canvas)` mỗi khung. `dt` bị chặn ở 1/30 giây.
-- Mục tiêu H6: ít nhất 95% khung hình xong trong 16,7 ms trên máy Android giá rẻ và iPhone (máy đo và lịch đo: `product-spec.md`, mục 7 và 8). **Chưa đo trên máy thật.** Emulator cho 2,3 ms phần mã và 15,5 ms phần GPU giả lập, không dùng làm kết luận.
+- Mục tiêu H6: ít nhất 95% khung hình xong trong 16,7 ms trên máy Android giá rẻ và iPhone (máy đo và lịch đo: `product-spec.md`, mục 7 và 8). Bản release trên Xiaomi 13T đạt 100% (24/12/2026), trung bình 1,6 ms phần mã và 4,1 ms phần GPU. **Chưa đo trên iPhone và máy Android giá rẻ.** Emulator cho 2,3 ms phần mã và 15,5 ms phần GPU giả lập, không dùng làm kết luận.
 - Giới hạn để giữ ngân sách: tối đa 10 vật động, 160 bọt khí, không tạo `Paint` hay `Path` mới cho từng bọt.
 - Nếu máy thật không đạt: giảm bọt trước, rồi mới xét phương án Unity (`product-spec.md`, mục 8).
 
@@ -249,14 +249,14 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 20 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 22 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở, mở app vào đúng màn, tín hiệu từ lúc chọn món tới khi về kệ (`app_test.dart`); phần còn lại chưa làm |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; chưa thử trên máy thật |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
-| Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Chưa đo |
+| Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |
 
 ## 12. Build và phát hành
 
@@ -278,7 +278,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 ## 14. Điểm còn mở
 
-1. H6 chưa đo trên máy thật; H1 chưa thử với người chơi.
+1. H6 mới đo trên Xiaomi 13T; H1 chưa thử với người chơi.
 2. Cảm giác nước mới chỉnh bằng số liệu mô phỏng.
 3. iOS mới chạy bản debug trên Simulator, chưa chạy trên iPhone thật.
 4. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.
