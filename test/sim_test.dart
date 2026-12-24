@@ -30,6 +30,13 @@ TankSim midRound(Toy toy) {
   return sim;
 }
 
+bool onTarget(Toy toy, Vector2 c) => toy == Toy.rings
+    ? pegs.any((p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top)
+    : hoops.any(
+        (h) =>
+            (c.x - h.x).abs() < hoopHalf && c.y < h.y && c.y > h.y - netDepth,
+      );
+
 TankSim restore(TankSim sim) => TankSim(
   sim.toy,
   saved: jsonDecode(jsonEncode(sim.save())) as Map<String, dynamic>,
@@ -162,8 +169,13 @@ void main() {
       run(copy, 3);
       for (final (i, p) in sim.pieces.indexed) {
         if (!p.scored) continue;
-        final moved = copy.pieces[i].body.position.distanceTo(p.body.position);
-        expect(moved, lessThan(0.1), reason: 'piece $i');
+        final at = copy.pieces[i].body.position;
+        expect(
+          at.distanceTo(p.body.position),
+          lessThan(0.1),
+          reason: 'piece $i',
+        );
+        expect(onTarget(toy, at), isTrue, reason: 'piece $i');
       }
       sim.dispose();
       copy.dispose();
