@@ -31,6 +31,7 @@ flutter run --release                                     # real phone only; the
 
 - `lib/sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring. World units are metres with y up. Tank geometry (pegs, hoops, floor, nozzles) is top-level there and shared with the renderer, so change it in one place.
 - `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, publishes `scored` and `done`, and reports presses, empty pumps, hits, landings and frames through callbacks. A piece scores while it still falls; the count, the sound and the result wait until it lands. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument).
+- `lib/app/settings.dart`: the settings page, opened by the gear on the shelf.
 - `lib/services/store.dart`: `Store` keeps `settings`, `progress`, `records` and `rounds` (the unfinished round of each toy) on the device. Assigning one saves it and notifies. Services never import the game, so toys are stored by name.
 - `lib/services/feedback.dart`: `Feedback` is the only way to make a sound or a vibration. It holds the rules (settings, silent mode, pump rumble) and plays through a `FeedbackOutput`: `PhoneOutput` (the plugins) in the app, `test/fake_output.dart` in tests.
 - `lib/theme/`: `tokens.dart` is the only file with raw colours, font sizes and durations (`test/tokens_test.dart` enforces it); `skins.dart` assembles the case colours.

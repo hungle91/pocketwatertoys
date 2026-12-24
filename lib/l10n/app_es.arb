@@ -12,5 +12,9 @@
   "resultTitle": "¡Todo dentro!",
   "resultStats": "{seconds} s · {presses, plural, one{{presses} bombeo} other{{presses} bombeos}}",
   "playAgain": "Otra vez",
-  "toShelf": "Estante"
+  "toShelf": "Estante",
+  "settingsTitle": "Ajustes",
+  "settingSound": "Sonido",
+  "settingHaptics": "Vibración",
+  "settingReduceMotion": "Reducir movimiento"
 }

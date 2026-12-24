@@ -93,6 +93,14 @@ void main() {
         await tester.pump();
         expect(find.text(l10n.shelfSubtitle), findsOneWidget);
 
+        await tester.tap(find.byTooltip(l10n.settingsTitle));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(SwitchListTile), findsNWidgets(3));
+        await tester.tap(find.byTooltip(l10n.backToShelf));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
         await tester.tap(find.byIcon(Icons.trip_origin));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));

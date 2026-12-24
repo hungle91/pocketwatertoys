@@ -77,6 +77,11 @@ class TankGame extends FlameGame {
     },
   );
 
+  /// Halves the bubbles; the water and the physics stay as they are.
+  bool reduceMotion = false;
+
+  int get bubbleCount => _bubbles.length;
+
   void restart() {
     sim.dispose();
     sim = _newSim();
@@ -140,9 +145,10 @@ class TankGame extends FlameGame {
     onStep?.call(dt);
     sim.step(dt);
 
+    final share = reduceMotion ? 0.5 : 1.0;
     for (var i = 0; i < 2; i++) {
-      _spawn[i] += sim.pumps[i].jet * 70 * dt;
-      while (_spawn[i] >= 1 && _bubbles.length < 160) {
+      _spawn[i] += sim.pumps[i].jet * 70 * share * dt;
+      while (_spawn[i] >= 1 && _bubbles.length < 160 * share) {
         _spawn[i] -= 1;
         _bubbles.add(
           _Bubble(

@@ -12,5 +12,9 @@
   "resultTitle": "Vào hết rồi!",
   "resultStats": "{seconds} giây · {presses, plural, other{{presses} lần bơm}}",
   "playAgain": "Chơi lại",
-  "toShelf": "Về kệ"
+  "toShelf": "Về kệ",
+  "settingsTitle": "Cài đặt",
+  "settingSound": "Âm thanh",
+  "settingHaptics": "Rung",
+  "settingReduceMotion": "Giảm chuyển động"
 }

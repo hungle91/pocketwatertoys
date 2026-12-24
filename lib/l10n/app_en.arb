@@ -44,5 +44,9 @@
   "toShelf": "Shelf",
   "@toShelf": {
     "description": "Button on the result card: return to the toy shelf. Keep it short."
-  }
+  },
+  "settingsTitle": "Settings",
+  "settingSound": "Sound",
+  "settingHaptics": "Vibration",
+  "settingReduceMotion": "Reduce motion"
 }

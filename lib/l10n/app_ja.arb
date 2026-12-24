@@ -12,5 +12,9 @@
   "resultTitle": "ぜんぶ入った！",
   "resultStats": "{seconds} 秒 · {presses, plural, other{ポンプ{presses}回}}",
   "playAgain": "もう一度",
-  "toShelf": "棚へ"
+  "toShelf": "棚へ",
+  "settingsTitle": "設定",
+  "settingSound": "サウンド",
+  "settingHaptics": "バイブレーション",
+  "settingReduceMotion": "動きを減らす"
 }

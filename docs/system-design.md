@@ -42,6 +42,7 @@ Hiện tại (prototype):
 
 ```
 lib/main.dart        kệ, màn chơi, đo H1/H6
+lib/app/             settings.dart: màn cài đặt
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
@@ -55,7 +56,7 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, tín hiệu khi chơi
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, tín hiệu khi chơi, cài đặt, giảm chuyển động
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
@@ -254,7 +255,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
-| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở, mở app vào đúng màn, tín hiệu từ lúc chọn món tới khi về kệ (`app_test.dart`); phần còn lại chưa làm |
+| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở, mở app vào đúng màn, tín hiệu từ lúc chọn món tới khi về kệ, cài đặt (`app_test.dart`); phần còn lại chưa làm |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |

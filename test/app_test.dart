@@ -324,4 +324,80 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   });
+
+  testWidgets('the settings switches are saved and felt at once', (
+    tester,
+  ) async {
+    final output = FakeOutput();
+    var store = await tester.launch(output);
+    const tap = [(15, 60)];
+    await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+    expect(output.beats, [tap]);
+
+    output.beats.clear();
+    await tester.tapAndWait(find.text(l10n.settingSound));
+    await tester.tapAndWait(find.text(l10n.settingReduceMotion));
+    expect(store.settings.sound, isFalse);
+    expect(store.settings.reduceMotion, isTrue);
+    expect(output.beats, [tap, tap]);
+
+    // Turned off it is not felt, turned on again it is.
+    output.beats.clear();
+    await tester.tapAndWait(find.text(l10n.settingHaptics));
+    expect(store.settings.haptics, isFalse);
+    expect(output.beats, isEmpty);
+    await tester.tapAndWait(find.text(l10n.settingHaptics));
+    expect(store.settings.haptics, isTrue);
+    expect(output.beats, [tap]);
+    await tester.tapAndWait(find.text(l10n.settingHaptics));
+
+    await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+    expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+
+    store = await tester.launch();
+    expect(store.settings.sound, isFalse);
+    expect(store.settings.reduceMotion, isTrue);
+    expect(store.settings.haptics, isFalse);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  for (final (name, system, setting) in [
+    ('the setting', false, true),
+    ('the system', true, false),
+  ]) {
+    testWidgets('reduced motion by $name halves the bubbles', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+
+      /// Bubbles early in a hold of both pumps, and the most seen later.
+      Future<(int, int)> bubbles() async {
+        await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+        final game = tester.game;
+        final screen = find.byType(PlayScreen);
+        game
+          ..pointerDown(1, tester.getBottomLeft(screen))
+          ..pointerDown(2, tester.getBottomRight(screen) - const Offset(1, 1));
+        var early = 0, most = 0;
+        for (var i = 0; i < 60; i++) {
+          await tester.pump(const Duration(milliseconds: 33));
+          if (i == 14) early = game.bubbleCount;
+          if (game.bubbleCount > most) most = game.bubbleCount;
+        }
+        await tester.tap(find.byTooltip(l10n.startOver));
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+        return (early, most);
+      }
+
+      final store = await tester.launch();
+      final (early, most) = await bubbles();
+      expect(most, greaterThan(80));
+
+      tester.platformDispatcher.accessibilityFeaturesTestValue =
+          FakeAccessibilityFeatures(disableAnimations: system);
+      store.settings = store.settings.copyWith(reduceMotion: setting);
+      final (fewEarly, fewMost) = await bubbles();
+      expect(fewEarly, closeTo(early / 2, 2));
+      expect(fewMost, lessThanOrEqualTo(80));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
 }

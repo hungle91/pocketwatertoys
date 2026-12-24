@@ -12,5 +12,9 @@
   "resultTitle": "Masuk semua!",
   "resultStats": "{seconds} dtk · {presses, plural, other{{presses} kali pompa}}",
   "playAgain": "Main lagi",
-  "toShelf": "Rak"
+  "toShelf": "Rak",
+  "settingsTitle": "Pengaturan",
+  "settingSound": "Suara",
+  "settingHaptics": "Getaran",
+  "settingReduceMotion": "Kurangi gerakan"
 }

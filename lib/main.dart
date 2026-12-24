@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services/feedback.dart';
 import 'services/phone_output.dart';
@@ -95,6 +96,7 @@ class PocketWaterToysApp extends StatelessWidget {
           : null,
       routes: {
         '/': (_) => ShelfScreen(feedback: feedback),
+        '/settings': (_) => SettingsScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
           '/${toy.name}': (_) =>
               PlayScreen(toy, store: store, feedback: feedback),
@@ -113,9 +115,9 @@ class ShelfScreen extends StatefulWidget {
 }
 
 class _ShelfScreenState extends State<ShelfScreen> {
-  void _play(Toy toy) {
+  void _open(String route) {
     widget.feedback.tap();
-    Navigator.of(context).pushNamed('/${toy.name}');
+    Navigator.of(context).pushNamed(route);
   }
 
   Widget _shelf(List<Widget> toys) => Column(
@@ -145,56 +147,75 @@ class _ShelfScreenState extends State<ShelfScreen> {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(Space.lg),
-          child: Column(
-            children: [
-              const SizedBox(height: Space.md),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(l10n.appTitle, style: AppText.display),
+        child: Stack(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(Space.lg),
+              child: Column(
+                children: [
+                  const SizedBox(height: Space.md),
+                  // Clear of the settings button.
+                  Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: Space.sm + touchMin - Space.lg,
+                    ),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(l10n.appTitle, style: AppText.display),
+                    ),
+                  ),
+                  Text(
+                    l10n.shelfSubtitle,
+                    textAlign: TextAlign.center,
+                    style: AppText.body.copyWith(color: AppColors.inkMuted),
+                  ),
+                  const Spacer(),
+                  _shelf([
+                    ToyCase(
+                      label: l10n.toyRings,
+                      skin: defaultSkins[Toy.rings]!,
+                      icon: Icons.trip_origin,
+                      onTap: () => _open('/${Toy.rings.name}'),
+                    ),
+                    ToyCase(
+                      label: l10n.toyHoops,
+                      skin: defaultSkins[Toy.hoops]!,
+                      icon: Icons.sports_basketball,
+                      onTap: () => _open('/${Toy.hoops.name}'),
+                    ),
+                  ]),
+                  const Spacer(),
+                  _shelf([
+                    ToyCase(
+                      label: l10n.toySoon(l10n.toyFishing),
+                      skin: Skins.mint,
+                      icon: Icons.phishing,
+                    ),
+                    ToyCase(
+                      label: l10n.toySoon(l10n.toyCoins),
+                      skin: Skins.grape,
+                      icon: Icons.savings,
+                    ),
+                  ]),
+                  const Spacer(),
+                  Text(
+                    Session.summary,
+                    textAlign: TextAlign.center,
+                    style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                  ),
+                ],
               ),
-              Text(
-                l10n.shelfSubtitle,
-                textAlign: TextAlign.center,
-                style: AppText.body.copyWith(color: AppColors.inkMuted),
+            ),
+            Positioned(
+              top: Space.sm,
+              right: Space.sm,
+              child: IconButton(
+                tooltip: l10n.settingsTitle,
+                icon: const Icon(Icons.settings, color: AppColors.ink),
+                onPressed: () => _open('/settings'),
               ),
-              const Spacer(),
-              _shelf([
-                ToyCase(
-                  label: l10n.toyRings,
-                  skin: defaultSkins[Toy.rings]!,
-                  icon: Icons.trip_origin,
-                  onTap: () => _play(Toy.rings),
-                ),
-                ToyCase(
-                  label: l10n.toyHoops,
-                  skin: defaultSkins[Toy.hoops]!,
-                  icon: Icons.sports_basketball,
-                  onTap: () => _play(Toy.hoops),
-                ),
-              ]),
-              const Spacer(),
-              _shelf([
-                ToyCase(
-                  label: l10n.toySoon(l10n.toyFishing),
-                  skin: Skins.mint,
-                  icon: Icons.phishing,
-                ),
-                ToyCase(
-                  label: l10n.toySoon(l10n.toyCoins),
-                  skin: Skins.grape,
-                  icon: Icons.savings,
-                ),
-              ]),
-              const Spacer(),
-              Text(
-                Session.summary,
-                textAlign: TextAlign.center,
-                style: AppText.caption.copyWith(color: AppColors.inkMuted),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
@@ -377,6 +398,9 @@ class _PlayScreenState extends State<PlayScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    game.reduceMotion =
+        widget.store.settings.reduceMotion ||
+        MediaQuery.disableAnimationsOf(context);
     return Scaffold(
       backgroundColor: defaultSkins[widget.toy]!.caseColor,
       body: SafeArea(
