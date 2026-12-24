@@ -5,6 +5,7 @@ import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'l10n/app_localizations.dart';
+import 'services/store.dart';
 import 'sim.dart';
 import 'tank_game.dart';
 import 'theme/skins.dart';
@@ -48,11 +49,13 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeForge2D();
   Session.init();
-  runApp(const PocketWaterToysApp());
+  runApp(PocketWaterToysApp(store: await Store.load()));
 }
 
 class PocketWaterToysApp extends StatelessWidget {
-  const PocketWaterToysApp({super.key});
+  const PocketWaterToysApp({super.key, required this.store});
+
+  final Store store;
 
   @override
   Widget build(BuildContext context) {

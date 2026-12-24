@@ -44,11 +44,13 @@ Hiện tại (prototype):
 lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
+lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
 test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
+test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
 ```
 
 Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
@@ -123,19 +125,21 @@ Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải 
 
 Không dùng thư viện quản lý trạng thái. Mỗi service là một `ChangeNotifier` tạo một lần trong `main()` và truyền qua constructor. Màn hình nghe bằng `ListenableBuilder`.
 
-Lưu bằng `shared_preferences` **(chưa làm)**. Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau.
+Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách) và `records`; các khóa còn lại **(chưa làm)**.
+
+`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` làm mất dữ liệu cũ. Nơi dùng gặp tên vỏ lạ thì lấy vỏ mặc định của món.
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
 | `settings` | âm thanh, rung, giảm chuyển động, skin của từng món | đổi cài đặt hoặc đổi skin |
-| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn, sao thử thách | xong ván, mở phiên mới, mượn skin |
-| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ | xong ván có kỷ lục |
+| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, mở phiên mới, mượn skin |
+| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`) | xong ván có kỷ lục |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `round.rings`, `round.hoops` | ván đang dở của từng món: vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2 | rời màn chơi giữa ván hoặc app vào nền |
 | `pro` | đã mua Pro hay chưa (bản lưu tạm của cửa hàng) | sau mua hoặc khôi phục |
 | `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
 
-Đọc lỗi hoặc JSON hỏng thì dùng giá trị mặc định và ghi đè, không làm treo app. Mất `pro` thì lấy lại bằng nút khôi phục mua.
+Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lấy lại bằng nút khôi phục mua.
 
 ## 6. Kiếm tiền (chưa làm, Phase 1 và 3)
 
@@ -210,6 +214,8 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 | SDK quảng cáo hoặc analytics lỗi khi khởi tạo | Bắt lỗi, ghi log, app chạy tiếp không có phần đó |
 | Mua bị hủy hoặc lỗi | Thông báo ngắn, không đổi trạng thái |
 | Dữ liệu lưu hỏng | Về mặc định cho khóa đó |
+| Máy không đọc được kho lưu | Ghi log, dùng mặc định và không ghi gì trong lần mở app đó, để không đè lên dữ liệu còn tốt |
+| Máy không ghi được | Ghi log, giữ giá trị trong bộ nhớ, app chạy tiếp |
 | Vật bị kẹt | Nút "đổ lại" luôn có ở thanh trên |
 | App vào nền giữa ván | Dừng vòng lặp, lưu ván của món đang chơi; mở lại thì tiếp tục đúng chỗ, kể cả khi app đã bị tắt. Bơm được nhả; đồng hồ chỉ chạy tiếp từ lần bơm đầu tiên |
 | Bấm nhầm đổ lại | Giữ trạng thái ván cũ 5 giây để hoàn tác, không hỏi xác nhận |
@@ -221,7 +227,7 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 | Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 12 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
-| Lưu và đọc | Test với `SharedPreferences.setMockInitialValues` | Chưa làm |
+| Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Chưa làm |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Chưa đo |

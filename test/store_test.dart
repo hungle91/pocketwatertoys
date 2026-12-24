@@ -1,0 +1,222 @@
+import 'dart:convert';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketwatertoys/services/store.dart';
+import 'package:pocketwatertoys/sim.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
+import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+import 'package:shared_preferences_platform_interface/types.dart';
+
+Future<Store> open([Map<String, Object> saved = const {}]) {
+  SharedPreferencesAsyncPlatform.instance =
+      InMemorySharedPreferencesAsync.withData(saved);
+  return Store.load();
+}
+
+Future<Store> reopen() async {
+  await pumpEventQueue();
+  return Store.load();
+}
+
+base class FaultyStorage extends InMemorySharedPreferencesAsync {
+  FaultyStorage(super.data) : super.withData();
+
+  bool failReads = false, failWrites = false;
+  Duration writeDelay = Duration.zero;
+
+  @override
+  Future<Map<String, Object>> getPreferences(
+    GetPreferencesParameters parameters,
+    SharedPreferencesOptions options,
+  ) async {
+    if (failReads) throw PlatformException(code: 'read');
+    return super.getPreferences(parameters, options);
+  }
+
+  @override
+  Future<bool> setString(
+    String key,
+    String value,
+    SharedPreferencesOptions options,
+  ) async {
+    if (failWrites) throw PlatformException(code: 'write');
+    await Future<void>.delayed(writeDelay);
+    return super.setString(key, value, options);
+  }
+}
+
+void main() {
+  test('settings, progress and records survive a restart', () async {
+    var store = await open();
+    final until = DateTime.utc(2026, 12, 25, 8, 30);
+    store.settings = store.settings.copyWith(
+      sound: false,
+      haptics: false,
+      reduceMotion: true,
+      skins: {'rings': 'mint'},
+    );
+    store.progress = store.progress.copyWith(
+      tutorialSeen: true,
+      sessions: 3,
+      roundsDone: 10,
+      unlockedSkins: {'mint'},
+      borrowed: (skin: 'grape', until: until),
+    );
+    store.records = store.records.copyWith(
+      bestSeconds: {'rings.free': 42},
+      bestPresses: {'rings.free': 31, 'hoops.free': 18},
+    );
+
+    store = await reopen();
+    expect(store.settings.sound, isFalse);
+    expect(store.settings.haptics, isFalse);
+    expect(store.settings.reduceMotion, isTrue);
+    expect(store.settings.skins, {'rings': 'mint'});
+    expect(store.progress.tutorialSeen, isTrue);
+    expect(store.progress.sessions, 3);
+    expect(store.progress.roundsDone, 10);
+    expect(store.progress.unlockedSkins, {'mint'});
+    expect(store.progress.borrowed, (skin: 'grape', until: until));
+    expect(store.records.bestSeconds, {'rings.free': 42.0});
+    expect(store.records.bestPresses, {'rings.free': 31, 'hoops.free': 18});
+  });
+
+  test('a first launch gets the defaults', () async {
+    final store = await open();
+    expect(store.settings.sound, isTrue);
+    expect(store.settings.haptics, isTrue);
+    expect(store.settings.reduceMotion, isFalse);
+    expect(store.settings.skins, isEmpty);
+    expect(store.progress.tutorialSeen, isFalse);
+    expect(store.progress.sessions, 0);
+    expect(store.progress.roundsDone, 0);
+    expect(store.progress.unlockedSkins, isEmpty);
+    expect(store.progress.borrowed, isNull);
+    expect(store.records.bestSeconds, isEmpty);
+    expect(store.records.bestPresses, isEmpty);
+  });
+
+  test('a missing field gets its default and the others are kept', () async {
+    final store = await open({'progress': '{"v":1,"roundsDone":7}'});
+    expect(store.progress.roundsDone, 7);
+    expect(store.progress.tutorialSeen, isFalse);
+  });
+
+  for (final (name, broken) in <(String, Object)>[
+    ('cut-off JSON', '{"v":1,"roundsDone":7'),
+    ('JSON that is not an object', '[7]'),
+    ('a value that is not text', 7),
+    ('a field of the wrong type', '{"v":1,"roundsDone":7,"sessions":"3"}'),
+    ('a list with a wrong item', '{"v":1,"roundsDone":7,"unlockedSkins":[1]}'),
+    ('a loan without an end', '{"v":1,"roundsDone":7,"borrowed":{"skin":"a"}}'),
+    ('a loan that is not an object', '{"v":1,"roundsDone":7,"borrowed":3}'),
+    ('no version', '{"roundsDone":7}'),
+    ('an unknown version', '{"v":2,"roundsDone":7}'),
+  ]) {
+    test('$name resets that key only', () async {
+      var store = await open({
+        'settings': '{"v":1,"sound":false}',
+        'progress': broken,
+        'records': '{"v":1,"bestPresses":{"rings.free":31}}',
+      });
+      void check() {
+        expect(store.progress.roundsDone, 0);
+        expect(store.settings.sound, isFalse);
+        expect(store.records.bestPresses, {'rings.free': 31});
+      }
+
+      check();
+      await pumpEventQueue();
+      final saved = await SharedPreferencesAsync().getString('progress');
+      expect(jsonDecode(saved!), {'v': 1});
+      store = await reopen();
+      check();
+    });
+  }
+
+  test('wrong types inside settings and records reset them', () async {
+    final store = await open({
+      'settings': '{"v":1,"sound":false,"skins":{"rings":1}}',
+      'records':
+          '{"v":1,"bestPresses":{"rings.free":31},'
+          '"bestSeconds":{"rings.free":"42"}}',
+    });
+    expect(store.settings.sound, isTrue);
+    expect(store.records.bestPresses, isEmpty);
+  });
+
+  test('a failed read does not cost the player what was saved', () async {
+    final storage = FaultyStorage({'progress': '{"v":1,"roundsDone":7}'})
+      ..failReads = true;
+    SharedPreferencesAsyncPlatform.instance = storage;
+    var store = await Store.load();
+    store.progress = store.progress.copyWith(roundsDone: 1);
+    expect(store.progress.roundsDone, 1);
+
+    storage.failReads = false;
+    store = await reopen();
+    expect(store.progress.roundsDone, 7);
+  });
+
+  test('a failed write keeps the value and does not stop later ones', () async {
+    final storage = FaultyStorage({})..failWrites = true;
+    SharedPreferencesAsyncPlatform.instance = storage;
+    var store = await Store.load();
+    store.settings = store.settings.copyWith(sound: false);
+    await pumpEventQueue();
+    expect(store.settings.sound, isFalse);
+
+    storage.failWrites = false;
+    store.progress = store.progress.copyWith(sessions: 1);
+    store = await reopen();
+    expect(store.progress.sessions, 1);
+  });
+
+  test('a slow earlier write does not replace a later one', () async {
+    final storage = FaultyStorage({})
+      ..writeDelay = const Duration(milliseconds: 20);
+    SharedPreferencesAsyncPlatform.instance = storage;
+    var store = await Store.load();
+    store.progress = store.progress.copyWith(roundsDone: 1);
+    await pumpEventQueue();
+    storage.writeDelay = Duration.zero;
+    store.progress = store.progress.copyWith(roundsDone: 2);
+    await Future<void>.delayed(const Duration(milliseconds: 60));
+
+    store = await reopen();
+    expect(store.progress.roundsDone, 2);
+  });
+
+  test('collections cannot change without being assigned', () async {
+    final store = await open();
+    final skins = {'rings': 'mint'};
+    final unlocked = {'mint'};
+    final seconds = {'rings.free': 42.0};
+    store.settings = store.settings.copyWith(skins: skins);
+    store.progress = store.progress.copyWith(unlockedSkins: unlocked);
+    store.records = store.records.copyWith(bestSeconds: seconds);
+    skins.clear();
+    unlocked.clear();
+    seconds.clear();
+    expect(store.settings.skins, {'rings': 'mint'});
+    expect(store.progress.unlockedSkins, {'mint'});
+    expect(store.records.bestSeconds, {'rings.free': 42.0});
+    expect(() => store.records.bestPresses['a'] = 1, throwsUnsupportedError);
+  });
+
+  test('listeners hear about every part', () async {
+    final store = await open();
+    var heard = 0;
+    store.addListener(() => heard++);
+    store.settings = store.settings.copyWith(sound: false);
+    store.progress = store.progress.copyWith(sessions: 1);
+    store.records = store.records.copyWith(bestPresses: {'rings.free': 9});
+    expect(heard, 3);
+  });
+
+  test('toy names are storage keys, so renaming one loses saved data', () {
+    expect(Toy.values.map((toy) => toy.name), ['rings', 'hoops']);
+  });
+}
