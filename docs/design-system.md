@@ -1,0 +1,266 @@
+# Pocket Water Toys — Design System và Token
+
+Cập nhật: 24/12/2026. Áp dụng từ Phase 1. Prototype Phase 0 **chưa** theo tài liệu này: màu đang viết cứng trong `lib/main.dart` và `lib/tank_game.dart` (mục 11 liệt kê chỗ lệch).
+
+Nguồn sự thật của token sẽ là `lib/theme/tokens.dart` **(chưa tạo)**. Khi file đó có, tài liệu này chỉ giải thích; giá trị lấy theo mã.
+
+## 1. Nguyên tắc
+
+1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Mọi thứ tự vẽ. Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Kết quả là lớp phủ, không phải màn riêng.
+4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
+5. **Không phân biệt chỉ bằng màu.** Mỗi màu vật luôn đi kèm một ký hiệu.
+6. **Chữ ít, biểu tượng nhiều.** Bố cục chịu được chữ dài hơn 40% và chiều phải sang trái.
+
+## 2. Ba lớp token
+
+```
+Primitive   giá trị thô:            color.brown.800 = #4A3424
+    ↓
+Semantic    mục đích:               color.ink = color.brown.800
+    ↓
+Component   dùng trong thành phần:  resultCard.title = color.ink
+```
+
+Widget và mã vẽ chỉ dùng lớp semantic hoặc component. Không viết mã màu thô ngoài `tokens.dart`.
+
+Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camelCase trong các lớp hằng: `color.ink` → `AppColors.ink`, `space.md` → `Space.md`, `pumpButton.radius` → `PumpButtonTokens.radius`.
+
+## 3. Màu
+
+### 3.1 Primitive
+
+| Token | Giá trị | Ghi chú |
+|---|---|---|
+| `color.brown.800` | `#4A3424` | mực chính |
+| `color.brown.600` | `#6F5340` | mực phụ |
+| `color.brown.400` | `#A89684` | chỉ cho trạng thái tắt |
+| `color.wood.500` | `#B07A4B` | ván kệ |
+| `color.cream.100` | `#F6E7CE` | tường sau kệ |
+| `color.white` | `#FFFFFF` | |
+| `color.black` | `#000000` | chỉ dùng cho bóng đổ, có độ trong suốt |
+| `color.water.100` | `#D9F5FB` | mặt nước |
+| `color.water.300` | `#9BE0F2` | giữa bể |
+| `color.water.500` | `#5CC3E6` | đáy bể |
+| `color.slate.600` | `#4B5A68` | vòi phun |
+| `color.ice.50` | `#F4FBFD` | sàn bể |
+| `color.red.600` | `#D92B3A` | |
+| `color.purple.600` | `#6B3FD4` | |
+| `color.green.700` | `#0B7F4A` | |
+| `color.orange.700` | `#C2460E` | |
+| `color.blue.700` | `#1F4FD8` | |
+| `color.pink.700` | `#C2247A` | |
+| `color.danger.700` | `#B3261E` | |
+| `color.gold.300` | `#FFD76A` | nhãn Pro |
+
+### 3.2 Semantic
+
+| Token | Trỏ tới | Dùng cho | Tương phản đã đo |
+|---|---|---|---|
+| `color.surface.wall` | cream.100 | nền kệ, cài đặt, trang Pro | – |
+| `color.surface.card` | white | thẻ kết quả, hộp thoại | – |
+| `color.ink` | brown.800 | chữ và biểu tượng chính | 9,5 trên wall; 11,6 trên card |
+| `color.ink.muted` | brown.600 | chữ phụ, **chỉ trên wall và card** | 5,8 trên wall; 7,0 trên card |
+| `color.ink.disabled` | brown.400 | mục bị tắt | 2,3 (chấp nhận cho trạng thái tắt) |
+| `color.action` | blue.700 | nút chính, liên kết | chữ trắng 6,6; trên wall 5,4 |
+| `color.danger` | danger.700 | xóa dữ liệu, lỗi | 6,5 trên card |
+| `color.success` | green.700 | đã hoàn thành | 5,1 trên card |
+| `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
+| `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
+| `color.piece.outline` | brown.800 | viền mọi vật trong nước | 10,2 / 7,9 / 5,8 trên ba mức nước |
+| `color.shelf.board` | wood.500 | ván kệ | – |
+
+`color.ink.muted` không dùng trên vỏ máy: trên vỏ hồng chỉ đạt 2,95. Chữ trên vỏ máy luôn dùng `color.ink`.
+
+### 3.3 Màu vật trong nước
+
+Sáu màu dưới đây có độ sáng gần như bằng nhau (tương phản giữa chúng chỉ 1,0–1,4). Người mù màu không phân biệt được bằng màu, nên **ký hiệu là bắt buộc**, và luật "đúng màu" luôn hiện cả ký hiệu ở đích.
+
+| Token | Màu | Ký hiệu | Tương phản với nước (trên / giữa / đáy) |
+|---|---|---|---|
+| `piece.1` | red.600 | chấm tròn | 4,2 / 3,3 / 2,4 |
+| `piece.2` | purple.600 | sọc ngang | 5,6 / 4,4 / 3,2 |
+| `piece.3` | green.700 | tam giác | 4,4 / 3,5 / 2,5 |
+| `piece.4` | orange.700 | chữ thập | 4,4 / 3,4 / 2,5 |
+| `piece.5` | blue.700 | hình vuông | 5,8 / 4,5 / 3,3 |
+| `piece.6` | pink.700 | ngôi sao | 4,8 / 3,8 / 2,7 |
+
+Ở đáy bể một số màu không đạt 3:1, vì vậy mọi vật đều có viền `color.piece.outline`. Viền đạt ít nhất 5,8 ở mọi độ sâu.
+
+Cọc, vành rổ và lưới màu sáng cũng phải có viền này. Cọc trắng trên nước chỉ đạt 1,1–2,0.
+
+### 3.4 Vỏ máy (skin)
+
+Một skin là một bộ token. Mọi món dùng được mọi skin.
+
+| Token | `sunny` | `bubblegum` | `mint` | `grape` |
+|---|---|---|---|---|
+| `skin.case` | `#FFC93C` | `#FF7EA8` | `#7ED6C1` | `#B39DFF` |
+| `skin.button` | `#F2545B` | `#3D7DFF` | `#FF9F43` | `#FFD23F` |
+| `skin.button.rim` | `#A2383D` | `#28519E` | `#8A3209` | `#5B3FB8` |
+| Viền nút so với vỏ | 4,3 | 3,2 | 4,8 | 3,2 |
+| Mực trên vỏ | 7,6 | 4,9 | 6,8 | 5,1 |
+| Cách có | miễn phí, mặc định của Ring Toss | miễn phí, mặc định của Water Hoops | mở sau 10 ván | Pro |
+
+Màu nút và màu vỏ không đủ tương phản với nhau (1,2–2,2), nên nút luôn có `skin.button.rim` bao quanh.
+
+Hai vỏ đầu miễn phí vì hai món cần hai màu mặc định khác nhau để kệ dễ nhìn. Bản 1.0 cần thêm ít nhất 2 vỏ Pro nữa để đủ 3 (`product-spec.md`, mục 4.3).
+
+Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3.
+
+## 4. Chữ
+
+| Token | Cỡ / dòng | Độ đậm | Dùng cho |
+|---|---|---|---|
+| `text.display` | 30 / 36 | 900 | tên app trên kệ |
+| `text.title` | 24 / 30 | 800 | tiêu đề lớp kết quả, tiêu đề trang |
+| `text.heading` | 18 / 24 | 800 | bộ đếm "2 / 3", tên mục cài đặt |
+| `text.body` | 16 / 22 | 400 | nội dung |
+| `text.label` | 14 / 18 | 700 | tên món trên kệ, chữ trên nút |
+| `text.caption` | 12 / 16 | 400 | ghi chú; luôn dùng `color.ink`, không dùng muted trên vỏ máy |
+
+- Phông: phông hệ thống (Roboto trên Android, SF trên iOS). Lý do: không tốn dung lượng và có sẵn chữ Việt, Nhật.
+- Đề xuất chưa chốt: dùng Nunito (giấy phép OFL, có chữ Việt) cho `display` và `title` để hợp phong cách nhựa tròn. Tiếng Nhật vẫn rơi về phông hệ thống.
+- Số trong kết quả dùng chữ số đều chiều rộng (`FontFeature.tabularFigures`).
+- Tôn trọng cỡ chữ hệ thống đến 1,3 lần; trên mức đó bố cục màn chơi giữ nguyên, các trang chữ thì cuộn.
+
+## 5. Khoảng cách, bo góc, độ nổi
+
+| Token | Giá trị (dp) | Dùng cho |
+|---|---|---|
+| `space.xs` | 4 | giữa biểu tượng và chữ |
+| `space.sm` | 8 | trong một nhóm |
+| `space.md` | 12 | giữa các nhóm nhỏ |
+| `space.lg` | 16 | lề màn hình |
+| `space.xl` | 24 | giữa các khối |
+| `space.xxl` | 40 | giữa hai tầng kệ |
+| `radius.sm` | 4 | ván kệ |
+| `radius.md` | 14 | cửa sổ bể thu nhỏ, thẻ |
+| `radius.lg` | 24 | vỏ máy thu nhỏ, hộp thoại |
+| `radius.full` | 999 | nút tròn, nhãn |
+| `shadow.sm` | đen 20%, mờ 6, lệch y 3 | vỏ máy trên kệ, thẻ |
+| `shadow.md` | đen 25%, mờ 8, lệch y 6 | ván kệ, lớp kết quả |
+| `touch.min` | 48 | cạnh nhỏ nhất của mọi vùng chạm |
+
+## 6. Kích thước trong bể
+
+Đơn vị là mét của thế giới vật lý, không phải dp. Giá trị lấy từ `lib/sim.dart`; đổi ở đó thì phải đổi cả phần vẽ.
+
+| Token | Giá trị | Ghi chú |
+|---|---|---|
+| `tank.size` | 6 × 9 | tỷ lệ 2:3, luôn giữ |
+| `tank.glassRadius` | 0,35 | bo góc cửa sổ bể |
+| `ring.halfWidth` / `ring.tube` | 0,44 / 0,11 | |
+| `ball.radius` | 0,25 | |
+| `peg.radius` | 0,09 | |
+| `hoop.halfWidth` / `net.depth` | 0,52 / 1,65 | |
+| `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
+| `bubble.radius` | 0,04–0,13 | |
+
+Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất 20% chiều cao và không dưới 130 dp.
+
+## 7. Chuyển động
+
+| Token | Giá trị | Dùng cho |
+|---|---|---|
+| `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái |
+| `motion.base` | 220 ms, easeOutCubic | lớp kết quả hiện ra, chuyển trang |
+| `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ |
+| `motion.pop` | 300 ms, easeOutBack | vật vừa được tính, dấu hoàn thành |
+
+Khi hệ thống bật giảm chuyển động hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
+
+## 8. Rung và âm thanh
+
+Mỗi tín hiệu có cả rung và tiếng, và phải dùng được khi tắt một trong hai.
+
+| Token | Khi nào | Rung | Tiếng |
+|---|---|---|---|
+| `feedback.pump` | giữ bơm | nhẹ, cường độ theo lực tia (30–100%) | tiếng bọt, cao độ theo lực |
+| `feedback.pumpEmpty` | bơm hết hơi | một nhịp ngắn | tiếng xì nhỏ |
+| `feedback.score` | một vật được tính | vừa | tiếng "tách" nhựa |
+| `feedback.done` | xong ván | mạnh, hai nhịp | giai điệu ngắn dưới 1 giây |
+| `feedback.tap` | chạm nút giao diện | rất nhẹ | không |
+| `feedback.locked` | chạm vào thứ bị khóa | hai nhịp nhẹ | tiếng "cộc" |
+
+Không có nhạc nền. Tiếng không được phát khi máy ở chế độ im lặng.
+
+## 9. Thành phần
+
+### 9.1 Vỏ máy thu nhỏ trên kệ (`toyCase`)
+
+| Thuộc tính | Chơi được | Đang nhấn | Bị khóa (Pro) | Sắp có |
+|---|---|---|---|---|
+| Kích thước | 128 × 176 | thu còn 96% | như chơi được | như chơi được |
+| Nền | `skin.case` | như chơi được | như chơi được | `skin.case`, độ đục 45% |
+| Bo góc / bóng | `radius.lg` / `shadow.sm` | bóng tắt | như chơi được | không bóng |
+| Cửa sổ bể | dải màu nước, `radius.md`, biểu tượng trắng 46 | – | thêm nhãn `color.pro` có biểu tượng khóa | biểu tượng mờ |
+| Tên | `text.label`, `color.ink` | – | – | kèm chữ "sắp có" |
+| Chạm | mở món | – | mở trang Pro | không phản hồi |
+
+Khóa luôn thể hiện bằng biểu tượng ổ khóa cộng chữ, không chỉ bằng độ mờ.
+
+### 9.2 Nút bơm (`pumpButton`)
+
+| Thuộc tính | Nghỉ, đầy hơi | Đang giữ | Hết hơi, chưa nhả | Đang hồi |
+|---|---|---|---|---|
+| Mặt nút | `skin.button`, nhô lên | lún hết | lún hết | nhô dần theo lượng hơi |
+| Bán kính | nhỏ hơn giữa 36% chiều cao bảng và 17% chiều rộng màn hình | 90% | 90% | 90–96% theo lượng hơi |
+| Viền | `skin.button.rim` | như nghỉ | như nghỉ | như nghỉ |
+| Điểm sáng | trắng 45% | trắng 15% | trắng 15% | 15–45% |
+| Phản hồi | – | `feedback.pump` | `feedback.pumpEmpty` một lần | – |
+
+Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc màn hình: nhãn "Bơm trái" và "Bơm phải".
+
+### 9.3 Bể (`tank`)
+
+Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
+
+### 9.4 Thanh trên của màn chơi (`playBar`)
+
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`. Phải: nút đổ lại. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
+
+### 9.5 Lớp kết quả (`resultCard`)
+
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+
+### 9.6 Nút giao diện (`button`)
+
+| Thuộc tính | Chính | Phụ | Tắt |
+|---|---|---|---|
+| Nền | `color.action` | trong suốt | `color.ink.disabled` 20% |
+| Chữ | trắng, `text.label` | `color.action` | `color.ink.disabled` |
+| Viền | không | 1,5 dp `color.action` | không |
+| Cao / bo | 48 / `radius.full` | 48 / `radius.full` | như trên |
+| Đang nhấn | tối đi 12% | nền `color.action` 10% | – |
+
+### 9.7 Ô quảng cáo banner (`adSlot`)
+
+Chỉ có ở kệ và lớp kết quả. Luôn giữ sẵn chiều cao 50 dp cộng `space.sm` phía trên để nội dung không nhảy khi quảng cáo tải xong. Cách mọi nút ít nhất `space.lg` để tránh bấm nhầm. Người dùng Pro: ô này không tồn tại.
+
+### 9.8 Kệ (`shelf`)
+
+Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
+
+## 10. Trợ năng
+
+- Chữ thường đạt tương phản 4,5:1; biểu tượng và viền đạt 3:1. Các cặp đã đo ghi ở mục 3.
+- Mọi vùng chạm tối thiểu 48 dp.
+- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên món bị khóa).
+- Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm đọc thành "2 trên 3".
+- Có chế độ giảm chuyển động (mục 7) và tắt riêng âm thanh, rung.
+- Chỉ có giao diện sáng. Chế độ tối không nằm trong bản 1.0.
+
+## 11. Chỗ prototype đang lệch
+
+| Hiện tại trong mã | Theo tài liệu này |
+|---|---|
+| Nước `#9FE8F5` → `#38B6E0` → `#1C7FC4` | `color.water.*`, sáng hơn để vật nổi rõ |
+| Vòng `#FF5A5F`, `#8E5BEF`, `#2EC27E`; tương phản với nước chỉ 1,0–1,9 | `piece.1–3`, có viền và ký hiệu |
+| Bóng `#FF8A3D`, `#9BE564`, trắng; bóng cam trên nước đạt 1,0 | `piece.4–6`, có viền và ký hiệu |
+| Cọc và lưới sáng màu, không viền | thêm viền `color.piece.outline` |
+| Chữ phụ `#8A6B52` cỡ 12 trên nền kem, đạt 4,0 | `color.ink.muted` (5,8) |
+| Món "sắp có" chỉ thể hiện bằng độ mờ | thêm chữ và biểu tượng |
+| Chuỗi tiếng Anh viết cứng | lấy từ file `.arb` |
+| Màu viết cứng ở 2 file | lấy từ `lib/theme/tokens.dart` |

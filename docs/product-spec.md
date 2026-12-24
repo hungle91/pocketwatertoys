@@ -1,0 +1,197 @@
+# Pocket Water Toys — Product Spec
+
+Cập nhật: 24/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
+Kiến trúc nằm ở `system-design.md`. Giao diện và token nằm ở `design-system.md`.
+
+Tài liệu này rút từ báo cáo nghiên cứu `APK_FEATURE_ANALYSIS.md` (phân tích 3 APK đối thủ và thị trường, 24/12/2026). Báo cáo đó nằm ngoài thư mục project và không được cập nhật nữa; khi hai bên khác nhau thì theo tài liệu này.
+
+## 1. Sản phẩm
+
+Một kệ nhỏ gồm vài món đồ chơi nước cầm tay kiểu thập niên 90: bấm nút bơm, nước đẩy vòng và bóng, người chơi canh cho chúng rơi vào cọc hoặc rổ. Chơi offline, không đồng hồ, không thua.
+
+| | |
+|---|---|
+| Tên | Pocket Water Toys |
+| App ID | `com.xocami.pocketwatertoys` (Android và iOS). Không đổi được sau khi phát hành |
+| Nền tảng | Android và iOS, ra mắt cùng lúc |
+| Người dùng | Từ 13 tuổi: người lớn hoài niệm, người tìm đồ chơi thư giãn ngắn |
+| Thị trường | Toàn cầu, 6 ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja |
+| Giá | Miễn phí có quảng cáo nhẹ; Pro mua một lần 3,99 USD |
+
+## 2. Quyết định của tác giả (không tự đổi)
+
+1. Chỉ phát hành khi xong mọi phase. MVP là mốc nội bộ.
+2. Ra mắt cả Android và iOS.
+3. Người dùng từ 13 tuổi trở lên.
+4. Giá Pro giữ 3,99 USD.
+5. Ván xong khi móc hết vòng hoặc vào hết bóng.
+6. Tác giả tự đánh giá cảm giác nước trên project này. Không cần so với app đối thủ và không cần chờ thử trên máy thật mới làm tiếp.
+7. Công nghệ: Flutter + Flame + Forge2D. Chỉ xét Unity nếu Flutter không đủ mượt.
+
+## 3. Định vị
+
+- **Lý do để tải:** món vòng nước, vì đó là thứ người dùng đang tìm trên store.
+- **Lý do để quay lại:** bể mới mỗi ngày cho cả hai món. Trong 4 đối thủ trực tiếp, chưa app nào nhắc tới tính năng này.
+- **Phần bổ trợ:** kệ nhiều món. Đây không còn là điểm riêng (xem mục 10).
+- **Phải làm tốt hơn đối thủ:** cảm giác bơm.
+
+Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu tiên và video. Ảnh thứ hai mới cho thấy cả kệ.
+
+## 4. Tính năng
+
+### 4.1 Cốt lõi
+
+- Hai nút bơm. Giữ càng lâu lực càng mạnh; bơm hết hơi thì phải nhả để hồi; bấm bên đối diện để dập dòng nước.
+- Món 1: Ring Toss. Món 2: Water Hoops.
+- Chơi tự do, không giờ. Đổ lại từ đầu hoặc về kệ bất cứ lúc nào.
+
+### 4.2 Trải nghiệm thiết yếu
+
+- Hướng dẫn tương tác với 3 vật ở lần mở đầu tiên, bỏ qua được. Không có màn giới thiệu.
+- Âm thanh và rung, tắt riêng từng thứ.
+- Tự lưu ván đang dở; mở lại đúng món đang chơi.
+- Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
+- Bổ trợ: nghiêng máy (tắt mặc định), kỷ lục cá nhân.
+
+### 4.3 Miễn phí và Pro
+
+| Miễn phí | Pro (3,99 USD, mua một lần) |
+|---|---|
+| Cả hai món, chơi không giới hạn | Bỏ banner và interstitial |
+| Bể hằng ngày của hôm nay | Kho bể hằng ngày đã qua |
+| Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ |
+| 2 vỏ máy mặc định, 1 vỏ mở sau 10 ván | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
+| Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo | |
+
+Pro được giới thiệu ở ba chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba. Không dùng popup chặn màn hình.
+
+Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mục 6.1.
+
+### 4.4 Không làm
+
+| Không làm | Lý do |
+|---|---|
+| Đồng hồ mặc định, xem quảng cáo để thêm giờ | Người dùng của đối thủ phàn nàn; trái với mục tiêu thư giãn |
+| Coin, shop nhiều tầng | Tăng popup, làm Pro khó hiểu |
+| Quảng cáo khi mở app, lúc bắt đầu ván hoặc trong lúc chơi | Vi phạm chính sách Play và là phàn nàn 1 sao của đối thủ |
+| Tài khoản, đồng bộ đám mây, bảng xếp hạng, mạng xã hội | Chi phí không tương xứng |
+| Subscription | Không có dịch vụ liên tục |
+| Mô hình 3D, giao diện tối | Tăng công sức, không cần cho 1.0 |
+
+## 5. Luật chơi
+
+Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Prototype hiện dùng 3 vòng với 2 cọc, và 3 bóng với 1 rổ.
+
+| | Ring Toss | Water Hoops |
+|---|---|---|
+| Vật và đích | 10 vòng, 2 cọc | 8 bóng, 3 rổ có lưới ở ba độ cao |
+| Được tính khi | Vòng nằm phẳng và lọt xuống cọc | Bóng qua vành từ trên xuống và nằm trong lưới 0,5 giây |
+| Sau khi tính | Vòng ở yên trên cọc | Bóng ở yên trong lưới |
+| Kỹ năng chính | Canh lúc vòng nằm phẳng | Bơm nhẹ và đúng lúc; bơm mạnh thì bóng bay quá rổ |
+| Tránh bị kẹt | Mỗi cọc đủ chỗ cho cả 10 vòng | Mỗi rổ chứa 4 bóng, tổng 12 chỗ cho 8 bóng |
+| Ván xong | Móc đủ 10 vòng | Vào đủ 8 bóng |
+| Kết quả | Thời gian và số lần bơm, chỉ hiện sau ván | Như Ring Toss |
+| Biến thể cho thử thách | Đúng màu, giới hạn lần bơm, giữ thăng bằng hai cọc | Đúng màu, giới hạn lần bơm, vành hẹp |
+
+Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
+
+## 6. Màn hình
+
+| Màn | Nội dung |
+|---|---|
+| Kệ | Các món đứng trên kệ, chạm để chơi. Là màn chính; không có menu riêng |
+| Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
+| Kết quả | Lớp phủ trên màn chơi: chơi lại, về kệ |
+| Vỏ máy | Mở từ chính món đồ trên kệ |
+| Bể hằng ngày, thử thách | Vào từ kệ (Phase 2) |
+| Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
+| Cài đặt | Một trang |
+| Pro | Một trang, một giá, nút khôi phục mua |
+
+Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ.
+
+## 7. Lộ trình
+
+Mọi phase làm xong trước khi phát hành, nên điều kiện chuyển phase dựa trên thử nội bộ.
+
+| Phase | Việc | Xong khi |
+|---|---|---|
+| **0. Kiểm chứng** | Prototype: bơm nước, 3 vòng, 1 rổ với 3 bóng, hình kệ | **Đã có prototype**, chạy trên emulator Android. Còn lại: xem bảng dưới |
+| **1. MVP nội bộ** | Đủ 10 vòng và 8 bóng với 3 rổ; kệ và vỏ máy; hướng dẫn; âm thanh, rung; cài đặt; tự lưu; token giao diện; 6 ngôn ngữ; quảng cáo có giới hạn và form đồng ý; mua Pro và khôi phục; đo sự kiện; chạy trên cả hai nền tảng. Nếu kịp: nghiêng máy, kỷ lục | Chơi hết ván ở cả hai món, không lỗi chặn trên Android và iOS |
+| **2. Giữ chân** | Bể hằng ngày theo giờ máy người dùng, 12–20 thử thách, ảnh chia sẻ kết quả | Bể hằng ngày đúng ở nhiều múi giờ; mọi thử thách hoàn thành được |
+| **3. Kiếm tiền** | Tank Lab, kho bể đã qua, thêm vỏ Pro, giá theo từng nước | Mua, khôi phục, hoàn tiền và form đồng ý chạy đúng trên cả hai store |
+| **4. Mở rộng** | Món 3 và 4 (câu cá, thả xu) nếu H2 đạt; thêm ngôn ngữ | Bản ứng viên phát hành ổn định |
+| **Phát hành 1.0** | Mục 9 | Cả hai store duyệt |
+| **Sau phát hành** | Đo H3, H4, H5; áp dụng điểm dừng ở mục 8 | – |
+
+Việc còn lại của Phase 0:
+
+| Việc | Trạng thái |
+|---|---|
+| Build và chạy trên iOS | Chưa làm |
+| H6: đo độ mượt trên máy thật | Chưa đo. Tác giả đã chọn làm tiếp mà không chờ |
+| H1: người chơi thử | Tác giả tự đánh giá |
+| H2: video so sánh hai cách giới thiệu | Chưa làm |
+
+## 8. Giả thuyết và điểm dừng
+
+| Mã | Giả thuyết | Cách thử | Ngưỡng | Trạng thái |
+|---|---|---|---|---|
+| H1 | Cảm giác bơm khiến người ta muốn chơi lại | Tác giả và người quen chơi prototype | 60% tự chơi thêm | Chưa có kết quả |
+| H2 | "Kệ đồ chơi nước" hút hơn "game vòng nước" | 5 video cho mỗi cách giới thiệu | Thời gian xem của nhóm kệ cao hơn 20% | Chưa làm |
+| H3 | Người dùng chơi cả món thứ hai | Đo sau phát hành | 40% trong 3 phiên đầu | – |
+| H4 | Người dùng chịu trả 3,99 USD | Đo sau phát hành | 0,5% lượt cài | – |
+| H5 | Bể hằng ngày tăng D7 | Đo sau phát hành | D7 cao hơn 1 điểm phần trăm | – |
+| H6 | Flutter đủ mượt | Bản release, 5 phút, máy Android giá rẻ và iPhone | 95% khung hình trong 16,7 ms | Chưa đo trên máy thật |
+
+- Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
+- Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.
+
+Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD mỗi lượt cài. App vòng nước trên một năm tuổi có trung vị khoảng 1.500 lượt cài mỗi năm, tương đương 26–212 USD. Vì vậy không mua người dùng; lượt cài đến từ tìm kiếm trên store, video ngắn và trang store đã dịch.
+
+Điểm dừng 90 ngày sau phát hành, tính cả hai store:
+
+| Kết quả | Hành động |
+|---|---|
+| Dưới 1.000 lượt cài | Ngừng thêm nội dung, chỉ sửa lỗi và cập nhật bắt buộc |
+| 1.000–10.000, D1 từ 25% | Tiếp tục; tập trung vào trang store và video |
+| 1.000–10.000, D1 dưới 25% | Sửa trải nghiệm đầu tiên trước khi thêm nội dung |
+| Trên 10.000 | Đầu tư thêm món và thử giá |
+
+## 9. Điều kiện phát hành
+
+- Android: tài khoản Play cá nhân mới nên phải thử nghiệm kín với ít nhất 12 người trong 14 ngày liên tục. Tác giả thuê người thử; nên tuyển 15–20 người, và họ cần chơi thật, gửi nhận xét. Target API 36.
+- iOS: tài khoản Apple Developer (99 USD mỗi năm), đăng ký Small Business Program để phí cửa hàng còn 15%, thử qua TestFlight.
+- `xocami.com`: trang chính sách riêng tư và file `app-ads.txt`.
+- Khai Data safety (Play) và App Privacy (Apple) đúng với AdMob và Firebase Analytics.
+- Khai nhóm tuổi 13–15, 16–17 và 18+. Hình ảnh trong app và trên store không nhắm tới trẻ nhỏ.
+- Tra cơ sở dữ liệu nhãn hiệu cho tên app và tạo app trên App Store Connect để giữ tên, trước khi làm đồ họa thương hiệu.
+- Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
+
+Tài liệu cần viết khi tới bước này, chưa cần bây giờ: chính sách riêng tư, nội dung trang store, bảng khai dữ liệu.
+
+## 10. Đối thủ trực tiếp
+
+Dữ liệu ngày 24/12/2026, theo mô tả trên store, chưa chơi thử. Cả 4 app đều ra từ tháng 9/2026 và gần như chưa có người dùng.
+
+| App | Store | Nội dung | Kiếm tiền |
+|---|---|---|---|
+| Retro Pocket Toys | App Store | 4 món nước, có vòng và bóng rổ; giữ nút để tăng lực | Không quảng cáo; mở hết 2,99 USD |
+| Pocket Toys: Retro Tilt Games | Cả hai | Kệ 9 món, 2 món nước | Không quảng cáo; mở hết 2,99 USD |
+| Aqualo: Pocket Water Games | Google Play | 3 món nước, có bóng rổ | Miễn phí, không quảng cáo |
+| AquaRing: Pocket Arcade | Google Play | Vòng nước và mê cung bi | Không thấy quảng cáo hay IAP |
+
+Ngách vòng nước đơn lẻ rất đông: 33 app trên Google Play, 26 app ra trong năm 2026.
+
+Tên Pocket Water Toys chưa bị trùng chính xác trên các store đã tra, nhưng có nhiều tên gần giống (PocketWater, Pocket Toys, Retro Pocket Toys, Pocket Water Rings, Pocket Water Zen). Phương án giảm nhầm lẫn: thêm một từ riêng ở trước tên; app ID giữ nguyên.
+
+## 11. Rủi ro chính
+
+| Rủi ro | Cách giảm |
+|---|---|
+| Không ai tìm thấy app | Dẫn bằng Ring Toss trên store; video ngắn; dịch trang store |
+| Làm xong mọi phase mới biết thị trường phản ứng | Video H2 là tín hiệu sớm; không thêm phạm vi ngoài tài liệu này |
+| Cảm giác nước không đủ đã tay | Chỉnh hằng số ở đầu `lib/sim.dart` trên máy thật trước khi làm nội dung |
+| Flutter không đủ mượt | Đo H6 sớm nhất có thể |
+| Đối thủ rẻ hơn và không quảng cáo | Bản miễn phí chơi không giới hạn; Pro có nhiều nội dung hơn |
+| Vi phạm chính sách quảng cáo hoặc khai dữ liệu sai | Theo đúng `system-design.md` mục 6 |

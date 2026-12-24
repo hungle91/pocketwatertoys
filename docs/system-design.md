@@ -1,0 +1,238 @@
+# Pocket Water Toys — System Design
+
+Cập nhật: 24/12/2026. Trạng thái: prototype Phase 0 đã có; tài liệu này mô tả đích đến của bản 1.0.
+Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. Phần nào ở đây chưa có trong mã được ghi **(chưa làm)**.
+
+## 1. Ràng buộc đã chốt
+
+| Ràng buộc | Hệ quả kỹ thuật |
+|---|---|
+| Một người làm, viết bằng Claude Code | Ít lớp, ít thư viện, mọi thứ là file chữ và test chạy được từ dòng lệnh |
+| Offline-first, không tài khoản, không backend | Mọi dữ liệu nằm trên máy; không đồng bộ giữa thiết bị |
+| Android và iOS cùng lúc | Một mã nguồn Flutter; không viết mã native riêng nếu plugin đã có |
+| Người dùng từ 13 tuổi | Không dùng SDK hay nội dung nhắm tới trẻ em |
+| Chỉ phát hành khi xong mọi phase | Không cần cờ bật tắt tính năng từ xa, không cần di trú dữ liệu trước 1.0 |
+| Pro mua một lần 3,99 USD, quảng cáo nhẹ | Một sản phẩm IAP không tiêu hao; quảng cáo không bao giờ xuất hiện trong lúc chơi |
+
+## 2. Tổng quan
+
+```
+┌──────────────────────────── app (Flutter widgets) ───────────────────────────┐
+│  Shelf   Play   Result   Settings   Pro   Daily   Challenges   Tank Lab      │
+└───────┬──────────────────────────┬───────────────────────────────┬───────────┘
+        │                          │                               │
+┌───────▼────────┐        ┌────────▼────────┐             ┌────────▼─────────┐
+│ game           │        │ services        │             │ theme            │
+│ TankConfig     │        │ Store (lưu)     │             │ tokens, skins    │
+│ TankSim        │        │ Ads, Purchases  │             │ (design-system)  │
+│ TankGame (vẽ)  │        │ Analytics       │             └──────────────────┘
+│ daily, rules   │        │ Feedback (rung, │
+└───────┬────────┘        │  âm thanh)      │
+        │                 └────────┬────────┘
+   Forge2D (Box2D v3)      plugin: shared_preferences, google_mobile_ads,
+                           in_app_purchase, firebase_analytics, flutter_soloud,
+                           vibration, sensors_plus
+```
+
+Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`.
+
+## 3. Cấu trúc thư mục
+
+Hiện tại (prototype):
+
+```
+lib/main.dart        kệ, màn chơi, đo H1/H6
+lib/sim.dart         vật lý và mô hình nước
+lib/tank_game.dart   vẽ và chạm
+test/sim_test.dart   luật vật lý
+```
+
+Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
+
+```
+lib/
+  main.dart                 khởi động, tạo services, MaterialApp
+  app/                      mỗi màn một file: shelf, play, settings, pro, daily, challenges, tank_lab
+  game/
+    tank_config.dart        dữ liệu mô tả một bể
+    tank_sim.dart           vật lý và nước (từ sim.dart)
+    tank_game.dart          vẽ và chạm
+    daily.dart              ngày -> TankConfig
+    challenges.dart         danh sách thử thách cố định
+  services/
+    store.dart  ads.dart  purchases.dart  analytics.dart  feedback.dart
+  theme/
+    tokens.dart  skins.dart
+  l10n/                     file .arb, 6 ngôn ngữ
+```
+
+## 4. Lõi trò chơi
+
+### 4.1 TankSim (đã có)
+
+- Vật rắn chạy trong Box2D v3 qua `forge2d`. Đơn vị là mét, trục y hướng lên, bể rộng 6 và cao 9.
+- Nước không phải hạt. Nước là một trường vận tốc tính bằng công thức: hai tia từ hai vòi cộng một dòng xoáy toàn bể. Mỗi vật bị kéo về phía vận tốc nước tại chỗ nó đứng.
+- Vòng là hai hình tròn nhỏ ở hai đầu, ở giữa rỗng để cọc chui qua. Mỗi đầu chịu lực nước riêng nên vòng tự lật.
+- Bơm: giữ thì lực tăng dần, hết hơi sau 1,6 giây, nhả ra mới hồi. Bơm trái làm nước xoay theo chiều kim đồng hồ, bơm phải ngược lại.
+- Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
+- Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
+
+### 4.2 TankConfig (chưa làm, cần từ Phase 2)
+
+Hiện `TankSim` nhận `Toy` và chứa sẵn vị trí cọc, rổ. Bể hằng ngày, thử thách và Tank Lab đều cần một bể tùy biến, nên bước đầu của Phase 2 là thay `Toy` bằng dữ liệu:
+
+```dart
+class TankConfig {
+  final Toy toy;
+  final List<Peg> pegs;        // Ring Toss
+  final List<Hoop> hoops;      // Water Hoops
+  final int pieceCount;        // 3–10 vòng, 3–8 bóng
+  final List<int> pieceColors; // chỉ số màu trong bảng màu
+  final double waterDrag;      // "độ đặc" cho Tank Lab
+  final Rule rule;             // free, colorMatch, pressLimit(n), narrow
+}
+```
+
+Bản mặc định của mỗi món là một hằng `TankConfig`. Không tạo lớp cha, không tạo interface cho "món đồ chơi" trước khi có món thứ ba.
+
+### 4.3 Bể hằng ngày (chưa làm, Phase 2)
+
+- Khóa của ngày là ngày **theo giờ máy người dùng**, dạng `yyyymmdd`. Không dùng múi giờ cố định (lỗi `Asia/Seoul` của Retro Toy).
+- `dailyConfig(toy, ngày)` là hàm thuần: cùng ngày cho cùng bể trên mọi máy. Dùng bộ sinh số tự viết (xorshift 32 bit) vì `dart:math Random` không cam kết cho cùng dãy số giữa các nền tảng và phiên bản.
+- Bể sinh ra phải qua kiểm tra hợp lệ: cọc và rổ không chồng nhau, không chạm thành, tổng chỗ chứa đủ cho số vật.
+- Vật lý không cần cho kết quả giống nhau giữa các máy. Chỉ bố cục bể là giống nhau.
+- Người dùng đổi ngày trên máy sẽ chơi được bể khác. Chấp nhận, vì không có phần thưởng nào đáng để gian lận.
+
+### 4.4 Vòng lặp và ngân sách hiệu năng
+
+- Flame gọi `update(dt)` rồi `render(canvas)` mỗi khung. `dt` bị chặn ở 1/30 giây.
+- Mục tiêu H6: ít nhất 95% khung hình xong trong 16,7 ms trên máy Android giá rẻ và iPhone. **Chưa đo trên máy thật.** Emulator cho 2,3 ms phần mã và 15,5 ms phần GPU giả lập, không dùng làm kết luận.
+- Giới hạn để giữ ngân sách: tối đa 10 vật động, 160 bọt khí, không tạo `Paint` hay `Path` mới cho từng bọt.
+- Nếu máy thật không đạt: giảm bọt trước, rồi mới xét phương án Unity (`product-spec.md`, mục 8).
+
+### 4.5 Nhập liệu
+
+Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải giữ được hai bơm cùng lúc và ngón tay trượt nhẹ không được làm nhả bơm. Nửa trái của vùng dưới bể là bơm trái, nửa phải là bơm phải.
+
+Nghiêng máy **(chưa làm)**: `sensors_plus` cộng một gia tốc ngang nhỏ vào trường nước. Tắt mặc định. Kỷ lục khi bật nghiêng được lưu riêng.
+
+## 5. Trạng thái và lưu trữ
+
+Không dùng thư viện quản lý trạng thái. Mỗi service là một `ChangeNotifier` tạo một lần trong `main()` và truyền qua constructor. Màn hình nghe bằng `ListenableBuilder`.
+
+Lưu bằng `shared_preferences` **(chưa làm)**. Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau.
+
+| Khóa | Nội dung | Ghi khi nào |
+|---|---|---|
+| `settings` | âm thanh, rung, nghiêng, giảm chuyển động | đổi cài đặt |
+| `progress` | đã xem hướng dẫn, số ván xong, skin đã mở, sao thử thách | xong ván |
+| `records` | thời gian và số lần bơm tốt nhất, theo món và chế độ | xong ván có kỷ lục |
+| `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
+| `round` | ván đang dở: config, vị trí và góc từng vật, thời gian, số lần bơm | app vào nền |
+| `pro` | đã mua Pro hay chưa (bản lưu tạm của cửa hàng) | sau mua hoặc khôi phục |
+| `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
+
+Đọc lỗi hoặc JSON hỏng thì dùng giá trị mặc định và ghi đè, không làm treo app. Mất `pro` thì lấy lại bằng nút khôi phục mua.
+
+## 6. Kiếm tiền (chưa làm, Phase 1 và 3)
+
+### 6.1 Quảng cáo
+
+Plugin `google_mobile_ads`. Luật nằm ở một chỗ duy nhất (`Ads.mayShowInterstitial()`), có test.
+
+| Loại | Vị trí | Điều kiện |
+|---|---|---|
+| Banner | kệ và lớp kết quả | không bao giờ ở màn chơi |
+| Interstitial | khi rời lớp kết quả về kệ | không trong phiên đầu tiên; cách lần trước ít nhất 3 phút; tối đa 6 lần mỗi ngày |
+| Rewarded | người dùng tự chọn mượn một skin Pro 24 giờ | tối đa 3 lần mỗi ngày |
+
+- Không có quảng cáo khi mở app, lúc bắt đầu ván, hoặc khi về kệ giữa ván.
+- Quảng cáo không tải được thì bỏ qua, không chặn người dùng.
+- Người đã mua Pro: không khởi tạo banner và interstitial.
+
+### 6.2 Đồng ý và quyền riêng tư
+
+Thứ tự khi mở app lần đầu: form đồng ý của UMP (nơi luật yêu cầu) → trên iOS, thông điệp IDFA của UMP rồi hộp thoại ATT → khởi tạo SDK quảng cáo. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý.
+
+Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
+
+### 6.3 Pro
+
+- Plugin `in_app_purchase`, một sản phẩm không tiêu hao, mã `pro_lifetime` trên cả hai cửa hàng.
+- Không có backend nên không xác minh hóa đơn phía máy chủ. Tin kết quả của cửa hàng và lưu tạm vào `pro`. Rủi ro bị bẻ khóa được chấp nhận ở quy mô này.
+- Mỗi lần mở app: nghe luồng giao dịch để nhận lần mua đang chờ và hoàn tiền. Cài đặt có nút khôi phục mua (Apple bắt buộc).
+- Pro mua trên Android không chuyển sang iOS, vì không có tài khoản.
+
+## 7. Đo lường (chưa làm, Phase 1)
+
+Plugin `firebase_analytics`, chỉ bật khi đã có đồng ý ở nơi luật yêu cầu. Không gửi ID tự tạo, không gửi nội dung người dùng nhập.
+
+| Sự kiện | Tham số | Trả lời |
+|---|---|---|
+| `round_start` | toy, mode | H3: tỷ lệ người chơi món thứ hai |
+| `round_done` | toy, mode, seconds, pumps | độ khó, thời lượng phiên |
+| `daily_done` | toy, streak | H5: bể hằng ngày và D7 |
+| `pro_view` | source (skin, settings, shelf) | phễu mua |
+| `pro_purchase` | source | H4: tỷ lệ mua Pro |
+| `ad_shown` | type | tần suất quảng cáo thực tế |
+
+Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừng sau 90 ngày ở `product-spec.md` mục 8 dựa vào các số này.
+
+## 8. Phản hồi: âm thanh và rung (chưa làm đầy đủ)
+
+- Prototype dùng `HapticFeedback` có sẵn của Flutter cho ba tình huống: bấm bơm, ghi điểm, xong ván.
+- Bản 1.0: `vibration` cho rung có cường độ theo lực bơm (kiểm tra `hasAmplitudeControl`, không có thì dùng rung mặc định); `flutter_soloud` cho âm thanh độ trễ thấp.
+- Mọi lời gọi đi qua `Feedback`, nơi đọc cài đặt tắt âm và tắt rung. Tên các tín hiệu nằm trong `design-system.md`, mục 8.
+
+## 9. Đa ngôn ngữ (chưa làm, Phase 1)
+
+`gen-l10n` có sẵn trong Flutter, file `.arb`. Sáu ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja. Không có chuỗi nào viết cứng trong widget. Bố cục phải chịu được chữ dài hơn 40% và chiều phải sang trái. Prototype hiện viết cứng tiếng Anh.
+
+## 10. Xử lý lỗi
+
+| Tình huống | Cách xử lý |
+|---|---|
+| Không có mạng | Chơi bình thường; không quảng cáo; trang Pro báo cần mạng một lần để mua |
+| SDK quảng cáo hoặc analytics lỗi khi khởi tạo | Bắt lỗi, ghi log, app chạy tiếp không có phần đó |
+| Mua bị hủy hoặc lỗi | Thông báo ngắn, không đổi trạng thái |
+| Dữ liệu lưu hỏng | Về mặc định cho khóa đó |
+| Vật bị kẹt | Nút "đổ lại" luôn có ở thanh trên |
+| App vào nền giữa ván | Dừng vòng lặp, lưu `round`; mở lại thì tiếp tục đúng chỗ |
+
+## 11. Kiểm thử
+
+| Lớp | Cách kiểm | Trạng thái |
+|---|---|---|
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 7 test |
+| Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
+| Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
+| Lưu và đọc | Test với `SharedPreferences.setMockInitialValues` | Chưa làm |
+| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Chưa làm |
+| Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
+| Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Chưa đo |
+
+## 12. Build và phát hành
+
+- App ID `com.xocami.pocketwatertoys`; bản thử nội bộ thêm `.dev` để cài song song **(chưa cấu hình)**.
+- Máy phát triển là Mac Mini; mọi thao tác Claude Code làm trên máy này.
+- Android: min SDK 24, target SDK 36, NDK cần có để build Box2D. iOS: Xcode 26 trở lên, deployment target 15.0.
+- `flutter build apk --release` cho bản thử; `flutter build appbundle` cho Play; `flutter build ipa` cho App Store.
+- Android phải qua thử nghiệm kín 12 người trong 14 ngày trước khi xin quyền phát hành.
+- `xocami.com` cần có trang chính sách riêng tư và file `app-ads.txt` trước khi bật quảng cáo.
+
+## 13. Việc theo phase
+
+| Phase | Thay đổi hệ thống |
+|---|---|
+| 1. MVP nội bộ | `Store`, `Feedback`, `theme/tokens.dart`, l10n, hướng dẫn, cài đặt, `Ads`, `Purchases`, `Analytics`, tăng lên 10 vòng và 8 bóng với 3 rổ |
+| 2. Giữ chân | `TankConfig`, `daily.dart`, `challenges.dart`, ảnh chia sẻ |
+| 3. Kiếm tiền | Tank Lab, kho bể đã qua, thêm skin Pro, giá theo nước |
+| 4. Mở rộng | Món 3 và 4 nếu H2 đạt; lúc này mới xét tách giao diện chung cho các món |
+
+## 14. Điểm còn mở
+
+1. H6 chưa đo trên máy thật; H1 chưa thử với người chơi.
+2. Cảm giác nước mới chỉnh bằng số liệu mô phỏng.
+3. iOS chưa build lần nào.
+4. Chưa quyết định có dùng fragment shader cho nước hay giữ cách vẽ hiện tại.
+5. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.
