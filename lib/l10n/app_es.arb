@@ -1,0 +1,16 @@
+{
+  "@@locale": "es",
+  "appTitle": "Pocket Water Toys",
+  "shelfSubtitle": "Elige un juguete",
+  "toyRings": "Aros",
+  "toyHoops": "Canastas",
+  "toyFishing": "Pesca",
+  "toyCoins": "Monedas",
+  "toySoon": "{toy} · pronto",
+  "backToShelf": "Volver al estante",
+  "startOver": "Empezar de nuevo",
+  "resultTitle": "¡Todo dentro!",
+  "resultStats": "{seconds} s · {presses, plural, one{{presses} bombeo} other{{presses} bombeos}}",
+  "playAgain": "Otra vez",
+  "toShelf": "Estante"
+}

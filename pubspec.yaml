@@ -10,7 +10,10 @@ dependencies:
   flame: ^1.38.2
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
   forge2d: ^0.15.3
+  intl: any
   material_ui: ^1.1.0
 
 dev_dependencies:
@@ -20,3 +23,4 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  generate: true

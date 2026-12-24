@@ -1,0 +1,16 @@
+{
+  "@@locale": "vi",
+  "appTitle": "Pocket Water Toys",
+  "shelfSubtitle": "Chọn một món đồ chơi",
+  "toyRings": "Ném vòng",
+  "toyHoops": "Bóng rổ nước",
+  "toyFishing": "Câu cá",
+  "toyCoins": "Thả xu",
+  "toySoon": "{toy} · sắp có",
+  "backToShelf": "Về kệ",
+  "startOver": "Đổ lại",
+  "resultTitle": "Vào hết rồi!",
+  "resultStats": "{seconds} giây · {presses, plural, other{{presses} lần bơm}}",
+  "playAgain": "Chơi lại",
+  "toShelf": "Về kệ"
+}

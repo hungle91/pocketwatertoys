@@ -18,6 +18,7 @@ Status: Phase 1 (internal MVP) is in progress, on top of the Phase 0 prototype. 
 ```
 flutter analyze
 dart format lib test
+flutter gen-l10n                                          # after editing lib/l10n/*.arb; commit the output
 flutter test                                              # compiles Box2D for the host
 flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a peg does not score"
 flutter build ios --simulator --debug
@@ -56,7 +57,7 @@ Settled; raise a concern once, then follow them.
 - Smallest change that fully solves the task. A new dependency, layer or abstraction needs a reason found in `docs/system-design.md`.
 - Game logic (`lib/sim.dart` now, `lib/game/` later) stays free of Flutter widgets and of services, so it runs under `flutter test`.
 - New logic (scoring, ad pacing, daily tank generation, storage) lands with a test. Finish every change with `flutter analyze` and `flutter test` both clean.
-- From Phase 1 on, colours, sizes and durations come from `lib/theme/tokens.dart` and user-facing text from the `.arb` files. Text is still hardcoded; `docs/design-system.md` section 11 lists what is left to migrate.
+- From Phase 1 on, colours, sizes and durations come from `lib/theme/tokens.dart` and user-facing text from the `.arb` files. `docs/design-system.md` section 11 lists what still differs from the design.
 - Ads appear only on the shelf and the result overlay. `docs/system-design.md` section 6.1 is the single place for pacing rules.
 - The app ID `com.xocami.pocketwatertoys` is permanent.
 

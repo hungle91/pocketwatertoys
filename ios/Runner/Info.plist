@@ -14,6 +14,15 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleLocalizations</key>
+	<array>
+		<string>en</string>
+		<string>es</string>
+		<string>pt-BR</string>
+		<string>id</string>
+		<string>vi</string>
+		<string>ja</string>
+	</array>
 	<key>CFBundleName</key>
 	<string>pocketwatertoys</string>
 	<key>CFBundlePackageType</key>

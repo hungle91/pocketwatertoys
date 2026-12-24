@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'l10n/app_localizations.dart';
 import 'sim.dart';
 import 'tank_game.dart';
 import 'theme/skins.dart';
@@ -30,6 +31,10 @@ class Session {
     });
   }
 
+  /// Test readout for the owner, not product text, so it stays out of the
+  /// `.arb` files.
+  static String get summary => 'Rounds finished: $rounds\n$frameSummary';
+
   static String get frameSummary => frames == 0
       ? 'no frames yet'
       : '${(100 * onTime / frames).toStringAsFixed(1)}% of $frames frames '
@@ -43,9 +48,23 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeForge2D();
   Session.init();
-  runApp(
-    MaterialApp(
-      title: 'Pocket Water Toys',
+  runApp(const PocketWaterToysApp());
+}
+
+class PocketWaterToysApp extends StatelessWidget {
+  const PocketWaterToysApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
+      // The delegate list generated in AppLocalizations is for
+      // package:flutter/material.dart, not material_ui.
+      localizationsDelegates: const [
+        AppLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
+      supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -56,8 +75,8 @@ Future<void> main() async {
         scaffoldBackgroundColor: AppColors.wall,
       ),
       home: const ShelfScreen(),
-    ),
-  );
+    );
+  }
 }
 
 class ShelfScreen extends StatefulWidget {
@@ -95,6 +114,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -102,42 +122,46 @@ class _ShelfScreenState extends State<ShelfScreen> {
           child: Column(
             children: [
               const SizedBox(height: Space.md),
-              const Text('Pocket Water Toys', style: AppText.display),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(l10n.appTitle, style: AppText.display),
+              ),
               Text(
-                'Pick up a toy',
+                l10n.shelfSubtitle,
+                textAlign: TextAlign.center,
                 style: AppText.body.copyWith(color: AppColors.inkMuted),
               ),
               const Spacer(),
               _shelf([
                 ToyCase(
-                  label: 'Ring Toss',
+                  label: l10n.toyRings,
                   skin: defaultSkins[Toy.rings]!,
                   icon: Icons.trip_origin,
                   onTap: () => _play(Toy.rings),
                 ),
                 ToyCase(
-                  label: 'Water Hoops',
+                  label: l10n.toyHoops,
                   skin: defaultSkins[Toy.hoops]!,
                   icon: Icons.sports_basketball,
                   onTap: () => _play(Toy.hoops),
                 ),
               ]),
               const Spacer(),
-              _shelf(const [
+              _shelf([
                 ToyCase(
-                  label: 'Fishing · soon',
+                  label: l10n.toySoon(l10n.toyFishing),
                   skin: Skins.mint,
                   icon: Icons.phishing,
                 ),
                 ToyCase(
-                  label: 'Coin Drop · soon',
+                  label: l10n.toySoon(l10n.toyCoins),
                   skin: Skins.grape,
                   icon: Icons.savings,
                 ),
               ]),
               const Spacer(),
               Text(
-                'Rounds finished: ${Session.rounds}\n${Session.frameSummary}',
+                Session.summary,
                 textAlign: TextAlign.center,
                 style: AppText.caption.copyWith(color: AppColors.inkMuted),
               ),
@@ -177,7 +201,14 @@ class ToyCase extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            Text(label, style: AppText.label),
+            SizedBox(
+              width: ToyCaseTokens.width,
+              child: Text(
+                label,
+                textAlign: TextAlign.center,
+                style: AppText.label,
+              ),
+            ),
             const SizedBox(height: Space.sm),
             Container(
               width: ToyCaseTokens.width,
@@ -255,6 +286,7 @@ class _PlayScreenState extends State<PlayScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
     return Scaffold(
       backgroundColor: defaultSkins[widget.toy]!.caseColor,
       body: SafeArea(
@@ -267,7 +299,7 @@ class _PlayScreenState extends State<PlayScreen> {
                   child: Row(
                     children: [
                       IconButton(
-                        tooltip: 'Back to shelf',
+                        tooltip: l10n.backToShelf,
                         icon: const Icon(
                           Icons.arrow_back,
                           color: AppColors.ink,
@@ -284,7 +316,7 @@ class _PlayScreenState extends State<PlayScreen> {
                       ),
                       const Spacer(),
                       IconButton(
-                        tooltip: 'Start over',
+                        tooltip: l10n.startOver,
                         icon: const Icon(Icons.refresh, color: AppColors.ink),
                         onPressed: game.restart,
                       ),
@@ -317,26 +349,33 @@ class _PlayScreenState extends State<PlayScreen> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text('All in!', style: AppText.title),
+                              Text(
+                                l10n.resultTitle,
+                                textAlign: TextAlign.center,
+                                style: AppText.title,
+                              ),
                               const SizedBox(height: Space.xs),
                               Text(
-                                '${game.sim.time.toStringAsFixed(1)} s · '
-                                '${game.sim.presses} pumps',
+                                l10n.resultStats(
+                                  game.sim.time,
+                                  game.sim.presses,
+                                ),
+                                textAlign: TextAlign.center,
                                 style: AppText.body,
                               ),
                               const SizedBox(height: Space.md),
-                              Row(
-                                mainAxisSize: MainAxisSize.min,
+                              Wrap(
+                                alignment: WrapAlignment.center,
+                                spacing: Space.md,
                                 children: [
                                   FilledButton(
                                     onPressed: game.restart,
-                                    child: const Text('Again'),
+                                    child: Text(l10n.playAgain),
                                   ),
-                                  const SizedBox(width: Space.md),
                                   OutlinedButton(
                                     onPressed: () =>
                                         Navigator.of(context).pop(),
-                                    child: const Text('Shelf'),
+                                    child: Text(l10n.toShelf),
                                   ),
                                 ],
                               ),

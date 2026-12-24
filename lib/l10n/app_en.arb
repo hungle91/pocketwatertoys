@@ -1,0 +1,48 @@
+{
+  "@@locale": "en",
+  "appTitle": "Pocket Water Toys",
+  "@appTitle": {
+    "description": "Product name. Not translated."
+  },
+  "shelfSubtitle": "Pick up a toy",
+  "toyRings": "Ring Toss",
+  "toyHoops": "Water Hoops",
+  "toyFishing": "Fishing",
+  "toyCoins": "Coin Drop",
+  "toySoon": "{toy} · soon",
+  "@toySoon": {
+    "description": "A toy that cannot be played yet.",
+    "placeholders": {
+      "toy": {
+        "type": "String"
+      }
+    }
+  },
+  "backToShelf": "Back to shelf",
+  "startOver": "Start over",
+  "resultTitle": "All in!",
+  "resultStats": "{seconds} s · {presses, plural, one{{presses} pump} other{{presses} pumps}}",
+  "@resultStats": {
+    "description": "Round summary: seconds played and number of pump presses.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      },
+      "presses": {
+        "type": "int"
+      }
+    }
+  },
+  "playAgain": "Again",
+  "@playAgain": {
+    "description": "Button: start a new round."
+  },
+  "toShelf": "Shelf",
+  "@toShelf": {
+    "description": "Button on the result card: return to the toy shelf. Keep it short."
+  }
+}
