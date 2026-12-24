@@ -233,6 +233,6 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 
 1. H6 chưa đo trên máy thật; H1 chưa thử với người chơi.
 2. Cảm giác nước mới chỉnh bằng số liệu mô phỏng.
-3. iOS chưa build lần nào.
+3. iOS mới chạy bản debug trên Simulator, chưa chạy trên iPhone thật.
 4. Chưa quyết định có dùng fragment shader cho nước hay giữ cách vẽ hiện tại.
 5. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.

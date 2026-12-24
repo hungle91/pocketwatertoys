@@ -42,8 +42,7 @@ Settled; raise a concern once, then follow them.
 
 ## Never verified
 
-Everything so far was built and run on Windows with an Android emulator. Treat these as unknown until checked on this Mac:
+On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS Simulator and an Android emulator. Still unknown:
 
-- iOS has never been built or run.
-- `flutter test` has never run on macOS (it compiles Box2D for the host).
+- iOS on a real iPhone, and any release or signed build.
 - H6 (95% of frames within 16.7 ms on real phones) is unmeasured.

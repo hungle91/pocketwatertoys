@@ -19,7 +19,7 @@ Needs Flutter 3.50 or later, Xcode 26 or later, and the Android SDK with an NDK.
     flutter build apk --release       # Android
     flutter build ipa                 # iOS, after setting the signing team in ios/Runner.xcworkspace
 
-iOS has not been built yet; expect first-run fixes.
+iOS has run as a debug build on the Simulator only; expect first-run fixes on a real iPhone.
 
 ## How to play
 

@@ -128,7 +128,7 @@ Việc còn lại của Phase 0:
 
 | Việc | Trạng thái |
 |---|---|
-| Build và chạy trên iOS | Chưa làm |
+| Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Chưa chạy trên iPhone thật |
 | H6: đo độ mượt trên máy thật | Chưa đo. Tác giả đã chọn làm tiếp mà không chờ |
 | H1: người chơi thử | Tác giả tự đánh giá |
 | H2: video so sánh hai cách giới thiệu | Chưa làm |
