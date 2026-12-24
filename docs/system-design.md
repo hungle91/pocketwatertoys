@@ -44,7 +44,9 @@ Hiện tại (prototype):
 lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
+lib/theme/           token giao diện, bộ màu vỏ
 test/sim_test.dart   luật vật lý
+test/tokens_test.dart  không viết cứng giá trị giao diện
 ```
 
 Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 
 import 'sim.dart';
 import 'tank_game.dart';
+import 'theme/skins.dart';
+import 'theme/tokens.dart';
 
 /// Phase 0 measurements. H6: share of gameplay frames whose build + raster
 /// time fits in 16.7 ms. H1: rounds a tester finishes in one sitting.
@@ -42,10 +44,18 @@ Future<void> main() async {
   await initializeForge2D();
   Session.init();
   runApp(
-    const MaterialApp(
+    MaterialApp(
       title: 'Pocket Water Toys',
       debugShowCheckedModeBanner: false,
-      home: ShelfScreen(),
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: AppColors.action,
+          primary: AppColors.action,
+          onPrimary: AppColors.onAction,
+        ),
+        scaffoldBackgroundColor: AppColors.wall,
+      ),
+      home: const ShelfScreen(),
     ),
   );
 }
@@ -72,18 +82,12 @@ class _ShelfScreenState extends State<ShelfScreen> {
         children: toys,
       ),
       Container(
-        height: 16,
-        margin: const EdgeInsets.symmetric(horizontal: 12),
+        height: ShelfTokens.boardHeight,
+        margin: const EdgeInsets.symmetric(horizontal: Space.md),
         decoration: BoxDecoration(
-          color: const Color(0xFFB07A4B),
-          borderRadius: BorderRadius.circular(4),
-          boxShadow: const [
-            BoxShadow(
-              color: Color(0x40000000),
-              blurRadius: 8,
-              offset: Offset(0, 6),
-            ),
-          ],
+          color: AppColors.shelfBoard,
+          borderRadius: BorderRadius.circular(Radii.sm),
+          boxShadow: Shadows.md,
         ),
       ),
     ],
@@ -92,38 +96,28 @@ class _ShelfScreenState extends State<ShelfScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFF6E7CE),
       body: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(Space.lg),
           child: Column(
             children: [
-              const SizedBox(height: 12),
-              const Text(
-                'Pocket Water Toys',
-                style: TextStyle(
-                  fontSize: 30,
-                  fontWeight: FontWeight.w900,
-                  color: Color(0xFF4A3424),
-                ),
-              ),
-              const Text(
+              const SizedBox(height: Space.md),
+              const Text('Pocket Water Toys', style: AppText.display),
+              Text(
                 'Pick up a toy',
-                style: TextStyle(fontSize: 16, color: Color(0xFF8A6B52)),
+                style: AppText.body.copyWith(color: AppColors.inkMuted),
               ),
               const Spacer(),
               _shelf([
                 ToyCase(
                   label: 'Ring Toss',
-                  color: caseColors[Toy.rings]!,
-                  button: buttonColors[Toy.rings]!,
+                  skin: defaultSkins[Toy.rings]!,
                   icon: Icons.trip_origin,
                   onTap: () => _play(Toy.rings),
                 ),
                 ToyCase(
                   label: 'Water Hoops',
-                  color: caseColors[Toy.hoops]!,
-                  button: buttonColors[Toy.hoops]!,
+                  skin: defaultSkins[Toy.hoops]!,
                   icon: Icons.sports_basketball,
                   onTap: () => _play(Toy.hoops),
                 ),
@@ -132,14 +126,12 @@ class _ShelfScreenState extends State<ShelfScreen> {
               _shelf(const [
                 ToyCase(
                   label: 'Fishing · soon',
-                  color: Color(0xFF7ED6C1),
-                  button: Color(0xFFFF9F43),
+                  skin: Skins.mint,
                   icon: Icons.phishing,
                 ),
                 ToyCase(
                   label: 'Coin Drop · soon',
-                  color: Color(0xFFB39DFF),
-                  button: Color(0xFFFFD23F),
+                  skin: Skins.grape,
                   icon: Icons.savings,
                 ),
               ]),
@@ -147,7 +139,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
               Text(
                 'Rounds finished: ${Session.rounds}\n${Session.frameSummary}',
                 textAlign: TextAlign.center,
-                style: const TextStyle(fontSize: 12, color: Color(0xFF8A6B52)),
+                style: AppText.caption.copyWith(color: AppColors.inkMuted),
               ),
             ],
           ),
@@ -162,23 +154,22 @@ class ToyCase extends StatelessWidget {
   const ToyCase({
     super.key,
     required this.label,
-    required this.color,
-    required this.button,
+    required this.skin,
     required this.icon,
     this.onTap,
   });
 
   final String label;
-  final Color color, button;
+  final Skin skin;
   final IconData icon;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     Widget dot() => Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(color: button, shape: BoxShape.circle),
+      width: ToyCaseTokens.button,
+      height: ToyCaseTokens.button,
+      decoration: BoxDecoration(color: skin.button, shape: BoxShape.circle),
     );
     return Opacity(
       opacity: onTap == null ? 0.45 : 1,
@@ -186,47 +177,40 @@ class ToyCase extends StatelessWidget {
         onTap: onTap,
         child: Column(
           children: [
-            Text(
-              label,
-              style: const TextStyle(
-                fontWeight: FontWeight.w700,
-                color: Color(0xFF4A3424),
-              ),
-            ),
-            const SizedBox(height: 6),
+            Text(label, style: AppText.label),
+            const SizedBox(height: Space.sm),
             Container(
-              width: 128,
-              height: 176,
-              padding: const EdgeInsets.all(10),
+              width: ToyCaseTokens.width,
+              height: ToyCaseTokens.height,
+              padding: const EdgeInsets.all(Space.md),
               decoration: BoxDecoration(
-                color: color,
-                borderRadius: BorderRadius.circular(24),
-                boxShadow: const [
-                  BoxShadow(
-                    color: Color(0x33000000),
-                    blurRadius: 6,
-                    offset: Offset(0, 3),
-                  ),
-                ],
+                color: skin.caseColor,
+                borderRadius: BorderRadius.circular(Radii.lg),
+                boxShadow: Shadows.sm,
               ),
               child: Column(
                 children: [
                   Expanded(
                     child: Container(
                       decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(14),
+                        borderRadius: BorderRadius.circular(Radii.md),
                         gradient: const LinearGradient(
                           begin: Alignment.topCenter,
                           end: Alignment.bottomCenter,
-                          colors: [Color(0xFF9FE8F5), Color(0xFF1C7FC4)],
+                          colors: AppColors.water,
+                          stops: AppColors.waterStops,
                         ),
                       ),
                       child: Center(
-                        child: Icon(icon, size: 46, color: Colors.white),
+                        child: Icon(
+                          icon,
+                          size: ToyCaseTokens.icon,
+                          color: AppColors.gloss,
+                        ),
                       ),
                     ),
                   ),
-                  const SizedBox(height: 10),
+                  const SizedBox(height: Space.sm),
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                     children: [dot(), dot()],
@@ -271,21 +255,23 @@ class _PlayScreenState extends State<PlayScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const ink = Color(0xFF4A3424);
     return Scaffold(
-      backgroundColor: caseColors[widget.toy],
+      backgroundColor: defaultSkins[widget.toy]!.caseColor,
       body: SafeArea(
         child: Stack(
           children: [
             Column(
               children: [
                 SizedBox(
-                  height: 48,
+                  height: PlayBarTokens.height,
                   child: Row(
                     children: [
                       IconButton(
                         tooltip: 'Back to shelf',
-                        icon: const Icon(Icons.arrow_back, color: ink),
+                        icon: const Icon(
+                          Icons.arrow_back,
+                          color: AppColors.ink,
+                        ),
                         onPressed: () => Navigator.of(context).pop(),
                       ),
                       const Spacer(),
@@ -293,17 +279,13 @@ class _PlayScreenState extends State<PlayScreen> {
                         valueListenable: game.scored,
                         builder: (_, scored, _) => Text(
                           '$scored / ${game.sim.pieces.length}',
-                          style: const TextStyle(
-                            fontSize: 18,
-                            fontWeight: FontWeight.w800,
-                            color: ink,
-                          ),
+                          style: AppText.heading,
                         ),
                       ),
                       const Spacer(),
                       IconButton(
                         tooltip: 'Start over',
-                        icon: const Icon(Icons.refresh, color: ink),
+                        icon: const Icon(Icons.refresh, color: AppColors.ink),
                         onPressed: game.restart,
                       ),
                     ],
@@ -329,26 +311,20 @@ class _PlayScreenState extends State<PlayScreen> {
                   ? Align(
                       alignment: const Alignment(0, -0.2),
                       child: Card(
-                        color: Colors.white,
+                        color: AppColors.card,
                         child: Padding(
-                          padding: const EdgeInsets.all(20),
+                          padding: const EdgeInsets.all(Space.xl),
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const Text(
-                                'All in!',
-                                style: TextStyle(
-                                  fontSize: 26,
-                                  fontWeight: FontWeight.w900,
-                                  color: ink,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
+                              const Text('All in!', style: AppText.title),
+                              const SizedBox(height: Space.xs),
                               Text(
                                 '${game.sim.time.toStringAsFixed(1)} s · '
                                 '${game.sim.presses} pumps',
+                                style: AppText.body,
                               ),
-                              const SizedBox(height: 14),
+                              const SizedBox(height: Space.md),
                               Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
@@ -356,7 +332,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                     onPressed: game.restart,
                                     child: const Text('Again'),
                                   ),
-                                  const SizedBox(width: 12),
+                                  const SizedBox(width: Space.md),
                                   OutlinedButton(
                                     onPressed: () =>
                                         Navigator.of(context).pop(),

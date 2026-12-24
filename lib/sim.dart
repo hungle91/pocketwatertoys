@@ -7,7 +7,7 @@ enum Toy { rings, hoops }
 // World units are metres, y points up, origin is the tank's bottom-left corner.
 const tankW = 6.0, tankH = 9.0;
 const nozzleX = [0.9, 5.1];
-const ringHalf = 0.44, ringTube = 0.11, ballR = 0.25;
+const ringHalf = 0.44, ringTube = 0.11, ballR = 0.25, pegR = 0.09;
 
 class Peg {
   const Peg(this.x, this.base, this.top);
@@ -55,7 +55,7 @@ class Pump {
 class Piece {
   Piece(this.body, this.color);
   final Body body;
-  final int color;
+  final int color; // index into the piece palette
   bool scored = false;
   double _inPlace = 0;
 }
@@ -90,7 +90,7 @@ class TankSim {
 
     if (toy == Toy.rings) {
       for (final p in pegs) {
-        wall(p.x, p.base, p.x, p.top, 0.09, _pegCategory);
+        wall(p.x, p.base, p.x, p.top, pegR, _pegCategory);
         wall(p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
       }
     } else {
@@ -104,7 +104,6 @@ class TankSim {
 
     // Two pieces of each colour, stacked in three columns above the floor.
     const startX = [3.0, 1.3, 4.7];
-    const colors = [0xFFFF5A5F, 0xFF8E5BEF, 0xFF2EC27E, 0xFFFF8A3D, 0xFFFFFFFF];
     final count = toy == Toy.rings ? 10 : 8;
     final rowGap = toy == Toy.rings ? 0.28 : 0.55;
     for (var i = 0; i < count; i++) {
@@ -141,7 +140,7 @@ class TankSim {
       } else {
         body.createShape(Circle(radius: ballR), _surface());
       }
-      pieces.add(Piece(body, colors[i % (count ~/ 2)]));
+      pieces.add(Piece(body, i % (count ~/ 2)));
     }
   }
 
