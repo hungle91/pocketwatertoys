@@ -254,7 +254,7 @@ class TankSim {
   );
 
   void press(int pump) {
-    if (!pumps[pump].held) presses++;
+    if (!pumps[pump].held && !done) presses++;
     pumps[pump].held = true;
     _clockRuns = true;
   }

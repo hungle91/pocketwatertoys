@@ -234,7 +234,7 @@ Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `te
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; kỷ lục `text.caption`, kèm nhãn "Kỷ lục mới" khi phá kỷ lục; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 ### 9.6 Nút giao diện (`button`)
 

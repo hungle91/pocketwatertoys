@@ -368,6 +368,19 @@ void main() {
     hoops.dispose();
   });
 
+  test('presses after the last piece has scored are not counted', () {
+    final sim = TankSim(Toy.rings);
+    addTearDown(sim.dispose);
+    sim.press(0);
+    sim.release(0);
+    for (final piece in sim.pieces) {
+      piece.scored = true;
+    }
+    sim.press(0);
+    expect(sim.pumps[0].held, isTrue);
+    expect(sim.presses, 1);
+  });
+
   test('a held pump pushes until its air is gone, and says so once', () {
     var empty = 0;
     final sim = TankSim(Toy.rings, onEmpty: () => empty++);

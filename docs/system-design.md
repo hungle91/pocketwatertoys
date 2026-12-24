@@ -43,6 +43,7 @@ Hiện tại (prototype):
 ```
 lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/app/             settings.dart: màn cài đặt
+                     result.dart: lớp kết quả và luật so kỷ lục
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
@@ -56,7 +57,8 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, tín hiệu khi chơi, cài đặt, giảm chuyển động
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động
+test/result_test.dart  luật so kỷ lục
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
@@ -67,7 +69,7 @@ test/fake_output.dart  loa và motor giả cho test
 ```
 lib/
   main.dart                 khởi động, tạo services, MaterialApp
-  app/                      mỗi màn một file: shelf, play, settings, pro, daily, challenges, tank_lab
+  app/                      mỗi màn một file: shelf, play, result, settings, pro, daily, challenges, tank_lab
   game/
     tank_config.dart        dữ liệu mô tả một bể
     tank_sim.dart           vật lý và nước (từ sim.dart)
@@ -90,7 +92,7 @@ lib/
 - Vòng là hai hình tròn nhỏ ở hai đầu, ở giữa rỗng để cọc chui qua. Một thanh nối hai đầu va chạm với mọi thứ trừ thân cọc; thiếu nó thì các vòng lồng qua lỗ của nhau và móc vào đế cọc. Mỗi đầu chịu lực nước riêng nên vòng tự lật.
 - Bơm: giữ thì lực tăng dần, hết hơi sau 1,6 giây, nhả ra mới hồi. Bơm trái làm nước xoay theo chiều kim đồng hồ, bơm phải ngược lại.
 - Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
-- Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Các vật chạm chỗ cùng lúc được báo lần lượt, cách nhau 0,1 giây, để mỗi vật có tiếng và nhịp rung riêng. Đồng hồ vẫn dừng lúc vật cuối được tính, và thoát ra khi vật cuối đang rơi vẫn là xong ván.
+- Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Các vật chạm chỗ cùng lúc được báo lần lượt, cách nhau 0,1 giây, để mỗi vật có tiếng và nhịp rung riêng. Đồng hồ và số lần bơm vẫn dừng lúc vật cuối được tính, và thoát ra hoặc đổ lại khi vật cuối đang rơi vẫn là xong ván.
 - Báo va chạm: mỗi bước lấy cú va mạnh nhất giữa hai vật và cú va mạnh nhất vào cọc, rổ hoặc nền, từ 0,5 m/s trở lên, mỗi loại cách nhau ít nhất 0,08 giây. Va vào thành kính và nắp bể thì bỏ qua; vật đã tính mà còn đang rơi cũng vậy, vì lúc nó chạm chỗ đã có tiếng ghi điểm.
 - Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
 
@@ -144,7 +146,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 |---|---|---|
 | `settings` | âm thanh, rung, giảm chuyển động, skin của từng món | đổi cài đặt hoặc đổi skin |
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, mở phiên mới, mượn skin |
-| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`) | xong ván có kỷ lục |
+| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó |
 | `pro` | đã mua Pro hay chưa (bản lưu tạm của cửa hàng) | sau mua hoặc khôi phục |
@@ -251,11 +253,12 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 28 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 29 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
-| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở, mở app vào đúng màn, tín hiệu từ lúc chọn món tới khi về kệ, cài đặt (`app_test.dart`); phần còn lại chưa làm |
+| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, tín hiệu, cài đặt (`app_test.dart`) |
+| Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |

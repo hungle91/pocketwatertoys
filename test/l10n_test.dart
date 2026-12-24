@@ -1,16 +1,19 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 
 import 'package:flame/game.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/tank_game.dart';
+import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -84,6 +87,12 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
 
+        // Easy records, so that the result card is at its fullest.
+        store.records = store.records.copyWith(
+          bestSeconds: {'rings.free': 9999},
+          bestPresses: {'rings.free': 9999},
+        );
+
         await tester.pumpWidget(
           PocketWaterToysApp(
             store: store,
@@ -107,8 +116,22 @@ void main() {
         final game = tester
             .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
             .game!;
+        game.sim
+          ..time = 1234.5
+          ..presses = 1234;
         game.done.value = true;
         await tester.pump();
+        expect(find.text(l10n.newRecord), findsNWidgets(2));
+        expect(
+          tester.getBottomLeft(find.byType(ResultCard)).dy,
+          lessThan(
+            size.height -
+                math.max(
+                  PumpPanelTokens.minHeight,
+                  size.height * PumpPanelTokens.heightFraction,
+                ),
+          ),
+        );
         expect(find.text(l10n.playAgain), findsOneWidget);
         expect(find.byTooltip(l10n.startOver), findsOneWidget);
 

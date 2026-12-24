@@ -37,6 +37,32 @@
       }
     }
   },
+  "resultBestSeconds": "Fastest: {seconds} s",
+  "@resultBestSeconds": {
+    "description": "Personal record: the shortest time of a round.",
+    "placeholders": {
+      "seconds": {
+        "type": "double",
+        "format": "decimalPatternDigits",
+        "optionalParameters": {
+          "decimalDigits": 1
+        }
+      }
+    }
+  },
+  "resultBestPresses": "Fewest pumps: {presses}",
+  "@resultBestPresses": {
+    "description": "Personal record: the smallest number of pump presses in a round.",
+    "placeholders": {
+      "presses": {
+        "type": "int"
+      }
+    }
+  },
+  "newRecord": "New record",
+  "@newRecord": {
+    "description": "Badge beside a personal record that this round has beaten. Keep it short."
+  },
   "playAgain": "Again",
   "@playAgain": {
     "description": "Button: start a new round."

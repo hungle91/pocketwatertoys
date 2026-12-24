@@ -191,6 +191,11 @@ abstract final class ToyCaseTokens {
   static const button = 22.0;
 }
 
+abstract final class ButtonTokens {
+  static const height = 48.0;
+  static const border = 1.5;
+}
+
 abstract final class PlayBarTokens {
   static const height = 48.0;
 }

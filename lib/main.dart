@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/result.dart';
 import 'app/settings.dart';
 import 'l10n/app_localizations.dart';
 import 'services/feedback.dart';
@@ -88,6 +89,27 @@ class PocketWaterToysApp extends StatelessWidget {
           onPrimary: AppColors.onAction,
         ),
         scaffoldBackgroundColor: AppColors.wall,
+        filledButtonTheme: FilledButtonThemeData(
+          style:
+              FilledButton.styleFrom(
+                minimumSize: const Size(0, ButtonTokens.height),
+                textStyle: AppText.label,
+              ).copyWith(
+                overlayColor: WidgetStatePropertyAll(
+                  AppColors.shade.withValues(alpha: 0.12),
+                ),
+              ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size(0, ButtonTokens.height),
+            textStyle: AppText.label,
+            side: const BorderSide(
+              color: AppColors.action,
+              width: ButtonTokens.border,
+            ),
+          ),
+        ),
       ),
       // Closed in the middle of a round, the app opens on that round with the
       // shelf below it.
@@ -337,6 +359,7 @@ class _PlayScreenState extends State<PlayScreen> {
     ),
   );
   late final AppLifecycleListener _lifecycle;
+  final _result = ValueNotifier<RoundResult?>(null);
 
   @override
   void initState() {
@@ -346,6 +369,7 @@ class _PlayScreenState extends State<PlayScreen> {
       if (!game.done.value) return;
       Session.rounds++;
       _keep(null);
+      _finish();
     });
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
@@ -354,6 +378,21 @@ class _PlayScreenState extends State<PlayScreen> {
         if (state != AppLifecycleState.resumed && open) _leave(playing: true);
       },
     );
+  }
+
+  void _finish() {
+    final store = widget.store;
+    final (records, result) = compareWithRecords(
+      store.records,
+      '${widget.toy.name}.free',
+      seconds: game.sim.time,
+      presses: game.sim.presses,
+    );
+    store.records = records;
+    store.progress = store.progress.copyWith(
+      roundsDone: store.progress.roundsDone + 1,
+    );
+    _result.value = result;
   }
 
   /// Stores [round] as this toy's unfinished round; null forgets it.
@@ -366,19 +405,25 @@ class _PlayScreenState extends State<PlayScreen> {
     );
   }
 
+  /// The round is over once the last piece has scored, even if it still falls.
+  void _endIfDone() {
+    if (game.sim.done) game.done.value = true;
+  }
+
   /// The app leaves the foreground ([playing]) or this screen closes. Not done
   /// in [dispose]: the game's sim is gone by then.
   void _leave({required bool playing}) {
     game.letGo();
     _feedback.stopPump();
-    // The round is over once the last piece has scored, even if it still falls.
-    if (game.sim.done) game.done.value = true;
+    _endIfDone();
     if (!game.done.value) _keep(game.sim.save(), playing: playing);
   }
 
   void _restart() {
     _feedback.tap();
+    _endIfDone();
     game.restart();
+    _result.value = null;
     _keep(null);
   }
 
@@ -457,52 +502,17 @@ class _PlayScreenState extends State<PlayScreen> {
               ],
             ),
             ValueListenableBuilder(
-              valueListenable: game.done,
-              builder: (_, done, _) => done
-                  ? Align(
+              valueListenable: _result,
+              builder: (_, result, _) => result == null
+                  ? const SizedBox.shrink()
+                  : Align(
                       alignment: const Alignment(0, -0.2),
-                      child: Card(
-                        color: AppColors.card,
-                        child: Padding(
-                          padding: const EdgeInsets.all(Space.xl),
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Text(
-                                l10n.resultTitle,
-                                textAlign: TextAlign.center,
-                                style: AppText.title,
-                              ),
-                              const SizedBox(height: Space.xs),
-                              Text(
-                                l10n.resultStats(
-                                  game.sim.time,
-                                  game.sim.presses,
-                                ),
-                                textAlign: TextAlign.center,
-                                style: AppText.body,
-                              ),
-                              const SizedBox(height: Space.md),
-                              Wrap(
-                                alignment: WrapAlignment.center,
-                                spacing: Space.md,
-                                children: [
-                                  FilledButton(
-                                    onPressed: _restart,
-                                    child: Text(l10n.playAgain),
-                                  ),
-                                  OutlinedButton(
-                                    onPressed: _toShelf,
-                                    child: Text(l10n.toShelf),
-                                  ),
-                                ],
-                              ),
-                            ],
-                          ),
-                        ),
+                      child: ResultCard(
+                        result,
+                        onAgain: _restart,
+                        onShelf: _toShelf,
                       ),
-                    )
-                  : const SizedBox.shrink(),
+                    ),
             ),
           ],
         ),
