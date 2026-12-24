@@ -1,7 +1,7 @@
 # Pocket Water Toys
 
 Handheld water toys for Android and iOS. Flutter, Flame (game loop), Forge2D (native Box2D v3).
-App ID `com.xocami.pocketwatertoys`. Current state: Phase 0 prototype (Ring Toss with 3 rings, Water Hoops with 3 balls, shelf mock-up).
+App ID `com.xocami.pocketwatertoys`. Current state: Phase 1, step 1 done (Ring Toss with 10 rings on 2 pegs, Water Hoops with 8 balls in 3 hoops, shelf mock-up).
 
 Docs: `docs/product-spec.md`, `docs/system-design.md`, `docs/design-system.md`. Agent context: `CLAUDE.md`.
 

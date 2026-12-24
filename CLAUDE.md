@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Pocket Water Toys is a Flutter game for Android and iOS: a shelf of 90s-style handheld water toys (pump water, land rings on pegs and balls in hoops). Solo developer, built with Claude Code on a Mac Mini. Reply to the owner in Vietnamese.
 
-Status: Phase 0 prototype exists; Phase 1 (internal MVP) is next. The current phase and what is left are in `docs/product-spec.md` section 7 — update that table when a phase item is finished.
+Status: Phase 1 (internal MVP) is in progress, on top of the Phase 0 prototype. The current phase and what is left are in `docs/product-spec.md` section 7 — update that table when a phase item is finished.
 
 ## Rules
 
@@ -19,7 +19,7 @@ Status: Phase 0 prototype exists; Phase 1 (internal MVP) is next. The current ph
 flutter analyze
 dart format lib test
 flutter test                                              # compiles Box2D for the host
-flutter test test/sim_test.dart --plain-name "balls dropped into the hoop score"
+flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a peg does not score"
 flutter build ios --simulator --debug
 flutter build apk --debug
 flutter run --release                                     # real phone only; the only valid H6 number
@@ -27,7 +27,7 @@ flutter run --release                                     # real phone only; the
 
 ## Architecture (current prototype)
 
-- `lib/sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring. World units are metres with y up. Tank geometry (pegs, hoop, floor, nozzles) is top-level there and shared with the renderer, so change it in one place.
+- `lib/sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring. World units are metres with y up. Tank geometry (pegs, hoops, floor, nozzles) is top-level there and shared with the renderer, so change it in one place.
 - `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, and publishes `scored` and `done`. Restart disposes the sim and creates a new one.
 - `lib/main.dart`: shelf and play screens. A `Listener` forwards raw pointers to the game. The static `Session` collects the H1 and H6 numbers.
 - `initializeForge2D()` must complete before any `TankSim` exists (tests call it in `setUpAll`). The world is native memory, so always `dispose()` a sim.

@@ -86,6 +86,8 @@ Sáu màu dưới đây có độ sáng gần như bằng nhau (tương phản g
 | `piece.5` | blue.700 | hình vuông | 5,8 / 4,5 / 3,3 |
 | `piece.6` | pink.700 | ngôi sao | 4,8 / 3,8 / 2,7 |
 
+Bể mặc định: Ring Toss dùng `piece.1`–`piece.5`, mỗi màu 2 vòng; Water Hoops dùng `piece.1`–`piece.4`, mỗi màu 2 bóng.
+
 Ở đáy bể một số màu không đạt 3:1, vì vậy mọi vật đều có viền `color.piece.outline`. Viền đạt ít nhất 5,8 ở mọi độ sâu.
 
 Cọc, vành rổ và lưới màu sáng cũng phải có viền này. Cọc trắng trên nước chỉ đạt 1,1–2,0.
@@ -121,7 +123,6 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 | `text.caption` | 12 / 16 | 400 | ghi chú; luôn dùng `color.ink`, không dùng muted trên vỏ máy |
 
 - Phông: phông hệ thống (Roboto trên Android, SF trên iOS). Lý do: không tốn dung lượng và có sẵn chữ Việt, Nhật.
-- Đề xuất chưa chốt: dùng Nunito (giấy phép OFL, có chữ Việt) cho `display` và `title` để hợp phong cách nhựa tròn. Tiếng Nhật vẫn rơi về phông hệ thống.
 - Số trong kết quả dùng chữ số đều chiều rộng (`FontFeature.tabularFigures`).
 - Tôn trọng cỡ chữ hệ thống đến 1,3 lần; trên mức đó bố cục màn chơi giữ nguyên, các trang chữ thì cuộn.
 
@@ -153,8 +154,8 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 | `tank.glassRadius` | 0,35 | bo góc cửa sổ bể |
 | `ring.halfWidth` / `ring.tube` | 0,44 / 0,11 | |
 | `ball.radius` | 0,25 | |
-| `peg.radius` | 0,09 | |
-| `hoop.halfWidth` / `net.depth` | 0,52 / 1,65 | |
+| `peg.radius` / `peg.height` | 0,09 / 2,4 | đủ cho 10 vòng xếp chồng |
+| `hoop.halfWidth` / `net.depth` | 0,52 / 1,8 | đủ cho 4 bóng |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `bubble.radius` | 0,04–0,13 | |
 
@@ -190,16 +191,18 @@ Không có nhạc nền. Tiếng không được phát khi máy ở chế độ 
 
 ### 9.1 Vỏ máy thu nhỏ trên kệ (`toyCase`)
 
-| Thuộc tính | Chơi được | Đang nhấn | Bị khóa (Pro) | Sắp có |
-|---|---|---|---|---|
-| Kích thước | 128 × 176 | thu còn 96% | như chơi được | như chơi được |
-| Nền | `skin.case` | như chơi được | như chơi được | `skin.case`, độ đục 45% |
-| Bo góc / bóng | `radius.lg` / `shadow.sm` | bóng tắt | như chơi được | không bóng |
-| Cửa sổ bể | dải màu nước, `radius.md`, biểu tượng trắng 46 | – | thêm nhãn `color.pro` có biểu tượng khóa | biểu tượng mờ |
-| Tên | `text.label`, `color.ink` | – | – | kèm chữ "sắp có" |
-| Chạm | mở món | – | mở trang Pro | không phản hồi |
+| Thuộc tính | Chơi được | Đang nhấn |
+|---|---|---|
+| Kích thước | 128 × 176 | thu còn 96% |
+| Nền | `skin.case` | như chơi được |
+| Bo góc / bóng | `radius.lg` / `shadow.sm` | bóng tắt |
+| Cửa sổ bể | dải màu nước, `radius.md`, biểu tượng trắng 46 | – |
+| Tên | `text.label`, `color.ink` | – |
+| Chạm | mở món | – |
 
-Khóa luôn thể hiện bằng biểu tượng ổ khóa cộng chữ, không chỉ bằng độ mờ.
+Dưới tên món có nút bảng màu 24 dp, vùng chạm `touch.min`, mở bảng chọn vỏ.
+
+Trong bảng chọn vỏ, vỏ Pro có nhãn `color.pro` kèm ổ khóa, chạm thì `feedback.locked` rồi cho chọn mở trang Pro hoặc mượn 24 giờ. Vỏ `mint` chưa mở thì hiện số ván còn thiếu. Khóa luôn thể hiện bằng biểu tượng ổ khóa cộng chữ, không chỉ bằng độ mờ.
 
 ### 9.2 Nút bơm (`pumpButton`)
 
@@ -219,11 +222,11 @@ Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → nửa sau c�
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`. Phải: nút đổ lại. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`. Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; kỷ lục `text.caption`, kèm nhãn "Kỷ lục mới" khi phá kỷ lục; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -241,13 +244,13 @@ Chỉ có ở kệ và lớp kết quả. Luôn giữ sẵn chiều cao 50 dp c�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
+Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
 
 ## 10. Trợ năng
 
 - Chữ thường đạt tương phản 4,5:1; biểu tượng và viền đạt 3:1. Các cặp đã đo ghi ở mục 3.
 - Mọi vùng chạm tối thiểu 48 dp.
-- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên món bị khóa).
+- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên vỏ bị khóa).
 - Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm đọc thành "2 trên 3".
 - Có chế độ giảm chuyển động (mục 7) và tắt riêng âm thanh, rung.
 - Chỉ có giao diện sáng. Chế độ tối không nằm trong bản 1.0.
@@ -257,10 +260,10 @@ Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên v�
 | Hiện tại trong mã | Theo tài liệu này |
 |---|---|
 | Nước `#9FE8F5` → `#38B6E0` → `#1C7FC4` | `color.water.*`, sáng hơn để vật nổi rõ |
-| Vòng `#FF5A5F`, `#8E5BEF`, `#2EC27E`; tương phản với nước chỉ 1,0–1,9 | `piece.1–3`, có viền và ký hiệu |
-| Bóng `#FF8A3D`, `#9BE564`, trắng; bóng cam trên nước đạt 1,0 | `piece.4–6`, có viền và ký hiệu |
+| Vòng `#FF5A5F`, `#8E5BEF`, `#2EC27E`, `#FF8A3D`, trắng; ba màu đầu chỉ đạt tương phản 1,0–1,9 với nước | `piece.1–5`, có viền và ký hiệu |
+| Bóng dùng bốn màu đầu của vòng; bóng cam trên nước đạt 1,0 | `piece.1–4`, có viền và ký hiệu |
 | Cọc và lưới sáng màu, không viền | thêm viền `color.piece.outline` |
 | Chữ phụ `#8A6B52` cỡ 12 trên nền kem, đạt 4,0 | `color.ink.muted` (5,8) |
-| Món "sắp có" chỉ thể hiện bằng độ mờ | thêm chữ và biểu tượng |
+| Kệ có hai món "sắp có" | bỏ khỏi kệ |
 | Chuỗi tiếng Anh viết cứng | lấy từ file `.arb` |
 | Màu viết cứng ở 2 file | lấy từ `lib/theme/tokens.dart` |

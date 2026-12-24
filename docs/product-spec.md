@@ -43,15 +43,15 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 
 - Hai nút bơm. Giữ càng lâu lực càng mạnh; bơm hết hơi thì phải nhả để hồi; bấm bên đối diện để dập dòng nước.
 - Món 1: Ring Toss. Món 2: Water Hoops.
-- Chơi tự do, không giờ. Đổ lại từ đầu hoặc về kệ bất cứ lúc nào.
+- Chơi tự do, không giờ. Đổ lại từ đầu hoặc về kệ bất cứ lúc nào. Đổ lại có hiệu lực ngay, kèm nút hoàn tác trong 5 giây.
 
 ### 4.2 Trải nghiệm thiết yếu
 
-- Hướng dẫn tương tác với 3 vật ở lần mở đầu tiên, bỏ qua được. Không có màn giới thiệu.
+- Hướng dẫn tương tác với 3 vật trên Ring Toss ở lần mở đầu tiên, bỏ qua được. Không tính là một ván. Không có màn giới thiệu.
 - Âm thanh và rung, tắt riêng từng thứ.
-- Tự lưu ván đang dở; mở lại đúng món đang chơi.
+- Tự lưu ván đang dở của từng món. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ thì vào kệ.
 - Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
-- Bổ trợ: nghiêng máy (tắt mặc định), kỷ lục cá nhân.
+- Bổ trợ: kỷ lục cá nhân.
 
 ### 4.3 Miễn phí và Pro
 
@@ -60,8 +60,8 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 | Cả hai món, chơi không giới hạn | Bỏ banner và interstitial |
 | Bể hằng ngày của hôm nay | Kho bể hằng ngày đã qua |
 | Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ |
-| 2 vỏ máy mặc định, 1 vỏ mở sau 10 ván | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
-| Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo | |
+| 2 vỏ máy mặc định, 1 vỏ mở sau 10 ván xong, tính chung hai món | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
+| Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo, dùng được cho cả hai món. Hết hạn giữa ván thì giữ vỏ tới khi về kệ, rồi trả lại vỏ trước đó | |
 
 Pro được giới thiệu ở ba chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba. Không dùng popup chặn màn hình.
 
@@ -76,11 +76,13 @@ Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mụ
 | Quảng cáo khi mở app, lúc bắt đầu ván hoặc trong lúc chơi | Vi phạm chính sách Play và là phàn nàn 1 sao của đối thủ |
 | Tài khoản, đồng bộ đám mây, bảng xếp hạng, mạng xã hội | Chi phí không tương xứng |
 | Subscription | Không có dịch vụ liên tục |
+| Nghiêng máy | Làm đổi cảm giác nước và phải tách đôi mọi kỷ lục; xét lại sau 1.0 |
+| Món "sắp có" trên kệ | Hứa điều chưa chắc làm (H2); cửa hàng có thể từ chối nội dung giữ chỗ |
 | Mô hình 3D, giao diện tối | Tăng công sức, không cần cho 1.0 |
 
 ## 5. Luật chơi
 
-Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Prototype hiện dùng 3 vòng với 2 cọc, và 3 bóng với 1 rổ.
+Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 400 giây và Water Hoops trong khoảng 200 giây (trung vị của 60 ván); người thật chưa đo.
 
 | | Ring Toss | Water Hoops |
 |---|---|---|
@@ -99,13 +101,13 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 
 | Màn | Nội dung |
 |---|---|
-| Kệ | Các món đứng trên kệ, chạm để chơi. Là màn chính; không có menu riêng |
+| Kệ | Các món đứng trên kệ, chạm để chơi. Nút bánh răng ở góc mở cài đặt. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
-| Kết quả | Lớp phủ trên màn chơi: chơi lại, về kệ |
-| Vỏ máy | Mở từ chính món đồ trên kệ |
+| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ. Kỷ lục không hiện ở chỗ nào khác |
+| Vỏ máy | Mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ |
 | Bể hằng ngày, thử thách | Vào từ kệ (Phase 2) |
 | Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
-| Cài đặt | Một trang |
+| Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
 
 Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ.
@@ -117,12 +119,26 @@ Mọi phase làm xong trước khi phát hành, nên điều kiện chuyển pha
 | Phase | Việc | Xong khi |
 |---|---|---|
 | **0. Kiểm chứng** | Prototype: bơm nước, 3 vòng, 1 rổ với 3 bóng, hình kệ | **Đã có prototype**, chạy trên emulator Android. Còn lại: xem bảng dưới |
-| **1. MVP nội bộ** | Đủ 10 vòng và 8 bóng với 3 rổ; kệ và vỏ máy; hướng dẫn; âm thanh, rung; cài đặt; tự lưu; token giao diện; 6 ngôn ngữ; quảng cáo có giới hạn và form đồng ý; mua Pro và khôi phục; đo sự kiện; chạy trên cả hai nền tảng. Nếu kịp: nghiêng máy, kỷ lục | Chơi hết ván ở cả hai món, không lỗi chặn trên Android và iOS |
+| **1. MVP nội bộ** | Đủ 10 vòng và 8 bóng với 3 rổ; kệ và vỏ máy; hướng dẫn; âm thanh, rung; cài đặt; tự lưu; token giao diện; 6 ngôn ngữ; quảng cáo có giới hạn và form đồng ý; mua Pro và khôi phục; đo sự kiện; kỷ lục; chạy trên cả hai nền tảng | Chơi hết ván ở cả hai món, không lỗi chặn, trên ít nhất một iPhone và một máy Android thật |
 | **2. Giữ chân** | Bể hằng ngày theo giờ máy người dùng, 12–20 thử thách, ảnh chia sẻ kết quả | Bể hằng ngày đúng ở nhiều múi giờ; mọi thử thách hoàn thành được |
 | **3. Kiếm tiền** | Tank Lab, kho bể đã qua, thêm vỏ Pro, giá theo từng nước | Mua, khôi phục, hoàn tiền và form đồng ý chạy đúng trên cả hai store |
 | **4. Mở rộng** | Món 3 và 4 (câu cá, thả xu) nếu H2 đạt; thêm ngôn ngữ | Bản ứng viên phát hành ổn định |
 | **Phát hành 1.0** | Mục 9 | Cả hai store duyệt |
 | **Sau phát hành** | Đo H3, H4, H5; áp dụng điểm dừng ở mục 8 | – |
+
+Thứ tự làm Phase 1:
+
+1. **Đã xong mã (24/12/2026), chờ tác giả chơi thử trên máy thật.** Đủ 10 vòng, 8 bóng, 3 rổ. Làm trước vì rủi ro lớn nhất là chơi với đủ số vật có còn vui và mượt không.
+2. Token giao diện và file `.arb`.
+3. Lưu dữ liệu và tự lưu ván.
+4. Cài đặt, âm thanh, rung.
+5. Lớp kết quả, hướng dẫn, vỏ máy. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.
+6. Quảng cáo, Pro, đo sự kiện. Đăng ký Apple Developer và Google Play Console khi bắt đầu bước này; trước đó dùng ID quảng cáo thử của AdMob.
+
+Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
+
+- Sau bước 1: cảm giác nước và H6.
+- Cuối Phase 1: chơi hết ván, rung, âm thanh, mua và khôi phục Pro.
 
 Việc còn lại của Phase 0:
 
@@ -142,7 +158,7 @@ Việc còn lại của Phase 0:
 | H3 | Người dùng chơi cả món thứ hai | Đo sau phát hành | 40% trong 3 phiên đầu | – |
 | H4 | Người dùng chịu trả 3,99 USD | Đo sau phát hành | 0,5% lượt cài | – |
 | H5 | Bể hằng ngày tăng D7 | Đo sau phát hành | D7 cao hơn 1 điểm phần trăm | – |
-| H6 | Flutter đủ mượt | Bản release, 5 phút, máy Android giá rẻ và iPhone | 95% khung hình trong 16,7 ms | Chưa đo trên máy thật |
+| H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Chưa đo trên máy thật. 13T đạt chỉ tính là đạt một phần |
 
 - Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
 - Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.
@@ -166,6 +182,7 @@ Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD m�
 - Khai Data safety (Play) và App Privacy (Apple) đúng với AdMob và Firebase Analytics.
 - Khai nhóm tuổi 13–15, 16–17 và 18+. Hình ảnh trong app và trên store không nhắm tới trẻ nhỏ.
 - Tra cơ sở dữ liệu nhãn hiệu cho tên app và tạo app trên App Store Connect để giữ tên, trước khi làm đồ họa thương hiệu.
+- Bản dịch es, pt-BR, id, ja được người bản ngữ xem lại; tác giả duyệt vi và en.
 - Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
 
 Tài liệu cần viết khi tới bước này, chưa cần bây giờ: chính sách riêng tư, nội dung trang store, bảng khai dữ liệu.

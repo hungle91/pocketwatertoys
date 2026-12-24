@@ -31,7 +31,7 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
         │                 └────────┬────────┘
    Forge2D (Box2D v3)      plugin: shared_preferences, google_mobile_ads,
                            in_app_purchase, firebase_analytics, flutter_soloud,
-                           vibration, sensors_plus
+                           vibration
 ```
 
 Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`.
@@ -72,7 +72,7 @@ lib/
 
 - Vật rắn chạy trong Box2D v3 qua `forge2d`. Đơn vị là mét, trục y hướng lên, bể rộng 6 và cao 9.
 - Nước không phải hạt. Nước là một trường vận tốc tính bằng công thức: hai tia từ hai vòi cộng một dòng xoáy toàn bể. Mỗi vật bị kéo về phía vận tốc nước tại chỗ nó đứng.
-- Vòng là hai hình tròn nhỏ ở hai đầu, ở giữa rỗng để cọc chui qua. Mỗi đầu chịu lực nước riêng nên vòng tự lật.
+- Vòng là hai hình tròn nhỏ ở hai đầu, ở giữa rỗng để cọc chui qua. Một thanh nối hai đầu va chạm với mọi thứ trừ thân cọc; thiếu nó thì các vòng lồng qua lỗ của nhau và móc vào đế cọc. Mỗi đầu chịu lực nước riêng nên vòng tự lật.
 - Bơm: giữ thì lực tăng dần, hết hơi sau 1,6 giây, nhả ra mới hồi. Bơm trái làm nước xoay theo chiều kim đồng hồ, bơm phải ngược lại.
 - Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
 - Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
@@ -89,7 +89,7 @@ class TankConfig {
   final int pieceCount;        // 3–10 vòng, 3–8 bóng
   final List<int> pieceColors; // chỉ số màu trong bảng màu
   final double waterDrag;      // "độ đặc" cho Tank Lab
-  final Rule rule;             // free, colorMatch, pressLimit(n), narrow
+  final Rule rule;             // none, colorMatch, pressLimit(n), narrow
 }
 ```
 
@@ -105,16 +105,15 @@ Bản mặc định của mỗi món là một hằng `TankConfig`. Không tạo
 
 ### 4.4 Vòng lặp và ngân sách hiệu năng
 
+- Giữ cách vẽ nước hiện tại, không dùng fragment shader.
 - Flame gọi `update(dt)` rồi `render(canvas)` mỗi khung. `dt` bị chặn ở 1/30 giây.
-- Mục tiêu H6: ít nhất 95% khung hình xong trong 16,7 ms trên máy Android giá rẻ và iPhone. **Chưa đo trên máy thật.** Emulator cho 2,3 ms phần mã và 15,5 ms phần GPU giả lập, không dùng làm kết luận.
+- Mục tiêu H6: ít nhất 95% khung hình xong trong 16,7 ms trên máy Android giá rẻ và iPhone (máy đo và lịch đo: `product-spec.md`, mục 7 và 8). **Chưa đo trên máy thật.** Emulator cho 2,3 ms phần mã và 15,5 ms phần GPU giả lập, không dùng làm kết luận.
 - Giới hạn để giữ ngân sách: tối đa 10 vật động, 160 bọt khí, không tạo `Paint` hay `Path` mới cho từng bọt.
 - Nếu máy thật không đạt: giảm bọt trước, rồi mới xét phương án Unity (`product-spec.md`, mục 8).
 
 ### 4.5 Nhập liệu
 
 Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải giữ được hai bơm cùng lúc và ngón tay trượt nhẹ không được làm nhả bơm. Nửa trái của vùng dưới bể là bơm trái, nửa phải là bơm phải.
-
-Nghiêng máy **(chưa làm)**: `sensors_plus` cộng một gia tốc ngang nhỏ vào trường nước. Tắt mặc định. Kỷ lục khi bật nghiêng được lưu riêng.
 
 ## 5. Trạng thái và lưu trữ
 
@@ -124,11 +123,11 @@ Lưu bằng `shared_preferences` **(chưa làm)**. Mỗi khóa là một chuỗi
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
-| `settings` | âm thanh, rung, nghiêng, giảm chuyển động | đổi cài đặt |
-| `progress` | đã xem hướng dẫn, số ván xong, skin đã mở, sao thử thách | xong ván |
-| `records` | thời gian và số lần bơm tốt nhất, theo món và chế độ | xong ván có kỷ lục |
+| `settings` | âm thanh, rung, giảm chuyển động, skin của từng món | đổi cài đặt hoặc đổi skin |
+| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn, sao thử thách | xong ván, mở phiên mới, mượn skin |
+| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ | xong ván có kỷ lục |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
-| `round` | ván đang dở: config, vị trí và góc từng vật, thời gian, số lần bơm | app vào nền |
+| `round.rings`, `round.hoops` | ván đang dở của từng món: vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2 | rời màn chơi giữa ván hoặc app vào nền |
 | `pro` | đã mua Pro hay chưa (bản lưu tạm của cửa hàng) | sau mua hoặc khôi phục |
 | `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
 
@@ -146,13 +145,16 @@ Plugin `google_mobile_ads`. Luật nằm ở một chỗ duy nhất (`Ads.maySho
 | Interstitial | khi rời lớp kết quả về kệ | không trong phiên đầu tiên; cách lần trước ít nhất 3 phút; tối đa 6 lần mỗi ngày |
 | Rewarded | người dùng tự chọn mượn một skin Pro 24 giờ | tối đa 3 lần mỗi ngày |
 
+- Một phiên là một lần mở app, hoặc một lần quay lại sau khi app ở nền ít nhất 30 phút.
 - Không có quảng cáo khi mở app, lúc bắt đầu ván, hoặc khi về kệ giữa ván.
 - Quảng cáo không tải được thì bỏ qua, không chặn người dùng.
 - Người đã mua Pro: không khởi tạo banner và interstitial.
 
 ### 6.2 Đồng ý và quyền riêng tư
 
-Thứ tự khi mở app lần đầu: form đồng ý của UMP (nơi luật yêu cầu) → trên iOS, thông điệp IDFA của UMP rồi hộp thoại ATT → khởi tạo SDK quảng cáo. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý.
+Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`).
+
+Thứ tự khi mở app lần đầu: form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý.
 
 Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
 
@@ -165,7 +167,7 @@ Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì 
 
 ## 7. Đo lường (chưa làm, Phase 1)
 
-Plugin `firebase_analytics`, chỉ bật khi đã có đồng ý ở nơi luật yêu cầu. Không gửi ID tự tạo, không gửi nội dung người dùng nhập.
+Plugin `firebase_analytics`, chỉ bật khi đã có đồng ý ở nơi luật yêu cầu. Tắt thu thập ID quảng cáo và tín hiệu cá nhân hóa quảng cáo, cùng nguyên tắc với ADR 0001. Không gửi ID tự tạo, không gửi nội dung người dùng nhập. Hướng dẫn không phải là ván nên không gửi sự kiện nào.
 
 | Sự kiện | Tham số | Trả lời |
 |---|---|---|
@@ -182,6 +184,7 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 
 - Prototype dùng `HapticFeedback` có sẵn của Flutter cho ba tình huống: bấm bơm, ghi điểm, xong ván.
 - Bản 1.0: `vibration` cho rung có cường độ theo lực bơm (kiểm tra `hasAmplitudeControl`, không có thì dùng rung mặc định); `flutter_soloud` cho âm thanh độ trễ thấp.
+- File âm thanh do script của project tổng hợp, không tải về, nên không vướng giấy phép. Tác giả nghe và duyệt.
 - Mọi lời gọi đi qua `Feedback`, nơi đọc cài đặt tắt âm và tắt rung. Tên các tín hiệu nằm trong `design-system.md`, mục 8.
 
 ## 9. Đa ngôn ngữ (chưa làm, Phase 1)
@@ -197,13 +200,14 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 | Mua bị hủy hoặc lỗi | Thông báo ngắn, không đổi trạng thái |
 | Dữ liệu lưu hỏng | Về mặc định cho khóa đó |
 | Vật bị kẹt | Nút "đổ lại" luôn có ở thanh trên |
-| App vào nền giữa ván | Dừng vòng lặp, lưu `round`; mở lại thì tiếp tục đúng chỗ |
+| App vào nền giữa ván | Dừng vòng lặp, lưu ván của món đang chơi; mở lại thì tiếp tục đúng chỗ, kể cả khi app đã bị tắt. Bơm được nhả; đồng hồ chỉ chạy tiếp từ lần bơm đầu tiên |
+| Bấm nhầm đổ lại | Giữ trạng thái ván cũ 5 giây để hoàn tác, không hỏi xác nhận |
 
 ## 11. Kiểm thử
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 7 test |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 12 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `SharedPreferences.setMockInitialValues` | Chưa làm |
@@ -234,5 +238,4 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 1. H6 chưa đo trên máy thật; H1 chưa thử với người chơi.
 2. Cảm giác nước mới chỉnh bằng số liệu mô phỏng.
 3. iOS mới chạy bản debug trên Simulator, chưa chạy trên iPhone thật.
-4. Chưa quyết định có dùng fragment shader cho nước hay giữ cách vẽ hiện tại.
-5. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.
+4. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.

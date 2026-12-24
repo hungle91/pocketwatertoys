@@ -1,0 +1,64 @@
+# Pocket Water Toys
+
+Kệ đồ chơi nước cầm tay: người chơi bơm nước để đẩy vật vào đích.
+
+## Language
+
+### Món và bể
+
+**Toy** (món):
+Một món đồ chơi nước trên kệ, có cách chơi riêng. Hiện có Ring Toss và Water Hoops.
+_Avoid_: game, trò chơi, chế độ
+
+**Tank** (bể):
+Bố cục để chơi: các Target và các Piece của một Toy.
+_Avoid_: màn, level
+
+**Piece** (vật):
+Thứ trôi trong nước và phải đưa vào đích: vòng hoặc bóng.
+_Avoid_: item, object
+
+**Target** (đích):
+Nơi nhận Piece: cọc hoặc rổ.
+_Avoid_: goal
+
+### Chơi
+
+**Round** (ván):
+Một lần chơi trên một Tank, từ lúc bắt đầu đến khi xong hoặc bị đổ lại. Đổ lại là bỏ Round cũ và mở Round mới.
+_Avoid_: game, lượt
+
+**Mode** (chế độ):
+Nguồn của Tank trong một Round: Free, Daily, Challenge hoặc Lab.
+_Avoid_: loại chơi
+
+**Rule** (luật):
+Ràng buộc thêm trên một Tank, như đúng màu hoặc giới hạn số Press. Mặc định là không có.
+_Avoid_: mode, biến thể
+
+**Pump** (bơm):
+Một trong hai nút bơm, trái hoặc phải.
+
+**Press** (lần bơm):
+Một lần giữ một Pump rồi nhả. "Số lần bơm" là số Press trong một Round.
+_Avoid_: pump (khi nói về số lần)
+
+**Record** (kỷ lục):
+Kết quả tốt nhất của một Toy trong một Mode. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
+_Avoid_: high score, điểm cao
+
+**Tutorial** (hướng dẫn):
+Phần tập bơm với 3 Piece trên Ring Toss ở lần mở app đầu tiên. Không phải là một Round.
+_Avoid_: onboarding, màn giới thiệu
+
+### Người dùng
+
+**Session** (phiên):
+Một lần mở app, hoặc một lần quay lại sau khi app ở nền ít nhất 30 phút.
+_Avoid_: visit, lượt mở
+
+### Giao diện
+
+**Skin** (vỏ máy):
+Bộ màu vỏ và nút của một món. Skin nào cũng dùng được cho Toy nào.
+_Avoid_: theme, case color
