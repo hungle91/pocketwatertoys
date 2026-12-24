@@ -96,6 +96,43 @@ void main() {
     expect(store.progress.borrowed, isNull);
     expect(store.records.bestSeconds, isEmpty);
     expect(store.records.bestPresses, isEmpty);
+    expect(store.rounds.playing, isNull);
+    expect(store.rounds.byToy, isEmpty);
+  });
+
+  test('each toy keeps its unfinished round over a restart', () async {
+    var store = await open();
+    final rings = {
+      'time': 12.5,
+      'pieces': [
+        {'x': 1.5, 'scored': true},
+      ],
+    };
+    store.rounds = store.rounds.put('rings', rings, playing: 'rings');
+    store.rounds = store.rounds.put('hoops', {'presses': 3}, playing: 'hoops');
+
+    store = await reopen();
+    expect(store.rounds.playing, 'hoops');
+    expect(store.rounds.byToy, {
+      'rings': rings,
+      'hoops': {'presses': 3},
+    });
+
+    store.rounds = store.rounds.put('hoops', null);
+    store = await reopen();
+    expect(store.rounds.playing, isNull);
+    expect(store.rounds.byToy, {'rings': rings});
+    expect(() => store.rounds.byToy.clear(), throwsUnsupportedError);
+  });
+
+  test('a round that is not an object resets the rounds', () async {
+    final store = await open({
+      'settings': '{"v":1,"sound":false}',
+      'rounds': '{"v":1,"playing":"rings","byToy":{"rings":7}}',
+    });
+    expect(store.rounds.playing, isNull);
+    expect(store.rounds.byToy, isEmpty);
+    expect(store.settings.sound, isFalse);
   });
 
   test('a missing field gets its default and the others are kept', () async {
@@ -213,7 +250,8 @@ void main() {
     store.settings = store.settings.copyWith(sound: false);
     store.progress = store.progress.copyWith(sessions: 1);
     store.records = store.records.copyWith(bestPresses: {'rings.free': 9});
-    expect(heard, 3);
+    store.rounds = store.rounds.put('rings', {'presses': 1});
+    expect(heard, 4);
   });
 
   test('toy names are storage keys, so renaming one loses saved data', () {

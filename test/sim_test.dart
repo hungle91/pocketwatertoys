@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -9,6 +10,30 @@ void run(TankSim sim, double seconds) {
     sim.step(1 / 60);
   }
 }
+
+/// A round in progress: three pieces scored on the first target, the rest
+/// stirred by one pump.
+TankSim midRound(Toy toy) {
+  final sim = TankSim(toy);
+  for (final (i, p) in sim.pieces.take(3).indexed) {
+    p.body.setTransform(
+      toy == Toy.rings
+          ? Vector2(pegs[0].x, pegs[0].base + 0.3 + i * 0.23)
+          : Vector2(hoops[0].x, hoops[0].y - 1.3 + i * 0.55),
+      const Rot.identity(),
+    );
+  }
+  run(sim, 4);
+  sim.press(1);
+  run(sim, 1);
+  sim.release(1);
+  return sim;
+}
+
+TankSim restore(TankSim sim) => TankSim(
+  sim.toy,
+  saved: jsonDecode(jsonEncode(sim.save())) as Map<String, dynamic>,
+);
 
 void main() {
   setUpAll(initializeForge2D);
@@ -118,4 +143,58 @@ void main() {
       }
     });
   }
+
+  for (final toy in Toy.values) {
+    test('$toy: a saved round comes back as it was', () {
+      final sim = midRound(toy);
+      final copy = restore(sim);
+      expect(sim.scored, greaterThanOrEqualTo(3));
+      expect(copy.time, sim.time);
+      expect(copy.presses, 1);
+      for (final (i, p) in sim.pieces.indexed) {
+        final q = copy.pieces[i];
+        expect(q.body.position, p.body.position);
+        expect(q.body.angle, closeTo(p.body.angle, 1e-5));
+        expect(q.scored, p.scored);
+      }
+
+      // Scored pieces stay on their target.
+      run(copy, 3);
+      for (final (i, p) in sim.pieces.indexed) {
+        if (!p.scored) continue;
+        final moved = copy.pieces[i].body.position.distanceTo(p.body.position);
+        expect(moved, lessThan(0.1), reason: 'piece $i');
+      }
+      sim.dispose();
+      copy.dispose();
+    });
+
+    test('$toy: the clock waits for a press after a restore or a let-go', () {
+      final sim = midRound(toy);
+      final copy = restore(sim);
+      run(copy, 1);
+      expect(copy.time, sim.time);
+      copy.press(0);
+      run(copy, 0.5);
+      expect(copy.time, closeTo(sim.time + 0.5, 0.02));
+
+      copy.letGo();
+      final stopped = copy.time;
+      run(copy, 1);
+      expect(copy.time, stopped);
+      expect(copy.pumps.any((p) => p.held), isFalse);
+      sim.dispose();
+      copy.dispose();
+    });
+  }
+
+  test('a saved round that does not fit is rejected', () {
+    final hoops = TankSim(Toy.hoops);
+    final saved = hoops.save();
+    expect(() => TankSim(Toy.rings, saved: saved), throwsFormatException);
+    expect(() => TankSim(Toy.hoops, saved: {}), throwsFormatException);
+    (saved['pieces']! as List).first['x'] = tankW + 50;
+    expect(() => TankSim(Toy.hoops, saved: saved), throwsFormatException);
+    hoops.dispose();
+  });
 }

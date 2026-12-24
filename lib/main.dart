@@ -59,6 +59,7 @@ class PocketWaterToysApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rounds = store.rounds;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // The delegate list generated in AppLocalizations is for
@@ -77,7 +78,16 @@ class PocketWaterToysApp extends StatelessWidget {
         ),
         scaffoldBackgroundColor: AppColors.wall,
       ),
-      home: const ShelfScreen(),
+      // Closed in the middle of a round, the app opens on that round with the
+      // shelf below it.
+      initialRoute: rounds.byToy.containsKey(rounds.playing)
+          ? '/${rounds.playing}'
+          : null,
+      routes: {
+        '/': (_) => const ShelfScreen(),
+        for (final toy in Toy.values)
+          '/${toy.name}': (_) => PlayScreen(toy, store: store),
+      },
     );
   }
 }
@@ -90,11 +100,7 @@ class ShelfScreen extends StatefulWidget {
 }
 
 class _ShelfScreenState extends State<ShelfScreen> {
-  Future<void> _play(Toy toy) async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => PlayScreen(toy)));
-    setState(() {}); // refresh the session numbers
-  }
+  void _play(Toy toy) => Navigator.of(context).pushNamed('/${toy.name}');
 
   Widget _shelf(List<Widget> toys) => Column(
     children: [
@@ -117,6 +123,9 @@ class _ShelfScreenState extends State<ShelfScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuilds when the play screen above closes, to refresh the session
+    // numbers.
+    ModalRoute.isCurrentOf(context);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
       body: SafeArea(
@@ -260,28 +269,65 @@ class ToyCase extends StatelessWidget {
 }
 
 class PlayScreen extends StatefulWidget {
-  const PlayScreen(this.toy, {super.key});
+  const PlayScreen(this.toy, {super.key, required this.store});
 
   final Toy toy;
+  final Store store;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
 }
 
 class _PlayScreenState extends State<PlayScreen> {
-  late final game = TankGame(widget.toy);
+  late final game = TankGame(
+    widget.toy,
+    saved: widget.store.rounds.byToy[widget.toy.name],
+  );
+  late final AppLifecycleListener _lifecycle;
 
   @override
   void initState() {
     super.initState();
     Session.recording = true;
     game.done.addListener(() {
-      if (game.done.value) Session.rounds++;
+      if (!game.done.value) return;
+      Session.rounds++;
+      _keep(null);
     });
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        // Not once this screen is closing: the player is back on the shelf.
+        final open = ModalRoute.of(context)?.isActive ?? false;
+        if (state != AppLifecycleState.resumed && open) _leave(playing: true);
+      },
+    );
+  }
+
+  /// Stores [round] as this toy's unfinished round; null forgets it.
+  void _keep(Map<String, dynamic>? round, {bool playing = false}) {
+    final toy = widget.toy.name;
+    widget.store.rounds = widget.store.rounds.put(
+      toy,
+      round,
+      playing: playing ? toy : null,
+    );
+  }
+
+  /// The app leaves the foreground ([playing]) or this screen closes. Not done
+  /// in [dispose]: the game's sim is gone by then.
+  void _leave({required bool playing}) {
+    game.letGo();
+    if (!game.done.value) _keep(game.sim.save(), playing: playing);
+  }
+
+  void _restart() {
+    game.restart();
+    _keep(null);
   }
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     Session.recording = false;
     debugPrint('H6 ${Session.frameSummary} · rounds ${Session.rounds}');
     super.dispose();
@@ -321,7 +367,7 @@ class _PlayScreenState extends State<PlayScreen> {
                       IconButton(
                         tooltip: l10n.startOver,
                         icon: const Icon(Icons.refresh, color: AppColors.ink),
-                        onPressed: game.restart,
+                        onPressed: _restart,
                       ),
                     ],
                   ),
@@ -335,7 +381,12 @@ class _PlayScreenState extends State<PlayScreen> {
                         game.pointerDown(e.pointer, e.localPosition),
                     onPointerUp: (e) => game.pointerUp(e.pointer),
                     onPointerCancel: (e) => game.pointerUp(e.pointer),
-                    child: GameWidget(game: game),
+                    child: PopScope(
+                      onPopInvokedWithResult: (didPop, _) {
+                        if (didPop) _leave(playing: false);
+                      },
+                      child: GameWidget(game: game),
+                    ),
                   ),
                 ),
               ],
@@ -372,7 +423,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                 spacing: Space.md,
                                 children: [
                                   FilledButton(
-                                    onPressed: game.restart,
+                                    onPressed: _restart,
                                     child: Text(l10n.playAgain),
                                   ),
                                   OutlinedButton(

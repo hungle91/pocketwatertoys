@@ -19,10 +19,21 @@ class _Bubble {
 
 /// Draws one toy (case, tank, two pump buttons) and feeds touches to the sim.
 class TankGame extends FlameGame {
-  TankGame(this.toy);
+  /// [saved] is a round from [TankSim.save]. One that does not fit is dropped
+  /// and a new round starts.
+  TankGame(this.toy, {Map<String, dynamic>? saved}) {
+    try {
+      sim = _newSim(saved);
+    } on FormatException catch (e) {
+      debugPrint('TankGame: the saved round was dropped: $e');
+      sim = _newSim();
+    }
+    scored.value = sim.scored;
+    done.value = sim.done;
+  }
 
   final Toy toy;
-  late TankSim sim = _newSim();
+  late TankSim sim;
 
   /// Pieces scored so far, and whether the round is over.
   final scored = ValueNotifier(0);
@@ -40,8 +51,9 @@ class TankGame extends FlameGame {
   final _fill = Paint();
   final _line = Paint()..style = PaintingStyle.stroke;
 
-  TankSim _newSim() => TankSim(
+  TankSim _newSim([Map<String, dynamic>? saved]) => TankSim(
     toy,
+    saved: saved,
     onScore: (allDone) {
       scored.value = sim.scored;
       if (allDone) {
@@ -100,6 +112,13 @@ class TankGame extends FlameGame {
   void pointerUp(int pointer) {
     final pump = _pointers.remove(pointer);
     if (pump != null && !_pointers.containsValue(pump)) sim.release(pump);
+  }
+
+  /// Lets go of both pumps, even under a finger that is still down, and stops
+  /// the clock until the next press.
+  void letGo() {
+    _pointers.clear();
+    sim.letGo();
   }
 
   @override
