@@ -2,9 +2,11 @@ import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import 'l10n/app_localizations.dart';
+import 'services/feedback.dart';
+import 'services/phone_output.dart';
 import 'services/store.dart';
 import 'sim.dart';
 import 'tank_game.dart';
@@ -49,13 +51,21 @@ Future<void> main() async {
   await SystemChrome.setPreferredOrientations([DeviceOrientation.portraitUp]);
   await initializeForge2D();
   Session.init();
-  runApp(PocketWaterToysApp(store: await Store.load()));
+  final store = await Store.load();
+  runApp(
+    PocketWaterToysApp(store: store, feedback: Feedback(store, PhoneOutput())),
+  );
 }
 
 class PocketWaterToysApp extends StatelessWidget {
-  const PocketWaterToysApp({super.key, required this.store});
+  const PocketWaterToysApp({
+    super.key,
+    required this.store,
+    required this.feedback,
+  });
 
   final Store store;
+  final Feedback feedback;
 
   @override
   Widget build(BuildContext context) {
@@ -84,23 +94,29 @@ class PocketWaterToysApp extends StatelessWidget {
           ? '/${rounds.playing}'
           : null,
       routes: {
-        '/': (_) => const ShelfScreen(),
+        '/': (_) => ShelfScreen(feedback: feedback),
         for (final toy in Toy.values)
-          '/${toy.name}': (_) => PlayScreen(toy, store: store),
+          '/${toy.name}': (_) =>
+              PlayScreen(toy, store: store, feedback: feedback),
       },
     );
   }
 }
 
 class ShelfScreen extends StatefulWidget {
-  const ShelfScreen({super.key});
+  const ShelfScreen({super.key, required this.feedback});
+
+  final Feedback feedback;
 
   @override
   State<ShelfScreen> createState() => _ShelfScreenState();
 }
 
 class _ShelfScreenState extends State<ShelfScreen> {
-  void _play(Toy toy) => Navigator.of(context).pushNamed('/${toy.name}');
+  void _play(Toy toy) {
+    widget.feedback.tap();
+    Navigator.of(context).pushNamed('/${toy.name}');
+  }
 
   Widget _shelf(List<Widget> toys) => Column(
     children: [
@@ -269,19 +285,34 @@ class ToyCase extends StatelessWidget {
 }
 
 class PlayScreen extends StatefulWidget {
-  const PlayScreen(this.toy, {super.key, required this.store});
+  const PlayScreen(
+    this.toy, {
+    super.key,
+    required this.store,
+    required this.feedback,
+  });
 
   final Toy toy;
   final Store store;
+  final Feedback feedback;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
 }
 
 class _PlayScreenState extends State<PlayScreen> {
-  late final game = TankGame(
+  late final Feedback _feedback = widget.feedback;
+  late final TankGame game = TankGame(
     widget.toy,
     saved: widget.store.rounds.byToy[widget.toy.name],
+    onPress: _feedback.press,
+    onEmpty: _feedback.pumpEmpty,
+    onScore: (allDone) => allDone ? _feedback.done() : _feedback.score(),
+    onStep: (dt) => _feedback.pump(
+      dt,
+      jets: [for (final pump in game.sim.pumps) pump.jet],
+      push: game.sim.push,
+    ),
   );
   late final AppLifecycleListener _lifecycle;
 
@@ -317,12 +348,19 @@ class _PlayScreenState extends State<PlayScreen> {
   /// in [dispose]: the game's sim is gone by then.
   void _leave({required bool playing}) {
     game.letGo();
+    _feedback.stopPump();
     if (!game.done.value) _keep(game.sim.save(), playing: playing);
   }
 
   void _restart() {
+    _feedback.tap();
     game.restart();
     _keep(null);
+  }
+
+  void _toShelf() {
+    _feedback.tap();
+    Navigator.of(context).pop();
   }
 
   @override
@@ -353,7 +391,7 @@ class _PlayScreenState extends State<PlayScreen> {
                           Icons.arrow_back,
                           color: AppColors.ink,
                         ),
-                        onPressed: () => Navigator.of(context).pop(),
+                        onPressed: _toShelf,
                       ),
                       const Spacer(),
                       ValueListenableBuilder(
@@ -427,8 +465,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                     child: Text(l10n.playAgain),
                                   ),
                                   OutlinedButton(
-                                    onPressed: () =>
-                                        Navigator.of(context).pop(),
+                                    onPressed: _toShelf,
                                     child: Text(l10n.toShelf),
                                   ),
                                 ],

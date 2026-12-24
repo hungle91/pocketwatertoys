@@ -3,7 +3,6 @@ import 'dart:ui';
 
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/services.dart';
 
 import 'sim.dart';
 import 'theme/skins.dart';
@@ -21,7 +20,14 @@ class _Bubble {
 class TankGame extends FlameGame {
   /// [saved] is a round from [TankSim.save]. One that does not fit is dropped
   /// and a new round starts.
-  TankGame(this.toy, {Map<String, dynamic>? saved}) {
+  TankGame(
+    this.toy, {
+    Map<String, dynamic>? saved,
+    this.onPress,
+    this.onEmpty,
+    this.onScore,
+    this.onStep,
+  }) {
     try {
       sim = _newSim(saved);
     } on FormatException catch (e) {
@@ -34,6 +40,12 @@ class TankGame extends FlameGame {
 
   final Toy toy;
   late TankSim sim;
+
+  final void Function()? onPress, onEmpty;
+  final void Function(bool allDone)? onScore;
+
+  /// Called every frame, before the water moves on by [dt] seconds.
+  final void Function(double dt)? onStep;
 
   /// Pieces scored so far, and whether the round is over.
   final scored = ValueNotifier(0);
@@ -54,14 +66,11 @@ class TankGame extends FlameGame {
   TankSim _newSim([Map<String, dynamic>? saved]) => TankSim(
     toy,
     saved: saved,
+    onEmpty: onEmpty,
     onScore: (allDone) {
       scored.value = sim.scored;
-      if (allDone) {
-        done.value = true;
-        HapticFeedback.heavyImpact();
-      } else {
-        HapticFeedback.mediumImpact();
-      }
+      if (allDone) done.value = true;
+      onScore?.call(allDone);
     },
   );
 
@@ -105,8 +114,8 @@ class TankGame extends FlameGame {
     if (p.dy < _tank.bottom) return;
     final pump = p.dx < size.x / 2 ? 0 : 1;
     _pointers[pointer] = pump;
+    if (!sim.pumps[pump].held) onPress?.call();
     sim.press(pump);
-    HapticFeedback.selectionClick();
   }
 
   void pointerUp(int pointer) {
@@ -124,6 +133,8 @@ class TankGame extends FlameGame {
   @override
   void update(double dt) {
     super.update(dt);
+    // First, so that `dt` is not counted against what this step reports.
+    onStep?.call(dt);
     sim.step(dt);
 
     for (var i = 0; i < 2; i++) {

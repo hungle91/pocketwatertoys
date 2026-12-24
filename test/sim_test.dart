@@ -209,4 +209,31 @@ void main() {
     expect(() => TankSim(Toy.hoops, saved: saved), throwsFormatException);
     hoops.dispose();
   });
+
+  test('a held pump pushes until its air is gone, and says so once', () {
+    var empty = 0;
+    final sim = TankSim(Toy.rings, onEmpty: () => empty++);
+    addTearDown(sim.dispose);
+    expect(sim.push, 0);
+
+    sim.press(0);
+    run(sim, 1);
+    expect(sim.push, 1);
+    expect(empty, 0);
+
+    // The air lasts 1.6 s. The jet dies down after that, but nothing drives it.
+    run(sim, 0.7);
+    expect(empty, 1);
+    expect(sim.push, 0);
+    expect(sim.pumps[0].jet, greaterThan(0));
+    run(sim, 1);
+    expect(empty, 1);
+
+    // The other pump still has air; letting go ends its push at once.
+    sim.press(1);
+    sim.step(1 / 60);
+    expect(sim.push, greaterThan(0));
+    sim.release(1);
+    expect(sim.push, 0);
+  });
 }

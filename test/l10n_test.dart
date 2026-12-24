@@ -8,10 +8,13 @@ import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
+import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/tank_game.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'fake_output.dart';
 
 // The default test font is far wider than a real one, so load the real one.
 Future<void> loadRoboto() async {
@@ -81,7 +84,12 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
 
-        await tester.pumpWidget(PocketWaterToysApp(store: store));
+        await tester.pumpWidget(
+          PocketWaterToysApp(
+            store: store,
+            feedback: app.Feedback(store, FakeOutput()),
+          ),
+        );
         await tester.pump();
         expect(find.text(l10n.shelfSubtitle), findsOneWidget);
 
@@ -106,7 +114,12 @@ void main() {
   ) async {
     tester.platformDispatcher.localesTestValue = [const Locale('fr')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
-    await tester.pumpWidget(PocketWaterToysApp(store: store));
+    await tester.pumpWidget(
+      PocketWaterToysApp(
+        store: store,
+        feedback: app.Feedback(store, FakeOutput()),
+      ),
+    );
     await tester.pump();
     expect(find.text('Pick up a toy'), findsOneWidget);
   });

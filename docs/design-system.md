@@ -179,18 +179,20 @@ Khi hệ thống bật giảm chuyển động hoặc người dùng bật trong
 
 ## 8. Rung và âm thanh
 
-Mỗi tín hiệu có cả rung và tiếng, và phải dùng được khi tắt một trong hai.
+Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung. Mọi tín hiệu phải dùng được khi tắt một trong hai.
 
-| Token | Khi nào | Rung | Tiếng |
+| Token | Khi nào | Rung (độ mạnh trên thang 255) | Tiếng |
 |---|---|---|---|
-| `feedback.pump` | giữ bơm | nhẹ, cường độ theo lực tia (30–100%) | tiếng bọt, cao độ theo lực |
-| `feedback.pumpEmpty` | bơm hết hơi | một nhịp ngắn | tiếng xì nhỏ |
-| `feedback.score` | một vật được tính | vừa | tiếng "tách" nhựa |
-| `feedback.done` | xong ván | mạnh, hai nhịp | giai điệu ngắn dưới 1 giây |
-| `feedback.tap` | chạm nút giao diện | rất nhẹ | không |
-| `feedback.locked` | chạm vào thứ bị khóa | hai nhịp nhẹ | tiếng "cộc" |
+| `feedback.pump` | giữ bơm | nhẹ, 30–100 theo lực tia | tiếng bọt, âm lượng và cao độ theo lực; mỗi bơm một tiếng, lệch nhẹ về bên của nó |
+| `feedback.pumpEmpty` | bơm hết hơi | một nhịp ngắn: 120, 30 ms | tiếng xì nhỏ |
+| `feedback.score` | một vật được tính, trừ vật cuối | vừa: 170, 40 ms | tiếng "tách" nhựa |
+| `feedback.done` | xong ván | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
+| `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
+| `feedback.locked` | chạm vào thứ bị khóa | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 
-Không có nhạc nền. Tiếng không được phát khi máy ở chế độ im lặng.
+Rung bơm dừng ở khoảng 40% sức motor để nhịp ghi điểm nổi lên được. Các số này là điểm khởi đầu, chưa thử trên máy thật.
+
+Không có nhạc nền. Máy ở chế độ im lặng thì tắt tiếng, rung vẫn chạy. Trong Dart, mỗi tín hiệu là một hàm của `Feedback` (`feedback.score()`); độ mạnh nằm ở `Haptics` trong `tokens.dart`.
 
 ## 9. Thành phần
 

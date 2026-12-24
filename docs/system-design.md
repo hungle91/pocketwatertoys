@@ -31,10 +31,10 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
         │                 └────────┬────────┘
    Forge2D (Box2D v3)      plugin: shared_preferences, google_mobile_ads,
                            in_app_purchase, firebase_analytics, flutter_soloud,
-                           vibration
+                           audio_session, vibration
 ```
 
-Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`.
+Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`, và chỉ dùng token của `theme`.
 
 ## 3. Cấu trúc thư mục
 
@@ -45,13 +45,20 @@ lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
+                     feedback.dart: sáu tín hiệu rung và tiếng
+                     phone_output.dart: loa và motor thật (plugin)
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
+assets/sounds/       năm file WAV do tool/make_sounds.dart tạo
+tool/make_sounds.dart  tổng hợp âm thanh
 test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, tín hiệu khi chơi
+test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
+test/sounds_test.dart  file âm thanh khớp với script
+test/fake_output.dart  loa và motor giả cho test
 ```
 
 Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
@@ -67,7 +74,7 @@ lib/
     daily.dart              ngày -> TankConfig
     challenges.dart         danh sách thử thách cố định
   services/
-    store.dart  ads.dart  purchases.dart  analytics.dart  feedback.dart
+    store.dart  ads.dart  purchases.dart  analytics.dart  feedback.dart  phone_output.dart
   theme/
     tokens.dart  skins.dart
   l10n/                     file .arb, 6 ngôn ngữ
@@ -124,7 +131,7 @@ Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải 
 
 ## 5. Trạng thái và lưu trữ
 
-Không dùng thư viện quản lý trạng thái. Mỗi service là một `ChangeNotifier` tạo một lần trong `main()` và truyền qua constructor. Màn hình nghe bằng `ListenableBuilder`.
+Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
 
 Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records` và `rounds`; các khóa còn lại **(chưa làm)**.
 
@@ -191,12 +198,25 @@ Plugin `firebase_analytics`, chỉ bật khi đã có đồng ý ở nơi luật
 
 Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừng sau 90 ngày ở `product-spec.md` mục 8 dựa vào các số này.
 
-## 8. Phản hồi: âm thanh và rung (chưa làm đầy đủ)
+## 8. Phản hồi: âm thanh và rung
 
-- Prototype dùng `HapticFeedback` có sẵn của Flutter cho ba tình huống: bấm bơm, ghi điểm, xong ván.
-- Bản 1.0: `vibration` cho rung có cường độ theo lực bơm (kiểm tra `hasAmplitudeControl`, không có thì dùng rung mặc định); `flutter_soloud` cho âm thanh độ trễ thấp.
-- File âm thanh do script của project tổng hợp, không tải về, nên không vướng giấy phép. Tác giả nghe và duyệt.
-- Mọi lời gọi đi qua `Feedback`, nơi đọc cài đặt tắt âm và tắt rung. Tên các tín hiệu nằm trong `design-system.md`, mục 8.
+Mọi tiếng và rung đi qua `Feedback`, nơi đọc cài đặt tắt âm, tắt rung và chế độ im lặng của máy. Tên và độ mạnh của các tín hiệu nằm trong `design-system.md`, mục 8. `Feedback` không gọi plugin mà gọi `FeedbackOutput`: app dùng `PhoneOutput`, test dùng bản giả. `TankGame` chỉ báo sự kiện qua callback, `PlayScreen` nối chúng vào `Feedback`.
+
+**Tiếng**
+
+- `flutter_soloud`, biên dịch không kèm bộ giải mã Ogg, Opus và FLAC (`hooks` trong `pubspec.yaml`) vì app chỉ dùng WAV.
+- `tool/make_sounds.dart` tổng hợp mọi file trong `assets/sounds/`, không tải về nên không vướng giấy phép. Sửa script thì chạy lại `dart run tool/make_sounds.dart` và commit file mới; `test/sounds_test.dart` báo khi hai bên lệch nhau.
+- Máy im lặng: iOS tự tắt tiếng nhờ category `ambient`, category này cũng không ngắt nhạc người dùng đang nghe. Android vẫn phát tiếng media khi im lặng, nên app đọc chế độ chuông qua `audio_session` lúc mở app, lúc quay lại foreground và ở mỗi lần bấm bơm, rồi tự tắt tiếng ở "im lặng" và "chỉ rung". Đổi chế độ khi đang giữ bơm thì có hiệu lực từ lần bấm sau.
+
+**Rung**
+
+- Chỉ dùng `vibration`, không dùng `HapticFeedback`. Trên Android gói này rung với mức ưu tiên báo thức, và hệ thống bỏ qua mọi rung có mức thấp hơn trong lúc đó, nên nhịp ghi điểm gọi qua `HapticFeedback` sẽ mất khi đang giữ bơm. Hệ quả: rung không theo công tắc "rung khi chạm" của Android, mà theo mức rung báo thức của máy và cài đặt trong app.
+- Giữ bơm thì gửi một nhịp mới mỗi 0,1 giây theo lực tia. Tín hiệu khác chen vào thì rung bơm chờ nó xong. Nhả bơm hoặc hết hơi thì dừng; riêng iOS để nhịp cuối tự hết (tối đa 0,12 giây), vì lệnh dừng của plugin tắt cả bộ máy rung và lần bấm sau phải chờ bật lại.
+- Máy không chỉnh được cường độ: một nhịp 30 ms lúc bấm bơm, không rung liên tục. iPhone không có Core Haptics (iPhone 7 trở về trước) thì mọi tín hiệu đều thành nhịp rung cố định của hệ thống, dài hơn nhiều; plugin không cho chỉnh.
+
+App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm dừng ngay, tới lần bấm sau mới có lại.
+
+**Chưa duyệt trên máy thật:** tác giả chưa nghe âm thanh và chưa thử rung. Trên emulator Android đã thấy loa không mở khi máy im lặng, và các nhịp rung nối liền nhau.
 
 ## 9. Đa ngôn ngữ
 
@@ -218,6 +238,7 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 | Mua bị hủy hoặc lỗi | Thông báo ngắn, không đổi trạng thái |
 | Dữ liệu lưu hỏng | Về mặc định cho khóa đó |
 | Máy không đọc được kho lưu | Ghi log, dùng mặc định và không ghi gì trong lần mở app đó, để không đè lên dữ liệu còn tốt |
+| Âm thanh hoặc rung lỗi | Ghi log, app chạy tiếp không có phần đó |
 | Máy không ghi được | Ghi log, giữ giá trị trong bộ nhớ, app chạy tiếp |
 | Vật bị kẹt | Nút "đổ lại" luôn có ở thanh trên |
 | App vào nền giữa ván | Lưu ván của món đang chơi ngay khi app rời foreground; mở lại thì tiếp tục đúng chỗ, kể cả khi app đã bị tắt. Bơm được nhả; đồng hồ chỉ chạy tiếp từ lần bơm đầu tiên, cả khi vào lại ván từ kệ. Flame tự dừng vòng lặp khi app bị che. Không lưu định kỳ: app crash thì quay về bản lưu gần nhất |
@@ -227,11 +248,12 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 17 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 18 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
-| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở và mở app vào đúng màn (`app_test.dart`); phần còn lại chưa làm |
+| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở, mở app vào đúng màn, tín hiệu từ lúc chọn món tới khi về kệ (`app_test.dart`); phần còn lại chưa làm |
+| Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; chưa thử trên máy thật |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Chưa đo |
 

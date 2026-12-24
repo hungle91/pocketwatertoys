@@ -1,0 +1,74 @@
+import 'dart:io';
+import 'dart:typed_data';
+
+import 'package:flutter_test/flutter_test.dart';
+
+import '../tool/make_sounds.dart';
+
+/// Reads a WAV file back: its samples from -1 to 1, and its length in seconds.
+({List<double> samples, double seconds}) read(String name) {
+  final bytes = File('assets/sounds/$name.wav').readAsBytesSync();
+  final data = ByteData.sublistView(bytes);
+  expect(String.fromCharCodes(bytes, 0, 4), 'RIFF');
+  expect(data.getUint16(22, Endian.little), 1, reason: 'one channel');
+  expect(data.getUint16(34, Endian.little), 16, reason: 'bits per sample');
+  final samples = [
+    for (var i = 44; i < bytes.length; i += 2)
+      data.getInt16(i, Endian.little) / 32768,
+  ];
+  return (
+    samples: samples,
+    seconds: samples.length / data.getUint32(24, Endian.little),
+  );
+}
+
+void main() {
+  test('the script makes every sound file again, byte for byte', () {
+    final made = makeSounds();
+    final onDisk = {
+      for (final f in Directory('assets/sounds').listSync().whereType<File>())
+        f.uri.pathSegments.last: f.readAsBytesSync(),
+    };
+    expect(onDisk.keys.toSet(), {
+      'pump.wav',
+      'pumpEmpty.wav',
+      'score.wav',
+      'done.wav',
+      'locked.wav',
+    });
+    expect(made.keys.toSet(), onDisk.keys.toSet());
+    for (final name in made.keys) {
+      // Not `expect(a, b)`: a mismatch would print the whole file.
+      expect(
+        made[name]!.length == onDisk[name]!.length &&
+            made[name]!.indexed.every((e) => onDisk[name]![e.$1] == e.$2),
+        isTrue,
+        reason: '$name: run `dart run tool/make_sounds.dart`',
+      );
+    }
+  });
+
+  test('the melody of a finished round is shorter than one second', () {
+    expect(read('done').seconds, lessThan(1));
+  });
+
+  test('sounds are audible, never clip, and start and end without a click', () {
+    for (final name in ['pumpEmpty', 'score', 'done', 'locked']) {
+      final samples = read(name).samples;
+      final peak = samples.fold(0.0, (m, s) => s.abs() > m ? s.abs() : m);
+      expect(peak, inExclusiveRange(0.1, 0.95), reason: name);
+      expect(samples.first.abs(), lessThan(0.02), reason: name);
+      expect(samples.last.abs(), lessThan(0.02), reason: name);
+    }
+  });
+
+  test('the pump sound loops without a jump', () {
+    final samples = read('pump').samples;
+    var step = 0.0;
+    for (var i = 1; i < samples.length; i++) {
+      final d = (samples[i] - samples[i - 1]).abs();
+      if (d > step) step = d;
+    }
+    expect((samples.first - samples.last).abs(), lessThanOrEqualTo(step));
+  });
+}

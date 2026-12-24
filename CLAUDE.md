@@ -17,9 +17,10 @@ Status: Phase 1 (internal MVP) is in progress, on top of the Phase 0 prototype. 
 
 ```
 flutter analyze
-dart format lib test
+dart format lib test tool
 flutter gen-l10n                                          # after editing lib/l10n/*.arb; commit the output
-flutter test                                              # compiles Box2D for the host
+dart run tool/make_sounds.dart                            # after editing it; commit the files in assets/sounds
+flutter test                                              # compiles Box2D and SoLoud for the host; one run at a time
 flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a peg does not score"
 flutter build ios --simulator --debug
 flutter build apk --debug
@@ -29,8 +30,9 @@ flutter run --release                                     # real phone only; the
 ## Architecture (current prototype)
 
 - `lib/sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring. World units are metres with y up. Tank geometry (pegs, hoops, floor, nozzles) is top-level there and shared with the renderer, so change it in one place.
-- `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, and publishes `scored` and `done`. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument).
+- `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, publishes `scored` and `done`, and reports presses, empty pumps, scores and frames through callbacks. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument).
 - `lib/services/store.dart`: `Store` keeps `settings`, `progress`, `records` and `rounds` (the unfinished round of each toy) on the device. Assigning one saves it and notifies. Services never import the game, so toys are stored by name.
+- `lib/services/feedback.dart`: `Feedback` is the only way to make a sound or a vibration. It holds the rules (settings, silent mode, pump rumble) and plays through a `FeedbackOutput`: `PhoneOutput` (the plugins) in the app, `test/fake_output.dart` in tests.
 - `lib/theme/`: `tokens.dart` is the only file with raw colours, font sizes and durations (`test/tokens_test.dart` enforces it); `skins.dart` assembles the case colours.
 - `lib/main.dart`: loads the `Store`, then the shelf and play screens. The play screen saves its round when it closes or the app leaves the foreground, and the app opens on a round it was closed in. A `Listener` forwards raw pointers to the game. The static `Session` collects the H1 and H6 numbers.
 - `initializeForge2D()` must complete before any `TankSim` exists (tests call it in `setUpAll`). The world is native memory, so always `dispose()` a sim.
@@ -77,6 +79,7 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - iOS on a real iPhone, and any release or signed build.
 - H6 (95% of frames within 16.7 ms on real phones) is unmeasured.
+- Sound and vibration on a real phone: the owner has not heard or felt them yet.
 
 ## Agent skills
 

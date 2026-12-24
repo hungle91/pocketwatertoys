@@ -65,7 +65,7 @@ class Piece {
 class TankSim {
   /// [saved] is what [save] returned for a round of the same toy. Throws a
   /// [FormatException] when it does not fit.
-  TankSim(this.toy, {this.onScore, Map<String, dynamic>? saved}) {
+  TankSim(this.toy, {this.onScore, this.onEmpty, Map<String, dynamic>? saved}) {
     final count = toy == Toy.rings ? 10 : 8;
     final placed = <({Vector2 at, double angle, bool scored})>[];
     if (saved != null) {
@@ -184,6 +184,9 @@ class TankSim {
 
   final Toy toy;
   final void Function(bool allDone)? onScore;
+
+  /// Called once per press, when a held pump runs out of air.
+  final void Function()? onEmpty;
   // Late, so a rejected `saved` leaves no native world behind.
   late final world = World(gravity: Vector2(0, -10));
   final pieces = <Piece>[];
@@ -197,6 +200,12 @@ class TankSim {
 
   int get scored => pieces.where((p) => p.scored).length;
   bool get done => scored == pieces.length;
+
+  /// The strongest jet that a held pump drives right now; 0 without air.
+  double get push => pumps.fold(
+    0,
+    (most, p) => p.held && p.air > 0 ? math.max(most, p.jet) : most,
+  );
 
   static ShapeDef _surface() =>
       ShapeDef(material: SurfaceMaterial(friction: 0.15, restitution: 0.2));
@@ -259,6 +268,7 @@ class TankSim {
       if (p.held && p.air > 0) {
         p.jet = math.min(1, p.jet + _jetRise * dt);
         p.air = math.max(0, p.air - _airDrain * dt);
+        if (p.air == 0) onEmpty?.call();
       } else {
         p.jet = math.max(0, p.jet - _jetFall * dt);
         if (!p.held) p.air = math.min(1, p.air + _airRefill * dt);

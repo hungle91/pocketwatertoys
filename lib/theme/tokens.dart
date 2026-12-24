@@ -154,6 +154,32 @@ abstract final class Motion {
   static const pop = (Duration(milliseconds: 300), Curves.easeOutBack);
 }
 
+abstract final class Sounds {
+  /// Ends a running sound without a click.
+  static const fadeOut = Duration(milliseconds: 20);
+}
+
+/// Vibrations as (steps in ms, strength of each step from 0 to 255). Steps
+/// alternate between off and on, which is all a phone without strength control
+/// can play.
+abstract final class Haptics {
+  /// Strength of a held pump, from the weakest to the full jet. Kept low so
+  /// that a scored piece stands out.
+  static const pumpMin = 30, pumpMax = 100;
+
+  /// Length of one beat of a held pump, and the seconds from beat to beat.
+  /// Beats overlap a little, so that a late frame leaves no gap.
+  static const pumpBeatMs = 120, pumpBeatEvery = 0.1;
+
+  /// A press on a phone without strength control.
+  static const pumpPress = ([0, 30], [0, 255]);
+  static const pumpEmpty = ([0, 30], [0, 120]);
+  static const score = ([0, 40], [0, 170]);
+  static const done = ([0, 80, 80, 80], [0, 255, 0, 255]);
+  static const tap = ([0, 15], [0, 60]);
+  static const locked = ([0, 20, 60, 20], [0, 90, 0, 90]);
+}
+
 abstract final class ShelfTokens {
   static const boardHeight = 16.0;
 }

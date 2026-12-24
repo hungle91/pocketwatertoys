@@ -6,11 +6,14 @@ import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
+import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/sim.dart';
 import 'package:pocketwatertoys/tank_game.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
+
+import 'fake_output.dart';
 
 final l10n = AppLocalizationsEn();
 
@@ -34,7 +37,7 @@ Map<String, Object?> hoopsRound() {
 
 extension on WidgetTester {
   /// Starts the app as a new process would, on what is in storage.
-  Future<Store> launch() async {
+  Future<Store> launch([FakeOutput? output]) async {
     view
       ..physicalSize = const Size(360, 640)
       ..devicePixelRatio = 1;
@@ -44,7 +47,12 @@ extension on WidgetTester {
       await pumpEventQueue();
       return Store.load();
     }))!;
-    await pumpWidget(PocketWaterToysApp(store: store));
+    await pumpWidget(
+      PocketWaterToysApp(
+        store: store,
+        feedback: app.Feedback(store, output ?? FakeOutput()),
+      ),
+    );
     await pump();
     return store;
   }
@@ -173,6 +181,122 @@ void main() {
     await tester.tapAndWait(find.text(l10n.toShelf));
     expect(store.rounds.byToy, isEmpty);
     expect(find.text(Session.summary), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('playing a round is heard and felt', (tester) async {
+    final output = FakeOutput();
+    await tester.launch(output);
+    const tap = [(15, 60)], score = [(40, 170)], done = [(80, 255), (80, 255)];
+
+    await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+    expect(output.beats, [tap]);
+
+    // Held until it is empty: bubbles and a rumble, then a hiss.
+    final game = tester.game;
+    game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+    await tester.pump(const Duration(milliseconds: 33));
+    await tester.pump(const Duration(milliseconds: 33));
+    expect(output.bubbling[0], greaterThan(0));
+    expect(output.beats, hasLength(2));
+    for (var i = 0; i < 60; i++) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(output.sounds, [app.Sound.pumpEmpty]);
+    game.pointerUp(1);
+
+    // One ball in a net scores.
+    output.beats.clear();
+    void drop(int ball, int hoop) => game.sim.pieces[ball].body.setTransform(
+      Vector2(hoops[hoop].x, hoops[hoop].y - 1.3),
+      const Rot.identity(),
+    );
+    drop(0, 0);
+    for (var i = 0; i < 90; i++) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(output.beats, contains(equals(score)));
+    expect(output.sounds, contains(app.Sound.score));
+    expect(output.sounds, isNot(contains(app.Sound.done)));
+
+    // The last one ends the round, and only that is heard.
+    for (final piece in game.sim.pieces) {
+      piece.scored = true;
+    }
+    game.sim.pieces[1].scored = false;
+    drop(1, 1);
+    output.sounds.clear();
+    output.beats.clear();
+    for (var i = 0; i < 90; i++) {
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(output.sounds, [app.Sound.done]);
+    expect(output.beats, [done]);
+
+    output.beats.clear();
+    await tester.tapAndWait(find.text(l10n.playAgain));
+    await tester.tapAndWait(find.byTooltip(l10n.startOver));
+    await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+    expect(output.beats, [tap, tap, tap]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a score is felt in full while a pump is held', (tester) async {
+    final output = FakeOutput();
+    await tester.launch(output);
+    await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+    final game = tester.game;
+    game.sim.pieces.first.body.setTransform(
+      Vector2(hoops[0].x, hoops[0].y - 1.3),
+      const Rot.identity(),
+    );
+    game.pointerDown(1, tester.getBottomRight(find.byType(PlayScreen)));
+    const frame = Duration(milliseconds: 33);
+    while (game.scored.value == 0) {
+      await tester.pump(frame);
+    }
+    expect(game.sim.push, greaterThan(0));
+    expect(output.beats.last, [(40, 170)]);
+
+    // The beat lasts 40 ms: the rumble waits one more frame, not two.
+    await tester.pump(frame);
+    expect(output.beats.last, [(40, 170)]);
+    await tester.pump(frame);
+    expect(output.beats.last.single.$1, 120);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a second finger on a held pump is not another press', (
+    tester,
+  ) async {
+    final output = FakeOutput(canVaryStrength: false);
+    await tester.launch(output);
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    output.beats.clear();
+    final corner = tester.getBottomLeft(find.byType(PlayScreen));
+    tester.game
+      ..pointerDown(1, corner)
+      ..pointerDown(2, corner);
+    expect(output.beats, hasLength(1));
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('closing the play screen silences the pumps', (tester) async {
+    final output = FakeOutput();
+    await tester.launch(output);
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+    await tester.pump(const Duration(milliseconds: 33));
+    await tester.pump(const Duration(milliseconds: 33));
+    expect(output.bubbling[0], greaterThan(0));
+
+    // The system's Back, which is not a button of the app.
+    output.beats.clear();
+    await tester.binding.handlePopRoute();
+    await tester.pump(const Duration(milliseconds: 33));
+    expect(output.bubbling, [0, 0]);
+    expect(output.beats, isEmpty);
+    await tester.pump(const Duration(seconds: 1));
     await tester.pumpWidget(const SizedBox());
   });
 }
