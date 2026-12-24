@@ -12,11 +12,11 @@ const _rate = 44100;
 Map<String, Uint8List> makeSounds() => {
   'pump.wav': _wav(_pump(), peak: 0.5),
   'pumpEmpty.wav': _wav(_pumpEmpty(), peak: 0.25),
-  'score.wav': _wav(_score(), peak: 0.7),
+  'score.wav': _wav(_score(), peak: 0.9),
   'done.wav': _wav(_done(), peak: 0.6),
   'locked.wav': _wav(_locked(), peak: 0.6),
-  'pieceHit.wav': _wav(_pieceHit(), peak: 0.3),
-  'targetHit.wav': _wav(_targetHit(), peak: 0.4),
+  'pieceHit.wav': _wav(_pieceHit(), peak: 0.45),
+  'targetHit.wav': _wav(_targetHit(), peak: 0.5),
 };
 
 void main() {
@@ -70,19 +70,14 @@ Float64List _pumpEmpty() {
   return out;
 }
 
-/// A plastic "tock": three short tones and a grain of noise.
-Float64List _score() {
-  final rnd = _Noise(3);
-  final out = _silence(0.12);
-  _tone(out, 0, 1650, 1, 0.014);
-  _tone(out, 0, 2730, 0.6, 0.009);
-  _tone(out, 0, 4300, 0.35, 0.005);
-  for (var i = 0; i < out.length; i++) {
-    final t = i / _rate;
-    out[i] += 0.4 * (rnd.unit() * 2 - 1) * _attack(t, 0.0005) * exp(-t / 0.002);
-  }
-  return out;
-}
+/// A piece snaps into place: the clearest of the plastic knocks.
+Float64List _score() => _plastic(0.08, const [
+  (820, 1),
+  (1180, 1),
+  (1730, 1.1),
+  (2390, 1.2),
+  (3340, 1.2),
+], contact: 0.0003);
 
 /// Four rising music-box notes: C6 E6 G6 C7.
 Float64List _done() {
@@ -104,20 +99,53 @@ Float64List _locked() {
   return out;
 }
 
-/// Two light pieces of plastic click together.
-Float64List _pieceHit() {
-  final out = _silence(0.06);
-  _tone(out, 0, 3100, 1, 0.006);
-  _tone(out, 0, 5200, 0.4, 0.003);
-  return out;
-}
+/// Two light pieces click together.
+Float64List _pieceHit() => _plastic(0.05, const [
+  (1120, 0.8),
+  (1560, 1),
+  (2140, 1.2),
+  (2870, 1.3),
+  (3760, 1.2),
+], contact: 0.0003);
 
-/// A piece knocks on a peg or a rim: lower and harder than [_pieceHit].
-Float64List _targetHit() {
-  final out = _silence(0.09);
-  _tone(out, 0, 1150, 1, 0.01);
-  _tone(out, 0, 2480, 0.6, 0.007);
-  _tone(out, 0, 3900, 0.3, 0.004);
+/// A piece knocks on a peg or a rim, which are bigger and hollow.
+Float64List _targetHit() => _plastic(0.08, const [
+  (560, 0.9),
+  (830, 1),
+  (1210, 1.1),
+  (1690, 1.2),
+  (2380, 1.1),
+], contact: 0.0004);
+
+/// A knock on plastic. [modes] are the pitches the part rings at, with their
+/// levels; [contact] is how long the two parts touch, in seconds.
+///
+/// The material is heard in the damping: plastic swallows a tone within about
+/// three waves. With a tenth of it the same knock sounds like china.
+Float64List _plastic(
+  double seconds,
+  List<(double, double)> modes, {
+  required double contact,
+}) {
+  const damping = 0.1;
+  final ring = _silence(seconds);
+  for (final (pitch, level) in modes) {
+    for (var i = 0; i < ring.length; i++) {
+      final t = i / _rate;
+      ring[i] +=
+          level * exp(-pi * damping * pitch * t) * sin(2 * pi * pitch * t);
+    }
+  }
+  final rnd = _Noise(3);
+  final out = _silence(seconds);
+  final push = (contact * _rate).round();
+  for (var j = 0; j < push; j++) {
+    // Rough, because no two surfaces meet evenly.
+    final force = sin(pi * j / push) * (0.6 + 0.8 * rnd.unit());
+    for (var i = j; i < out.length; i++) {
+      out[i] += force * ring[i - j];
+    }
+  }
   return out;
 }
 
