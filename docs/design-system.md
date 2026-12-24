@@ -191,7 +191,7 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
 | `feedback.locked` | chạm vào thứ bị khóa | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 
-Rung bơm dừng ở khoảng 40% sức motor để nhịp ghi điểm nổi lên được. Các số này là điểm khởi đầu, chưa thử trên máy thật.
+Rung bơm dừng ở khoảng 40% sức motor để nhịp ghi điểm nổi lên được. Tác giả đã duyệt trên Xiaomi 13T (24/12/2026), chưa thử trên iPhone.
 
 Không có nhạc nền. Máy ở chế độ im lặng thì tắt tiếng, rung vẫn chạy. Trong Dart, mỗi tín hiệu là một hàm của `Feedback` (`feedback.score()`); độ mạnh nằm ở `Haptics` trong `tokens.dart`.
 

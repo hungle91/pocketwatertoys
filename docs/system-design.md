@@ -218,7 +218,7 @@ Mọi tiếng và rung đi qua `Feedback`, nơi đọc cài đặt tắt âm, t�
 
 App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm dừng ngay, tới lần bấm sau mới có lại.
 
-**Chưa duyệt trên máy thật:** tác giả đã thử trên Xiaomi 13T nhưng chưa duyệt; iPhone chưa thử. Log của 13T cho thấy các nhịp rung nối liền nhau và không nhịp nào bị bỏ qua. Loa không mở khi máy im lặng thì mới kiểm trên emulator Android.
+**Tác giả đã duyệt trên Xiaomi 13T (24/12/2026); iPhone chưa thử.** Log của 13T cho thấy các nhịp rung nối liền nhau và không nhịp nào bị bỏ qua. Chế độ im lặng mới kiểm trên emulator Android: loa không mở.
 
 ## 9. Đa ngôn ngữ
 
@@ -255,7 +255,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có cho lưu ván dở, mở app vào đúng màn, tín hiệu từ lúc chọn món tới khi về kệ (`app_test.dart`); phần còn lại chưa làm |
-| Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; chưa thử trên máy thật |
+| Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |
 

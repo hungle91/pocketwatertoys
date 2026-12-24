@@ -79,7 +79,7 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - iOS on a real iPhone, and any build signed for a store. An Android release build signed with the debug key runs on a Xiaomi 13T.
 - H6 (95% of frames within 16.7 ms on real phones): a Xiaomi 13T passes with 100%; an iPhone and a cheap Android phone are unmeasured.
-- Sound and vibration: the owner has tried them on a Xiaomi 13T but not approved them yet; never tried on an iPhone.
+- Sound and vibration on an iPhone. The owner approved them on a Xiaomi 13T (2026-12-24), where silent mode was not tried.
 
 ## Agent skills
 
