@@ -129,7 +129,7 @@ Mọi phase làm xong trước khi phát hành, nên điều kiện chuyển pha
 Thứ tự làm Phase 1:
 
 1. **Đã xong (24/12/2026).** Tác giả chơi thử trên Xiaomi 13T và quyết giữ 10 vòng, 8 bóng. Đủ 10 vòng, 8 bóng, 3 rổ. Làm trước vì rủi ro lớn nhất là chơi với đủ số vật có còn vui và mượt không.
-2. Token giao diện và file `.arb`.
+2. Token giao diện (đã xong mã 24/12/2026) và file `.arb`.
 3. Lưu dữ liệu và tự lưu ván.
 4. Cài đặt, âm thanh, rung.
 5. Lớp kết quả, hướng dẫn, vỏ máy. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.

@@ -1,8 +1,8 @@
 # Pocket Water Toys — Design System và Token
 
-Cập nhật: 24/12/2026. Áp dụng từ Phase 1. Prototype Phase 0 **chưa** theo tài liệu này: màu đang viết cứng trong `lib/main.dart` và `lib/tank_game.dart` (mục 11 liệt kê chỗ lệch).
+Cập nhật: 24/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
 
-Nguồn sự thật của token sẽ là `lib/theme/tokens.dart` **(chưa tạo)**. Khi file đó có, tài liệu này chỉ giải thích; giá trị lấy theo mã.
+Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghép ở `lib/theme/skins.dart`. Tài liệu này giải thích; giá trị lấy theo mã.
 
 ## 1. Nguyên tắc
 
@@ -23,9 +23,9 @@ Semantic    mục đích:               color.ink = color.brown.800
 Component   dùng trong thành phần:  resultCard.title = color.ink
 ```
 
-Widget và mã vẽ chỉ dùng lớp semantic hoặc component. Không viết mã màu thô ngoài `tokens.dart`.
+Widget và mã vẽ chỉ dùng lớp semantic hoặc component. Không viết màu, cỡ chữ hay `Duration` thô ngoài `tokens.dart`; `test/tokens_test.dart` kiểm điều này.
 
-Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camelCase trong các lớp hằng: `color.ink` → `AppColors.ink`, `space.md` → `Space.md`, `pumpButton.radius` → `PumpButtonTokens.radius`.
+Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camelCase trong các lớp hằng: `color.ink` → `AppColors.ink`, `text.title` → `AppText.title`, `space.md` → `Space.md`, `radius.md` → `Radii.md`, `shadow.sm` → `Shadows.sm`, `motion.fast` → `Motion.fast`, `toyCase.width` → `ToyCaseTokens.width`. Ba màu nước là một danh sách `AppColors.water`, sáu màu vật là `AppColors.pieces` (`piece.1` ở chỉ số 0).
 
 ## 3. Màu
 
@@ -69,6 +69,9 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
 | `color.piece.outline` | brown.800 | viền mọi vật trong nước | 10,2 / 7,9 / 5,8 trên ba mức nước |
+| `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
+| `color.tank.floor` | ice.50 | sàn bể | – |
+| `color.nozzle` | slate.600 | vòi phun | – |
 | `color.shelf.board` | wood.500 | ván kệ | – |
 
 `color.ink.muted` không dùng trên vỏ máy: trên vỏ hồng chỉ đạt 2,95. Chữ trên vỏ máy luôn dùng `color.ink`.
@@ -90,7 +93,9 @@ Bể mặc định: Ring Toss dùng `piece.1`–`piece.5`, mỗi màu 2 vòng; W
 
 Ở đáy bể một số màu không đạt 3:1, vì vậy mọi vật đều có viền `color.piece.outline`. Viền đạt ít nhất 5,8 ở mọi độ sâu.
 
-Cọc, vành rổ và lưới màu sáng cũng phải có viền này. Cọc trắng trên nước chỉ đạt 1,1–2,0.
+Cọc, vành rổ và lưới dùng `color.target` màu trắng, không dùng màu của vật, để không gợi ý rằng đích chỉ nhận một màu. Trắng trên nước chỉ đạt 1,1–2,0 nên cũng phải có viền này. Riêng lưới chỉ viền hai sợi biên và dây đáy: sợi trong để mảnh và không viền, nếu không sẽ che mất bóng.
+
+Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
 
 ### 3.4 Vỏ máy (skin)
 
@@ -120,7 +125,7 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 | `text.heading` | 18 / 24 | 800 | bộ đếm "2 / 3", tên mục cài đặt |
 | `text.body` | 16 / 22 | 400 | nội dung |
 | `text.label` | 14 / 18 | 700 | tên món trên kệ, chữ trên nút |
-| `text.caption` | 12 / 16 | 400 | ghi chú; luôn dùng `color.ink`, không dùng muted trên vỏ máy |
+| `text.caption` | 12 / 16 | 400 | ghi chú; `color.ink.muted` trên wall và card, `color.ink` trên vỏ máy |
 
 - Phông: phông hệ thống (Roboto trên Android, SF trên iOS). Lý do: không tốn dung lượng và có sẵn chữ Việt, Nhật.
 - Số trong kết quả dùng chữ số đều chiều rộng (`FontFeature.tabularFigures`).
@@ -146,7 +151,7 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 
 ## 6. Kích thước trong bể
 
-Đơn vị là mét của thế giới vật lý, không phải dp. Giá trị lấy từ `lib/sim.dart`; đổi ở đó thì phải đổi cả phần vẽ.
+Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/sim.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`) nằm ở `TankTokens`.
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|
@@ -255,15 +260,11 @@ Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên v�
 - Có chế độ giảm chuyển động (mục 7) và tắt riêng âm thanh, rung.
 - Chỉ có giao diện sáng. Chế độ tối không nằm trong bản 1.0.
 
-## 11. Chỗ prototype đang lệch
+## 11. Chỗ mã đang lệch
 
 | Hiện tại trong mã | Theo tài liệu này |
 |---|---|
-| Nước `#9FE8F5` → `#38B6E0` → `#1C7FC4` | `color.water.*`, sáng hơn để vật nổi rõ |
-| Vòng `#FF5A5F`, `#8E5BEF`, `#2EC27E`, `#FF8A3D`, trắng; ba màu đầu chỉ đạt tương phản 1,0–1,9 với nước | `piece.1–5`, có viền và ký hiệu |
-| Bóng dùng bốn màu đầu của vòng; bóng cam trên nước đạt 1,0 | `piece.1–4`, có viền và ký hiệu |
-| Cọc và lưới sáng màu, không viền | thêm viền `color.piece.outline` |
-| Chữ phụ `#8A6B52` cỡ 12 trên nền kem, đạt 4,0 | `color.ink.muted` (5,8) |
-| Kệ có hai món "sắp có" | bỏ khỏi kệ |
-| Chuỗi tiếng Anh viết cứng | lấy từ file `.arb` |
-| Màu viết cứng ở 2 file | lấy từ `lib/theme/tokens.dart` |
+| Vòng và bóng đã có màu `piece.*` và viền, chưa có ký hiệu | thêm ký hiệu (#22) |
+| Biểu tượng trắng trên cửa sổ bể thu nhỏ đạt khoảng 1,1–2,0 với nước mới | đạt 3:1 theo mục 10 (xử lý khi dựng lại `toyCase`, #21) |
+| Kệ có hai món "sắp có" | bỏ khỏi kệ (#21) |
+| Chuỗi tiếng Anh viết cứng | lấy từ file `.arb` (#13) |

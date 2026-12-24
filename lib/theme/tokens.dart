@@ -1,0 +1,188 @@
+import 'package:flutter/animation.dart';
+import 'package:flutter/painting.dart';
+
+// Raw values. Everything outside this file uses the semantic classes below.
+const _brown800 = Color(0xFF4A3424);
+const _brown600 = Color(0xFF6F5340);
+const _brown400 = Color(0xFFA89684);
+const _wood500 = Color(0xFFB07A4B);
+const _cream100 = Color(0xFFF6E7CE);
+const _white = Color(0xFFFFFFFF);
+const _black = Color(0xFF000000);
+const _water100 = Color(0xFFD9F5FB);
+const _water300 = Color(0xFF9BE0F2);
+const _water500 = Color(0xFF5CC3E6);
+const _slate600 = Color(0xFF4B5A68);
+const _ice50 = Color(0xFFF4FBFD);
+const _red600 = Color(0xFFD92B3A);
+const _purple600 = Color(0xFF6B3FD4);
+const _green700 = Color(0xFF0B7F4A);
+const _orange700 = Color(0xFFC2460E);
+const _blue700 = Color(0xFF1F4FD8);
+const _pink700 = Color(0xFFC2247A);
+const _danger700 = Color(0xFFB3261E);
+const _gold300 = Color(0xFFFFD76A);
+
+abstract final class AppColors {
+  static const wall = _cream100;
+  static const card = _white;
+  static const ink = _brown800;
+  static const inkMuted = _brown600;
+  static const inkDisabled = _brown400;
+  static const action = _blue700;
+  static const onAction = _white;
+  static const danger = _danger700;
+  static const success = _green700;
+  static const pro = _gold300;
+  static const shelfBoard = _wood500;
+
+  static const water = [_water100, _water300, _water500];
+  static const waterStops = [0.0, 0.55, 1.0];
+  static const tankFloor = _ice50;
+  static const nozzle = _slate600;
+  static const target = _white;
+  static const pieces = [
+    _red600,
+    _purple600,
+    _green700,
+    _orange700,
+    _blue700,
+    _pink700,
+  ];
+  static const pieceOutline = _brown800;
+
+  /// Mixed into a colour to darken the far side of a ring or rim.
+  static const shade = _black;
+
+  /// Highlight on glossy plastic; the caller sets the opacity.
+  static const gloss = _white;
+  static const tankFrame = Color(0x33000000);
+  static const glassShine = Color(0x2EFFFFFF);
+  static const bubble = Color(0x40FFFFFF);
+  static const bubbleRim = Color(0xCCFFFFFF);
+  static const ringGloss = Color(0x80FFFFFF);
+  static const ballGloss = Color(0x99FFFFFF);
+}
+
+/// Colours of the skins assembled in `skins.dart`.
+abstract final class SkinColors {
+  static const sunnyCase = Color(0xFFFFC93C);
+  static const sunnyButton = Color(0xFFF2545B);
+  static const sunnyRim = Color(0xFFA2383D);
+  static const bubblegumCase = Color(0xFFFF7EA8);
+  static const bubblegumButton = Color(0xFF3D7DFF);
+  static const bubblegumRim = Color(0xFF28519E);
+  static const mintCase = Color(0xFF7ED6C1);
+  static const mintButton = Color(0xFFFF9F43);
+  static const mintRim = Color(0xFF8A3209);
+  static const grapeCase = Color(0xFFB39DFF);
+  static const grapeButton = Color(0xFFFFD23F);
+  static const grapeRim = Color(0xFF5B3FB8);
+}
+
+abstract final class AppText {
+  static const display = TextStyle(
+    fontSize: 30,
+    height: 36 / 30,
+    fontWeight: FontWeight.w900,
+    color: AppColors.ink,
+  );
+  static const title = TextStyle(
+    fontSize: 24,
+    height: 30 / 24,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+  );
+  static const heading = TextStyle(
+    fontSize: 18,
+    height: 24 / 18,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+  );
+  static const body = TextStyle(
+    fontSize: 16,
+    height: 22 / 16,
+    fontWeight: FontWeight.w400,
+    color: AppColors.ink,
+  );
+  static const label = TextStyle(
+    fontSize: 14,
+    height: 18 / 14,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
+  );
+  static const caption = TextStyle(
+    fontSize: 12,
+    height: 16 / 12,
+    fontWeight: FontWeight.w400,
+    color: AppColors.ink,
+  );
+}
+
+abstract final class Space {
+  static const xs = 4.0;
+  static const sm = 8.0;
+  static const md = 12.0;
+  static const lg = 16.0;
+  static const xl = 24.0;
+  static const xxl = 40.0;
+}
+
+abstract final class Radii {
+  static const sm = 4.0;
+  static const md = 14.0;
+  static const lg = 24.0;
+  static const full = 999.0;
+}
+
+abstract final class Shadows {
+  static const sm = [
+    BoxShadow(color: Color(0x33000000), blurRadius: 6, offset: Offset(0, 3)),
+  ];
+  static const md = [
+    BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 6)),
+  ];
+}
+
+/// Smallest side of any touch target.
+const touchMin = 48.0;
+
+abstract final class Motion {
+  static const fast = (Duration(milliseconds: 120), Curves.easeOut);
+  static const base = (Duration(milliseconds: 220), Curves.easeOutCubic);
+  static const slow = (Duration(milliseconds: 400), Curves.easeInOut);
+  static const pop = (Duration(milliseconds: 300), Curves.easeOutBack);
+}
+
+abstract final class ShelfTokens {
+  static const boardHeight = 16.0;
+}
+
+abstract final class ToyCaseTokens {
+  static const width = 128.0;
+  static const height = 176.0;
+  static const icon = 46.0;
+  static const button = 22.0;
+}
+
+abstract final class PlayBarTokens {
+  static const height = 48.0;
+}
+
+abstract final class PumpPanelTokens {
+  static const minHeight = 130.0;
+  static const heightFraction = 0.2;
+}
+
+/// Looks of the tank only; physical sizes live in `sim.dart`. Metres of the
+/// physics world, except the names ending in Dp.
+abstract final class TankTokens {
+  static const glassRadius = 0.35;
+  static const outlineWidth = 0.035;
+  static const outlineMinDp = 1.5;
+  static const bubbleMin = 0.04;
+  static const bubbleMax = 0.13;
+  static const frameDp = 5.0;
+  static const strandDp = 1.6;
+  static const bubbleRimDp = 1.2;
+}

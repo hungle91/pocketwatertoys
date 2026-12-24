@@ -6,12 +6,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
 import 'sim.dart';
+import 'theme/skins.dart';
+import 'theme/tokens.dart';
 
-const caseColors = {Toy.rings: Color(0xFFFFC93C), Toy.hoops: Color(0xFFFF7EA8)};
-const buttonColors = {
-  Toy.rings: Color(0xFFF2545B),
-  Toy.hoops: Color(0xFF3D7DFF),
-};
+const defaultSkins = {Toy.rings: Skins.sunny, Toy.hoops: Skins.bubblegum};
 
 class _Bubble {
   _Bubble(this.x, this.y, this.r, this.phase);
@@ -65,13 +63,16 @@ class TankGame extends FlameGame {
   }
 
   @override
-  Color backgroundColor() => caseColors[toy]!;
+  Color backgroundColor() => defaultSkins[toy]!.caseColor;
 
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    const pad = 14.0;
-    final panel = math.max(130.0, size.y * 0.2);
+    const pad = Space.md;
+    final panel = math.max(
+      PumpPanelTokens.minHeight,
+      size.y * PumpPanelTokens.heightFraction,
+    );
     _s = math.min((size.x - 2 * pad) / tankW, (size.y - panel - pad) / tankH);
     _tank = Rect.fromLTWH(
       (size.x - tankW * _s) / 2,
@@ -82,8 +83,8 @@ class TankGame extends FlameGame {
     _water.shader = Gradient.linear(
       _tank.topCenter,
       _tank.bottomCenter,
-      const [Color(0xFF9FE8F5), Color(0xFF38B6E0), Color(0xFF1C7FC4)],
-      [0, 0.55, 1],
+      AppColors.water,
+      AppColors.waterStops,
     );
   }
 
@@ -114,7 +115,11 @@ class TankGame extends FlameGame {
           _Bubble(
             nozzleX[i] + _rnd.nextDouble() * 0.4 - 0.2,
             0.3,
-            0.04 + _rnd.nextDouble() * 0.09,
+            lerpDouble(
+              TankTokens.bubbleMin,
+              TankTokens.bubbleMax,
+              _rnd.nextDouble(),
+            )!,
             _rnd.nextDouble() * 6,
           ),
         );
@@ -130,6 +135,11 @@ class TankGame extends FlameGame {
     _bubbles.removeWhere((b) => b.y > tankH - 0.12 || b.age > 7);
   }
 
+  /// Outline of everything in the water. It is drawn inside the physical size,
+  /// so stacked rings still touch and their holes stay open.
+  double get _outline =>
+      math.max(TankTokens.outlineMinDp, TankTokens.outlineWidth * _s);
+
   Offset _pt(double x, double y) =>
       Offset(_tank.left + x * _s, _tank.bottom - y * _s);
 
@@ -137,10 +147,16 @@ class TankGame extends FlameGame {
   void render(Canvas canvas) {
     super.render(canvas);
     final s = _s;
-    final glass = RRect.fromRectAndRadius(_tank, Radius.circular(0.35 * s));
+    final glass = RRect.fromRectAndRadius(
+      _tank,
+      Radius.circular(TankTokens.glassRadius * s),
+    );
 
     // Tank frame, then everything inside the glass.
-    canvas.drawRRect(glass.inflate(5), _fill..color = const Color(0x33000000));
+    canvas.drawRRect(
+      glass.inflate(TankTokens.frameDp),
+      _fill..color = AppColors.tankFrame,
+    );
     canvas.save();
     canvas.clipRRect(glass);
     canvas.drawRect(_tank, _water);
@@ -151,12 +167,12 @@ class TankGame extends FlameGame {
       floor.lineTo(p.dx, p.dy);
     }
     floor.lineTo(_tank.right, _tank.bottom);
-    canvas.drawPath(floor, _fill..color = const Color(0xFFEAF6FA));
+    canvas.drawPath(floor, _fill..color = AppColors.tankFloor);
     for (final x in nozzleX) {
       canvas.drawCircle(
         _pt(x, 0.12),
         0.14 * s,
-        _fill..color = const Color(0xFF5B6B7A),
+        _fill..color = AppColors.nozzle,
       );
     }
 
@@ -166,12 +182,21 @@ class TankGame extends FlameGame {
       }
       _line.strokeCap = StrokeCap.round;
       for (final p in pegs) {
-        _line
-          ..color = const Color(0xFFFDF8EC)
-          ..strokeWidth = 0.14 * s;
-        canvas.drawLine(_pt(p.x - 0.5, p.base), _pt(p.x + 0.5, p.base), _line);
-        _line.strokeWidth = 0.18 * s;
-        canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
+        for (final (color, inset) in [
+          (AppColors.pieceOutline, 0.0),
+          (AppColors.target, 2 * _outline),
+        ]) {
+          _line
+            ..color = color
+            ..strokeWidth = 0.14 * s - inset;
+          canvas.drawLine(
+            _pt(p.x - 0.5, p.base),
+            _pt(p.x + 0.5, p.base),
+            _line,
+          );
+          _line.strokeWidth = 2 * pegR * s - inset;
+          canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
+        }
       }
       for (final p in sim.pieces) {
         _ring(canvas, p, front: true);
@@ -183,11 +208,16 @@ class TankGame extends FlameGame {
       for (final p in sim.pieces) {
         final c = p.body.position;
         final o = _pt(c.x, c.y);
-        canvas.drawCircle(o, ballR * s, _fill..color = Color(p.color));
+        canvas.drawCircle(o, ballR * s, _fill..color = AppColors.pieceOutline);
+        canvas.drawCircle(
+          o,
+          ballR * s - _outline,
+          _fill..color = AppColors.pieces[p.color],
+        );
         canvas.drawCircle(
           o + Offset(-0.08 * s, -0.09 * s),
           0.07 * s,
-          _fill..color = const Color(0x99FFFFFF),
+          _fill..color = AppColors.ballGloss,
         );
       }
       for (final h in hoops) {
@@ -197,9 +227,9 @@ class TankGame extends FlameGame {
 
     _line
       ..strokeCap = StrokeCap.butt
-      ..strokeWidth = 1.2
-      ..color = const Color(0xCCFFFFFF);
-    _fill.color = const Color(0x40FFFFFF);
+      ..strokeWidth = TankTokens.bubbleRimDp
+      ..color = AppColors.bubbleRim;
+    _fill.color = AppColors.bubble;
     for (final b in _bubbles) {
       final o = _pt(b.x, b.y);
       canvas.drawCircle(o, b.r * s, _fill);
@@ -213,7 +243,7 @@ class TankGame extends FlameGame {
       ..lineTo(_tank.left, _tank.top + 2.6 * s)
       ..lineTo(_tank.left, _tank.top + 0.9 * s)
       ..close();
-    canvas.drawPath(shine, _fill..color = const Color(0x2EFFFFFF));
+    canvas.drawPath(shine, _fill..color = AppColors.glassShine);
     canvas.restore();
 
     _buttons(canvas);
@@ -233,18 +263,17 @@ class TankGame extends FlameGame {
       width: 2 * ringHalf * s,
       height: 0.34 * s,
     );
-    final color = Color(piece.color);
-    _line
-      ..strokeCap = StrokeCap.butt
-      ..strokeWidth = 2 * ringTube * s
-      ..color = front
-          ? color
-          : Color.lerp(color, const Color(0xFF000000), 0.22)!;
-    canvas.drawArc(oval, front ? 0 : math.pi, math.pi, false, _line);
+    _halfOval(
+      canvas,
+      oval,
+      2 * ringTube * s,
+      AppColors.pieces[piece.color],
+      front: front,
+    );
     if (front) {
       _line
         ..strokeWidth = 0.05 * s
-        ..color = const Color(0x80FFFFFF);
+        ..color = AppColors.ringGloss;
       canvas.drawArc(
         oval.shift(Offset(0, -0.05 * s)),
         0.5,
@@ -256,6 +285,25 @@ class TankGame extends FlameGame {
     canvas.restore();
   }
 
+  void _halfOval(
+    Canvas canvas,
+    Rect oval,
+    double width,
+    Color color, {
+    required bool front,
+  }) {
+    final start = front ? 0.0 : math.pi;
+    _line
+      ..strokeCap = StrokeCap.butt
+      ..strokeWidth = width
+      ..color = AppColors.pieceOutline;
+    canvas.drawArc(oval, start, math.pi, false, _line);
+    _line
+      ..strokeWidth = width - 2 * _outline
+      ..color = front ? color : Color.lerp(color, AppColors.shade, 0.22)!;
+    canvas.drawArc(oval, start, math.pi, false, _line);
+  }
+
   void _hoop(Canvas canvas, Hoop h, {required bool front}) {
     final s = _s;
     final rim = Rect.fromCenter(
@@ -263,26 +311,26 @@ class TankGame extends FlameGame {
       width: 2 * hoopHalf * s,
       height: 0.3 * s,
     );
+    if (!front) {
+      _halfOval(canvas, rim, 0.12 * s, AppColors.target, front: false);
+      return;
+    }
+    // Net: strands from rim to a narrower bottom, with two cross bands. Only
+    // its silhouette is outlined, or the strands would hide the balls inside.
     _line
       ..strokeCap = StrokeCap.butt
-      ..strokeWidth = 0.12 * s
-      ..color = front ? const Color(0xFFE8452C) : const Color(0xFFB5341F);
-    canvas.drawArc(rim, front ? 0 : math.pi, math.pi, false, _line);
-    if (!front) return;
-    // Net: strands from rim to a narrower bottom, with two cross bands.
-    _line
-      ..strokeWidth = 1.6
-      ..color = const Color(0xD9FFFFFF);
+      ..strokeWidth = TankTokens.strandDp
+      ..color = AppColors.target;
     final bottom = h.y - netDepth;
-    for (var i = 0; i <= 6; i++) {
+    for (var i = 1; i < 6; i++) {
       final t = i / 6 * 2 - 1;
       canvas.drawLine(
-        _pt(h.x + t * hoopHalf, h.y - 0.02),
+        _pt(h.x + t * hoopHalf, h.y - 0.15), // hidden by the rim
         _pt(h.x + t * netBottomHalf, bottom),
         _line,
       );
     }
-    for (final t in [0.35, 0.7, 1.0]) {
+    for (final t in [0.35, 0.7]) {
       final half = hoopHalf + (netBottomHalf - hoopHalf) * t;
       canvas.drawLine(
         _pt(h.x - half, h.y - netDepth * t),
@@ -290,28 +338,44 @@ class TankGame extends FlameGame {
         _line,
       );
     }
+    final silhouette = Path()
+      ..addPolygon([
+        _pt(h.x - hoopHalf, h.y - 0.02),
+        _pt(h.x - netBottomHalf, bottom),
+        _pt(h.x + netBottomHalf, bottom),
+        _pt(h.x + hoopHalf, h.y - 0.02),
+      ], false);
+    _line
+      ..strokeWidth = TankTokens.strandDp + 2 * _outline
+      ..color = AppColors.pieceOutline;
+    canvas.drawPath(silhouette, _line);
+    _line
+      ..strokeWidth = TankTokens.strandDp
+      ..color = AppColors.target;
+    canvas.drawPath(silhouette, _line);
+    _halfOval(canvas, rim, 0.12 * s, AppColors.target, front: true);
   }
 
   void _buttons(Canvas canvas) {
     final cy = (_tank.bottom + size.y) / 2;
     final r = math.min((size.y - _tank.bottom) * 0.36, size.x * 0.17);
-    final color = buttonColors[toy]!;
+    final skin = defaultSkins[toy]!;
     for (var i = 0; i < 2; i++) {
       final pump = sim.pumps[i];
       final c = Offset(size.x * (i == 0 ? 0.25 : 0.75), cy);
       canvas.drawCircle(
         c + Offset(0, r * 0.1),
         r,
-        _fill..color = Color.lerp(color, const Color(0xFF000000), 0.35)!,
+        _fill..color = skin.buttonRim,
       );
       // The rubber cap sinks when held and stays flat until the air is back.
       final up = pump.held ? 0.0 : pump.air;
       final cap = c + Offset(0, r * 0.1 * (1 - up) - r * 0.06 * up);
-      canvas.drawCircle(cap, r * (0.9 + 0.06 * up), _fill..color = color);
+      canvas.drawCircle(cap, r * (0.9 + 0.06 * up), _fill..color = skin.button);
       canvas.drawCircle(
         cap + Offset(-r * 0.3, -r * 0.32),
         r * 0.2,
-        _fill..color = Color.fromRGBO(255, 255, 255, 0.15 + 0.3 * up),
+        _fill..color = AppColors.gloss.withValues(alpha: 0.15 + 0.3 * up),
       );
     }
   }

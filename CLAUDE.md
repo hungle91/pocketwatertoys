@@ -29,6 +29,7 @@ flutter run --release                                     # real phone only; the
 
 - `lib/sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring. World units are metres with y up. Tank geometry (pegs, hoops, floor, nozzles) is top-level there and shared with the renderer, so change it in one place.
 - `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, and publishes `scored` and `done`. Restart disposes the sim and creates a new one.
+- `lib/theme/`: `tokens.dart` is the only file with raw colours, font sizes and durations (`test/tokens_test.dart` enforces it); `skins.dart` assembles the case colours.
 - `lib/main.dart`: shelf and play screens. A `Listener` forwards raw pointers to the game. The static `Session` collects the H1 and H6 numbers.
 - `initializeForge2D()` must complete before any `TankSim` exists (tests call it in `setUpAll`). The world is native memory, so always `dispose()` a sim.
 
@@ -55,7 +56,7 @@ Settled; raise a concern once, then follow them.
 - Smallest change that fully solves the task. A new dependency, layer or abstraction needs a reason found in `docs/system-design.md`.
 - Game logic (`lib/sim.dart` now, `lib/game/` later) stays free of Flutter widgets and of services, so it runs under `flutter test`.
 - New logic (scoring, ad pacing, daily tank generation, storage) lands with a test. Finish every change with `flutter analyze` and `flutter test` both clean.
-- From Phase 1 on, colours, sizes and durations come from `lib/theme/tokens.dart` and user-facing text from the `.arb` files. The prototype still hardcodes both; `docs/design-system.md` section 11 lists what to migrate.
+- From Phase 1 on, colours, sizes and durations come from `lib/theme/tokens.dart` and user-facing text from the `.arb` files. Text is still hardcoded; `docs/design-system.md` section 11 lists what is left to migrate.
 - Ads appear only on the shelf and the result overlay. `docs/system-design.md` section 6.1 is the single place for pacing rules.
 - The app ID `com.xocami.pocketwatertoys` is permanent.
 
