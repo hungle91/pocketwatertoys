@@ -45,11 +45,11 @@ lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
-                     feedback.dart: sáu tín hiệu rung và tiếng
+                     feedback.dart: các tín hiệu rung và tiếng
                      phone_output.dart: loa và motor thật (plugin)
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
-assets/sounds/       năm file WAV do tool/make_sounds.dart tạo
+assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
 tool/make_sounds.dart  tổng hợp âm thanh
 test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
@@ -90,6 +90,7 @@ lib/
 - Bơm: giữ thì lực tăng dần, hết hơi sau 1,6 giây, nhả ra mới hồi. Bơm trái làm nước xoay theo chiều kim đồng hồ, bơm phải ngược lại.
 - Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
 - Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Các vật chạm chỗ cùng lúc được báo lần lượt, cách nhau 0,1 giây, để mỗi vật có tiếng và nhịp rung riêng. Đồng hồ vẫn dừng lúc vật cuối được tính, và thoát ra khi vật cuối đang rơi vẫn là xong ván.
+- Báo va chạm: mỗi bước lấy cú va mạnh nhất giữa hai vật và cú va mạnh nhất vào cọc hoặc rổ, từ 0,5 m/s trở lên, mỗi loại cách nhau ít nhất 0,08 giây. Va vào thành và đáy bể thì bỏ qua; vật đã tính mà còn đang rơi cũng vậy, vì lúc nó chạm chỗ đã có tiếng ghi điểm.
 - Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
 
 ### 4.2 TankConfig (chưa làm, cần từ Phase 2)
@@ -249,7 +250,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 22 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 28 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |

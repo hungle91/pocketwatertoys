@@ -22,6 +22,9 @@ import '../tool/make_sounds.dart';
   );
 }
 
+double loudest(List<double> samples) =>
+    samples.fold(0.0, (m, s) => s.abs() > m ? s.abs() : m);
+
 void main() {
   test('the script makes every sound file again, byte for byte', () {
     final made = makeSounds();
@@ -35,6 +38,8 @@ void main() {
       'score.wav',
       'done.wav',
       'locked.wav',
+      'pieceHit.wav',
+      'targetHit.wav',
     });
     expect(made.keys.toSet(), onDisk.keys.toSet());
     for (final name in made.keys) {
@@ -53,12 +58,27 @@ void main() {
   });
 
   test('sounds are audible, never clip, and start and end without a click', () {
-    for (final name in ['pumpEmpty', 'score', 'done', 'locked']) {
+    const names = [
+      'pumpEmpty',
+      'score',
+      'done',
+      'locked',
+      'pieceHit',
+      'targetHit',
+    ];
+    for (final name in names) {
       final samples = read(name).samples;
-      final peak = samples.fold(0.0, (m, s) => s.abs() > m ? s.abs() : m);
+      final peak = loudest(samples);
       expect(peak, inExclusiveRange(0.1, 0.95), reason: name);
       expect(samples.first.abs(), lessThan(0.02), reason: name);
       expect(samples.last.abs(), lessThan(0.02), reason: name);
+    }
+  });
+
+  test('even the hardest hit is quieter than a score', () {
+    final score = loudest(read('score').samples);
+    for (final name in ['pieceHit', 'targetHit']) {
+      expect(loudest(read(name).samples), lessThan(score / 1.5), reason: name);
     }
   });
 

@@ -15,6 +15,8 @@ Map<String, Uint8List> makeSounds() => {
   'score.wav': _wav(_score(), peak: 0.7),
   'done.wav': _wav(_done(), peak: 0.6),
   'locked.wav': _wav(_locked(), peak: 0.6),
+  'pieceHit.wav': _wav(_pieceHit(), peak: 0.3),
+  'targetHit.wav': _wav(_targetHit(), peak: 0.4),
 };
 
 void main() {
@@ -99,6 +101,23 @@ Float64List _locked() {
   final out = _silence(0.18);
   _tone(out, 0, 210, 1, 0.03);
   _tone(out, 0, 470, 0.5, 0.015);
+  return out;
+}
+
+/// Two light pieces of plastic click together.
+Float64List _pieceHit() {
+  final out = _silence(0.06);
+  _tone(out, 0, 3100, 1, 0.006);
+  _tone(out, 0, 5200, 0.4, 0.003);
+  return out;
+}
+
+/// A piece knocks on a peg or a rim: lower and harder than [_pieceHit].
+Float64List _targetHit() {
+  final out = _silence(0.09);
+  _tone(out, 0, 1150, 1, 0.01);
+  _tone(out, 0, 2480, 0.6, 0.007);
+  _tone(out, 0, 3900, 0.3, 0.004);
   return out;
 }
 

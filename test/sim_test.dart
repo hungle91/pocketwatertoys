@@ -185,6 +185,96 @@ void main() {
     });
   }
 
+  group('a hit', () {
+    late TankSim sim;
+    late List<(bool, double)> hits;
+    var landed = 0;
+    setUp(() {
+      hits = [];
+      landed = 0;
+      sim = TankSim(
+        Toy.hoops,
+        onHit: (onTarget, strength) => hits.add((onTarget, strength)),
+        onLand: (_) => landed++,
+      );
+      run(sim, 6);
+      hits.clear();
+    });
+    tearDown(() => sim.dispose());
+
+    void send(double x, double y, Vector2 speed) => sim.pieces.first.body
+      ..setTransform(Vector2(x, y), const Rot.identity())
+      ..linearVelocity = speed;
+
+    test('on another piece is told from one on a target', () {
+      final other = sim.pieces.last.body.position;
+      send(other.x, other.y + 1.5, Vector2(0, -2));
+      run(sim, 1);
+      expect(hits.first.$1, isFalse);
+
+      hits.clear();
+      send(hoops[1].x + hoopHalf, hoops[1].y + 1.5, Vector2(0, -2));
+      run(sim, 1);
+      expect(hits.first.$1, isTrue);
+    });
+
+    test('is louder when it is harder, and a touch is not reported', () {
+      double strength(double speed) {
+        hits.clear();
+        send(hoops[1].x + hoopHalf, hoops[1].y + 0.5, Vector2(0, -speed));
+        run(sim, 0.4);
+        return hits.isEmpty ? 0 : hits.first.$2;
+      }
+
+      expect(strength(6), 1);
+      expect(strength(2), inExclusiveRange(0.2, 0.9));
+      send(hoops[1].x + hoopHalf, hoops[1].y + 0.32, Vector2.zero());
+      hits.clear();
+      run(sim, 0.1);
+      expect(hits, isEmpty);
+    });
+
+    test('on the glass or the floor is not reported', () {
+      send(1, 8, Vector2(-5, 0));
+      run(sim, 0.5);
+      expect(sim.pieces.first.body.position.x, lessThan(1));
+      expect(hits, isEmpty);
+    });
+
+    test('of a scored piece is left to its landing', () {
+      sim.pieces.first.scored = true;
+      send(hoops[1].x, hoops[1].y - 0.4, Vector2(0.5, -1));
+      run(sim, 2);
+      expect(landed, 1);
+      expect(hits, isEmpty);
+    });
+  });
+
+  for (final toy in Toy.values) {
+    test('$toy: hits of one kind never crowd', () {
+      var t = 0.0;
+      final last = <bool, double>{};
+      var count = 0;
+      final rnd = Random(3);
+      final sim = TankSim(
+        toy,
+        onHit: (onTarget, strength) {
+          count++;
+          expect(strength, inInclusiveRange(0.1, 1));
+          expect(t - (last[onTarget] ?? -1), greaterThan(0.079));
+          last[onTarget] = t;
+        },
+      );
+      for (; t < 60; t += 1 / 60) {
+        if (rnd.nextInt(40) == 0) sim.press(rnd.nextInt(2));
+        if (rnd.nextInt(40) == 0) sim.release(rnd.nextInt(2));
+        sim.step(1 / 60);
+      }
+      expect(count, greaterThan(20));
+      sim.dispose();
+    });
+  }
+
   // Random pumping is the worst player there is. If it always finishes, no
   // piece can end up somewhere the water cannot free it from.
   for (final toy in Toy.values) {

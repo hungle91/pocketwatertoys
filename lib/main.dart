@@ -307,6 +307,7 @@ class _PlayScreenState extends State<PlayScreen> {
     saved: widget.store.rounds.byToy[widget.toy.name],
     onPress: _feedback.press,
     onEmpty: _feedback.pumpEmpty,
+    onHit: _feedback.hit,
     onLand: (allDone) => allDone ? _feedback.done() : _feedback.score(),
     onStep: (dt) => _feedback.pump(
       dt,

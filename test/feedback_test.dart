@@ -53,6 +53,20 @@ void main() {
       expect(output.sounds, [...sounds, ...sounds]);
     });
   }
+
+  test('a hit is as loud as it is hard, and never vibrates', () async {
+    final output = FakeOutput();
+    final feedback = await on(output);
+    feedback.hit(false, 0.2);
+    feedback.hit(true, 1);
+    expect(output.hits, [(Sound.pieceHit, 0.2), (Sound.targetHit, 1.0)]);
+    expect(output.beats, isEmpty);
+
+    store.settings = store.settings.copyWith(sound: false);
+    feedback.hit(true, 1);
+    expect(output.hits, hasLength(2));
+  });
+
   test('a phone set to silent vibrates but makes no sound', () async {
     final output = FakeOutput(silent: true);
     final feedback = await on(output);

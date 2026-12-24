@@ -216,6 +216,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 33));
     }
     expect(output.beats, contains(equals(score)));
+    expect(output.hits, isNotEmpty);
     expect(output.sounds, contains(app.Sound.score));
     expect(output.sounds, isNot(contains(app.Sound.done)));
 

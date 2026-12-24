@@ -45,6 +45,8 @@ const _swirlGain = 8.0, _swirlTau = 1.8;
 const _drag = 2.0; // how hard water drags a piece along, 1/s
 const _ringHold = 0.4, _ballHold = 0.5; // seconds in place before it counts
 const _landGap = 0.1; // seconds between landings, so each one is heard
+const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
+const _hitGap = 0.08; // seconds between two hits of one kind
 
 const _pegCategory = 2; // collision category of the peg shafts
 
@@ -69,7 +71,13 @@ class Piece {
 class TankSim {
   /// [saved] is what [save] returned for a round of the same toy. Throws a
   /// [FormatException] when it does not fit.
-  TankSim(this.toy, {this.onLand, this.onEmpty, Map<String, dynamic>? saved}) {
+  TankSim(
+    this.toy, {
+    this.onLand,
+    this.onHit,
+    this.onEmpty,
+    Map<String, dynamic>? saved,
+  }) {
     final count = toy == Toy.rings ? 10 : 8;
     final placed = <({Vector2 at, double angle, bool scored})>[];
     if (saved != null) {
@@ -106,7 +114,9 @@ class TankSim {
     }
 
     final walls = world.createBody();
+    _targets = world.createBody();
     void wall(
+      Body body,
       double x1,
       double y1,
       double x2,
@@ -114,32 +124,39 @@ class TankSim {
       double r = 0.05,
       int category = 1,
     ]) {
-      walls.createShape(
+      body.createShape(
         Capsule(center1: Vector2(x1, y1), center2: Vector2(x2, y2), radius: r),
         _surface()..filter = Filter(categoryBits: category),
       );
     }
 
-    wall(0, 0, 0, tankH);
-    wall(tankW, 0, tankW, tankH);
-    wall(0, tankH, tankW, tankH);
+    wall(walls, 0, 0, 0, tankH);
+    wall(walls, tankW, 0, tankW, tankH);
+    wall(walls, 0, tankH, tankW, tankH);
     for (var i = 0; i < floorLine.length - 1; i++) {
       final (x1, y1) = floorLine[i];
       final (x2, y2) = floorLine[i + 1];
-      wall(x1, y1, x2, y2);
+      wall(walls, x1, y1, x2, y2);
     }
 
     if (toy == Toy.rings) {
       for (final p in pegs) {
-        wall(p.x, p.base, p.x, p.top, pegR, _pegCategory);
-        wall(p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
+        wall(_targets, p.x, p.base, p.x, p.top, pegR, _pegCategory);
+        wall(_targets, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
       }
     } else {
       for (final h in hoops) {
         final bottom = h.y - netDepth;
-        wall(h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
-        wall(h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
-        wall(h.x - netBottomHalf, bottom, h.x + netBottomHalf, bottom, 0.06);
+        wall(_targets, h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
+        wall(_targets, h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
+        wall(
+          _targets,
+          h.x - netBottomHalf,
+          bottom,
+          h.x + netBottomHalf,
+          bottom,
+          0.06,
+        );
       }
     }
 
@@ -196,10 +213,19 @@ class TankSim {
   /// Called when a scored piece lands; [allDone] when it was the last one.
   final void Function(bool allDone)? onLand;
 
+  /// Called when two pieces meet, or a piece meets a peg or a net ([onTarget]).
+  /// [strength] is above 0, and 1 for the hardest hits. A scored piece that
+  /// still falls is left out: [onLand] reports it.
+  final void Function(bool onTarget, double strength)? onHit;
+
   /// Called once per press, when a held pump runs out of air.
   final void Function()? onEmpty;
   // Late, so a rejected `saved` leaves no native world behind.
-  late final world = World(gravity: Vector2(0, -10));
+  late final world = World(
+    gravity: Vector2(0, -10),
+    definition: WorldDef(hitEventThreshold: _softHit),
+  );
+  late final Body _targets;
   final pieces = <Piece>[];
   final pumps = [Pump(), Pump()];
 
@@ -209,6 +235,7 @@ class TankSim {
   int presses = 0;
   bool _clockRuns = false;
   double _sinceLanding = _landGap;
+  final _sinceHit = {true: _hitGap, false: _hitGap}; // by onTarget
 
   int get scored => pieces.where((p) => p.scored).length;
   int get landed => pieces.where((p) => p.landed).length;
@@ -220,8 +247,10 @@ class TankSim {
     (most, p) => p.held && p.air > 0 ? math.max(most, p.jet) : most,
   );
 
-  static ShapeDef _surface() =>
-      ShapeDef(material: SurfaceMaterial(friction: 0.15, restitution: 0.2));
+  static ShapeDef _surface() => ShapeDef(
+    material: SurfaceMaterial(friction: 0.15, restitution: 0.2),
+    enableHitEvents: true,
+  );
 
   void press(int pump) {
     if (!pumps[pump].held) presses++;
@@ -300,6 +329,7 @@ class TankSim {
     ];
     world.step(dt);
     if (_clockRuns && !done) time += dt;
+    _checkHits(dt);
     _checkLandings(falling, dt);
     _checkScores(dt);
   }
@@ -345,6 +375,24 @@ class TankSim {
         pegs.any(
           (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
         );
+  }
+
+  void _checkHits(double dt) {
+    final hardest = {true: 0.0, false: 0.0};
+    for (final hit in world.contactEvents.hit) {
+      final a = hit.shapeA.body, b = hit.shapeB.body;
+      final met = pieces.where((p) => p.body == a || p.body == b);
+      final onTarget = a == _targets || b == _targets;
+      if (met.length < 2 && !onTarget) continue; // the glass or the floor
+      if (met.any((p) => p.scored && !p.landed)) continue;
+      hardest[onTarget] = math.max(hardest[onTarget]!, hit.approachSpeed);
+    }
+    for (final MapEntry(key: onTarget, value: speed) in hardest.entries) {
+      final since = _sinceHit[onTarget]! + dt;
+      final heard = speed > 0 && since >= _hitGap;
+      _sinceHit[onTarget] = heard ? 0 : since;
+      if (heard) onHit?.call(onTarget, math.min(1, speed / _hardHit));
+    }
   }
 
   /// Nothing but gravity moves a scored piece, so one that does not gain speed

@@ -26,6 +26,7 @@ class TankGame extends FlameGame {
     this.onPress,
     this.onEmpty,
     this.onLand,
+    this.onHit,
     this.onStep,
   }) {
     try {
@@ -43,6 +44,7 @@ class TankGame extends FlameGame {
 
   final void Function()? onPress, onEmpty;
   final void Function(bool allDone)? onLand;
+  final void Function(bool onTarget, double strength)? onHit;
 
   /// Called every frame, before the water moves on by [dt] seconds.
   final void Function(double dt)? onStep;
@@ -67,6 +69,7 @@ class TankGame extends FlameGame {
     toy,
     saved: saved,
     onEmpty: onEmpty,
+    onHit: onHit,
     onLand: (allDone) {
       scored.value = sim.landed;
       if (allDone) done.value = true;
