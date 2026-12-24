@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:pocketwatertoys/sim.dart';
@@ -15,7 +17,8 @@ void main() {
     test('$toy: pieces rest on the floor until pumped', () {
       final sim = TankSim(toy);
       run(sim, 6);
-      expect(sim.pieces.every((p) => p.body.position.y < 1.2), isTrue);
+      // Piled up, but below the lowest target.
+      expect(sim.pieces.map((p) => p.body.position.y).reduce(max), lessThan(2));
       expect(sim.scored, 0);
       sim.dispose();
     });
@@ -44,27 +47,30 @@ void main() {
     });
   }
 
-  test('a ring dropped flat over a peg scores and ends the round', () {
-    var allDone = false;
-    final sim = TankSim(Toy.rings, onScore: (done) => allDone = done);
-    for (final (i, p) in sim.pieces.indexed) {
-      p.body.setTransform(
-        Vector2(pegs[0].x, pegs[0].top + 0.5 + i * 0.5),
-        const Rot.identity(),
+  for (final (n, peg) in pegs.indexed) {
+    test('peg $n holds all ten rings and ends the round', () {
+      var allDone = false;
+      final sim = TankSim(Toy.rings, onScore: (done) => allDone = done);
+      expect(sim.pieces.length, 10);
+      for (final (i, p) in sim.pieces.indexed) {
+        p.body.setTransform(
+          Vector2(peg.x, peg.base + 0.3 + i * 0.23),
+          const Rot.identity(),
+        );
+      }
+      run(sim, 6);
+      expect(sim.scored, 10);
+      expect(allDone, isTrue);
+      // Scored rings stay on the peg even under a full jet.
+      sim.press(0);
+      run(sim, 1.5);
+      expect(
+        sim.pieces.every((p) => (p.body.position.x - peg.x).abs() < 0.3),
+        isTrue,
       );
-    }
-    run(sim, 6);
-    expect(sim.scored, 3);
-    expect(allDone, isTrue);
-    // Scored rings stay on the peg even under a full jet.
-    sim.press(0);
-    run(sim, 1.5);
-    expect(
-      sim.pieces.every((p) => (p.body.position.x - pegs[0].x).abs() < 0.3),
-      isTrue,
-    );
-    sim.dispose();
-  });
+      sim.dispose();
+    });
+  }
 
   test('a ring standing on edge beside a peg does not score', () {
     final sim = TankSim(Toy.rings);
@@ -77,16 +83,39 @@ void main() {
     sim.dispose();
   });
 
-  test('balls dropped into the hoop score', () {
-    final sim = TankSim(Toy.hoops);
-    for (final (i, p) in sim.pieces.indexed) {
-      p.body.setTransform(
-        Vector2(hoopX, hoopY + 0.5 + i * 0.7),
-        const Rot.identity(),
-      );
-    }
-    run(sim, 8);
-    expect(sim.scored, 3);
-    sim.dispose();
-  });
+  for (final (n, hoop) in hoops.indexed) {
+    test('balls dropped into hoop $n score, up to four', () {
+      final sim = TankSim(Toy.hoops);
+      expect(sim.pieces.length, 8);
+      for (final (i, p) in sim.pieces.take(5).indexed) {
+        p.body.setTransform(
+          Vector2(hoop.x + (i.isEven ? 0.05 : -0.05), hoop.y - 1.3 + i * 0.55),
+          const Rot.identity(),
+        );
+      }
+      run(sim, 8);
+      expect(sim.scored, 4);
+      sim.dispose();
+    });
+  }
+
+  // Random pumping is the worst player there is. If it always finishes, no
+  // piece can end up somewhere the water cannot free it from.
+  for (final toy in Toy.values) {
+    test('$toy: random pumping always finishes the round', () {
+      for (var seed = 0; seed < 5; seed++) {
+        final rnd = Random(seed);
+        final sim = TankSim(toy);
+        while (!sim.done && sim.time < 3600) {
+          final pump = rnd.nextInt(2);
+          sim.press(pump);
+          run(sim, 0.2 + rnd.nextDouble() * 1.4);
+          sim.release(pump);
+          run(sim, 0.2 + rnd.nextDouble() * 1.5);
+        }
+        expect(sim.done, isTrue, reason: 'seed $seed scored ${sim.scored}');
+        sim.dispose();
+      }
+    });
+  }
 }

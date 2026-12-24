@@ -292,7 +292,7 @@ class _PlayScreenState extends State<PlayScreen> {
                       ValueListenableBuilder(
                         valueListenable: game.scored,
                         builder: (_, scored, _) => Text(
-                          '$scored / 3',
+                          '$scored / ${game.sim.pieces.length}',
                           style: const TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.w800,

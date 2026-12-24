@@ -14,9 +14,16 @@ class Peg {
   final double x, base, top;
 }
 
-const pegs = [Peg(2.0, 2.4, 4.4), Peg(4.1, 4.2, 6.0)];
-const hoopX = 3.0, hoopY = 5.4, hoopHalf = 0.52;
-const netDepth = 1.65, netBottomHalf = 0.38;
+/// A rim centred at (x, y) with a net hanging below it.
+class Hoop {
+  const Hoop(this.x, this.y);
+  final double x, y;
+}
+
+// Each peg is tall enough for all ten rings, each net deep enough for four balls.
+const pegs = [Peg(2.0, 2.4, 4.8), Peg(4.1, 4.2, 6.6)];
+const hoops = [Hoop(1.5, 4.4), Hoop(3.0, 6.6), Hoop(4.5, 5.5)];
+const hoopHalf = 0.52, netDepth = 1.8, netBottomHalf = 0.38;
 
 /// Floor profile, left to right. It slopes down to each nozzle so pieces
 /// always drift back over a jet.
@@ -38,6 +45,8 @@ const _swirlGain = 8.0, _swirlTau = 1.8;
 const _drag = 2.0; // how hard water drags a piece along, 1/s
 const _ringHold = 0.4, _ballHold = 0.5; // seconds in place before it counts
 
+const _pegCategory = 2; // collision category of the peg shafts
+
 class Pump {
   bool held = false;
   double air = 1, jet = 0;
@@ -56,10 +65,17 @@ class Piece {
 class TankSim {
   TankSim(this.toy, {this.onScore}) {
     final walls = world.createBody();
-    void wall(double x1, double y1, double x2, double y2, [double r = 0.05]) {
+    void wall(
+      double x1,
+      double y1,
+      double x2,
+      double y2, [
+      double r = 0.05,
+      int category = 1,
+    ]) {
       walls.createShape(
         Capsule(center1: Vector2(x1, y1), center2: Vector2(x2, y2), radius: r),
-        _surface(),
+        _surface()..filter = Filter(categoryBits: category),
       );
     }
 
@@ -74,26 +90,28 @@ class TankSim {
 
     if (toy == Toy.rings) {
       for (final p in pegs) {
-        wall(p.x, p.base, p.x, p.top, 0.09);
+        wall(p.x, p.base, p.x, p.top, 0.09, _pegCategory);
         wall(p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
       }
     } else {
-      final bottom = hoopY - netDepth;
-      wall(hoopX - hoopHalf, hoopY, hoopX - netBottomHalf, bottom, 0.06);
-      wall(hoopX + hoopHalf, hoopY, hoopX + netBottomHalf, bottom, 0.06);
-      wall(hoopX - netBottomHalf, bottom, hoopX + netBottomHalf, bottom, 0.06);
+      for (final h in hoops) {
+        final bottom = h.y - netDepth;
+        wall(h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
+        wall(h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
+        wall(h.x - netBottomHalf, bottom, h.x + netBottomHalf, bottom, 0.06);
+      }
     }
 
-    const startX = [1.3, 3.0, 4.7];
-    const colors = {
-      Toy.rings: [0xFFFF5A5F, 0xFF8E5BEF, 0xFF2EC27E],
-      Toy.hoops: [0xFFFF8A3D, 0xFF9BE564, 0xFFFFFFFF],
-    };
-    for (var i = 0; i < 3; i++) {
+    // Two pieces of each colour, stacked in three columns above the floor.
+    const startX = [3.0, 1.3, 4.7];
+    const colors = [0xFFFF5A5F, 0xFF8E5BEF, 0xFF2EC27E, 0xFFFF8A3D, 0xFFFFFFFF];
+    final count = toy == Toy.rings ? 10 : 8;
+    final rowGap = toy == Toy.rings ? 0.28 : 0.55;
+    for (var i = 0; i < count; i++) {
       final body = world.createBody(
         BodyDef(
           type: BodyType.dynamic,
-          position: Vector2(startX[i], 1.6),
+          position: Vector2(startX[i % 3], 1.3 + rowGap * (i ~/ 3)),
           // Slightly denser than water: pieces sink slowly.
           gravityScale: toy == Toy.rings ? 0.3 : 0.22,
           angularDamping: 1.5,
@@ -108,10 +126,22 @@ class TankSim {
             _surface(),
           );
         }
+        // Only a peg fits the hole: this bar stops other rings and the peg's
+        // base from passing through. No density, so the ring tumbles the same.
+        body.createShape(
+          Capsule(
+            center1: Vector2(-ringHalf, 0),
+            center2: Vector2(ringHalf, 0),
+            radius: ringTube,
+          ),
+          _surface()
+            ..density = 0
+            ..filter = Filter(maskBits: ~_pegCategory),
+        );
       } else {
         body.createShape(Circle(radius: ballR), _surface());
       }
-      pieces.add(Piece(body, colors[toy]![i]));
+      pieces.add(Piece(body, colors[i % (count ~/ 2)]));
     }
   }
 
@@ -210,15 +240,19 @@ class TankSim {
   bool _inPlace(Piece piece) {
     final c = piece.body.position;
     if (toy == Toy.hoops) {
-      return (c.x - hoopX).abs() < 0.42 &&
-          c.y < hoopY - 0.15 &&
-          c.y > hoopY - netDepth;
+      return hoops.any(
+        (h) =>
+            (c.x - h.x).abs() < 0.42 &&
+            c.y < h.y - 0.15 &&
+            c.y > h.y - netDepth,
+      );
     }
-    // Flat enough and centred enough that the peg must be inside the hole.
+    // Flat, with the peg between the ring's two sides. A ring on the peg can
+    // slide 0.24 off centre; one resting beside it is at least 0.6 away.
     final flat = math.cos(piece.body.angle).abs() > 0.85;
     return flat &&
         pegs.any(
-          (p) => (c.x - p.x).abs() < 0.2 && c.y > p.base && c.y < p.top - 0.2,
+          (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
         );
   }
 

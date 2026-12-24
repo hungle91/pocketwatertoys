@@ -177,7 +177,9 @@ class TankGame extends FlameGame {
         _ring(canvas, p, front: true);
       }
     } else {
-      _hoop(canvas, front: false);
+      for (final h in hoops) {
+        _hoop(canvas, h, front: false);
+      }
       for (final p in sim.pieces) {
         final c = p.body.position;
         final o = _pt(c.x, c.y);
@@ -188,7 +190,9 @@ class TankGame extends FlameGame {
           _fill..color = const Color(0x99FFFFFF),
         );
       }
-      _hoop(canvas, front: true);
+      for (final h in hoops) {
+        _hoop(canvas, h, front: true);
+      }
     }
 
     _line
@@ -252,10 +256,10 @@ class TankGame extends FlameGame {
     canvas.restore();
   }
 
-  void _hoop(Canvas canvas, {required bool front}) {
+  void _hoop(Canvas canvas, Hoop h, {required bool front}) {
     final s = _s;
     final rim = Rect.fromCenter(
-      center: _pt(hoopX, hoopY),
+      center: _pt(h.x, h.y),
       width: 2 * hoopHalf * s,
       height: 0.3 * s,
     );
@@ -269,20 +273,20 @@ class TankGame extends FlameGame {
     _line
       ..strokeWidth = 1.6
       ..color = const Color(0xD9FFFFFF);
-    final bottom = hoopY - netDepth;
+    final bottom = h.y - netDepth;
     for (var i = 0; i <= 6; i++) {
       final t = i / 6 * 2 - 1;
       canvas.drawLine(
-        _pt(hoopX + t * hoopHalf, hoopY - 0.02),
-        _pt(hoopX + t * netBottomHalf, bottom),
+        _pt(h.x + t * hoopHalf, h.y - 0.02),
+        _pt(h.x + t * netBottomHalf, bottom),
         _line,
       );
     }
     for (final t in [0.35, 0.7, 1.0]) {
       final half = hoopHalf + (netBottomHalf - hoopHalf) * t;
       canvas.drawLine(
-        _pt(hoopX - half, hoopY - netDepth * t),
-        _pt(hoopX + half, hoopY - netDepth * t),
+        _pt(h.x - half, h.y - netDepth * t),
+        _pt(h.x + half, h.y - netDepth * t),
         _line,
       );
     }
