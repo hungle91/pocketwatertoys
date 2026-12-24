@@ -267,4 +267,3 @@ Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên v�
 | Vòng và bóng đã có màu `piece.*` và viền, chưa có ký hiệu | thêm ký hiệu (#22) |
 | Biểu tượng trắng trên cửa sổ bể thu nhỏ đạt khoảng 1,1–2,0 với nước mới | đạt 3:1 theo mục 10 (xử lý khi dựng lại `toyCase`, #21) |
 | Kệ có hai món "sắp có" | bỏ khỏi kệ (#21) |
-| Chuỗi tiếng Anh viết cứng | lấy từ file `.arb` (#13) |

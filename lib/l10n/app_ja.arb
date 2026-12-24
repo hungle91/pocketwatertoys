@@ -1,0 +1,16 @@
+{
+  "@@locale": "ja",
+  "appTitle": "Pocket Water Toys",
+  "shelfSubtitle": "おもちゃを選ぼう",
+  "toyRings": "輪投げ",
+  "toyHoops": "水中バスケ",
+  "toyFishing": "魚つり",
+  "toyCoins": "コイン落とし",
+  "toySoon": "{toy}（近日登場）",
+  "backToShelf": "棚に戻る",
+  "startOver": "最初からやり直す",
+  "resultTitle": "ぜんぶ入った！",
+  "resultStats": "{seconds} 秒 · {presses, plural, other{ポンプ{presses}回}}",
+  "playAgain": "もう一度",
+  "toShelf": "棚へ"
+}

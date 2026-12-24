@@ -45,8 +45,10 @@ lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/theme/           token giao diện, bộ màu vỏ
+lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
 test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
+test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 ```
 
 Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
@@ -189,9 +191,16 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 - File âm thanh do script của project tổng hợp, không tải về, nên không vướng giấy phép. Tác giả nghe và duyệt.
 - Mọi lời gọi đi qua `Feedback`, nơi đọc cài đặt tắt âm và tắt rung. Tên các tín hiệu nằm trong `design-system.md`, mục 8.
 
-## 9. Đa ngôn ngữ (chưa làm, Phase 1)
+## 9. Đa ngôn ngữ
 
-`gen-l10n` có sẵn trong Flutter, file `.arb`. Sáu ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja. Không có chuỗi nào viết cứng trong widget. Bố cục phải chịu được chữ dài hơn 40% và chiều phải sang trái. Prototype hiện viết cứng tiếng Anh.
+`gen-l10n` có sẵn trong Flutter, file `.arb`. Sáu ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja. Không có chuỗi nào viết cứng trong widget. Bố cục phải chịu được chữ dài hơn 40% và chiều phải sang trái. `test/l10n_test.dart` kiểm bộ khóa, chuỗi viết cứng và tràn chữ ở cả sáu ngôn ngữ; chiều phải sang trái chưa có test.
+
+- File nằm ở `lib/l10n/`, bản gốc là `app_en.arb`. Thêm hoặc đổi chuỗi thì sửa cả sáu file, rồi chạy `flutter gen-l10n`. Mã sinh ra được commit cùng.
+- `app_pt.arb` chứa tiếng Bồ Đào Nha của Brazil. `gen-l10n` bắt buộc có file `pt` gốc nên không tách `pt_BR`; máy đặt tiếng Bồ Đào Nha vùng khác cũng dùng bản này.
+- Ngôn ngữ theo hệ thống. Ngôn ngữ không hỗ trợ thì dùng tiếng Anh.
+- Dùng `GlobalMaterialLocalizations` của `material_ui`, không dùng `AppLocalizations.localizationsDelegates` (danh sách đó dành cho `package:flutter/material.dart`).
+- Số liệu H1 và H6 ở chân kệ chỉ dành cho tác giả nên giữ tiếng Anh, không đưa vào `.arb`.
+- Bản dịch es, pt-BR, id, ja **chưa có người bản ngữ xem lại** (#49).
 
 ## 10. Xử lý lỗi
 

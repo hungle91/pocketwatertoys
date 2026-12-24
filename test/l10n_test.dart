@@ -1,0 +1,113 @@
+import 'dart:convert';
+import 'dart:io';
+
+import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:forge2d/forge2d.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/l10n/app_localizations.dart';
+import 'package:pocketwatertoys/main.dart';
+import 'package:pocketwatertoys/tank_game.dart';
+
+// The default test font is far wider than a real one, so load the real one.
+Future<void> loadRoboto() async {
+  final fonts =
+      '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts';
+  final loader = FontLoader('Roboto');
+  for (final weight in ['Regular', 'Bold', 'Black']) {
+    final bytes = File('$fonts/Roboto-$weight.ttf').readAsBytesSync();
+    loader.addFont(Future.value(ByteData.sublistView(bytes)));
+  }
+  await loader.load();
+}
+
+void main() {
+  setUpAll(() async {
+    await initializeForge2D();
+    await loadRoboto();
+  });
+
+  test('every .arb file has the same keys', () {
+    Set<String> keys(String locale) => {
+      for (final key in (jsonDecode(
+        File('lib/l10n/app_$locale.arb').readAsStringSync(),
+      ) as Map<String, dynamic>).keys)
+        if (!key.startsWith('@')) key,
+    };
+    for (final locale in ['es', 'pt', 'id', 'vi', 'ja']) {
+      expect(keys(locale), keys('en'), reason: locale);
+    }
+  });
+
+  test('widgets hold no literal text', () {
+    final literal = RegExp(
+      r'''(\bText\(|\b(?:label|tooltip|title|semanticLabel):)\s*(['"])[^'"$]*[A-Za-z]''',
+    );
+    final found = [
+      for (final f in Directory('lib').listSync(recursive: true))
+        if (f is File && f.path.endsWith('.dart') && !f.path.contains('l10n/'))
+          for (final m in literal.allMatches(f.readAsStringSync()))
+            '${f.path}: ${m[0]}',
+    ];
+    expect(found, isEmpty);
+  });
+
+  // An overflow anywhere fails the test. Text 1.4 times as large is also 1.4
+  // times as long, which covers the 40% growth the layout has to survive.
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final (size, scale) in [
+      (const Size(360, 640), 1.0),
+      (const Size(360, 800), 1.4),
+    ]) {
+      testWidgets('$locale fits ${size.width}x${size.height} at $scale', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1;
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+
+        await tester.pumpWidget(const PocketWaterToysApp());
+        await tester.pump();
+        expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+
+        await tester.tap(find.byIcon(Icons.trip_origin));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        final game = tester
+            .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+            .game!;
+        game.done.value = true;
+        await tester.pump();
+        expect(find.text(l10n.playAgain), findsOneWidget);
+        expect(find.byTooltip(l10n.startOver), findsOneWidget);
+
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  testWidgets('an unsupported system language falls back to English', (
+    tester,
+  ) async {
+    tester.platformDispatcher.localesTestValue = [const Locale('fr')];
+    addTearDown(tester.platformDispatcher.clearAllTestValues);
+    await tester.pumpWidget(const PocketWaterToysApp());
+    await tester.pump();
+    expect(find.text('Pick up a toy'), findsOneWidget);
+  });
+
+  test('decimals and plurals follow the language', () {
+    String stats(String code, int presses) =>
+        lookupAppLocalizations(Locale(code)).resultStats(12.34, presses);
+    expect(stats('en', 1), '12.3 s · 1 pump');
+    expect(stats('es', 2), '12,3 s · 2 bombeos');
+    expect(stats('vi', 1), '12,3 giây · 1 lần bơm');
+  });
+}

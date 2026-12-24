@@ -1,0 +1,16 @@
+{
+  "@@locale": "id",
+  "appTitle": "Pocket Water Toys",
+  "shelfSubtitle": "Pilih mainan",
+  "toyRings": "Lempar Gelang",
+  "toyHoops": "Bola Basket Air",
+  "toyFishing": "Memancing",
+  "toyCoins": "Jatuhkan Koin",
+  "toySoon": "{toy} · segera",
+  "backToShelf": "Kembali ke rak",
+  "startOver": "Ulangi dari awal",
+  "resultTitle": "Masuk semua!",
+  "resultStats": "{seconds} dtk · {presses, plural, other{{presses} kali pompa}}",
+  "playAgain": "Main lagi",
+  "toShelf": "Rak"
+}
