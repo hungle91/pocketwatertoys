@@ -25,7 +25,7 @@ class TankGame extends FlameGame {
     Map<String, dynamic>? saved,
     this.onPress,
     this.onEmpty,
-    this.onScore,
+    this.onLand,
     this.onStep,
   }) {
     try {
@@ -34,7 +34,7 @@ class TankGame extends FlameGame {
       debugPrint('TankGame: the saved round was dropped: $e');
       sim = _newSim();
     }
-    scored.value = sim.scored;
+    scored.value = sim.landed;
     done.value = sim.done;
   }
 
@@ -42,12 +42,12 @@ class TankGame extends FlameGame {
   late TankSim sim;
 
   final void Function()? onPress, onEmpty;
-  final void Function(bool allDone)? onScore;
+  final void Function(bool allDone)? onLand;
 
   /// Called every frame, before the water moves on by [dt] seconds.
   final void Function(double dt)? onStep;
 
-  /// Pieces scored so far, and whether the round is over.
+  /// Scored pieces that have landed, and whether all of them have.
   final scored = ValueNotifier(0);
   final done = ValueNotifier(false);
 
@@ -67,10 +67,10 @@ class TankGame extends FlameGame {
     toy,
     saved: saved,
     onEmpty: onEmpty,
-    onScore: (allDone) {
-      scored.value = sim.scored;
+    onLand: (allDone) {
+      scored.value = sim.landed;
       if (allDone) done.value = true;
-      onScore?.call(allDone);
+      onLand?.call(allDone);
     },
   );
 

@@ -82,7 +82,7 @@ void main() {
   for (final (n, peg) in pegs.indexed) {
     test('peg $n holds all ten rings and ends the round', () {
       var allDone = false;
-      final sim = TankSim(Toy.rings, onScore: (done) => allDone = done);
+      final sim = TankSim(Toy.rings, onLand: (done) => allDone = done);
       expect(sim.pieces.length, 10);
       for (final (i, p) in sim.pieces.indexed) {
         p.body.setTransform(
@@ -131,13 +131,40 @@ void main() {
     });
   }
 
+  for (final toy in Toy.values) {
+    test('$toy: a scored piece reports when it comes down, not before', () {
+      // Scored in mid-fall, and scored while a jet still throws it upwards.
+      for (final speed in [0.0, 1.5]) {
+        var reports = 0;
+        final sim = TankSim(toy, onLand: (_) => reports++);
+        final (top, bottom) = toy == Toy.rings
+            ? (Vector2(pegs[0].x, pegs[0].top), pegs[0].base)
+            : (Vector2(hoops[0].x, hoops[0].y), hoops[0].y - netDepth);
+        final body = sim.pieces.first.body..setTransform(top, Rot.fromAngle(0));
+        while (sim.scored == 0) {
+          sim.step(1 / 60);
+        }
+        body.linearVelocity = Vector2(0, speed);
+        for (var i = 0; i < 300 && reports == 0; i++) {
+          sim.step(1 / 60);
+        }
+        // It lies on the foot of the peg or on the bottom of the net.
+        expect(body.position.y, lessThan(bottom + 0.35));
+        run(sim, 3);
+        expect(reports, 1);
+        sim.dispose();
+      }
+    });
+  }
+
   // Random pumping is the worst player there is. If it always finishes, no
   // piece can end up somewhere the water cannot free it from.
   for (final toy in Toy.values) {
     test('$toy: random pumping always finishes the round', () {
       for (var seed = 0; seed < 5; seed++) {
         final rnd = Random(seed);
-        final sim = TankSim(toy);
+        var allDone = false;
+        final sim = TankSim(toy, onLand: (done) => allDone = done);
         while (!sim.done && sim.time < 3600) {
           final pump = rnd.nextInt(2);
           sim.press(pump);
@@ -146,6 +173,8 @@ void main() {
           run(sim, 0.2 + rnd.nextDouble() * 1.5);
         }
         expect(sim.done, isTrue, reason: 'seed $seed scored ${sim.scored}');
+        run(sim, 5);
+        expect(allDone, isTrue, reason: 'seed $seed landed ${sim.landed}');
         sim.dispose();
       }
     });
@@ -163,6 +192,7 @@ void main() {
         expect(q.body.position, p.body.position);
         expect(q.body.angle, closeTo(p.body.angle, 1e-5));
         expect(q.scored, p.scored);
+        expect(q.landed, p.scored);
       }
 
       // Scored pieces stay on their target.

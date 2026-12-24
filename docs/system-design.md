@@ -89,6 +89,7 @@ lib/
 - Vòng là hai hình tròn nhỏ ở hai đầu, ở giữa rỗng để cọc chui qua. Một thanh nối hai đầu va chạm với mọi thứ trừ thân cọc; thiếu nó thì các vòng lồng qua lỗ của nhau và móc vào đế cọc. Mỗi đầu chịu lực nước riêng nên vòng tự lật.
 - Bơm: giữ thì lực tăng dần, hết hơi sau 1,6 giây, nhả ra mới hồi. Bơm trái làm nước xoay theo chiều kim đồng hồ, bơm phải ngược lại.
 - Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
+- Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Đồng hồ vẫn dừng lúc vật cuối được tính, và thoát ra khi vật cuối đang rơi vẫn là xong ván.
 - Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
 
 ### 4.2 TankConfig (chưa làm, cần từ Phase 2)
@@ -211,12 +212,12 @@ Mọi tiếng và rung đi qua `Feedback`, nơi đọc cài đặt tắt âm, t�
 **Rung**
 
 - Chỉ dùng `vibration`, không dùng `HapticFeedback`. Trên Android gói này rung với mức ưu tiên báo thức, và hệ thống bỏ qua mọi rung có mức thấp hơn trong lúc đó, nên nhịp ghi điểm gọi qua `HapticFeedback` sẽ mất khi đang giữ bơm. Hệ quả: rung không theo công tắc "rung khi chạm" của Android, mà theo mức rung báo thức của máy và cài đặt trong app.
-- Giữ bơm thì gửi một nhịp mới mỗi 0,1 giây theo lực tia. Tín hiệu khác chen vào thì rung bơm chờ nó xong. Nhả bơm hoặc hết hơi thì dừng; riêng iOS để nhịp cuối tự hết (tối đa 0,12 giây), vì lệnh dừng của plugin tắt cả bộ máy rung và lần bấm sau phải chờ bật lại.
+- Giữ bơm thì gửi một nhịp mới mỗi 0,1 giây theo lực tia. Tín hiệu khác chen vào thì rung bơm chờ nó xong. Trên Android, mỗi rung mới đều dừng rung cũ trước: Xiaomi 13T bỏ qua rung mới khi rung cũ của app chưa hết. Nhả bơm hoặc hết hơi thì dừng; riêng iOS để nhịp cuối tự hết (tối đa 0,12 giây), vì lệnh dừng của plugin tắt cả bộ máy rung và lần bấm sau phải chờ bật lại.
 - Máy không chỉnh được cường độ: một nhịp 30 ms lúc bấm bơm, không rung liên tục. iPhone không có Core Haptics (iPhone 7 trở về trước) thì mọi tín hiệu đều thành nhịp rung cố định của hệ thống, dài hơn nhiều; plugin không cho chỉnh.
 
 App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm dừng ngay, tới lần bấm sau mới có lại.
 
-**Chưa duyệt trên máy thật:** tác giả chưa nghe âm thanh và chưa thử rung. Trên emulator Android đã thấy loa không mở khi máy im lặng, và các nhịp rung nối liền nhau.
+**Chưa duyệt trên máy thật:** tác giả đã thử trên Xiaomi 13T nhưng chưa duyệt; iPhone chưa thử. Log của 13T cho thấy các nhịp rung nối liền nhau và không nhịp nào bị bỏ qua. Loa không mở khi máy im lặng thì mới kiểm trên emulator Android.
 
 ## 9. Đa ngôn ngữ
 
@@ -248,7 +249,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 18 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 20 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |

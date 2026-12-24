@@ -94,8 +94,11 @@ class PhoneOutput implements FeedbackOutput {
   }
 
   @override
-  void vibrate(List<int> pattern, List<int> strengths) =>
-      _try(() => Vibration.vibrate(pattern: pattern, intensities: strengths));
+  void vibrate(List<int> pattern, List<int> strengths) {
+    // Some phones (Xiaomi 13T) drop a vibration while another one plays.
+    stopVibration();
+    _try(() => Vibration.vibrate(pattern: pattern, intensities: strengths));
+  }
 
   @override
   void stopVibration() {

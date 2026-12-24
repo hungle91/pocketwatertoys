@@ -307,7 +307,7 @@ class _PlayScreenState extends State<PlayScreen> {
     saved: widget.store.rounds.byToy[widget.toy.name],
     onPress: _feedback.press,
     onEmpty: _feedback.pumpEmpty,
-    onScore: (allDone) => allDone ? _feedback.done() : _feedback.score(),
+    onLand: (allDone) => allDone ? _feedback.done() : _feedback.score(),
     onStep: (dt) => _feedback.pump(
       dt,
       jets: [for (final pump in game.sim.pumps) pump.jet],
@@ -349,6 +349,8 @@ class _PlayScreenState extends State<PlayScreen> {
   void _leave({required bool playing}) {
     game.letGo();
     _feedback.stopPump();
+    // The round is over once the last piece has scored, even if it still falls.
+    if (game.sim.done) game.done.value = true;
     if (!game.done.value) _keep(game.sim.save(), playing: playing);
   }
 

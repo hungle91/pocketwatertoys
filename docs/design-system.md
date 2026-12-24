@@ -185,8 +185,8 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 |---|---|---|---|
 | `feedback.pump` | giữ bơm | nhẹ, 30–100 theo lực tia | tiếng bọt, âm lượng và cao độ theo lực; mỗi bơm một tiếng, lệch nhẹ về bên của nó |
 | `feedback.pumpEmpty` | bơm hết hơi | một nhịp ngắn: 120, 30 ms | tiếng xì nhỏ |
-| `feedback.score` | một vật được tính, trừ vật cuối | vừa: 170, 40 ms | tiếng "tách" nhựa |
-| `feedback.done` | xong ván | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
+| `feedback.score` | một vật được tính vừa chạm chỗ, trừ vật cuối | vừa: 170, 40 ms | tiếng "tách" nhựa |
+| `feedback.done` | xong ván, lúc vật cuối chạm chỗ | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
 | `feedback.locked` | chạm vào thứ bị khóa | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 

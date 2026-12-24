@@ -57,6 +57,9 @@ class Piece {
   final Body body;
   final int color; // index into the piece palette
   bool scored = false;
+
+  /// Scored, and at the end of its fall down the peg or the net.
+  bool landed = false;
   double _inPlace = 0;
 }
 
@@ -65,7 +68,7 @@ class Piece {
 class TankSim {
   /// [saved] is what [save] returned for a round of the same toy. Throws a
   /// [FormatException] when it does not fit.
-  TankSim(this.toy, {this.onScore, this.onEmpty, Map<String, dynamic>? saved}) {
+  TankSim(this.toy, {this.onLand, this.onEmpty, Map<String, dynamic>? saved}) {
     final count = toy == Toy.rings ? 10 : 8;
     final placed = <({Vector2 at, double angle, bool scored})>[];
     if (saved != null) {
@@ -178,12 +181,19 @@ class TankSim {
       } else {
         body.createShape(Circle(radius: ballR), _surface());
       }
-      pieces.add(Piece(body, i % (count ~/ 2))..scored = was?.scored ?? false);
+      final scored = was?.scored ?? false;
+      pieces.add(
+        Piece(body, i % (count ~/ 2))
+          ..scored = scored
+          ..landed = scored,
+      );
     }
   }
 
   final Toy toy;
-  final void Function(bool allDone)? onScore;
+
+  /// Called when a scored piece lands; [allDone] when it was the last one.
+  final void Function(bool allDone)? onLand;
 
   /// Called once per press, when a held pump runs out of air.
   final void Function()? onEmpty;
@@ -199,6 +209,7 @@ class TankSim {
   bool _clockRuns = false;
 
   int get scored => pieces.where((p) => p.scored).length;
+  int get landed => pieces.where((p) => p.landed).length;
   bool get done => scored == pieces.length;
 
   /// The strongest jet that a held pump drives right now; 0 without air.
@@ -281,8 +292,13 @@ class TankSim {
       // A scored piece stays put: water no longer moves it.
       if (!piece.scored) _pushByWater(piece);
     }
+    final falling = [
+      for (final p in pieces)
+        if (p.scored && !p.landed) (p, p.body.linearVelocity.y),
+    ];
     world.step(dt);
     if (_clockRuns && !done) time += dt;
+    _checkLandings(falling, dt);
     _checkScores(dt);
   }
 
@@ -329,6 +345,20 @@ class TankSim {
         );
   }
 
+  /// Nothing but gravity moves a scored piece, so one that does not gain speed
+  /// downwards is held up by something. [falling] has the speeds before the
+  /// step.
+  void _checkLandings(List<(Piece, double)> falling, double dt) {
+    for (final (piece, before) in falling) {
+      final body = piece.body, speed = body.linearVelocity.y;
+      final fall = world.gravity.y * body.gravityScale * dt;
+      if (speed > -0.1 && speed - before > fall / 2) {
+        piece.landed = true;
+        onLand?.call(landed == pieces.length);
+      }
+    }
+  }
+
   void _checkScores(double dt) {
     final hold = toy == Toy.rings ? _ringHold : _ballHold;
     for (final piece in pieces) {
@@ -336,7 +366,6 @@ class TankSim {
       piece._inPlace = _inPlace(piece) ? piece._inPlace + dt : 0;
       if (piece._inPlace >= hold) {
         piece.scored = true;
-        onScore?.call(done);
       }
     }
   }

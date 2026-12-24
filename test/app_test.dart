@@ -221,9 +221,10 @@ void main() {
 
     // The last one ends the round, and only that is heard.
     for (final piece in game.sim.pieces) {
-      piece.scored = true;
+      piece.scored = piece.landed = true;
     }
-    game.sim.pieces[1].scored = false;
+    final last = game.sim.pieces[1];
+    last.scored = last.landed = false;
     drop(1, 1);
     output.sounds.clear();
     output.beats.clear();
@@ -238,6 +239,29 @@ void main() {
     await tester.tapAndWait(find.byTooltip(l10n.startOver));
     await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
     expect(output.beats, [tap, tap, tap]);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('leaving while the last piece falls still ends the round', (
+    tester,
+  ) async {
+    final store = await tester.launch();
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    final sim = tester.game.sim;
+    for (final piece in sim.pieces) {
+      piece.scored = piece.landed = true;
+    }
+    sim.pieces.first.landed = false;
+    sim.pieces.first.body.setTransform(
+      Vector2(pegs[0].x, pegs[0].top - 0.5),
+      const Rot.identity(),
+    );
+    await tester.pump(const Duration(milliseconds: 33));
+    expect(find.text(l10n.resultTitle), findsNothing);
+    final rounds = Session.rounds;
+    await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+    expect(store.rounds.byToy, isEmpty);
+    expect(Session.rounds, rounds + 1);
     await tester.pumpWidget(const SizedBox());
   });
 
