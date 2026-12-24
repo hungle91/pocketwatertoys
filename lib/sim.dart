@@ -63,7 +63,44 @@ class Piece {
 /// One sealed water tank: rigid pieces in Box2D, water as a velocity field
 /// (two jets plus one tank-wide swirl) that drags the pieces along.
 class TankSim {
-  TankSim(this.toy, {this.onScore}) {
+  /// [saved] is what [save] returned for a round of the same toy. Throws a
+  /// [FormatException] when it does not fit.
+  TankSim(this.toy, {this.onScore, Map<String, dynamic>? saved}) {
+    final count = toy == Toy.rings ? 10 : 8;
+    final placed = <({Vector2 at, double angle, bool scored})>[];
+    if (saved != null) {
+      if (saved
+          case {
+            'time': final num time,
+            'presses': final int presses,
+            'pieces': final List<dynamic> list,
+          }
+          when list.length == count) {
+        this.time = time.toDouble();
+        this.presses = presses;
+        for (final piece in list) {
+          if (piece
+              case {
+                'x': final num x,
+                'y': final num y,
+                'angle': final num angle,
+                'scored': final bool scored,
+              }
+              when x >= 0 && x <= tankW && y >= 0 && y <= tankH) {
+            placed.add((
+              at: Vector2(x.toDouble(), y.toDouble()),
+              angle: angle.toDouble(),
+              scored: scored,
+            ));
+          } else {
+            throw FormatException('not a piece: $piece');
+          }
+        }
+      } else {
+        throw FormatException('not a round of $count pieces');
+      }
+    }
+
     final walls = world.createBody();
     void wall(
       double x1,
@@ -104,13 +141,14 @@ class TankSim {
 
     // Two pieces of each colour, stacked in three columns above the floor.
     const startX = [3.0, 1.3, 4.7];
-    final count = toy == Toy.rings ? 10 : 8;
     final rowGap = toy == Toy.rings ? 0.28 : 0.55;
     for (var i = 0; i < count; i++) {
+      final was = placed.elementAtOrNull(i);
       final body = world.createBody(
         BodyDef(
           type: BodyType.dynamic,
-          position: Vector2(startX[i % 3], 1.3 + rowGap * (i ~/ 3)),
+          position: was?.at ?? Vector2(startX[i % 3], 1.3 + rowGap * (i ~/ 3)),
+          rotation: Rot.fromAngle(was?.angle ?? 0),
           // Slightly denser than water: pieces sink slowly.
           gravityScale: toy == Toy.rings ? 0.3 : 0.22,
           angularDamping: 1.5,
@@ -140,13 +178,14 @@ class TankSim {
       } else {
         body.createShape(Circle(radius: ballR), _surface());
       }
-      pieces.add(Piece(body, i % (count ~/ 2)));
+      pieces.add(Piece(body, i % (count ~/ 2))..scored = was?.scored ?? false);
     }
   }
 
   final Toy toy;
   final void Function(bool allDone)? onScore;
-  final world = World(gravity: Vector2(0, -10));
+  // Late, so a rejected `saved` leaves no native world behind.
+  late final world = World(gravity: Vector2(0, -10));
   final pieces = <Piece>[];
   final pumps = [Pump(), Pump()];
 
@@ -154,6 +193,7 @@ class TankSim {
   double swirl = 0;
   double time = 0;
   int presses = 0;
+  bool _clockRuns = false;
 
   int get scored => pieces.where((p) => p.scored).length;
   bool get done => scored == pieces.length;
@@ -164,9 +204,33 @@ class TankSim {
   void press(int pump) {
     if (!pumps[pump].held) presses++;
     pumps[pump].held = true;
+    _clockRuns = true;
   }
 
   void release(int pump) => pumps[pump].held = false;
+
+  /// Lets go of both pumps and stops the clock until the next press.
+  void letGo() {
+    release(0);
+    release(1);
+    _clockRuns = false;
+  }
+
+  /// The round as JSON. Water and speeds are left out: a round restored from
+  /// this starts at rest.
+  Map<String, Object?> save() => {
+    'time': time,
+    'presses': presses,
+    'pieces': [
+      for (final p in pieces)
+        {
+          'x': p.body.position.x,
+          'y': p.body.position.y,
+          'angle': p.body.angle,
+          'scored': p.scored,
+        },
+    ],
+  };
 
   /// Water velocity at a point.
   (double, double) water(double x, double y) {
@@ -208,7 +272,7 @@ class TankSim {
       if (!piece.scored) _pushByWater(piece);
     }
     world.step(dt);
-    if (presses > 0 && !done) time += dt;
+    if (_clockRuns && !done) time += dt;
     _checkScores(dt);
   }
 

@@ -130,7 +130,7 @@ Thứ tự làm Phase 1:
 
 1. **Đã xong (24/12/2026).** Tác giả chơi thử trên Xiaomi 13T và quyết giữ 10 vòng, 8 bóng. Đủ 10 vòng, 8 bóng, 3 rổ. Làm trước vì rủi ro lớn nhất là chơi với đủ số vật có còn vui và mượt không.
 2. **Đã xong mã (24/12/2026).** Token giao diện và file `.arb`. Bản dịch es, pt-BR, id, ja chờ người bản ngữ xem lại.
-3. Lưu dữ liệu và tự lưu ván.
+3. **Đã xong mã (24/12/2026).** Lưu dữ liệu và tự lưu ván. Đã thử tắt app giữa ván rồi mở lại trên iOS Simulator và emulator Android; máy thật chờ lần thử cuối Phase 1.
 4. Cài đặt, âm thanh, rung.
 5. Lớp kết quả, hướng dẫn, vỏ máy. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.
 6. Quảng cáo, Pro, đo sự kiện. Đăng ký Apple Developer và Google Play Console khi bắt đầu bước này; trước đó dùng ID quảng cáo thử của AdMob.

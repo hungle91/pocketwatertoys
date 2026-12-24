@@ -7,6 +7,7 @@ const _version = 1;
 const _settingsKey = 'settings';
 const _progressKey = 'progress';
 const _recordsKey = 'records';
+const _roundsKey = 'rounds';
 
 /// Everything the app remembers between launches.
 class Store extends ChangeNotifier {
@@ -14,6 +15,7 @@ class Store extends ChangeNotifier {
     _settings = _read(saved, _settingsKey, Settings._fromJson);
     _progress = _read(saved, _progressKey, Progress._fromJson);
     _records = _read(saved, _recordsKey, Records._fromJson);
+    _rounds = _read(saved, _roundsKey, Rounds._fromJson);
   }
 
   static Future<Store> load() async {
@@ -22,7 +24,7 @@ class Store extends ChangeNotifier {
       return Store._(
         prefs,
         await prefs.getAll(
-          allowList: {_settingsKey, _progressKey, _recordsKey},
+          allowList: {_settingsKey, _progressKey, _recordsKey, _roundsKey},
         ),
       );
     } catch (e) {
@@ -57,6 +59,14 @@ class Store extends ChangeNotifier {
   set records(Records value) {
     _records = value;
     _write(_recordsKey, value._toJson());
+    notifyListeners();
+  }
+
+  late Rounds _rounds;
+  Rounds get rounds => _rounds;
+  set rounds(Rounds value) {
+    _rounds = value;
+    _write(_roundsKey, value._toJson());
     notifyListeners();
   }
 
@@ -228,4 +238,38 @@ class Records {
     'bestSeconds': bestSeconds,
     'bestPresses': bestPresses,
   };
+}
+
+/// The unfinished round of each toy, as the game hands it over, and the toy
+/// that was on screen when the app last left the foreground.
+class Rounds {
+  Rounds._({
+    required this.playing,
+    required Map<String, Map<String, dynamic>> byToy,
+  }) : byToy = Map.unmodifiable(byToy);
+
+  Rounds._fromJson(Map<String, dynamic> json)
+    : this._(
+        playing: json['playing'] as String?,
+        byToy: Map.from(json['byToy'] as Map? ?? const {}),
+      );
+
+  final String? playing;
+
+  /// Round by toy name. A toy without an entry starts a new round.
+  final Map<String, Map<String, dynamic>> byToy;
+
+  /// Stores [round] for [toy], or forgets the toy's round when it is null.
+  /// [playing] replaces the old value.
+  Rounds put(String toy, Map<String, dynamic>? round, {String? playing}) =>
+      Rounds._(
+        playing: playing,
+        byToy: {
+          for (final e in byToy.entries)
+            if (e.key != toy) e.key: e.value,
+          toy: ?round,
+        },
+      );
+
+  Map<String, Object?> _toJson() => {'playing': playing, 'byToy': byToy};
 }
