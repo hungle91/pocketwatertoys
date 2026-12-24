@@ -6,6 +6,13 @@ Pocket Water Toys is a Flutter game for Android and iOS: a shelf of 90s-style ha
 
 Status: Phase 0 prototype exists; Phase 1 (internal MVP) is next. The current phase and what is left are in `docs/product-spec.md` section 7 — update that table when a phase item is finished.
 
+## Rules
+
+- Communicate with the user in Vietnamese. Use another language only when the user requests it.
+- All generated documents should be saved in the `docs/` folder. If you need to save them elsewhere, ask the user before saving.
+- Keep the privacy policy and the terms of use in `docs/legal/` true. A change that affects them (a new SDK or permission, data stored or sent, ads, the consent flow, the full version, age, contact or website) updates both the `en.md` and `vi.md` files in the same PR.
+- Limit comments in the code. Only include comments when necessary to explain something the code does not make clear on its own.
+
 ## Commands
 
 ```
@@ -67,3 +74,17 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - iOS on a real iPhone, and any release or signed build.
 - H6 (95% of frames within 16.7 ms on real phones) is unmeasured.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `hungle91/pocketwatertoys`, managed with `gh`. See `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+The five default labels: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. See `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: one `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
