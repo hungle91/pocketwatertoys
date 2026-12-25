@@ -4,7 +4,7 @@ Last updated: [[OWNER: publication date]]
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). These terms are the agreement between you and us for using the app.
 
-Contact: [[OWNER: contact email]]
+Contact: support@xocami.com
 
 ## 1. Agreeing to these terms
 

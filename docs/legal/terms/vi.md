@@ -4,7 +4,7 @@ Cập nhật lần cuối: [[OWNER: ngày đăng]]
 
 Pocket Water Toys ("app") là trò chơi của Xocami, một nhà phát triển cá nhân tại Việt Nam ("chúng tôi"). Các điều khoản này là thỏa thuận giữa bạn và chúng tôi về việc dùng app.
 
-Liên hệ: [[OWNER: email liên hệ]]
+Liên hệ: support@xocami.com
 
 ## 1. Đồng ý với điều khoản
 

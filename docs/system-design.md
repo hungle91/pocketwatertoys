@@ -199,6 +199,15 @@ Plugin `google_mobile_ads`. Luật nằm ở một chỗ duy nhất (`Ads.maySho
 - Quảng cáo không tải được thì bỏ qua, không chặn người dùng.
 - Người đã mua Pro: không khởi tạo banner và interstitial.
 
+ID thật của AdMob, chỉ dùng cho bản release; bản debug dùng ID thử của Google:
+
+| | Android | iOS |
+|---|---|---|
+| App ID | `ca-app-pub-6788084596628041~9307608712` | `ca-app-pub-6788084596628041~1429118692` |
+| Banner | `ca-app-pub-6788084596628041/4286527964` | `ca-app-pub-6788084596628041/3800131162` |
+| Interstitial | `ca-app-pub-6788084596628041/4414374686` | `ca-app-pub-6788084596628041/9982396130` |
+| Rewarded | `ca-app-pub-6788084596628041/9894077866` | `ca-app-pub-6788084596628041/9587965266` |
+
 ### 6.2 Đồng ý và quyền riêng tư
 
 Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`). Android không dùng mã định danh quảng cáo: manifest gỡ quyền `com.google.android.gms.permission.AD_ID` mà SDK quảng cáo tự thêm, bằng `tools:node="remove"`.

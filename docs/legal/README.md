@@ -15,7 +15,7 @@ Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27)
 
 ## Chỗ tác giả cần điền
 
-Tìm bằng `grep -rn "\[\[OWNER" docs/legal`. Hiện có: ngày đăng, email liên hệ, URL chính sách riêng tư, URL điều khoản. Điền khi #25 và #46 xong.
+Tìm bằng `grep -rn "\[\[OWNER" docs/legal`. Hiện có: ngày đăng, URL chính sách riêng tư, URL điều khoản. Điền khi #46 xong.
 
 ## Điều tài liệu khẳng định và nơi bảo đảm nó đúng
 
