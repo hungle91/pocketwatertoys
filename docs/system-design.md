@@ -47,7 +47,7 @@ lib/app/             settings.dart: màn cài đặt
                      skins.dart: luật dùng, mượn và trả vỏ; bảng chọn vỏ
                      tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
-                     tank_view.dart: bể và phần nhận chạm, dùng chung cho màn chơi và hướng dẫn
+                     tank_view.dart: bể, phần nhận chạm và nhãn hai bơm, dùng chung cho màn chơi và hướng dẫn
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
@@ -61,10 +61,11 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, hướng dẫn, đổi vỏ
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ
 test/result_test.dart  luật so kỷ lục
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
+test/symbols_test.dart  ký hiệu trên vật khi bỏ màu
 test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
@@ -285,6 +286,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
+| Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu (`symbols_test.dart`) | Có |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |

@@ -52,6 +52,23 @@
   "backToShelf": "Back to shelf",
   "startOver": "Start over",
   "undo": "Undo",
+  "pumpLeft": "Left pump",
+  "@pumpLeft": {
+    "description": "What a screen reader says for the left one of the two big buttons that push the water."
+  },
+  "pumpRight": "Right pump",
+  "countOf": "{landed} of {total}",
+  "@countOf": {
+    "description": "What a screen reader says for the count, shown as 2 / 10: how many rings or balls are in, out of how many.",
+    "placeholders": {
+      "landed": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
   "resultTitle": "All in!",
   "resultStats": "{seconds} s · {presses, plural, one{{presses} pump} other{{presses} pumps}}",
   "@resultStats": {

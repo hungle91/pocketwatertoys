@@ -190,9 +190,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    game.reduceMotion =
-        widget.store.settings.reduceMotion ||
-        MediaQuery.disableAnimationsOf(context);
+    game.reduceMotion = reduceMotionOf(context, widget.store);
     return PopScope(
       onPopInvokedWithResult: (didPop, _) {
         if (didPop) _leave();

@@ -554,8 +554,9 @@ void main() {
   });
 
   for (final (name, system, setting) in [
-    ('the setting', false, true),
-    ('the system', true, false),
+    ('the setting', FakeAccessibilityFeatures(), true),
+    ('Android', FakeAccessibilityFeatures(disableAnimations: true), false),
+    ('iOS', FakeAccessibilityFeatures(reduceMotion: true), false),
   ]) {
     testWidgets('reduced motion by $name halves the bubbles', (tester) async {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
@@ -583,8 +584,7 @@ void main() {
       final (early, most) = await bubbles();
       expect(most, greaterThan(80));
 
-      tester.platformDispatcher.accessibilityFeaturesTestValue =
-          FakeAccessibilityFeatures(disableAnimations: system);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = system;
       store.settings = store.settings.copyWith(reduceMotion: setting);
       final (fewEarly, fewMost) = await bubbles();
       expect(fewEarly, closeTo(early / 2, 2));
@@ -592,6 +592,124 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  testWidgets('every button is big enough and has a name to read out', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    Future<void> check() async {
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+    }
+
+    void expectPumps() {
+      for (final pump in [l10n.pumpLeft, l10n.pumpRight]) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(pump)),
+          isSemantics(isButton: true, hasTapAction: true),
+        );
+      }
+    }
+
+    await tester.launch();
+    await check();
+
+    await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+    await check();
+    await tester.tapAt(const Offset(180, 1));
+    await tester.play(1);
+
+    await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+    await check();
+
+    await tester.tapAndWait(find.text(l10n.settingTutorial));
+    await check();
+    expectPumps();
+    await tester.landRing();
+    expect(find.text(l10n.tutorialDone), findsOneWidget);
+    await check();
+    await tester.tapAndWait(find.text(l10n.toShelf));
+
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    await check();
+    expectPumps();
+    tester.game.done.value = true;
+    await tester.play(1);
+    expect(find.byType(ResultCard), findsOneWidget);
+    await check();
+
+    await tester.pumpWidget(const SizedBox());
+    semantics.dispose();
+  });
+
+  testWidgets('a screen reader works a pump until its air is gone', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    final output = FakeOutput();
+    await tester.launch(output);
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    final sim = tester.game.sim;
+    final [left, right] = sim.pumps;
+    void activate(String pump) =>
+        tester.semantics.tap(find.semantics.byLabel(pump));
+
+    activate(l10n.pumpRight);
+    await tester.play(1);
+    expect(right.held, isTrue);
+    expect(left.held, isFalse);
+    // Already held, so this is not another press.
+    activate(l10n.pumpRight);
+    await tester.play(1);
+    expect(right.held, isFalse);
+    expect(right.air, greaterThan(0));
+    expect(sim.presses, 1);
+
+    // A finger on the same pump keeps its hold.
+    activate(l10n.pumpLeft);
+    await tester.play(0.5);
+    tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+    await tester.play(2);
+    expect(left.held, isTrue);
+    expect(sim.presses, 2);
+    tester.game.pointerUp(1);
+    expect(left.held, isFalse);
+
+    activate(l10n.pumpRight);
+    expect(right.held, isTrue);
+    await tester.lifecycle(AppLifecycleState.inactive);
+    expect(right.held, isFalse);
+    await tester.lifecycle(AppLifecycleState.resumed);
+
+    // The tutorial takes it for a hold.
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.empty();
+    await tester.launch();
+    expect(tester.lesson.hint, TutorialHint.hold);
+    activate(l10n.pumpLeft);
+    await tester.play(1.8);
+    expect(tester.lesson.hint, TutorialHint.holdDone);
+
+    await tester.pumpWidget(const SizedBox());
+    semantics.dispose();
+  });
+
+  testWidgets('a screen reader hears the count when it changes', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await tester.launch();
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    for (final count in ['0 of 10', '1 of 10']) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(count)),
+        isSemantics(isLiveRegion: true),
+      );
+      await tester.landRing();
+    }
+    await tester.pumpWidget(const SizedBox());
+    semantics.dispose();
+  });
 
   group('the tutorial', () {
     setUp(() {
@@ -797,11 +915,21 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    for (final reduced in [false, true]) {
-      testWidgets('its hints ${reduced ? 'do not pop' : 'pop'} with reduced '
-          'motion ${reduced ? 'on' : 'off'}', (tester) async {
-        tester.platformDispatcher.accessibilityFeaturesTestValue =
-            FakeAccessibilityFeatures(disableAnimations: reduced);
+    for (final (name, system, reduced) in [
+      ('pop', FakeAccessibilityFeatures(), false),
+      (
+        'do not pop with reduced motion on Android',
+        FakeAccessibilityFeatures(disableAnimations: true),
+        true,
+      ),
+      (
+        'do not pop with reduced motion on iOS',
+        FakeAccessibilityFeatures(reduceMotion: true),
+        true,
+      ),
+    ]) {
+      testWidgets('its hints $name', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = system;
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         await tester.launch();
         final hint = find.text(l10n.tutorialHold);

@@ -70,6 +70,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
 | `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn | chỉ để trang trí, cọc đã có viền riêng |
 | `color.piece.outline` | brown.800 | viền mọi vật trong nước | 10,2 / 7,9 / 5,8 trên ba mức nước |
+| `color.piece.symbol` | white | ký hiệu trên vật (mục 3.3) | 4,8–6,6 trên sáu màu vật |
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
 | `color.tank.floor` | ice.50 | sàn bể | – |
 | `color.nozzle` | slate.600 | vòi phun | – |
@@ -89,6 +90,13 @@ Sáu màu dưới đây có độ sáng gần như bằng nhau (tương phản g
 | `piece.4` | orange.700 | chữ thập | 4,4 / 3,4 / 2,5 |
 | `piece.5` | blue.700 | hình vuông | 5,8 / 4,5 / 3,3 |
 | `piece.6` | pink.700 | ngôi sao | 4,8 / 3,8 / 2,7 |
+
+Cách vẽ ký hiệu, màu `color.piece.symbol`:
+
+- **Vòng:** ba ký hiệu dọc nửa trước, nghiêng theo vòng. Vòng không có vệt bóng nhựa, vì dải màu chỉ rộng khoảng 8 dp và vệt bóng sẽ đè lên ký hiệu.
+- **Bóng:** một ký hiệu ở giữa, luôn đứng thẳng dù bóng xoay, vì sọc nghiêng dễ lẫn vào sợi lưới. Vệt bóng nhựa nhỏ và nằm sát mép.
+
+`test/symbols_test.dart` kiểm sáu ký hiệu khác nhau từng đôi khi bỏ màu.
 
 Bể mặc định: Ring Toss dùng `piece.1`–`piece.5`, mỗi màu 2 vòng; Water Hoops dùng `piece.1`–`piece.4`, mỗi màu 2 bóng.
 
@@ -152,7 +160,7 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 
 ## 6. Kích thước trong bể
 
-Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/sim.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`) nằm ở `TankTokens`.
+Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/sim.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật) nằm ở `TankTokens`.
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|
@@ -174,9 +182,9 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
-| `motion.pop` | 300 ms, easeOutBack | vật vừa được tính, dấu hoàn thành, thẻ gợi ý của hướng dẫn |
+| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn; vật vừa được tính và dấu hoàn thành **(chưa làm)** |
 
-Khi hệ thống bật giảm chuyển động hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
+Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
 
 ## 8. Rung và âm thanh
 
@@ -221,7 +229,7 @@ Tên món và nút bảng màu nằm dưới ván kệ (mục 9.8). Trình đọ
 | Điểm sáng | trắng 45% | trắng 15% | trắng 15% | 15–45% |
 | Phản hồi | – | `feedback.pump` | `feedback.pumpEmpty` một lần | – |
 
-Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc màn hình: nhãn "Bơm trái" và "Bơm phải".
+Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc màn hình: nhãn "Bơm trái" và "Bơm phải". Trình đọc màn hình và điều khiển bằng giọng nói không giữ nút được, nên một lần kích hoạt sẽ giữ bơm đến khi hết hơi rồi tự nhả, tính là một lần bơm.
 
 ### 9.3 Bể (`tank`)
 
@@ -229,7 +237,7 @@ Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → nửa sau c�
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`. Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
@@ -288,7 +296,7 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 - Chữ thường đạt tương phản 4,5:1; biểu tượng và viền đạt 3:1. Các cặp đã đo ghi ở mục 3.
 - Mọi vùng chạm tối thiểu 48 dp.
 - Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên vỏ bị khóa).
-- Mọi nút có nhãn cho trình đọc màn hình. Bộ đếm đọc thành "2 trên 3".
+- Mọi nút có nhãn cho trình đọc màn hình, kể cả hai bơm (mục 9.2). Bộ đếm đọc thành "2 trên 3" (mục 9.4). `test/app_test.dart` kiểm nhãn và cỡ vùng chạm trên mọi màn.
 - Có chế độ giảm chuyển động (mục 7) và tắt riêng âm thanh, rung.
 - Chỉ có giao diện sáng. Chế độ tối không nằm trong bản 1.0.
 
@@ -296,5 +304,4 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 
 | Hiện tại trong mã | Theo tài liệu này |
 |---|---|
-| Vòng và bóng đã có màu `piece.*` và viền, chưa có ký hiệu | thêm ký hiệu (#22) |
 | Chạm một món thì màn chơi mở bằng hiệu ứng chuyển trang mặc định | món được "cầm lên" từ kệ bằng `motion.slow` (mục 7) |

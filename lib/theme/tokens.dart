@@ -50,6 +50,7 @@ abstract final class AppColors {
     _pink700,
   ];
   static const pieceOutline = _brown800;
+  static const pieceSymbol = _white;
 
   /// Around a target that a hint points at.
   static const targetGlow = _gold300;
@@ -63,7 +64,6 @@ abstract final class AppColors {
   static const glassShine = Color(0x2EFFFFFF);
   static const bubble = Color(0x40FFFFFF);
   static const bubbleRim = Color(0xCCFFFFFF);
-  static const ringGloss = Color(0x80FFFFFF);
   static const ballGloss = Color(0x99FFFFFF);
 }
 
@@ -235,6 +235,20 @@ abstract final class TankTokens {
   static const glassRadius = 0.35;
   static const outlineWidth = 0.035;
   static const outlineMinDp = 1.5;
+
+  /// The symbols along the near side of a ring: how many, the angle from one to
+  /// the next, and half their size as a share of half the coloured band.
+  static const ringSymbols = 3;
+  static const ringSymbolAngle = 0.62;
+  static const ringSymbolSize = 0.92;
+
+  /// Half the size of the symbol on a ball.
+  static const ballSymbol = 0.145;
+
+  /// The highlight of a ball, clear of its symbol: its radius, and how far it
+  /// is to the left of and above the middle.
+  static const ballGloss = 0.03;
+  static const ballGlossX = 0.128, ballGlossY = 0.132;
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;
   static const frameDp = 5.0;

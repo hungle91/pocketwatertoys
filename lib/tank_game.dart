@@ -51,7 +51,7 @@ class TankGame extends FlameGame {
 
   final _bubbles = <_Bubble>[];
   final _spawn = [0.0, 0.0];
-  final _pointers = <int, int>{}; // pointer id -> pump index
+  final _pointers = <int, int>{}; // pointer id -> pump index, see also [_auto]
   final _rnd = math.Random();
 
   // Layout, recomputed on resize. _s is pixels per metre.
@@ -104,18 +104,8 @@ class TankGame extends FlameGame {
   @override
   void onGameResize(Vector2 size) {
     super.onGameResize(size);
-    const pad = Space.md;
-    final panel = math.max(
-      PumpPanelTokens.minHeight,
-      size.y * PumpPanelTokens.heightFraction,
-    );
-    _s = math.min((size.x - 2 * pad) / tankW, (size.y - panel - pad) / tankH);
-    _tank = Rect.fromLTWH(
-      (size.x - tankW * _s) / 2,
-      pad / 2,
-      tankW * _s,
-      tankH * _s,
-    );
+    _tank = tankIn(size.toSize());
+    _s = _tank.width / tankW;
     _water.shader = Gradient.linear(
       _tank.topCenter,
       _tank.bottomCenter,
@@ -124,10 +114,41 @@ class TankGame extends FlameGame {
     );
   }
 
+  /// Where the tank is in a game of [size]. The pumps have all the room below.
+  static Rect tankIn(Size size) {
+    const pad = Space.md;
+    final panel = math.max(
+      PumpPanelTokens.minHeight,
+      size.height * PumpPanelTokens.heightFraction,
+    );
+    final s = math.min(
+      (size.width - 2 * pad) / tankW,
+      (size.height - panel - pad) / tankH,
+    );
+    return Rect.fromLTWH(
+      (size.width - tankW * s) / 2,
+      pad / 2,
+      tankW * s,
+      tankH * s,
+    );
+  }
+
   /// The whole lower panel is the touch target: left half, right half.
   void pointerDown(int pointer, Offset p) {
     if (p.dy < _tank.bottom) return;
-    final pump = p.dx < size.x / 2 ? 0 : 1;
+    _hold(pointer, p.dx < size.x / 2 ? 0 : 1);
+  }
+
+  /// The pointer id of a pump held by [pressUntilEmpty]. Real ids are positive.
+  static int _auto(int pump) => -1 - pump;
+
+  /// One press that lasts until the air is gone, for a player whose screen
+  /// reader or voice control cannot hold a button.
+  void pressUntilEmpty(int pump) {
+    if (!sim.pumps[pump].held) _hold(_auto(pump), pump);
+  }
+
+  void _hold(int pointer, int pump) {
     _pointers[pointer] = pump;
     if (!sim.pumps[pump].held) onPress?.call();
     sim.press(pump);
@@ -151,6 +172,9 @@ class TankGame extends FlameGame {
     // First, so that `dt` is not counted against what this step reports.
     onStep?.call(dt);
     sim.step(dt);
+    for (var i = 0; i < 2; i++) {
+      if (sim.pumps[i].air == 0) pointerUp(_auto(i));
+    }
 
     final share = reduceMotion ? 0.5 : 1.0;
     for (var i = 0; i < 2; i++) {
@@ -269,9 +293,11 @@ class TankGame extends FlameGame {
           ballR * s - _outline,
           _fill..color = AppColors.pieces[p.color],
         );
+        // Upright however the ball turns: a turned one gets lost in the net.
+        _symbol(canvas, p.color, o, TankTokens.ballSymbol * s);
         canvas.drawCircle(
-          o + Offset(-0.08 * s, -0.09 * s),
-          0.07 * s,
+          o - const Offset(TankTokens.ballGlossX, TankTokens.ballGlossY) * s,
+          TankTokens.ballGloss * s,
           _fill..color = AppColors.ballGloss,
         );
       }
@@ -326,18 +352,56 @@ class TankGame extends FlameGame {
       front: front,
     );
     if (front) {
-      _line
-        ..strokeWidth = 0.05 * s
-        ..color = AppColors.ringGloss;
-      canvas.drawArc(
-        oval.shift(Offset(0, -0.05 * s)),
-        0.5,
-        math.pi - 1,
-        false,
-        _line,
-      );
+      final size = (ringTube * s - _outline) * TankTokens.ringSymbolSize;
+      const n = TankTokens.ringSymbols;
+      for (var i = 0; i < n; i++) {
+        final t = math.pi / 2 + (i - (n - 1) / 2) * TankTokens.ringSymbolAngle;
+        final across = oval.width / 2, down = oval.height / 2;
+        canvas.save();
+        canvas.translate(across * math.cos(t), down * math.sin(t));
+        // Along the ring.
+        canvas.rotate(math.atan2(-down * math.cos(t), across * math.sin(t)));
+        _symbol(canvas, piece.color, Offset.zero, size);
+        canvas.restore();
+      }
     }
     canvas.restore();
+  }
+
+  /// The symbol of the piece colour [color] around [c], [r] to each side.
+  void _symbol(Canvas canvas, int color, Offset c, double r) {
+    _fill.color = AppColors.pieceSymbol;
+    void bar(double width, double height, [double y = 0]) => canvas.drawRect(
+      Rect.fromCenter(
+        center: c + Offset(0, y * r),
+        width: width * r,
+        height: height * r,
+      ),
+      _fill,
+    );
+    void shape(List<Offset> points) => canvas.drawPath(
+      Path()..addPolygon([for (final p in points) c + p * r], true),
+      _fill,
+    );
+    switch (color) {
+      case 0:
+        canvas.drawCircle(c, 0.72 * r, _fill);
+      case 1:
+        bar(2, 0.45, -0.45);
+        bar(2, 0.45, 0.45);
+      case 2:
+        shape(const [Offset(0, -1), Offset(1, 0.8), Offset(-1, 0.8)]);
+      case 3:
+        bar(2, 0.6);
+        bar(0.6, 2);
+      case 4:
+        bar(1.5, 1.5);
+      case 5:
+        shape([
+          for (var i = 0; i < 10; i++)
+            Offset.fromDirection((i / 5 - 0.5) * math.pi, i.isEven ? 1 : 0.45),
+        ]);
+    }
   }
 
   void _halfOval(

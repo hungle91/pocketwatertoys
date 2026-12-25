@@ -540,9 +540,7 @@ class _PlayScreenState extends State<PlayScreen> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    game.reduceMotion =
-        widget.store.settings.reduceMotion ||
-        MediaQuery.disableAnimationsOf(context);
+    game.reduceMotion = reduceMotionOf(context, widget.store);
     final canUndo = _undoRound != null;
     return Scaffold(
       backgroundColor: _skin.caseColor,
@@ -566,9 +564,16 @@ class _PlayScreenState extends State<PlayScreen> {
                       const Spacer(),
                       ValueListenableBuilder(
                         valueListenable: game.scored,
-                        builder: (_, scored, _) => Text(
-                          '$scored / ${game.sim.pieces.length}',
-                          style: AppText.heading,
+                        builder: (_, scored, _) => Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            '$scored / ${game.sim.pieces.length}',
+                            semanticsLabel: l10n.countOf(
+                              scored,
+                              game.sim.pieces.length,
+                            ),
+                            style: AppText.heading,
+                          ),
                         ),
                       ),
                       const Spacer(),
