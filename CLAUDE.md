@@ -9,7 +9,7 @@ Status: Phase 1 (internal MVP) is in progress, on top of the Phase 0 prototype. 
 ## Rules
 
 - Communicate with the user in Vietnamese. Use another language only when the user requests it.
-- All generated documents should be saved in the `docs/` folder. If you need to save them elsewhere, ask the user before saving.
+- All generated documents must be saved in the docs/ folder. If you need to save them elsewhere, ask the user before saving; for example, ask for or suggest a location to save files that are not Markdown (.md) files.
 - Keep the privacy policy and the terms of use in `docs/legal/` true. A change that affects them (a new SDK or permission, data stored or sent, ads, the consent flow, the full version, age, contact or website) updates both the `en.md` and `vi.md` files in the same PR.
 - Limit comments in the code. Only include comments when necessary to explain something the code does not make clear on its own.
 
