@@ -294,7 +294,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 ## 12. Build và phát hành
 
-- App ID `com.xocami.pocketwatertoys`; bản thử nội bộ thêm `.dev` để cài song song **(chưa cấu hình)**.
+- App ID `com.xocami.pocketwatertoys`; bản debug thêm `.dev` để cài song song với bản release.
 - Máy phát triển là Mac Mini; mọi thao tác Claude Code làm trên máy này.
 - Android: min SDK 24, target SDK 36, NDK cần có để build Box2D. iOS: Xcode 26 trở lên, deployment target 15.0.
 - `flutter build apk --release` cho bản thử; `flutter build appbundle` cho Play; `flutter build ipa` cho App Store.
