@@ -6,6 +6,7 @@ import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
+import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
@@ -89,28 +90,30 @@ extension on WidgetTester {
     }
   }
 
-  /// Uses the pumps as the hints say, up to [step] of the tutorial.
-  Future<void> followTo(TutorialStep step) async {
+  Lesson get lesson => (game as TutorialGame).lesson;
+
+  /// Uses the pumps as the hints say, up to [hint] of the tutorial.
+  Future<void> followTo(TutorialHint hint) async {
     final left = getBottomLeft(find.byType(TutorialScreen));
     final right = getBottomRight(find.byType(TutorialScreen));
-    expect(game.hintPump, 0);
-    if (step.index >= TutorialStep.release.index) {
-      game.pointerDown(1, left);
-      await play(1.8);
-      expect(find.text(l10n.tutorialRelease), findsOneWidget);
-    }
-    if (step.index >= TutorialStep.counter.index) {
-      game.pointerUp(1);
-      await play(1.4);
-      expect(find.text(l10n.tutorialCounter), findsOneWidget);
-      expect(game.hintPump, 1);
-    }
-    if (step.index >= TutorialStep.aim.index) {
-      game.pointerDown(2, right);
-      await play(0.1);
-      game.pointerUp(2);
-      expect(find.text(l10n.tutorialAim), findsOneWidget);
-      expect(game.hintPump, isNull);
+    while (lesson.hint != hint) {
+      final before = lesson.hint;
+      switch (before) {
+        case TutorialHint.hold || TutorialHint.stir:
+          game.pointerDown(1, left);
+        case TutorialHint.release:
+          game.pointerUp(1);
+        case TutorialHint.counter:
+          game.pointerUp(1);
+          game.pointerDown(2, right);
+        default:
+      }
+      for (var i = 0; lesson.hint == before; i++) {
+        expect(i, lessThan(90), reason: 'stuck at $before');
+        await play(0.03);
+      }
+      expect(lesson.hint.index, before.index + 1);
+      if (before == TutorialHint.counter) game.pointerUp(2);
     }
   }
 
@@ -613,11 +616,11 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    for (final step in TutorialStep.values) {
-      testWidgets('can be skipped in the step "${step.name}"', (tester) async {
+    for (final hint in TutorialHint.values) {
+      testWidgets('can be skipped at the hint "${hint.name}"', (tester) async {
         final rounds = Session.rounds;
         final store = await tester.launch();
-        await tester.followTo(step);
+        await tester.followTo(hint);
         expect(Session.recording, isFalse);
         await tester.tapAndWait(find.text(l10n.tutorialSkip));
         expect(find.text(l10n.shelfSubtitle), findsOneWidget);
@@ -755,7 +758,7 @@ void main() {
         ),
       );
       var store = await tester.launch();
-      await tester.followTo(TutorialStep.release);
+      await tester.followTo(TutorialHint.release);
       expect(tester.game.sim.pumps[0].held, isTrue);
       await tester.lifecycle(AppLifecycleState.inactive);
       expect(tester.game.sim.pumps[0].held, isFalse);
@@ -764,7 +767,7 @@ void main() {
       // Back in the app without a restart, it goes on where it was.
       await tester.lifecycle(AppLifecycleState.resumed);
       await tester.play(1.4);
-      expect(find.text(l10n.tutorialCounter), findsOneWidget);
+      expect(find.text(l10n.tutorialReleaseDone), findsOneWidget);
 
       store = await tester.launch();
       expect(store.progress.tutorialSeen, isFalse);

@@ -51,6 +51,9 @@ abstract final class AppColors {
   ];
   static const pieceOutline = _brown800;
 
+  /// Around a target that a hint points at.
+  static const targetGlow = _gold300;
+
   /// Mixed into a colour to darken the far side of a ring or rim.
   static const shade = _black;
 
@@ -206,11 +209,6 @@ abstract final class PlayBarTokens {
 abstract final class PumpPanelTokens {
   static const minHeight = 130.0;
   static const heightFraction = 0.2;
-
-  /// The ring around the pump that a hint points at: its radius, as a multiple
-  /// of the button's, and its width.
-  static const hintRadius = 1.2;
-  static const hintWidth = 4.0;
 }
 
 /// Looks of the tank only; physical sizes live in `sim.dart`. Metres of the
@@ -224,4 +222,30 @@ abstract final class TankTokens {
   static const frameDp = 5.0;
   static const strandDp = 1.6;
   static const bubbleRimDp = 1.2;
+}
+
+/// Drawn over the tank and the pumps while the tutorial runs. Metres of the
+/// physics world, except the names ending in Dp and those said otherwise.
+abstract final class TutorialTokens {
+  /// How long a word of praise stays.
+  static const praiseSeconds = 1.0;
+
+  static const dot = 10.0, dotNow = 14.0; // dp
+
+  /// The ring that shows the air of a pump: its radius, as a multiple of the
+  /// button's, and its width.
+  static const airRadius = 1.2;
+  static const airWidthDp = 7.0;
+
+  /// Below this share of a full pump the ring turns red.
+  static const airLow = 0.25;
+
+  static const arrowSize = 0.24;
+  static const arrowWidth = 0.14;
+  static const pathDot = 0.06;
+  static const pegGlow = 0.26;
+  static const pegGlowWidth = 0.1;
+
+  /// Seconds the hand takes to show a press or a release once.
+  static const handSeconds = 2.2;
 }

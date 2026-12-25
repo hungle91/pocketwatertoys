@@ -76,19 +76,35 @@
   "settingSound": "Sound",
   "settingHaptics": "Vibration",
   "settingReduceMotion": "Reduce motion",
-  "tutorialHold": "Hold a pump to push the water",
+  "tutorialHold": "Hold this pump, don't let go",
   "@tutorialHold": {
-    "description": "Hint of the first tutorial step. The pumps are the two big buttons below the tank."
+    "description": "Hint of the first tutorial step. A hand on the screen points at the pump, one of two big buttons."
   },
-  "tutorialRelease": "Out of air. Let go to refill",
+  "tutorialHoldDone": "There it goes!",
+  "@tutorialHoldDone": {
+    "description": "Praise after the first step: the pump has pushed the water. Keep it short."
+  },
+  "tutorialRelease": "Out of air! Let go",
   "@tutorialRelease": {
     "description": "Hint while the player still holds a pump that has run out of air."
   },
-  "tutorialCounter": "Pump one side, then the other to calm the swirl",
-  "@tutorialCounter": {
-    "description": "Hint: pressing the pump on the other side stops the water from circling."
+  "tutorialReleaseDone": "Full of air again!",
+  "@tutorialReleaseDone": {
+    "description": "Praise after the second step: the pump has refilled. Keep it short."
   },
-  "tutorialAim": "Now land a ring on a peg",
+  "tutorialStir": "Now make the water swirl",
+  "@tutorialStir": {
+    "description": "Hint: any pump makes the water go around, which the next hint then stops."
+  },
+  "tutorialCounter": "The water is swirling. Press here to calm it",
+  "@tutorialCounter": {
+    "description": "Hint: pressing the pump the hand points at stops the water from circling."
+  },
+  "tutorialCounterDone": "Calm again!",
+  "@tutorialCounterDone": {
+    "description": "Praise after the third step: the water no longer circles. Keep it short."
+  },
+  "tutorialAim": "Land a ring on a peg",
   "@tutorialAim": {
     "description": "Hint of the last tutorial step."
   },

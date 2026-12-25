@@ -79,9 +79,6 @@ class TankGame extends FlameGame {
 
   int get bubbleCount => _bubbles.length;
 
-  /// The pump to draw a ring around, because a hint is about it.
-  int? hintPump;
-
   void _start(Map<String, dynamic>? saved) {
     try {
       sim = _newSim(saved);
@@ -191,6 +188,15 @@ class TankGame extends FlameGame {
 
   Offset _pt(double x, double y) =>
       Offset(_tank.left + x * _s, _tank.bottom - y * _s);
+
+  /// Where a point of the tank is on the canvas, and how long a metre is.
+  Offset toCanvas(double x, double y) => _pt(x, y);
+  double get metre => _s;
+
+  double get pumpRadius =>
+      math.min((size.y - _tank.bottom) * 0.36, size.x * 0.17);
+  Offset pumpCenter(int pump) =>
+      Offset(size.x * (pump == 0 ? 0.25 : 0.75), (_tank.bottom + size.y) / 2);
 
   @override
   void render(Canvas canvas) {
@@ -406,12 +412,11 @@ class TankGame extends FlameGame {
   }
 
   void _buttons(Canvas canvas) {
-    final cy = (_tank.bottom + size.y) / 2;
-    final r = math.min((size.y - _tank.bottom) * 0.36, size.x * 0.17);
+    final r = pumpRadius;
     final skin = defaultSkins[toy]!;
     for (var i = 0; i < 2; i++) {
       final pump = sim.pumps[i];
-      final c = Offset(size.x * (i == 0 ? 0.25 : 0.75), cy);
+      final c = pumpCenter(i);
       canvas.drawCircle(
         c + Offset(0, r * 0.1),
         r,
@@ -426,15 +431,6 @@ class TankGame extends FlameGame {
         r * 0.2,
         _fill..color = AppColors.gloss.withValues(alpha: 0.15 + 0.3 * up),
       );
-      if (i == hintPump) {
-        canvas.drawCircle(
-          c + Offset(0, r * 0.05),
-          r * PumpPanelTokens.hintRadius,
-          _line
-            ..strokeWidth = PumpPanelTokens.hintWidth
-            ..color = AppColors.ink,
-        );
-      }
     }
   }
 

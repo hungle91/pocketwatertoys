@@ -44,7 +44,8 @@ Hiện tại (prototype):
 lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/app/             settings.dart: màn cài đặt
                      result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
-                     tutorial.dart: màn hướng dẫn và luật chuyển bước
+                     tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
+                     tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
                      tank_view.dart: bể và phần nhận chạm, dùng chung cho màn chơi và hướng dẫn
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
@@ -139,14 +140,17 @@ Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải 
 
 ### 4.6 Hướng dẫn
 
-`TutorialScreen` là màn riêng, dùng lại `TankGame` với `pieceCount: 3`. Màn này không ghi `rounds`, `records` hay số ván xong, nên mở lại từ cài đặt không đụng tới ván Ring Toss đang dở. `Lesson` xem trạng thái của `TankSim` ở mỗi khung hình để biết đang ở bước nào:
+`TutorialScreen` là màn riêng, chạy `TutorialGame`: một `TankGame` với `pieceCount: 3`, vẽ thêm bàn tay, vòng hơi, mũi tên nước và đường tới cọc. Màn này không ghi `rounds`, `records` hay số ván xong, nên mở lại từ cài đặt không đụng tới ván Ring Toss đang dở. `Lesson` xem trạng thái của `TankSim` ở mỗi khung hình để biết đang hiện gợi ý nào (`TutorialHint`):
 
-| Bước | Qua khi |
+| Gợi ý | Qua khi |
 |---|---|
 | `hold` | một bơm hết hơi |
 | `release` | bơm đó đầy hơi lại |
-| `counter` | bấm bơm ngược chiều xoáy khi dòng xoáy còn trên 1 (một lần bơm hết hơi tạo khoảng 8). Ngón tay đã đặt sẵn từ bước trước thì không tính. Nước đã lặng thì phải khuấy lại trước: vòng đánh dấu chỉ bơm trái, rồi chuyển sang bơm ngược chiều khi nước xoáy |
+| `stir` | dòng xoáy vượt 4 (giữ một bơm khoảng một giây tạo khoảng 6) |
+| `counter` | nước lặng (dòng xoáy dưới 1) sau khi người chơi đã bấm bơm ngược chiều. Nước tự lặng mà chưa bấm thì quay lại `stir` |
 | `aim` | – |
+
+Sau `hold`, `release` và `counter` có một lời khen (`holdDone`, `releaseDone`, `counterDone`) dài 1 giây. `stir` và `counter` cùng là bước 3 trên chấm tiến độ.
 
 Vòng đầu tiên chạm chỗ trên cọc thì hướng dẫn xong, ở bất kỳ bước nào. Rời màn thì bể dừng ngay, để trong lúc chuyển màn không có vòng nào rơi trúng cọc và bơm cũ không ngắt tiếng, rung của ván mới.
 

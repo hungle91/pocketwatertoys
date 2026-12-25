@@ -68,6 +68,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.success` | green.700 | đã hoàn thành | 5,1 trên card |
 | `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
+| `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn | chỉ để trang trí, cọc đã có viền riêng |
 | `color.piece.outline` | brown.800 | viền mọi vật trong nước | 10,2 / 7,9 / 5,8 trên ba mức nước |
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
 | `color.tank.floor` | ice.50 | sàn bể | – |
@@ -256,10 +257,16 @@ Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên v�
 
 ### 9.9 Hướng dẫn (`tutorial`)
 
-Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`. Thanh trên chỉ có nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
+Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
 
-- **Thẻ gợi ý:** một câu `text.body` trên nền `color.surface.card`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới.
-- **Vòng đánh dấu bơm:** vòng `color.ink` đứng yên quanh nút bơm mà gợi ý đang nói tới, bán kính 1,2 lần nút, dày 4 dp. Không dùng màu trắng: trên vỏ `sunny` chỉ đạt khoảng 1,5.
+- **Chấm tiến độ:** mỗi bước một chấm 10 dp, bước đang làm 14 dp. Bước đã xong `color.success`, bước đang làm `color.action`, còn lại `color.surface.card`; viền `color.ink`.
+- **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền `color.action`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới.
+- **Lời khen:** xong mỗi bước trong ba bước đầu, thẻ đổi sang nền `color.success` kèm dấu tích trong 1 giây rồi mới sang bước sau.
+- **Bàn tay:** bàn tay trắng viền `color.piece.outline` diễn động tác nhấn, hoặc nhả ở bước 2, lặp lại mỗi 2,2 giây trên nút bơm mà gợi ý đang nói tới. Chỉ hiện khi người chơi chưa làm theo.
+- **Vòng hơi:** cung `color.action` quanh nút bơm đó, vơi và đầy theo hơi thật, trên nền vòng trắng; dưới 25% hơi thì chuyển `color.danger`. Bán kính 1,2 lần nút, dày 7 dp.
+- **Dòng nước:** mũi tên `color.action` trong bể. Bước 1 đi lên từ vòi đang phun. Bước 3 chạy vòng theo chiều xoáy và mờ dần khi nước lặng.
+- **Đường tới cọc:** ở bước 4, chuỗi chấm `color.action` đi từ vòng gần đích nhất, qua đỉnh cọc rồi xuống cọc; mọi cọc có viền sáng `color.target.glow` nhấp nháy.
+- **Giảm chuyển động:** bàn tay, mũi tên, chuỗi chấm và viền sáng đứng yên. Vòng hơi vẫn chạy vì báo trạng thái thật.
 - **Xong:** tiếng và rung `feedback.score`, rồi một thẻ cùng kiểu với `resultCard` nhưng không có số liệu, gồm nút chính "Chơi luôn" và nút phụ "Về kệ".
 
 ## 10. Trợ năng

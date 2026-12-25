@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/result.dart';
+import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
@@ -113,44 +114,62 @@ void main() {
         await tester.tap(find.text(l10n.settingTutorial));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
-        final tutorial = tester
-            .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
-            .game!;
+        final tutorial =
+            tester
+                    .widget<GameWidget<TankGame>>(
+                      find.byType(GameWidget<TankGame>),
+                    )
+                    .game!
+                as TutorialGame;
         final view = tester.getRect(find.byType(GameWidget<TankGame>));
-        final panel = math.max(
-          PumpPanelTokens.minHeight,
-          view.height * PumpPanelTokens.heightFraction,
-        );
-        final scaleOfTank = math.min(
-          (view.width - 2 * Space.md) / tankW,
-          (view.height - panel - Space.md) / tankH,
-        );
-        final pegTop =
-            view.top + Space.md / 2 + (tankH - pegs[1].top) * scaleOfTank;
+        final pegTop = view.top + tutorial.toCanvas(0, pegs[1].top).dy;
         Future<void> play(double seconds) async {
           for (var i = 0; i < seconds * 30; i++) {
             await tester.pump(const Duration(milliseconds: 33));
           }
         }
 
-        for (final (hint, next) in [
+        final left = view.size.bottomLeft(Offset.zero);
+        final right = view.size.bottomRight(Offset.zero);
+        for (final (hint, text, next) in [
           (
+            TutorialHint.hold,
             l10n.tutorialHold,
-            () => tutorial.pointerDown(1, view.size.bottomLeft(Offset.zero)),
+            () => tutorial.pointerDown(1, left),
           ),
-          (l10n.tutorialRelease, () => tutorial.pointerUp(1)),
+          (TutorialHint.holdDone, l10n.tutorialHoldDone, () {}),
           (
-            l10n.tutorialCounter,
-            () => tutorial.pointerDown(2, view.size.bottomRight(Offset.zero)),
+            TutorialHint.release,
+            l10n.tutorialRelease,
+            () => tutorial.pointerUp(1),
           ),
-          (l10n.tutorialAim, () {}),
+          (TutorialHint.releaseDone, l10n.tutorialReleaseDone, () {}),
+          (
+            TutorialHint.stir,
+            l10n.tutorialStir,
+            () => tutorial.pointerDown(1, left),
+          ),
+          (
+            TutorialHint.counter,
+            l10n.tutorialCounter,
+            () => tutorial
+              ..pointerUp(1)
+              ..pointerDown(2, right),
+          ),
+          (TutorialHint.counterDone, l10n.tutorialCounterDone, () {}),
+          (TutorialHint.aim, l10n.tutorialAim, () {}),
         ]) {
+          for (var i = 0; tutorial.lesson.hint != hint; i++) {
+            expect(i, lessThan(90), reason: 'waiting for $hint');
+            await play(0.03);
+          }
+          await play(0.5);
           expect(
-            tester.getBottomLeft(find.text(hint)).dy + Space.sm,
+            tester.getBottomLeft(find.text(text)).dy + Space.sm,
             lessThan(pegTop),
+            reason: text,
           );
           next();
-          await play(1.8);
         }
         tutorial.sim.pieces.first.body.setTransform(
           Vector2(pegs[0].x, pegs[0].base + 0.5),
