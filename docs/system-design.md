@@ -43,7 +43,9 @@ Hiện tại (prototype):
 ```
 lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/app/             settings.dart: màn cài đặt
-                     result.dart: lớp kết quả và luật so kỷ lục
+                     result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
+                     tutorial.dart: màn hướng dẫn và luật chuyển bước
+                     tank_view.dart: bể và phần nhận chạm, dùng chung cho màn chơi và hướng dẫn
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
@@ -57,8 +59,9 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, hướng dẫn
 test/result_test.dart  luật so kỷ lục
+test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
@@ -134,6 +137,19 @@ Bản mặc định của mỗi món là một hằng `TankConfig`. Không tạo
 
 Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải giữ được hai bơm cùng lúc và ngón tay trượt nhẹ không được làm nhả bơm. Nửa trái của vùng dưới bể là bơm trái, nửa phải là bơm phải.
 
+### 4.6 Hướng dẫn
+
+`TutorialScreen` là màn riêng, dùng lại `TankGame` với `pieceCount: 3`. Màn này không ghi `rounds`, `records` hay số ván xong, nên mở lại từ cài đặt không đụng tới ván Ring Toss đang dở. `Lesson` xem trạng thái của `TankSim` ở mỗi khung hình để biết đang ở bước nào:
+
+| Bước | Qua khi |
+|---|---|
+| `hold` | một bơm hết hơi |
+| `release` | bơm đó đầy hơi lại |
+| `counter` | bấm bơm ngược chiều xoáy khi dòng xoáy còn trên 1 (một lần bơm hết hơi tạo khoảng 8). Ngón tay đã đặt sẵn từ bước trước thì không tính. Nước đã lặng thì phải khuấy lại trước: vòng đánh dấu chỉ bơm trái, rồi chuyển sang bơm ngược chiều khi nước xoáy |
+| `aim` | – |
+
+Vòng đầu tiên chạm chỗ trên cọc thì hướng dẫn xong, ở bất kỳ bước nào. Rời màn thì bể dừng ngay, để trong lúc chuyển màn không có vòng nào rơi trúng cọc và bơm cũ không ngắt tiếng, rung của ván mới.
+
 ## 5. Trạng thái và lưu trữ
 
 Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
@@ -145,7 +161,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
 | `settings` | âm thanh, rung, giảm chuyển động, skin của từng món | đổi cài đặt hoặc đổi skin |
-| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, mở phiên mới, mượn skin |
+| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
@@ -154,7 +170,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 
 Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lấy lại bằng nút khôi phục mua.
 
-Mở app: `rounds.playing` có giá trị và món đó có ván dở thì vào thẳng màn chơi, kệ nằm bên dưới; ngược lại vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi món, nên JSON hỏng làm mất ván dở của cả hai món.
+Mở app: `rounds.playing` có giá trị và món đó có ván dở thì vào thẳng màn chơi; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Còn lại thì vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi món, nên JSON hỏng làm mất ván dở của cả hai món.
 
 ## 6. Kiếm tiền (chưa làm, Phase 1 và 3)
 
@@ -177,7 +193,7 @@ Plugin `google_mobile_ads`. Luật nằm ở một chỗ duy nhất (`Ads.maySho
 
 Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`).
 
-Thứ tự khi mở app lần đầu: form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý.
+Thứ tự khi mở app lần đầu: hướng dẫn → về kệ lần đầu → form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Form không chen vào trước hướng dẫn, vì màn chơi không có quảng cáo nên chưa cần SDK. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý.
 
 Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
 
@@ -205,7 +221,7 @@ Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừn
 
 ## 8. Phản hồi: âm thanh và rung
 
-Mọi tiếng và rung đi qua `Feedback`, nơi đọc cài đặt tắt âm, tắt rung và chế độ im lặng của máy. Tên và độ mạnh của các tín hiệu nằm trong `design-system.md`, mục 8. `Feedback` không gọi plugin mà gọi `FeedbackOutput`: app dùng `PhoneOutput`, test dùng bản giả. `TankGame` chỉ báo sự kiện qua callback, `PlayScreen` nối chúng vào `Feedback`.
+Mọi tiếng và rung đi qua `Feedback`, nơi đọc cài đặt tắt âm, tắt rung và chế độ im lặng của máy. Tên và độ mạnh của các tín hiệu nằm trong `design-system.md`, mục 8. `Feedback` không gọi plugin mà gọi `FeedbackOutput`: app dùng `PhoneOutput`, test dùng bản giả. `TankGame` chỉ báo sự kiện qua callback, `PlayScreen` và `TutorialScreen` nối chúng vào `Feedback`.
 
 **Tiếng**
 
@@ -253,12 +269,13 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 29 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 30 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
+| Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |

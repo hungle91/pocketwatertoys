@@ -48,6 +48,9 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 ### 4.2 Trải nghiệm thiết yếu
 
 - Hướng dẫn tương tác với 3 vật trên Ring Toss ở lần mở đầu tiên, bỏ qua được. Không tính là một ván. Không có màn giới thiệu.
+  - Bốn bước, chuyển theo việc người chơi thật sự làm: giữ bơm tới khi hết hơi; nhả cho đầy lại; bấm bên kia để dập dòng xoáy; đưa một vòng vào cọc. Bơm không bao giờ bị khóa.
+  - Xong ngay khi vòng đầu tiên lên cọc, kể cả khi chưa qua hết các bước. Không bắt móc đủ 3: người chơi giả lập bấm ngẫu nhiên móc vòng đầu ở giây 39 nhưng cần 243 giây để đủ 3 (trung vị của 60 lần); người thật chưa đo.
+  - Tính là đã xem khi làm xong hoặc bỏ qua. App bị tắt giữa chừng thì lần sau hiện lại từ đầu.
 - Âm thanh và rung, tắt riêng từng thứ.
 - Tự lưu ván đang dở của từng món. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ thì vào kệ.
 - Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
@@ -110,7 +113,7 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 | Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
 
-Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ.
+Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ. Riêng hướng dẫn mở từ cài đặt thì Back về cài đặt.
 
 ## 7. Lộ trình
 
@@ -131,8 +134,8 @@ Thứ tự làm Phase 1:
 1. **Đã xong (24/12/2026).** Tác giả chơi thử trên Xiaomi 13T và quyết giữ 10 vòng, 8 bóng. Đủ 10 vòng, 8 bóng, 3 rổ. Làm trước vì rủi ro lớn nhất là chơi với đủ số vật có còn vui và mượt không.
 2. **Đã xong mã (24/12/2026).** Token giao diện và file `.arb`. Bản dịch es, pt-BR, id, ja chờ người bản ngữ xem lại.
 3. **Đã xong mã (24/12/2026).** Lưu dữ liệu và tự lưu ván. Đã thử tắt app giữa ván rồi mở lại trên iOS Simulator và emulator Android; máy thật chờ lần thử cuối Phase 1.
-4. Cài đặt, âm thanh, rung. **Âm thanh và rung đã xong (24/12/2026)**, tác giả duyệt trên Xiaomi 13T; iPhone kiểm ở lần thử cuối phase. **Màn cài đặt đã xong mã (24/12/2026)** với âm thanh, rung, giảm chuyển động; các mục còn lại do #20, #26, #27 và #46 thêm vào.
-5. Lớp kết quả, hướng dẫn, vỏ máy. **Lớp kết quả và kỷ lục đã xong mã (24/12/2026)**, đã xem trên iOS Simulator. **Hoàn tác đổ lại đã xong mã (25/12/2026).** Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.
+4. Cài đặt, âm thanh, rung. **Âm thanh và rung đã xong (24/12/2026)**, tác giả duyệt trên Xiaomi 13T; iPhone kiểm ở lần thử cuối phase. **Màn cài đặt đã xong mã (24/12/2026)** với âm thanh, rung, giảm chuyển động; mục xem lại hướng dẫn có từ #20; các mục còn lại do #26, #27 và #46 thêm vào.
+5. Lớp kết quả, hướng dẫn, vỏ máy. **Lớp kết quả và kỷ lục đã xong mã (24/12/2026)**, đã xem trên iOS Simulator. **Hoàn tác đổ lại đã xong mã (25/12/2026).** **Hướng dẫn đã xong mã (25/12/2026)**, đã xem trên iOS Simulator. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.
 6. Quảng cáo, Pro, đo sự kiện. Đăng ký Apple Developer và Google Play Console khi bắt đầu bước này; trước đó dùng ID quảng cáo thử của AdMob.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:

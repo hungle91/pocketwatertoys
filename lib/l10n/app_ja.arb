@@ -20,5 +20,13 @@
   "settingsTitle": "設定",
   "settingSound": "サウンド",
   "settingHaptics": "バイブレーション",
-  "settingReduceMotion": "動きを減らす"
+  "settingReduceMotion": "動きを減らす",
+  "tutorialHold": "ポンプを長押しして水を動かそう",
+  "tutorialRelease": "空気切れ！指をはなして空気をためよう",
+  "tutorialCounter": "片方を押したあと、反対側を押してうずをしずめよう",
+  "tutorialAim": "輪を1つ、棒に通してみよう",
+  "tutorialDone": "もうバッチリ！",
+  "tutorialPlay": "遊ぶ",
+  "tutorialSkip": "スキップ",
+  "settingTutorial": "チュートリアルをもう一度見る"
 }

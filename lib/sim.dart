@@ -69,16 +69,18 @@ class Piece {
 /// One sealed water tank: rigid pieces in Box2D, water as a velocity field
 /// (two jets plus one tank-wide swirl) that drags the pieces along.
 class TankSim {
-  /// [saved] is what [save] returned for a round of the same toy. Throws a
-  /// [FormatException] when it does not fit.
+  /// [pieceCount] is that of a full round when it is left out. [saved] is what
+  /// [save] returned for a round of the same toy. Throws a [FormatException]
+  /// when it does not fit.
   TankSim(
     this.toy, {
+    int? pieceCount,
     this.onLand,
     this.onHit,
     this.onEmpty,
     Map<String, dynamic>? saved,
   }) {
-    final count = toy == Toy.rings ? 10 : 8;
+    final count = pieceCount ?? (toy == Toy.rings ? 10 : 8);
     final placed = <({Vector2 at, double angle, bool scored})>[];
     if (saved != null) {
       if (saved
@@ -160,7 +162,8 @@ class TankSim {
       }
     }
 
-    // Two pieces of each colour, stacked in three columns above the floor.
+    // Two pieces of each colour, but at least three colours, stacked in three
+    // columns above the floor.
     const startX = [3.0, 1.3, 4.7];
     final rowGap = toy == Toy.rings ? 0.28 : 0.55;
     for (var i = 0; i < count; i++) {
@@ -201,7 +204,7 @@ class TankSim {
       }
       final scored = was?.scored ?? false;
       pieces.add(
-        Piece(body, i % (count ~/ 2))
+        Piece(body, i % math.max(3, count ~/ 2))
           ..scored = scored
           ..landed = scored,
       );

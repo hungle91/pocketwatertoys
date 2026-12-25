@@ -47,7 +47,6 @@ typedef RoundResult = ({
   );
 }
 
-/// Floats over the tank when the round is done.
 class ResultCard extends StatelessWidget {
   const ResultCard(
     this.result, {
@@ -91,6 +90,50 @@ class ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    return DoneCard(
+      title: l10n.resultTitle,
+      details: [
+        const SizedBox(height: Space.xs),
+        Text(
+          l10n.resultStats(result.seconds, result.presses),
+          textAlign: TextAlign.center,
+          style: AppText.body.copyWith(fontFeatures: _digits),
+        ),
+        const SizedBox(height: Space.sm),
+        _best(
+          l10n.resultBestSeconds(result.bestSeconds),
+          result.newBestSeconds ? l10n.newRecord : null,
+        ),
+        const SizedBox(height: Space.xs),
+        _best(
+          l10n.resultBestPresses(result.bestPresses),
+          result.newBestPresses ? l10n.newRecord : null,
+        ),
+      ],
+      playLabel: l10n.playAgain,
+      onPlay: onAgain,
+      onShelf: onShelf,
+    );
+  }
+}
+
+/// Floats over the tank when there is nothing left to do in it.
+class DoneCard extends StatelessWidget {
+  const DoneCard({
+    super.key,
+    required this.title,
+    this.details = const [],
+    required this.playLabel,
+    required this.onPlay,
+    required this.onShelf,
+  });
+
+  final String title, playLabel;
+  final List<Widget> details;
+  final VoidCallback onPlay, onShelf;
+
+  @override
+  Widget build(BuildContext context) {
     final (duration, curve) = Motion.base;
     return TweenAnimationBuilder(
       tween: Tween(begin: 0.0, end: 1.0),
@@ -108,34 +151,18 @@ class ResultCard extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.resultTitle,
-              textAlign: TextAlign.center,
-              style: AppText.title,
-            ),
-            const SizedBox(height: Space.xs),
-            Text(
-              l10n.resultStats(result.seconds, result.presses),
-              textAlign: TextAlign.center,
-              style: AppText.body.copyWith(fontFeatures: _digits),
-            ),
-            const SizedBox(height: Space.sm),
-            _best(
-              l10n.resultBestSeconds(result.bestSeconds),
-              result.newBestSeconds ? l10n.newRecord : null,
-            ),
-            const SizedBox(height: Space.xs),
-            _best(
-              l10n.resultBestPresses(result.bestPresses),
-              result.newBestPresses ? l10n.newRecord : null,
-            ),
+            Text(title, textAlign: TextAlign.center, style: AppText.title),
+            ...details,
             const SizedBox(height: Space.lg),
             Wrap(
               alignment: WrapAlignment.center,
               spacing: Space.md,
               children: [
-                FilledButton(onPressed: onAgain, child: Text(l10n.playAgain)),
-                OutlinedButton(onPressed: onShelf, child: Text(l10n.toShelf)),
+                FilledButton(onPressed: onPlay, child: Text(playLabel)),
+                OutlinedButton(
+                  onPressed: onShelf,
+                  child: Text(AppLocalizations.of(context).toShelf),
+                ),
               ],
             ),
           ],

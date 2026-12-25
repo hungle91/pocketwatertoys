@@ -12,6 +12,7 @@ import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/store.dart';
+import 'package:pocketwatertoys/sim.dart';
 import 'package:pocketwatertoys/tank_game.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
@@ -38,6 +39,7 @@ void main() {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.empty();
     store = await Store.load();
+    store.progress = store.progress.copyWith(tutorialSeen: true);
     await initializeForge2D();
     await loadRoboto();
   });
@@ -106,6 +108,62 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(find.byType(SwitchListTile), findsNWidgets(3));
+
+        // Every hint stays above the pegs.
+        await tester.tap(find.text(l10n.settingTutorial));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        final tutorial = tester
+            .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+            .game!;
+        final view = tester.getRect(find.byType(GameWidget<TankGame>));
+        final panel = math.max(
+          PumpPanelTokens.minHeight,
+          view.height * PumpPanelTokens.heightFraction,
+        );
+        final scaleOfTank = math.min(
+          (view.width - 2 * Space.md) / tankW,
+          (view.height - panel - Space.md) / tankH,
+        );
+        final pegTop =
+            view.top + Space.md / 2 + (tankH - pegs[1].top) * scaleOfTank;
+        Future<void> play(double seconds) async {
+          for (var i = 0; i < seconds * 30; i++) {
+            await tester.pump(const Duration(milliseconds: 33));
+          }
+        }
+
+        for (final (hint, next) in [
+          (
+            l10n.tutorialHold,
+            () => tutorial.pointerDown(1, view.size.bottomLeft(Offset.zero)),
+          ),
+          (l10n.tutorialRelease, () => tutorial.pointerUp(1)),
+          (
+            l10n.tutorialCounter,
+            () => tutorial.pointerDown(2, view.size.bottomRight(Offset.zero)),
+          ),
+          (l10n.tutorialAim, () {}),
+        ]) {
+          expect(
+            tester.getBottomLeft(find.text(hint)).dy + Space.sm,
+            lessThan(pegTop),
+          );
+          next();
+          await play(1.8);
+        }
+        tutorial.sim.pieces.first.body.setTransform(
+          Vector2(pegs[0].x, pegs[0].base + 0.5),
+          const Rot.identity(),
+        );
+        await play(3);
+        expect(find.text(l10n.tutorialDone), findsOneWidget);
+        await tester.tap(find.text(l10n.toShelf));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tap(find.byTooltip(l10n.settingsTitle));
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
         await tester.tap(find.byTooltip(l10n.backToShelf));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));

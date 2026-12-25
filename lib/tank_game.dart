@@ -18,10 +18,12 @@ class _Bubble {
 
 /// Draws one toy (case, tank, two pump buttons) and feeds touches to the sim.
 class TankGame extends FlameGame {
-  /// [saved] is a round from [TankSim.save]. One that does not fit is dropped
-  /// and a new round starts.
+  /// [pieceCount] is that of a full round when it is left out. [saved] is a
+  /// round from [TankSim.save]. One that does not fit is dropped and a new
+  /// round starts.
   TankGame(
     this.toy, {
+    this.pieceCount,
     Map<String, dynamic>? saved,
     this.onPress,
     this.onEmpty,
@@ -33,6 +35,7 @@ class TankGame extends FlameGame {
   }
 
   final Toy toy;
+  final int? pieceCount;
   late TankSim sim;
 
   final void Function()? onPress, onEmpty;
@@ -60,6 +63,7 @@ class TankGame extends FlameGame {
 
   TankSim _newSim([Map<String, dynamic>? saved]) => TankSim(
     toy,
+    pieceCount: pieceCount,
     saved: saved,
     onEmpty: onEmpty,
     onHit: onHit,
@@ -74,6 +78,9 @@ class TankGame extends FlameGame {
   bool reduceMotion = false;
 
   int get bubbleCount => _bubbles.length;
+
+  /// The pump to draw a ring around, because a hint is about it.
+  int? hintPump;
 
   void _start(Map<String, dynamic>? saved) {
     try {
@@ -419,6 +426,15 @@ class TankGame extends FlameGame {
         r * 0.2,
         _fill..color = AppColors.gloss.withValues(alpha: 0.15 + 0.3 * up),
       );
+      if (i == hintPump) {
+        canvas.drawCircle(
+          c + Offset(0, r * 0.05),
+          r * PumpPanelTokens.hintRadius,
+          _line
+            ..strokeWidth = PumpPanelTokens.hintWidth
+            ..color = AppColors.ink,
+        );
+      }
     }
   }
 

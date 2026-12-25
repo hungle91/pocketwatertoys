@@ -64,6 +64,17 @@ class SettingsScreen extends StatelessWidget {
                   settings.reduceMotion,
                   (on) => settings.copyWith(reduceMotion: on),
                 ),
+                ListTile(
+                  title: Text(l10n.settingTutorial, style: AppText.heading),
+                  trailing: const Icon(
+                    Icons.chevron_right,
+                    color: AppColors.ink,
+                  ),
+                  onTap: () {
+                    feedback.tap();
+                    Navigator.of(context).pushNamed('/tutorial');
+                  },
+                ),
               ],
             );
           },

@@ -20,5 +20,13 @@
   "settingsTitle": "Ajustes",
   "settingSound": "Sonido",
   "settingHaptics": "Vibración",
-  "settingReduceMotion": "Reducir movimiento"
+  "settingReduceMotion": "Reducir movimiento",
+  "tutorialHold": "Mantén pulsada una bomba para mover el agua",
+  "tutorialRelease": "Sin aire. Suéltala para que se llene",
+  "tutorialCounter": "Bombea por un lado y luego por el otro para calmar el remolino",
+  "tutorialAim": "Ahora encaja un aro en un poste",
+  "tutorialDone": "¡Ya sabes jugar!",
+  "tutorialPlay": "Jugar",
+  "tutorialSkip": "Saltar",
+  "settingTutorial": "Repetir tutorial"
 }

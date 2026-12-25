@@ -173,7 +173,7 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả hiện ra, chuyển trang |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ |
-| `motion.pop` | 300 ms, easeOutBack | vật vừa được tính, dấu hoàn thành |
+| `motion.pop` | 300 ms, easeOutBack | vật vừa được tính, dấu hoàn thành, thẻ gợi ý của hướng dẫn |
 
 Khi hệ thống bật giảm chuyển động hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
 
@@ -253,6 +253,14 @@ Chỉ có ở kệ và lớp kết quả. Luôn giữ sẵn chiều cao 50 dp c�
 ### 9.8 Kệ (`shelf`)
 
 Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
+
+### 9.9 Hướng dẫn (`tutorial`)
+
+Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`. Thanh trên chỉ có nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
+
+- **Thẻ gợi ý:** một câu `text.body` trên nền `color.surface.card`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới.
+- **Vòng đánh dấu bơm:** vòng `color.ink` đứng yên quanh nút bơm mà gợi ý đang nói tới, bán kính 1,2 lần nút, dày 4 dp. Không dùng màu trắng: trên vỏ `sunny` chỉ đạt khoảng 1,5.
+- **Xong:** tiếng và rung `feedback.score`, rồi một thẻ cùng kiểu với `resultCard` nhưng không có số liệu, gồm nút chính "Chơi luôn" và nút phụ "Về kệ".
 
 ## 10. Trợ năng
 

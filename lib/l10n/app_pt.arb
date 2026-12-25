@@ -20,5 +20,13 @@
   "settingsTitle": "Configurações",
   "settingSound": "Som",
   "settingHaptics": "Vibração",
-  "settingReduceMotion": "Reduzir movimento"
+  "settingReduceMotion": "Reduzir movimento",
+  "tutorialHold": "Segure uma bomba para empurrar a água",
+  "tutorialRelease": "Acabou o ar. Solte para encher de novo",
+  "tutorialCounter": "Bombeie de um lado e depois do outro para acalmar o redemoinho",
+  "tutorialAim": "Agora encaixe uma argola em um pino",
+  "tutorialDone": "Você pegou o jeito!",
+  "tutorialPlay": "Jogar",
+  "tutorialSkip": "Pular",
+  "settingTutorial": "Rever tutorial"
 }

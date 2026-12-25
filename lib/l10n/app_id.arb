@@ -20,5 +20,13 @@
   "settingsTitle": "Pengaturan",
   "settingSound": "Suara",
   "settingHaptics": "Getaran",
-  "settingReduceMotion": "Kurangi gerakan"
+  "settingReduceMotion": "Kurangi gerakan",
+  "tutorialHold": "Tahan satu pompa untuk mendorong air",
+  "tutorialRelease": "Udara habis. Lepaskan agar terisi lagi",
+  "tutorialCounter": "Pompa satu sisi, lalu sisi lainnya untuk meredakan pusaran",
+  "tutorialAim": "Sekarang masukkan satu gelang ke tiang",
+  "tutorialDone": "Sudah bisa main!",
+  "tutorialPlay": "Main",
+  "tutorialSkip": "Lewati",
+  "settingTutorial": "Ulangi tutorial"
 }

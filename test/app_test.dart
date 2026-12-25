@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/result.dart';
+import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
@@ -36,10 +37,13 @@ Map<String, Object?> hoopsRound() {
   return round;
 }
 
+final seen = jsonEncode({'v': 1, 'tutorialSeen': true});
+
 /// Storage left by an app that was closed in [round].
 void closedIn(Map<String, Object?> round) =>
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData({
+          'progress': seen,
           'rounds': jsonEncode({
             'v': 1,
             'playing': 'hoops',
@@ -78,6 +82,47 @@ extension on WidgetTester {
     await pump(const Duration(seconds: 1));
   }
 
+  /// Lets the game run for [seconds].
+  Future<void> play(double seconds) async {
+    for (var i = 0; i < seconds * 30; i++) {
+      await pump(const Duration(milliseconds: 33));
+    }
+  }
+
+  /// Uses the pumps as the hints say, up to [step] of the tutorial.
+  Future<void> followTo(TutorialStep step) async {
+    final left = getBottomLeft(find.byType(TutorialScreen));
+    final right = getBottomRight(find.byType(TutorialScreen));
+    expect(game.hintPump, 0);
+    if (step.index >= TutorialStep.release.index) {
+      game.pointerDown(1, left);
+      await play(1.8);
+      expect(find.text(l10n.tutorialRelease), findsOneWidget);
+    }
+    if (step.index >= TutorialStep.counter.index) {
+      game.pointerUp(1);
+      await play(1.4);
+      expect(find.text(l10n.tutorialCounter), findsOneWidget);
+      expect(game.hintPump, 1);
+    }
+    if (step.index >= TutorialStep.aim.index) {
+      game.pointerDown(2, right);
+      await play(0.1);
+      game.pointerUp(2);
+      expect(find.text(l10n.tutorialAim), findsOneWidget);
+      expect(game.hintPump, isNull);
+    }
+  }
+
+  /// Puts a ring on a peg and waits for it to land.
+  Future<void> landRing() async {
+    game.sim.pieces.first.body.setTransform(
+      Vector2(pegs[0].x, pegs[0].base + 0.5),
+      const Rot.identity(),
+    );
+    await play(3);
+  }
+
   Future<void> lifecycle(AppLifecycleState state) async {
     binding.handleAppLifecycleStateChanged(state);
     await pump();
@@ -89,7 +134,7 @@ void main() {
 
   setUp(() {
     SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.empty();
+        InMemorySharedPreferencesAsync.withData({'progress': seen});
   });
 
   testWidgets('closed in a round, the app opens in that round', (tester) async {
@@ -542,4 +587,226 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
   }
+
+  group('the tutorial', () {
+    setUp(() {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+    });
+
+    testWidgets('opens the first time only, once it is skipped', (
+      tester,
+    ) async {
+      var store = await tester.launch();
+      expect(find.text(l10n.tutorialHold), findsOneWidget);
+      expect(tester.game.toy, Toy.rings);
+      expect(tester.game.sim.pieces, hasLength(3));
+
+      await tester.tapAndWait(find.text(l10n.tutorialSkip));
+      expect(find.byType(TutorialScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      expect(store.progress.tutorialSeen, isTrue);
+
+      store = await tester.launch();
+      expect(find.byType(TutorialScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final step in TutorialStep.values) {
+      testWidgets('can be skipped in the step "${step.name}"', (tester) async {
+        final rounds = Session.rounds;
+        final store = await tester.launch();
+        await tester.followTo(step);
+        expect(Session.recording, isFalse);
+        await tester.tapAndWait(find.text(l10n.tutorialSkip));
+        expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+        expect(store.progress.tutorialSeen, isTrue);
+        expect(store.progress.roundsDone, 0);
+        expect(store.records.bestSeconds, isEmpty);
+        expect(store.rounds.byToy, isEmpty);
+        expect(Session.rounds, rounds);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('ends with the first ring on a peg and is not a round', (
+      tester,
+    ) async {
+      final rounds = Session.rounds;
+      final output = FakeOutput();
+      final store = await tester.launch(output);
+      await tester.landRing();
+      expect(find.text(l10n.tutorialDone), findsOneWidget);
+      expect(find.text(l10n.tutorialHold), findsNothing);
+      expect(find.text(l10n.tutorialSkip), findsNothing);
+      expect(output.sounds, [app.Sound.score]);
+      expect(store.progress.tutorialSeen, isTrue);
+
+      await tester.tapAndWait(find.text(l10n.tutorialPlay));
+      expect(find.byType(TutorialScreen), findsNothing);
+      expect(find.text('0 / 10'), findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      expect(store.progress.roundsDone, 0);
+      expect(store.records.bestSeconds, isEmpty);
+      expect(store.records.bestPresses, isEmpty);
+      expect(Session.rounds, rounds);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('skipped while a ring falls down a peg, it does not end', (
+      tester,
+    ) async {
+      final output = FakeOutput();
+      await tester.launch(output);
+      final ring = tester.game.sim.pieces.first..scored = true;
+      ring.body.setTransform(
+        Vector2(pegs[0].x, pegs[0].base + 0.3),
+        const Rot.identity(),
+      );
+      await tester.tap(find.text(l10n.tutorialSkip));
+      for (var i = 0; i < 30; i++) {
+        await tester.pump(const Duration(milliseconds: 33));
+        expect(find.text(l10n.tutorialDone), findsNothing);
+      }
+      expect(output.sounds, isEmpty);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('leaves the pumps of the round after it alone', (tester) async {
+      final output = FakeOutput();
+      await tester.launch(output);
+      await tester.landRing();
+      await tester.tap(find.text(l10n.tutorialPlay));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 33));
+
+      // Pressed while the round still slides in over the tutorial.
+      expect(find.byType(TutorialScreen), findsOneWidget);
+      final round = tester
+          .widget<GameWidget<TankGame>>(
+            find.descendant(
+              of: find.byType(PlayScreen),
+              matching: find.byType(GameWidget<TankGame>),
+            ),
+          )
+          .game!;
+      round.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+      output.stops = 0;
+      await tester.play(0.2);
+      expect(find.byType(TutorialScreen), findsOneWidget);
+      expect(round.sim.push, greaterThan(0));
+      expect(output.stops, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('opens again from the settings and keeps the open round', (
+      tester,
+    ) async {
+      final sim = TankSim(Toy.rings)..presses = 7;
+      final round = sim.save();
+      sim.dispose();
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'progress': seen,
+            'rounds': jsonEncode({
+              'v': 1,
+              'byToy': {'rings': round},
+            }),
+          });
+      final store = await tester.launch();
+      Future<void> replay() async {
+        await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+        await tester.tapAndWait(find.text(l10n.settingTutorial));
+        expect(find.byType(TutorialScreen), findsOneWidget);
+      }
+
+      // Skipped, it leads back to the settings.
+      await replay();
+      await tester.tapAndWait(find.text(l10n.tutorialSkip));
+      expect(find.text(l10n.settingTutorial), findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      await replay();
+      await tester.landRing();
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      expect(store.rounds.byToy['rings'], round);
+
+      await replay();
+      await tester.landRing();
+      await tester.tapAndWait(find.text(l10n.tutorialPlay));
+      expect(tester.game.sim.pieces, hasLength(10));
+      expect(tester.game.sim.presses, 7);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      expect(store.progress.roundsDone, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('closed in the middle, it starts again at the next launch', (
+      tester,
+    ) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      var store = await tester.launch();
+      await tester.followTo(TutorialStep.release);
+      expect(tester.game.sim.pumps[0].held, isTrue);
+      await tester.lifecycle(AppLifecycleState.inactive);
+      expect(tester.game.sim.pumps[0].held, isFalse);
+      expect(store.rounds.byToy, isEmpty);
+
+      // Back in the app without a restart, it goes on where it was.
+      await tester.lifecycle(AppLifecycleState.resumed);
+      await tester.play(1.4);
+      expect(find.text(l10n.tutorialCounter), findsOneWidget);
+
+      store = await tester.launch();
+      expect(store.progress.tutorialSeen, isFalse);
+      expect(find.text(l10n.tutorialHold), findsOneWidget);
+
+      // The system's Back skips it.
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(seconds: 1));
+      expect(store.progress.tutorialSeen, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('gives way to the round the app was closed in', (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'rounds': jsonEncode({
+              'v': 1,
+              'playing': 'hoops',
+              'byToy': {'hoops': hoopsRound()},
+            }),
+          });
+      await tester.launch();
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(find.byType(TutorialScreen), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final reduced in [false, true]) {
+      testWidgets('its hints ${reduced ? 'do not pop' : 'pop'} with reduced '
+          'motion ${reduced ? 'on' : 'off'}', (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue =
+            FakeAccessibilityFeatures(disableAnimations: reduced);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        await tester.launch();
+        final hint = find.text(l10n.tutorialHold);
+        await tester.pump(const Duration(milliseconds: 40));
+        final early = tester.getRect(hint).width;
+        await tester.pump(const Duration(seconds: 1));
+        final late = tester.getRect(hint).width;
+        expect(early, reduced ? late : lessThan(late));
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  });
 }

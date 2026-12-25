@@ -48,7 +48,7 @@ Kết quả tốt nhất của một Toy trong một Mode. Thời gian tốt nh�
 _Avoid_: high score, điểm cao
 
 **Tutorial** (hướng dẫn):
-Phần tập bơm với 3 Piece trên Ring Toss ở lần mở app đầu tiên. Không phải là một Round.
+Phần tập bơm với 3 Piece trên Ring Toss ở lần mở app đầu tiên, mở lại được từ cài đặt. Xong khi Piece đầu tiên vào Target. Không phải là một Round.
 _Avoid_: onboarding, màn giới thiệu
 
 ### Người dùng

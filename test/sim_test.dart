@@ -79,6 +79,26 @@ void main() {
     });
   }
 
+  test('a tank can hold three rings, each of its own colour', () {
+    var allDone = false;
+    final sim = TankSim(
+      Toy.rings,
+      pieceCount: 3,
+      onLand: (done) => allDone = done,
+    );
+    expect(sim.pieces.map((p) => p.color), [0, 1, 2]);
+    for (final (i, p) in sim.pieces.indexed) {
+      p.body.setTransform(
+        Vector2(pegs[0].x, pegs[0].base + 0.3 + i * 0.23),
+        const Rot.identity(),
+      );
+    }
+    run(sim, 3);
+    expect(sim.scored, 3);
+    expect(allDone, isTrue);
+    sim.dispose();
+  });
+
   for (final (n, peg) in pegs.indexed) {
     test('peg $n holds all ten rings and ends the round', () {
       var allDone = false;

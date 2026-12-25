@@ -20,5 +20,13 @@
   "settingsTitle": "Cài đặt",
   "settingSound": "Âm thanh",
   "settingHaptics": "Rung",
-  "settingReduceMotion": "Giảm chuyển động"
+  "settingReduceMotion": "Giảm chuyển động",
+  "tutorialHold": "Giữ nút bơm để đẩy nước",
+  "tutorialRelease": "Hết hơi rồi. Nhả ra để bơm đầy lại",
+  "tutorialCounter": "Bơm một bên, rồi bấm bên kia để dập dòng xoáy",
+  "tutorialAim": "Giờ đưa một vòng vào cọc",
+  "tutorialDone": "Biết chơi rồi!",
+  "tutorialPlay": "Chơi luôn",
+  "tutorialSkip": "Bỏ qua",
+  "settingTutorial": "Xem lại hướng dẫn"
 }

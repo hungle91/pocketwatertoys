@@ -206,6 +206,11 @@ abstract final class PlayBarTokens {
 abstract final class PumpPanelTokens {
   static const minHeight = 130.0;
   static const heightFraction = 0.2;
+
+  /// The ring around the pump that a hint points at: its radius, as a multiple
+  /// of the button's, and its width.
+  static const hintRadius = 1.2;
+  static const hintWidth = 4.0;
 }
 
 /// Looks of the tank only; physical sizes live in `sim.dart`. Metres of the

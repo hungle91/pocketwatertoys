@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
@@ -8,6 +7,8 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import 'app/result.dart';
 import 'app/settings.dart';
+import 'app/tank_view.dart';
+import 'app/tutorial.dart';
 import 'l10n/app_localizations.dart';
 import 'services/feedback.dart';
 import 'services/phone_output.dart';
@@ -113,14 +114,17 @@ class PocketWaterToysApp extends StatelessWidget {
           ),
         ),
       ),
-      // Closed in the middle of a round, the app opens on that round with the
-      // shelf below it.
+      // Closed in the middle of a round, the app opens on that round; before
+      // the tutorial has been seen, on the tutorial. The shelf is below it.
       initialRoute: rounds.byToy.containsKey(rounds.playing)
           ? '/${rounds.playing}'
-          : null,
+          : store.progress.tutorialSeen
+          ? null
+          : '/tutorial',
       routes: {
         '/': (_) => ShelfScreen(feedback: feedback),
         '/settings': (_) => SettingsScreen(store: store, feedback: feedback),
+        '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
           '/${toy.name}': (_) =>
               PlayScreen(toy, store: store, feedback: feedback),
@@ -516,20 +520,11 @@ class _PlayScreenState extends State<PlayScreen> {
                   ),
                 ),
                 Expanded(
-                  // Raw pointers, not taps: both pumps can be held at once and
-                  // a sliding thumb does not cancel the hold.
-                  child: Listener(
-                    behavior: HitTestBehavior.opaque,
-                    onPointerDown: (e) =>
-                        game.pointerDown(e.pointer, e.localPosition),
-                    onPointerUp: (e) => game.pointerUp(e.pointer),
-                    onPointerCancel: (e) => game.pointerUp(e.pointer),
-                    child: PopScope(
-                      onPopInvokedWithResult: (didPop, _) {
-                        if (didPop) _leave(playing: false);
-                      },
-                      child: GameWidget(game: game),
-                    ),
+                  child: PopScope(
+                    onPopInvokedWithResult: (didPop, _) {
+                      if (didPop) _leave(playing: false);
+                    },
+                    child: TankView(game),
                   ),
                 ),
               ],

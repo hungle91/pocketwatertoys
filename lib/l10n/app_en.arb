@@ -75,5 +75,34 @@
   "settingsTitle": "Settings",
   "settingSound": "Sound",
   "settingHaptics": "Vibration",
-  "settingReduceMotion": "Reduce motion"
+  "settingReduceMotion": "Reduce motion",
+  "tutorialHold": "Hold a pump to push the water",
+  "@tutorialHold": {
+    "description": "Hint of the first tutorial step. The pumps are the two big buttons below the tank."
+  },
+  "tutorialRelease": "Out of air. Let go to refill",
+  "@tutorialRelease": {
+    "description": "Hint while the player still holds a pump that has run out of air."
+  },
+  "tutorialCounter": "Pump one side, then the other to calm the swirl",
+  "@tutorialCounter": {
+    "description": "Hint: pressing the pump on the other side stops the water from circling."
+  },
+  "tutorialAim": "Now land a ring on a peg",
+  "@tutorialAim": {
+    "description": "Hint of the last tutorial step."
+  },
+  "tutorialDone": "You've got it!",
+  "@tutorialDone": {
+    "description": "Title once the first ring is on a peg."
+  },
+  "tutorialPlay": "Play",
+  "@tutorialPlay": {
+    "description": "Button after the tutorial: start a real round. Keep it short."
+  },
+  "tutorialSkip": "Skip",
+  "@tutorialSkip": {
+    "description": "Button: leave the tutorial. Keep it short."
+  },
+  "settingTutorial": "Replay tutorial"
 }
