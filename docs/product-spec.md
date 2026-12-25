@@ -1,6 +1,6 @@
 # Pocket Water Toys — Product Spec
 
-Cập nhật: 24/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
+Cập nhật: 25/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
 Kiến trúc nằm ở `system-design.md`. Giao diện và token nằm ở `design-system.md`.
 
 Tài liệu này rút từ báo cáo nghiên cứu `APK_FEATURE_ANALYSIS.md` (phân tích 3 APK đối thủ và thị trường, 24/12/2026). Báo cáo đó nằm ngoài thư mục project và không được cập nhật nữa; khi hai bên khác nhau thì theo tài liệu này.
@@ -132,7 +132,7 @@ Thứ tự làm Phase 1:
 2. **Đã xong mã (24/12/2026).** Token giao diện và file `.arb`. Bản dịch es, pt-BR, id, ja chờ người bản ngữ xem lại.
 3. **Đã xong mã (24/12/2026).** Lưu dữ liệu và tự lưu ván. Đã thử tắt app giữa ván rồi mở lại trên iOS Simulator và emulator Android; máy thật chờ lần thử cuối Phase 1.
 4. Cài đặt, âm thanh, rung. **Âm thanh và rung đã xong (24/12/2026)**, tác giả duyệt trên Xiaomi 13T; iPhone kiểm ở lần thử cuối phase. **Màn cài đặt đã xong mã (24/12/2026)** với âm thanh, rung, giảm chuyển động; các mục còn lại do #20, #26, #27 và #46 thêm vào.
-5. Lớp kết quả, hướng dẫn, vỏ máy. **Lớp kết quả và kỷ lục đã xong mã (24/12/2026)**, đã xem trên iOS Simulator. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.
+5. Lớp kết quả, hướng dẫn, vỏ máy. **Lớp kết quả và kỷ lục đã xong mã (24/12/2026)**, đã xem trên iOS Simulator. **Hoàn tác đổ lại đã xong mã (25/12/2026).** Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất.
 6. Quảng cáo, Pro, đo sự kiện. Đăng ký Apple Developer và Google Play Console khi bắt đầu bước này; trước đó dùng ID quảng cáo thử của AdMob.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:

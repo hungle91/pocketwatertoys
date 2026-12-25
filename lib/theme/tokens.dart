@@ -198,6 +198,9 @@ abstract final class ButtonTokens {
 
 abstract final class PlayBarTokens {
   static const height = 48.0;
+
+  /// How long starting over can be undone.
+  static const undoFor = Duration(seconds: 5);
 }
 
 abstract final class PumpPanelTokens {

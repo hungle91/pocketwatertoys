@@ -9,6 +9,7 @@
   "toySoon": "{toy} · segera",
   "backToShelf": "Kembali ke rak",
   "startOver": "Ulangi dari awal",
+  "undo": "Urungkan",
   "resultTitle": "Masuk semua!",
   "resultStats": "{seconds} dtk · {presses, plural, other{{presses} kali pompa}}",
   "resultBestSeconds": "Tercepat: {seconds} dtk",

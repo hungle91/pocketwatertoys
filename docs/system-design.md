@@ -1,6 +1,6 @@
 # Pocket Water Toys — System Design
 
-Cập nhật: 24/12/2026. Trạng thái: prototype Phase 0 đã có; tài liệu này mô tả đích đến của bản 1.0.
+Cập nhật: 25/12/2026. Trạng thái: prototype Phase 0 đã có; tài liệu này mô tả đích đến của bản 1.0.
 Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. Phần nào ở đây chưa có trong mã được ghi **(chưa làm)**.
 
 ## 1. Ràng buộc đã chốt
@@ -57,7 +57,7 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động
 test/result_test.dart  luật so kỷ lục
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
@@ -148,7 +148,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, mở phiên mới, mượn skin |
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
-| `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó |
+| `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
 | `pro` | đã mua Pro hay chưa (bản lưu tạm của cửa hàng) | sau mua hoặc khôi phục |
 | `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
 
@@ -247,7 +247,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Máy không ghi được | Ghi log, giữ giá trị trong bộ nhớ, app chạy tiếp |
 | Vật bị kẹt | Nút "đổ lại" luôn có ở thanh trên |
 | App vào nền giữa ván | Lưu ván của món đang chơi ngay khi app rời foreground; mở lại thì tiếp tục đúng chỗ, kể cả khi app đã bị tắt. Bơm được nhả; đồng hồ chỉ chạy tiếp từ lần bơm đầu tiên, cả khi vào lại ván từ kệ. Flame tự dừng vòng lặp khi app bị che. Không lưu định kỳ: app crash thì quay về bản lưu gần nhất |
-| Bấm nhầm đổ lại | Giữ trạng thái ván cũ 5 giây để hoàn tác, không hỏi xác nhận |
+| Bấm nhầm đổ lại | Giữ trạng thái ván cũ 5 giây để hoàn tác, không hỏi xác nhận. Ván cũ chỉ nằm trong bộ nhớ: về kệ hoặc app bị tắt trong lúc đó thì mất. Hoàn tác xong, nước lặng và đồng hồ chờ lần bơm đầu tiên. Ván đã xong hoặc chưa bơm lần nào thì không có hoàn tác |
 
 ## 11. Kiểm thử
 
@@ -257,7 +257,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
-| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, tín hiệu, cài đặt (`app_test.dart`) |
+| Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |

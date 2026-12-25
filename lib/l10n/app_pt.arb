@@ -9,6 +9,7 @@
   "toySoon": "{toy} · em breve",
   "backToShelf": "Voltar à estante",
   "startOver": "Recomeçar",
+  "undo": "Desfazer",
   "resultTitle": "Tudo dentro!",
   "resultStats": "{seconds} s · {presses, plural, one{{presses} bombeada} other{{presses} bombeadas}}",
   "resultBestSeconds": "Mais rápido: {seconds} s",

@@ -29,14 +29,7 @@ class TankGame extends FlameGame {
     this.onHit,
     this.onStep,
   }) {
-    try {
-      sim = _newSim(saved);
-    } on FormatException catch (e) {
-      debugPrint('TankGame: the saved round was dropped: $e');
-      sim = _newSim();
-    }
-    scored.value = sim.landed;
-    done.value = sim.done;
+    _start(saved);
   }
 
   final Toy toy;
@@ -82,13 +75,23 @@ class TankGame extends FlameGame {
 
   int get bubbleCount => _bubbles.length;
 
-  void restart() {
+  void _start(Map<String, dynamic>? saved) {
+    try {
+      sim = _newSim(saved);
+    } on FormatException catch (e) {
+      debugPrint('TankGame: the saved round was dropped: $e');
+      sim = _newSim();
+    }
+    scored.value = sim.landed;
+    done.value = sim.done;
+  }
+
+  /// Drops the round for a new one, or for [saved] as in the constructor.
+  void restart([Map<String, dynamic>? saved]) {
     sim.dispose();
-    sim = _newSim();
     _bubbles.clear();
     _pointers.clear();
-    scored.value = 0;
-    done.value = false;
+    _start(saved);
   }
 
   @override

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flame/game.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -361,6 +363,10 @@ class _PlayScreenState extends State<PlayScreen> {
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
 
+  /// The round that was started over, while that can still be undone.
+  Map<String, dynamic>? _undoRound;
+  Timer? _undoTimer;
+
   @override
   void initState() {
     super.initState();
@@ -422,9 +428,31 @@ class _PlayScreenState extends State<PlayScreen> {
   void _restart() {
     _feedback.tap();
     _endIfDone();
-    game.restart();
+    final sim = game.sim;
+    final old = sim.done || sim.presses == 0 ? null : sim.save();
+    _play(null);
+    _offerUndo(old);
+  }
+
+  void _undo() {
+    _feedback.tap();
+    _play(_undoRound);
+    _offerUndo(null);
+  }
+
+  /// Replaces the round on screen with [round], or with a new one.
+  void _play(Map<String, dynamic>? round) {
+    game.restart(round);
     _result.value = null;
-    _keep(null);
+    _keep(round);
+  }
+
+  void _offerUndo(Map<String, dynamic>? round) {
+    _undoTimer?.cancel();
+    _undoTimer = round == null
+        ? null
+        : Timer(PlayBarTokens.undoFor, () => _offerUndo(null));
+    setState(() => _undoRound = round);
   }
 
   void _toShelf() {
@@ -435,6 +463,7 @@ class _PlayScreenState extends State<PlayScreen> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _undoTimer?.cancel();
     Session.recording = false;
     debugPrint('H6 ${Session.frameSummary} · rounds ${Session.rounds}');
     super.dispose();
@@ -446,6 +475,7 @@ class _PlayScreenState extends State<PlayScreen> {
     game.reduceMotion =
         widget.store.settings.reduceMotion ||
         MediaQuery.disableAnimationsOf(context);
+    final canUndo = _undoRound != null;
     return Scaffold(
       backgroundColor: defaultSkins[widget.toy]!.caseColor,
       body: SafeArea(
@@ -475,9 +505,12 @@ class _PlayScreenState extends State<PlayScreen> {
                       ),
                       const Spacer(),
                       IconButton(
-                        tooltip: l10n.startOver,
-                        icon: const Icon(Icons.refresh, color: AppColors.ink),
-                        onPressed: _restart,
+                        tooltip: canUndo ? l10n.undo : l10n.startOver,
+                        icon: Icon(
+                          canUndo ? Icons.undo : Icons.refresh,
+                          color: AppColors.ink,
+                        ),
+                        onPressed: canUndo ? _undo : _restart,
                       ),
                     ],
                   ),

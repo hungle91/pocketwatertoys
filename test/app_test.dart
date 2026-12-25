@@ -36,6 +36,17 @@ Map<String, Object?> hoopsRound() {
   return round;
 }
 
+/// Storage left by an app that was closed in [round].
+void closedIn(Map<String, Object?> round) =>
+    SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'rounds': jsonEncode({
+            'v': 1,
+            'playing': 'hoops',
+            'byToy': {'hoops': round},
+          }),
+        });
+
 extension on WidgetTester {
   /// Starts the app as a new process would, on what is in storage.
   Future<Store> launch([FakeOutput? output]) async {
@@ -83,14 +94,7 @@ void main() {
 
   testWidgets('closed in a round, the app opens in that round', (tester) async {
     final round = hoopsRound();
-    SharedPreferencesAsyncPlatform.instance =
-        InMemorySharedPreferencesAsync.withData({
-          'rounds': jsonEncode({
-            'v': 1,
-            'playing': 'hoops',
-            'byToy': {'hoops': round},
-          }),
-        });
+    closedIn(round);
 
     var store = await tester.launch();
     expect(find.byType(PlayScreen), findsOneWidget);
@@ -182,6 +186,76 @@ void main() {
     await tester.tapAndWait(find.text(l10n.toShelf));
     expect(store.rounds.byToy, isEmpty);
     expect(find.text(Session.summary), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('starting over can be undone', (tester) async {
+    closedIn(hoopsRound());
+    final store = await tester.launch();
+    final game = tester.game;
+    game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+    await tester.pump(const Duration(milliseconds: 33));
+    final before = game.sim.save();
+    expect(before['presses'], 3);
+
+    await tester.tap(find.byTooltip(l10n.startOver));
+    await tester.pump(const Duration(milliseconds: 4900));
+    expect(find.text('0 / 8'), findsOneWidget);
+    expect(game.sim.presses, 0);
+    expect(find.byTooltip(l10n.startOver), findsNothing);
+
+    await tester.tap(find.byTooltip(l10n.undo));
+    final after = game.sim.save();
+    expect(after['time'], before['time']);
+    expect(after['presses'], 3);
+    for (final (i, piece) in (after['pieces']! as List).indexed) {
+      final was = (before['pieces']! as List)[i];
+      expect(piece['x'], closeTo(was['x'], 1e-5));
+      expect(piece['y'], closeTo(was['y'], 1e-5));
+      expect(piece['angle'], closeTo(was['angle'], 1e-5));
+      expect(piece['scored'], was['scored']);
+    }
+    expect(store.rounds.byToy['hoops']!['presses'], 3);
+
+    // The clock waits for a press, and the button starts over again.
+    await tester.pump(const Duration(seconds: 6));
+    expect(find.text('1 / 8'), findsOneWidget);
+    expect(game.sim.time, before['time']);
+    expect(find.byTooltip(l10n.startOver), findsOneWidget);
+    expect(find.byTooltip(l10n.undo), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('five seconds after starting over the old round is gone', (
+    tester,
+  ) async {
+    closedIn(hoopsRound());
+    await tester.launch();
+    await tester.tap(find.byTooltip(l10n.startOver));
+    await tester.pump(const Duration(milliseconds: 4900));
+    expect(find.byTooltip(l10n.undo), findsOneWidget);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byTooltip(l10n.undo), findsNothing);
+
+    // A round without a press leaves nothing to undo.
+    await tester.tapAndWait(find.byTooltip(l10n.startOver));
+    expect(find.byTooltip(l10n.undo), findsNothing);
+    expect(find.text('0 / 8'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('leaving after starting over gives up the old round', (
+    tester,
+  ) async {
+    closedIn(hoopsRound());
+    final store = await tester.launch();
+    await tester.tapAndWait(find.byTooltip(l10n.startOver));
+    await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+    expect(store.rounds.byToy['hoops']!['presses'], 0);
+
+    await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+    expect(find.text('0 / 8'), findsOneWidget);
+    expect(find.byTooltip(l10n.undo), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -284,6 +358,7 @@ void main() {
     // Slower with fewer presses: one record of the two.
     await tester.tapAndWait(find.text(l10n.playAgain));
     expect(find.byType(ResultCard), findsNothing);
+    expect(find.byTooltip(l10n.undo), findsNothing);
     await finish(50, 20);
     expect(find.text(l10n.resultStats(50, 20)), findsOneWidget);
     expect(find.text(l10n.resultBestSeconds(42.3)), findsOneWidget);
@@ -310,7 +385,7 @@ void main() {
     ) async {
       final store = await tester.launch();
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
-      final sim = tester.game.sim;
+      final sim = tester.game.sim..presses = 3;
       for (final piece in sim.pieces) {
         piece.scored = piece.landed = true;
       }
@@ -324,6 +399,7 @@ void main() {
       final rounds = Session.rounds;
       await tester.tapAndWait(find.byTooltip(button));
       expect(find.text(l10n.resultTitle), findsNothing);
+      expect(find.byTooltip(l10n.undo), findsNothing);
       expect(store.rounds.byToy, isEmpty);
       expect(Session.rounds, rounds + 1);
       expect(store.progress.roundsDone, 1);

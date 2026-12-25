@@ -25,7 +25,7 @@ _Avoid_: goal
 ### Chơi
 
 **Round** (ván):
-Một lần chơi trên một Tank, từ lúc bắt đầu đến khi xong hoặc bị đổ lại. Đổ lại là bỏ Round cũ và mở Round mới.
+Một lần chơi trên một Tank, từ lúc bắt đầu đến khi xong hoặc bị đổ lại. Đổ lại là bỏ Round cũ và mở Round mới; hoàn tác thì chơi tiếp Round cũ.
 _Avoid_: game, lượt
 
 **Mode** (chế độ):

@@ -9,6 +9,7 @@
   "toySoon": "{toy}（近日登場）",
   "backToShelf": "棚に戻る",
   "startOver": "最初からやり直す",
+  "undo": "元に戻す",
   "resultTitle": "ぜんぶ入った！",
   "resultStats": "{seconds} 秒 · {presses, plural, other{ポンプ{presses}回}}",
   "resultBestSeconds": "最速：{seconds} 秒",

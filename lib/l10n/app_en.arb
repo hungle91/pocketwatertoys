@@ -20,6 +20,7 @@
   },
   "backToShelf": "Back to shelf",
   "startOver": "Start over",
+  "undo": "Undo",
   "resultTitle": "All in!",
   "resultStats": "{seconds} s · {presses, plural, one{{presses} pump} other{{presses} pumps}}",
   "@resultStats": {

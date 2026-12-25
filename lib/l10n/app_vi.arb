@@ -9,6 +9,7 @@
   "toySoon": "{toy} · sắp có",
   "backToShelf": "Về kệ",
   "startOver": "Đổ lại",
+  "undo": "Hoàn tác",
   "resultTitle": "Vào hết rồi!",
   "resultStats": "{seconds} giây · {presses, plural, other{{presses} lần bơm}}",
   "resultBestSeconds": "Nhanh nhất: {seconds} giây",

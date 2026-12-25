@@ -1,6 +1,6 @@
 # Pocket Water Toys — Design System và Token
 
-Cập nhật: 24/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
+Cập nhật: 25/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
 
 Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghép ở `lib/theme/skins.dart`. Tài liệu này giải thích; giá trị lấy theo mã.
 
@@ -170,7 +170,7 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 
 | Token | Giá trị | Dùng cho |
 |---|---|---|
-| `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái |
+| `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả hiện ra, chuyển trang |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ |
 | `motion.pop` | 300 ms, easeOutBack | vật vừa được tính, dấu hoàn thành |
@@ -230,7 +230,7 @@ Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → nửa sau c�
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`. Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`. Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
