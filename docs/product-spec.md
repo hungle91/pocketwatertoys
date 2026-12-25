@@ -188,7 +188,7 @@ Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD m�
 - Bản dịch es, pt-BR, id, ja được người bản ngữ xem lại; tác giả duyệt vi và en.
 - Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
 
-Chính sách riêng tư và điều khoản đã có bản nháp ở `docs/legal/` (25/12/2026), chờ tác giả duyệt và điền chỗ trống. Tài liệu cần viết khi tới bước này, chưa cần bây giờ: nội dung trang store, bảng khai dữ liệu.
+Chính sách riêng tư và điều khoản ở `docs/legal/`, tác giả đã duyệt câu chữ (25/12/2026); còn chỗ trống chờ điền khi có email và URL. Tài liệu cần viết khi tới bước này, chưa cần bây giờ: nội dung trang store, bảng khai dữ liệu.
 
 ## 10. Đối thủ trực tiếp
 

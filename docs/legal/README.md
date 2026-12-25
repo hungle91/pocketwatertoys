@@ -1,6 +1,6 @@
 # docs/legal
 
-Trạng thái (25/12/2026): **bản nháp, tác giả chưa duyệt.** Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (25/12/2026): **tác giả đã đọc và duyệt câu chữ; chưa đăng.** Còn chỗ trống cần điền và các điểm cần hỏi luật sư bên dưới. Tài liệu này không thay cho tư vấn pháp lý.
 
 File này dành cho người làm dự án. Không đăng nó lên web; #46 chỉ đăng bốn file dưới đây.
 
@@ -33,7 +33,7 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 | Dữ liệu gắn ID giữ 2 tháng | Tác giả đặt thời hạn giữ 2 tháng trong Firebase (#25) |
 | Không bán, không chia sẻ dữ liệu; bật restricted data processing | Tác giả bật RDP cho cả tài khoản AdMob (#25) |
 | Google xử lý số liệu theo điều khoản xử lý dữ liệu | Tác giả chấp nhận điều khoản xử lý dữ liệu của Google khi tạo dự án Firebase (#25) |
-| Sáu sự kiện trong trò chơi | `docs/system-design.md` mục 7 |
+| Các sự kiện trong trò chơi: năm trong sáu sự kiện của bảng; `daily_done` vào chính sách khi Phase 2 gọi nó (#32) | `docs/system-design.md` mục 7 |
 | Chỉ dùng internet và rung | Manifest Android: `VIBRATE` từ gói `vibration`; `INTERNET` vào bản release cùng SDK quảng cáo. Kiểm lại manifest đã gộp sau #26 và #28 |
 | Quảng cáo chỉ ở kệ và màn kết quả; mượn vỏ 24 giờ, có giới hạn mỗi ngày | `docs/system-design.md` mục 6.1 |
 | Pro mua một lần, không chuyển giữa Android và iOS, hoàn tiền thì tắt | `docs/system-design.md` mục 6.3, #27 |
