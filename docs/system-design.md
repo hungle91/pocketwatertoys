@@ -215,7 +215,9 @@ Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện th
 
 Thứ tự khi mở app lần đầu: hướng dẫn → về kệ lần đầu → form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Form không chen vào trước hướng dẫn, vì màn chơi không có quảng cáo nên chưa cần SDK. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý. Firebase khởi tạo trước UMP, với thu thập analytics đang tắt (mục 7).
 
-Cấu hình tài khoản do tác giả đặt trong AdMob: bật consent mode cho cả mục đích quảng cáo và mục đích analytics, để form UMP hỏi luôn về analytics; bật restricted data processing cho mọi bang của Mỹ, không dùng thông điệp riêng cho các bang đó.
+Cấu hình tài khoản do tác giả đặt trong AdMob: bật consent mode cho cả mục đích quảng cáo và mục đích analytics, để form UMP hỏi luôn về analytics; không tạo thông điệp riêng cho các bang của Mỹ.
+
+Restricted data processing (RDP) bật trong mã: mọi yêu cầu quảng cáo gửi `extras: {'rdp': '1'}`, ở mọi nước. AdMob không có nút bật RDP cho cả tài khoản (tác giả kiểm 25/12/2026).
 
 `docs/legal/` mô tả đúng các điều trên; `docs/legal/README.md` liệt kê từng khẳng định và nơi bảo đảm nó. Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
 

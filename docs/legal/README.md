@@ -34,7 +34,7 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 | Ở EEA, Anh, Thụy Sĩ: form hiện trước khi gọi quảng cáo; số liệu chỉ gửi khi đồng ý | #26, #28; tác giả bật consent mode cho cả quảng cáo và analytics trong AdMob (#25) |
 | Có công tắc số liệu sử dụng; tắt thì ngừng gửi, xóa dữ liệu trên máy, đổi ID | #28 |
 | Dữ liệu gắn ID giữ 2 tháng | Tác giả đặt thời hạn giữ 2 tháng trong Firebase (#25) |
-| Không bán, không chia sẻ dữ liệu; bật restricted data processing | Tác giả bật RDP cho cả tài khoản AdMob (#25) |
+| Không bán, không chia sẻ dữ liệu; bật restricted data processing | #26 gửi `rdp=1` trong mọi yêu cầu quảng cáo, `docs/system-design.md` mục 6.2 |
 | Google xử lý số liệu theo điều khoản xử lý dữ liệu | Tác giả chấp nhận điều khoản xử lý dữ liệu của Google khi tạo dự án Firebase (#25) |
 | Các sự kiện trong trò chơi: năm trong sáu sự kiện của bảng; `daily_done` vào chính sách khi Phase 2 gọi nó (#32) | `docs/system-design.md` mục 7 |
 | Chỉ dùng internet và rung | Manifest Android: `VIBRATE` từ gói `vibration`; `INTERNET` vào bản release cùng SDK quảng cáo. Kiểm lại manifest đã gộp sau #26 và #28 |
@@ -55,6 +55,6 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 - Gỡ `AD_ID` làm doanh thu quảng cáo Android giảm bao nhiêu.
 - Câu trả lời đúng cho mục "Advertising ID" trên Play Console khi đã gỡ quyền nhưng vẫn có SDK AdMob (việc của #47).
 - Cách đọc `UMP_consentModeValues` từ Flutter trên từng nền tảng. Google chỉ có mẫu Kotlin và Swift.
-- Đường dẫn cài đặt RDP và trạng thái mặc định của hai ô consent mode trong AdMob.
+- Trạng thái mặc định của hai ô consent mode trong AdMob.
 - SDK AdMob trên iOS thu mã định danh nào khi không có IDFA. Chính sách ghi chung là "mã định danh của máy không phải mã định danh quảng cáo".
 - Bản ghi đơn hàng mà Play Console và App Store Connect cho nhà phát triển thấy gồm những trường nào.
