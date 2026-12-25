@@ -9,3 +9,4 @@ Người dùng của app gồm cả nhóm 13–17 tuổi, và chủ dự án mu�
 - Form đồng ý UMP vẫn cần ở nơi luật yêu cầu.
 - App không được đọc IDFA hay truyền dữ liệu để theo dõi người dùng qua app khác. Thêm SDK nào làm việc đó thì phải xét lại quyết định này.
 - Khai App Privacy và Data safety theo đúng cách dùng này.
+- Bổ sung 25/12/2026: Android theo cùng nguyên tắc. Manifest gỡ quyền `com.google.android.gms.permission.AD_ID` mà SDK quảng cáo tự thêm, nên mã định danh quảng cáo luôn là số 0. Firebase Analytics không thu mã định danh quảng cáo, và không thu IDFV trên iOS. Ảnh hưởng tới doanh thu quảng cáo Android chưa đo được.

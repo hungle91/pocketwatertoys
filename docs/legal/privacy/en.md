@@ -1,0 +1,92 @@
+# Privacy Policy — Pocket Water Toys
+
+Last updated: [[OWNER: publication date]]
+
+Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). This policy says what the app keeps on your device, what it sends to other companies, and what you can do about it.
+
+Contact for privacy questions: [[OWNER: contact email]]
+
+## In short
+
+- There is no account. The app never asks for your name, email address, age, photos, contacts or precise location.
+- Your settings, progress and records stay on your device and in your device's own backup.
+- The free version shows ads from Google AdMob. They are never personalised, and the app does not use your device's advertising ID.
+- The app sends usage statistics to Google Analytics for Firebase. You can switch this off in Settings.
+- Purchases are handled by the App Store or Google Play. We never see your payment details.
+
+## What stays on your device
+
+The app stores these on your device only:
+
+- your settings: sound, vibration, reduced motion, the usage statistics switch, and the skin chosen for each toy;
+- your progress: whether you have seen the tutorial, how many sessions and rounds you have played, and a borrowed skin with the time its loan ends;
+- your records: best time and fewest pumps for each toy and mode;
+- a round you have not finished, so you can continue it;
+- whether you own Pro, as reported by the store;
+- when the last full-screen ad was shown and how many were shown today.
+
+We have no server, so we cannot see this data.
+
+Your phone may copy it into its own backup. Android can back it up to your Google account. iOS includes it in the device backup, in iCloud or on your computer. Those backups belong to your Google or Apple account and you control them there. We have no access to them.
+
+## What is sent to other companies
+
+| What | Who receives it | Why | How long it is kept |
+|---|---|---|---|
+| **Ads.** Your IP address, from which a general location such as your city can be estimated. Device identifiers that are not the advertising ID, for example the Android app set ID. Device and app details such as model, system version, language and app version. How you interact with ads. Diagnostic data from the ad component of the app. | Google (AdMob), and the ad companies Google works with to deliver an ad | To show ads, to limit how often you see the same ad, to measure ads in total, and to stop fraud | Decided by Google; see the links below |
+| **Usage statistics.** A random ID created for this installation of the app. An approximate location (country, region, city) worked out from your IP address; the IP address itself is not stored. Device and app details. Game events: which toy and mode you start and finish, how long a round took and how many pumps it needed, when the Pro page opens and from where, when a purchase completes, when an ad is shown. Standard events that Firebase records by itself, such as first open and session start. | Google (Google Analytics for Firebase), which processes the data for us | To learn which toys are played, how hard the rounds are, and whether the game is worth developing further | Data linked to the random ID: 2 months. Totals that are not linked to any ID are kept longer |
+| **Purchases.** When you buy or restore Pro, the store tells the app that the purchase is valid. | Apple (App Store) or Google (Google Play) processes the payment. We receive order records such as order number, date and status, but no payment details | To unlock Pro, and to answer support and refund questions | Decided by the store |
+
+The app does not use the advertising ID on Android or on iOS, does not ask for permission to track you across other apps, and does not send advertising personalisation signals. Statistics carry no name, no email address and nothing you type.
+
+Google handles this data under its own privacy terms and, for usage statistics, under its data processing terms with us. The data is sent over an encrypted connection.
+
+## Your choices
+
+- **Usage statistics.** Settings has a switch for usage statistics. Switching it off stops the app from sending statistics, deletes the statistics data held on your device and resets the random ID.
+- **In the European Economic Area, the United Kingdom and Switzerland.** The first time you reach the shelf, the app shows Google's consent form before any ad is requested. Statistics are sent only if you agree to them in that form. You can open the form again from Settings and change your answer at any time.
+- **In other countries.** No form is shown. Statistics are on from the start until you switch them off.
+- **In the United States.** We do not sell your personal information and do not share it for cross-context behavioural advertising. Google's restricted data processing is switched on for the app.
+- **Ads.** Pro removes banner and full-screen ads. A rewarded ad plays only when you choose to watch one.
+
+## Deleting your data
+
+The app has no account and sends no name or email address, so we cannot find the data of one particular person, and we cannot delete it on request. You can remove it yourself:
+
+- **Usage statistics:** switch them off in Settings. Data already at Google that is linked to the old random ID expires after 2 months.
+- **Data on your device:** uninstall the app, or clear the app's data in the system settings.
+- **Backups:** manage them in your Google account or in iCloud.
+- **Purchase records:** the App Store or Google Play keeps them; ask the store.
+
+You can still write to us with any question or complaint.
+
+## Permissions
+
+The app uses the internet connection (for ads, purchases and statistics) and the vibration motor. It does not ask for your location, camera, microphone, contacts or photos. The game itself works without a connection.
+
+## Children
+
+The app is for people aged 13 and older and is not directed at younger children. We do not knowingly collect data from children under 13. If you are a parent or guardian and believe a child under 13 uses the app, switch off usage statistics or uninstall the app, and write to us if you have questions.
+
+In some countries a person must be older than 13 to agree to data processing alone. If you are below that age where you live, a parent or guardian must answer the consent form for you.
+
+## Where the data goes
+
+Google and Apple process data in the United States and in other countries, under their own safeguards:
+
+- Google Privacy Policy: https://policies.google.com/privacy
+- How Google uses information from apps that use its services: https://policies.google.com/technologies/partner-sites
+- Privacy and security in Firebase: https://firebase.google.com/support/privacy
+- Apple Privacy Policy: https://www.apple.com/legal/privacy/
+
+## Your rights
+
+Depending on where you live, the law may give you the right to access, correct or delete your data, to object to its use, to withdraw consent, and to complain to your data protection authority. The choices above are the direct way to use these rights, because we hold no data that identifies you. Where the law requires consent, we rely on the consent you give in the form; otherwise we rely on our legitimate interest in running and funding a free game.
+
+## Changes to this policy
+
+When the app changes what it stores or sends, we update this policy and the date at the top. The current version is always at [[OWNER: privacy policy URL]].
+
+## Language
+
+This policy is written in English and translated into Vietnamese. If the two versions differ, the English version applies.

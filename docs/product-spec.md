@@ -110,7 +110,7 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 | Vỏ máy | Mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ |
 | Bể hằng ngày, thử thách | Vào từ kệ (Phase 2) |
 | Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
-| Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
+| Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; công tắc số liệu sử dụng, mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
 
 Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ. Riêng hướng dẫn mở từ cài đặt thì Back về cài đặt.
@@ -134,7 +134,7 @@ Thứ tự làm Phase 1:
 1. **Đã xong (24/12/2026).** Tác giả chơi thử trên Xiaomi 13T và quyết giữ 10 vòng, 8 bóng. Đủ 10 vòng, 8 bóng, 3 rổ. Làm trước vì rủi ro lớn nhất là chơi với đủ số vật có còn vui và mượt không.
 2. **Đã xong mã (24/12/2026).** Token giao diện và file `.arb`. Bản dịch es, pt-BR, id, ja chờ người bản ngữ xem lại.
 3. **Đã xong mã (24/12/2026).** Lưu dữ liệu và tự lưu ván. Đã thử tắt app giữa ván rồi mở lại trên iOS Simulator và emulator Android; máy thật chờ lần thử cuối Phase 1.
-4. Cài đặt, âm thanh, rung. **Âm thanh và rung đã xong (24/12/2026)**, tác giả duyệt trên Xiaomi 13T; iPhone kiểm ở lần thử cuối phase. **Màn cài đặt đã xong mã (24/12/2026)** với âm thanh, rung, giảm chuyển động; mục xem lại hướng dẫn có từ #20; các mục còn lại do #26, #27 và #46 thêm vào.
+4. Cài đặt, âm thanh, rung. **Âm thanh và rung đã xong (24/12/2026)**, tác giả duyệt trên Xiaomi 13T; iPhone kiểm ở lần thử cuối phase. **Màn cài đặt đã xong mã (24/12/2026)** với âm thanh, rung, giảm chuyển động; mục xem lại hướng dẫn có từ #20; các mục còn lại do #26, #27, #28 và #46 thêm vào.
 5. Lớp kết quả, hướng dẫn, vỏ máy. **Lớp kết quả và kỷ lục đã xong mã (24/12/2026)**, đã xem trên iOS Simulator. **Hoàn tác đổ lại đã xong mã (25/12/2026).** **Hướng dẫn đã xong mã (25/12/2026)**, tác giả duyệt trên Xiaomi 13T. **Vỏ máy đã xong mã (25/12/2026)**, đã xem trên iOS Simulator; nút mượn vỏ do #26 thêm, nút mở trang Pro do #27 thêm. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất. **Trợ năng đã xong mã (25/12/2026)**: ký hiệu trên vật, nhãn cho trình đọc màn hình, giảm chuyển động theo hệ thống. Tác giả duyệt ký hiệu trên Xiaomi 13T; chưa thử TalkBack, VoiceOver và Reduce Motion trên máy thật.
 6. Quảng cáo, Pro, đo sự kiện. Đăng ký Apple Developer và Google Play Console khi bắt đầu bước này; trước đó dùng ID quảng cáo thử của AdMob.
 
@@ -188,7 +188,7 @@ Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD m�
 - Bản dịch es, pt-BR, id, ja được người bản ngữ xem lại; tác giả duyệt vi và en.
 - Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
 
-Tài liệu cần viết khi tới bước này, chưa cần bây giờ: chính sách riêng tư, nội dung trang store, bảng khai dữ liệu.
+Chính sách riêng tư và điều khoản ở `docs/legal/`, tác giả đã duyệt câu chữ (25/12/2026); còn chỗ trống chờ điền khi có email và URL. Tài liệu cần viết khi tới bước này, chưa cần bây giờ: nội dung trang store, bảng khai dữ liệu.
 
 ## 10. Đối thủ trực tiếp
 
