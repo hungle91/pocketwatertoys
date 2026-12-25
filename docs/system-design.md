@@ -168,7 +168,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
-| `settings` | âm thanh, rung, giảm chuyển động; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món | đổi cài đặt hoặc đổi skin |
+| `settings` | âm thanh, rung, giảm chuyển động; công tắc số liệu sử dụng **(chưa làm)**; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món | đổi cài đặt hoặc đổi skin |
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
@@ -201,11 +201,13 @@ Plugin `google_mobile_ads`. Luật nằm ở một chỗ duy nhất (`Ads.maySho
 
 ### 6.2 Đồng ý và quyền riêng tư
 
-Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`).
+Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`). Android không dùng mã định danh quảng cáo: manifest gỡ quyền `com.google.android.gms.permission.AD_ID` mà SDK quảng cáo tự thêm, bằng `tools:node="remove"`.
 
-Thứ tự khi mở app lần đầu: hướng dẫn → về kệ lần đầu → form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Form không chen vào trước hướng dẫn, vì màn chơi không có quảng cáo nên chưa cần SDK. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý.
+Thứ tự khi mở app lần đầu: hướng dẫn → về kệ lần đầu → form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Form không chen vào trước hướng dẫn, vì màn chơi không có quảng cáo nên chưa cần SDK. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý. Firebase khởi tạo trước UMP, với thu thập analytics đang tắt (mục 7).
 
-Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
+Cấu hình tài khoản do tác giả đặt trong AdMob: bật consent mode cho cả mục đích quảng cáo và mục đích analytics, để form UMP hỏi luôn về analytics; bật restricted data processing cho mọi bang của Mỹ, không dùng thông điệp riêng cho các bang đó.
+
+`docs/legal/` mô tả đúng các điều trên; `docs/legal/README.md` liệt kê từng khẳng định và nơi bảo đảm nó. Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
 
 ### 6.3 Pro
 
@@ -216,7 +218,9 @@ Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì 
 
 ## 7. Đo lường (chưa làm, Phase 1)
 
-Plugin `firebase_analytics`, chỉ bật khi đã có đồng ý ở nơi luật yêu cầu. Tắt thu thập ID quảng cáo và tín hiệu cá nhân hóa quảng cáo, cùng nguyên tắc với ADR 0001. Không gửi ID tự tạo, không gửi nội dung người dùng nhập. Hướng dẫn không phải là ván nên không gửi sự kiện nào.
+Plugin `firebase_analytics`. Thu thập tắt từ đầu và chỉ bật khi cả hai điều sau đúng: công tắc "số liệu sử dụng" trong cài đặt đang bật (mặc định bật), và UMP báo máy không cần đồng ý (`notRequired`) hoặc form UMP đã cho phép analytics (đọc `UMP_consentModeValues`). Không đọc được kết quả của UMP thì analytics tắt ở vùng cần đồng ý. Không dùng consent mode kiểu advanced, vì nó vẫn gửi ping khi người dùng từ chối. Tắt công tắc thì gọi `setAnalyticsCollectionEnabled(false)` và `resetAnalyticsData()`.
+
+Tắt thu thập ID quảng cáo, IDFV trên iOS và tín hiệu cá nhân hóa quảng cáo, cùng nguyên tắc với ADR 0001. Thời hạn giữ dữ liệu trong Firebase đặt 2 tháng; các báo cáo chuẩn không phụ thuộc thời hạn này. Không gửi ID tự tạo, không gửi nội dung người dùng nhập. Hướng dẫn không phải là ván nên không gửi sự kiện nào.
 
 | Sự kiện | Tham số | Trả lời |
 |---|---|---|
