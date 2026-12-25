@@ -30,7 +30,7 @@ The app, its name, artwork and sounds belong to us. Nothing in these terms gives
 
 The free version shows ads on the shelf and on the result screen, never while you play.
 
-You can choose to watch a rewarded ad to borrow one Pro skin for 24 hours. A daily limit applies. A rewarded ad is not always available, and a loan that could not be given or has ended is not owed to you.
+You can choose to watch a rewarded ad to borrow one Pro skin for 24 hours. A daily limit applies. A rewarded ad is not always available, and a loan ends after 24 hours whether or not you used the skin.
 
 ## 5. Pro
 

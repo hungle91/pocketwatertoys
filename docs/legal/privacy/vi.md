@@ -33,7 +33,7 @@ Chúng tôi không có máy chủ, nên không thấy được dữ liệu này.
 
 | Dữ liệu | Bên nhận | Để làm gì | Giữ bao lâu |
 |---|---|---|---|
-| **Quảng cáo.** Địa chỉ IP, từ đó có thể ước lượng vị trí chung như thành phố. Mã định danh của máy không phải là mã định danh quảng cáo, ví dụ app set ID trên Android. Thông tin về máy và app như đời máy, phiên bản hệ điều hành, ngôn ngữ, phiên bản app. Cách bạn tương tác với quảng cáo. Dữ liệu chẩn đoán của phần mềm quảng cáo. | Google (AdMob), và các công ty quảng cáo mà Google hợp tác để đưa quảng cáo tới bạn | Để hiện quảng cáo, giới hạn số lần bạn thấy cùng một quảng cáo, đo quảng cáo ở dạng tổng, và chống gian lận | Do Google quyết định; xem các đường dẫn bên dưới |
+| **Quảng cáo.** Địa chỉ IP, từ đó có thể ước lượng vị trí chung như thành phố. Mã định danh của máy không phải là mã định danh quảng cáo, ví dụ app set ID trên Android. Thông tin về máy và app như đời máy, phiên bản hệ điều hành, ngôn ngữ, phiên bản app. Cách bạn tương tác với quảng cáo. Dữ liệu chẩn đoán của thành phần quảng cáo trong app. | Google (AdMob), và các công ty quảng cáo mà Google hợp tác để đưa quảng cáo tới bạn | Để hiện quảng cáo, giới hạn số lần bạn thấy cùng một quảng cáo, đo hiệu quả quảng cáo bằng số liệu tổng, và chống gian lận | Do Google quyết định; xem các đường dẫn bên dưới |
 | **Số liệu sử dụng.** Một ID ngẫu nhiên tạo ra cho lần cài app này. Vị trí gần đúng (nước, vùng, thành phố) suy ra từ địa chỉ IP; bản thân địa chỉ IP không được lưu. Thông tin về máy và app. Sự kiện trong trò chơi: bạn bắt đầu và chơi xong món nào, chế độ nào, ván mất bao lâu và cần bao nhiêu lần bơm, trang Pro được mở lúc nào và từ đâu, khi nào một lần mua hoàn tất, khi nào một quảng cáo được hiện. Các sự kiện chuẩn mà Firebase tự ghi, như lần mở đầu tiên và bắt đầu phiên. | Google (Google Analytics for Firebase), xử lý dữ liệu thay cho chúng tôi | Để biết món nào được chơi, ván khó tới đâu, và trò chơi có đáng phát triển tiếp không | Dữ liệu gắn với ID ngẫu nhiên: 2 tháng. Số liệu tổng không gắn với ID nào được giữ lâu hơn |
 | **Mua hàng.** Khi bạn mua hoặc khôi phục Pro, cửa hàng báo cho app biết lần mua hợp lệ. | Apple (App Store) hoặc Google (Google Play) xử lý thanh toán. Chúng tôi nhận bản ghi đơn hàng như mã đơn, ngày và trạng thái, không có thông tin thanh toán | Để mở Pro, và trả lời câu hỏi về hỗ trợ và hoàn tiền | Do cửa hàng quyết định |
 
@@ -43,10 +43,10 @@ Google xử lý dữ liệu này theo điều khoản riêng tư của họ và,
 
 ## Lựa chọn của bạn
 
-- **Số liệu sử dụng.** Cài đặt có một công tắc cho số liệu sử dụng. Tắt công tắc thì app ngừng gửi số liệu, xóa dữ liệu số liệu đang nằm trên máy và thay ID ngẫu nhiên.
+- **Số liệu sử dụng.** Cài đặt có một công tắc cho số liệu sử dụng. Tắt công tắc thì app ngừng gửi số liệu, xóa dữ liệu số liệu đang nằm trên máy và đặt lại ID ngẫu nhiên.
 - **Tại Khu vực Kinh tế châu Âu, Vương quốc Anh và Thụy Sĩ.** Lần đầu bạn về kệ, app hiện form đồng ý của Google trước khi gọi bất kỳ quảng cáo nào. Số liệu chỉ được gửi nếu bạn đồng ý trong form đó. Bạn mở lại form từ Cài đặt và đổi câu trả lời bất cứ lúc nào.
-- **Tại các nước khác.** Số liệu bật từ đầu cho tới khi bạn tắt. Quảng cáo không cá nhân hóa và không có form.
-- **Tại Hoa Kỳ.** Chúng tôi không bán thông tin cá nhân của bạn và không chia sẻ nó cho quảng cáo theo hành vi giữa các dịch vụ. Chế độ hạn chế xử lý dữ liệu của Google được bật cho app.
+- **Tại các nước khác.** Không có form. Số liệu bật từ đầu cho tới khi bạn tắt.
+- **Tại Hoa Kỳ.** Chúng tôi không bán thông tin cá nhân của bạn và không chia sẻ nó để quảng cáo dựa trên hành vi của bạn ở các app và trang web khác. Chế độ hạn chế xử lý dữ liệu của Google được bật cho app.
 - **Quảng cáo.** Pro bỏ banner và quảng cáo toàn màn hình. Quảng cáo có thưởng chỉ chạy khi bạn chọn xem.
 
 ## Xóa dữ liệu của bạn
@@ -60,9 +60,9 @@ App không có tài khoản và không gửi tên hay email, nên chúng tôi kh
 
 Bạn vẫn có thể viết cho chúng tôi nếu có câu hỏi hay khiếu nại.
 
-## Quyền truy cập
+## Quyền app sử dụng
 
-App dùng kết nối internet (cho quảng cáo, mua hàng và số liệu) và motor rung. App không xin vị trí, máy ảnh, micro, danh bạ hay ảnh của bạn. Trò chơi chạy được khi không có mạng.
+App dùng kết nối internet (cho quảng cáo, mua hàng và số liệu) và bộ rung. App không xin vị trí, máy ảnh, micro, danh bạ hay ảnh của bạn. Trò chơi chạy được khi không có mạng.
 
 ## Trẻ em
 
@@ -81,7 +81,7 @@ Google và Apple xử lý dữ liệu tại Hoa Kỳ và các nước khác, the
 
 ## Quyền của bạn
 
-Tùy nơi bạn sống, luật có thể cho bạn quyền truy cập, sửa hoặc xóa dữ liệu của mình, phản đối việc dùng dữ liệu, rút lại sự đồng ý, và khiếu nại với cơ quan bảo vệ dữ liệu. Các lựa chọn ở trên là cách trực tiếp để dùng những quyền này, vì chúng tôi không giữ dữ liệu nào nhận ra được bạn. Ở nơi luật đòi sự đồng ý, chúng tôi dựa vào sự đồng ý bạn đưa ra trong form; ở nơi khác, chúng tôi dựa vào lợi ích chính đáng của việc vận hành và nuôi một trò chơi miễn phí.
+Tùy nơi bạn sống, luật có thể cho bạn quyền truy cập, sửa hoặc xóa dữ liệu của mình, phản đối việc dùng dữ liệu, rút lại sự đồng ý, và khiếu nại với cơ quan bảo vệ dữ liệu. Các lựa chọn ở trên là cách trực tiếp để dùng những quyền này, vì chúng tôi không giữ dữ liệu nào nhận ra được bạn. Ở nơi luật đòi sự đồng ý, chúng tôi dựa vào sự đồng ý bạn đưa ra trong form; ở nơi khác, chúng tôi dựa vào lợi ích chính đáng của việc vận hành và duy trì một trò chơi miễn phí.
 
 ## Thay đổi chính sách
 

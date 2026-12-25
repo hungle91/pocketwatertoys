@@ -33,7 +33,7 @@ Your phone may copy it into its own backup. Android can back it up to your Googl
 
 | What | Who receives it | Why | How long it is kept |
 |---|---|---|---|
-| **Ads.** Your IP address, from which a general location such as your city can be estimated. Device identifiers that are not the advertising ID, for example the Android app set ID. Device and app details such as model, system version, language and app version. How you interact with ads. Diagnostic data from the ad software. | Google (AdMob), and the ad companies Google works with to deliver an ad | To show ads, to limit how often you see the same ad, to measure ads in total, and to stop fraud | Decided by Google; see the links below |
+| **Ads.** Your IP address, from which a general location such as your city can be estimated. Device identifiers that are not the advertising ID, for example the Android app set ID. Device and app details such as model, system version, language and app version. How you interact with ads. Diagnostic data from the ad component of the app. | Google (AdMob), and the ad companies Google works with to deliver an ad | To show ads, to limit how often you see the same ad, to measure ads in total, and to stop fraud | Decided by Google; see the links below |
 | **Usage statistics.** A random ID created for this installation of the app. An approximate location (country, region, city) worked out from your IP address; the IP address itself is not stored. Device and app details. Game events: which toy and mode you start and finish, how long a round took and how many pumps it needed, when the Pro page opens and from where, when a purchase completes, when an ad is shown. Standard events that Firebase records by itself, such as first open and session start. | Google (Google Analytics for Firebase), which processes the data for us | To learn which toys are played, how hard the rounds are, and whether the game is worth developing further | Data linked to the random ID: 2 months. Totals that are not linked to any ID are kept longer |
 | **Purchases.** When you buy or restore Pro, the store tells the app that the purchase is valid. | Apple (App Store) or Google (Google Play) processes the payment. We receive order records such as order number, date and status, but no payment details | To unlock Pro, and to answer support and refund questions | Decided by the store |
 
@@ -43,9 +43,9 @@ Google handles this data under its own privacy terms and, for usage statistics, 
 
 ## Your choices
 
-- **Usage statistics.** Settings has a switch for usage statistics. Switching it off stops the app from sending statistics, deletes the statistics data held on your device and replaces the random ID.
+- **Usage statistics.** Settings has a switch for usage statistics. Switching it off stops the app from sending statistics, deletes the statistics data held on your device and resets the random ID.
 - **In the European Economic Area, the United Kingdom and Switzerland.** The first time you reach the shelf, the app shows Google's consent form before any ad is requested. Statistics are sent only if you agree to them in that form. You can open the form again from Settings and change your answer at any time.
-- **In other countries.** Statistics are on from the start until you switch them off. Ads are non-personalised without a form.
+- **In other countries.** No form is shown. Statistics are on from the start until you switch them off.
 - **In the United States.** We do not sell your personal information and do not share it for cross-context behavioural advertising. Google's restricted data processing is switched on for the app.
 - **Ads.** Pro removes banner and full-screen ads. A rewarded ad plays only when you choose to watch one.
 

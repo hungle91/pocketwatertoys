@@ -22,7 +22,7 @@ Chúng tôi cấp cho bạn quyền cá nhân, phi thương mại để cài và
 
 - sao chép, bán, cho thuê hoặc phân phối lại app;
 - sửa app, hoặc tháo app ra để đọc mã, trừ khi luật cho bạn quyền đó;
-- lách việc mua hoặc lách giới hạn về quảng cáo và vỏ máy mượn.
+- tìm cách né việc mua hoặc né giới hạn về quảng cáo và vỏ máy mượn.
 
 App, tên app, hình ảnh và âm thanh thuộc về chúng tôi. Các điều khoản này không trao cho bạn quyền sở hữu chúng.
 
@@ -30,7 +30,7 @@ App, tên app, hình ảnh và âm thanh thuộc về chúng tôi. Các điều 
 
 Bản miễn phí hiện quảng cáo ở kệ và ở màn kết quả, không bao giờ trong lúc bạn chơi.
 
-Bạn có thể chọn xem một quảng cáo có thưởng để mượn một vỏ máy Pro trong 24 giờ. Có giới hạn số lần mỗi ngày. Không phải lúc nào cũng có quảng cáo có thưởng, và chúng tôi không nợ bạn một lượt mượn không thực hiện được hoặc đã hết hạn.
+Bạn có thể chọn xem một quảng cáo có thưởng để mượn một vỏ máy Pro trong 24 giờ. Có giới hạn số lần mỗi ngày. Không phải lúc nào cũng có quảng cáo có thưởng, và lượt mượn hết sau 24 giờ dù bạn có dùng vỏ máy hay không.
 
 ## 5. Pro
 
@@ -56,7 +56,7 @@ App được cung cấp "nguyên trạng". Trong phạm vi luật cho phép, ch�
 
 ## 9. Giới hạn trách nhiệm
 
-Trong phạm vi luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại gián tiếp hoặc thiệt hại phát sinh, kể cả việc mất tiến độ, và tổng trách nhiệm của chúng tôi với bạn không vượt quá số tiền bạn đã trả cho Pro.
+Trong phạm vi luật cho phép, chúng tôi không chịu trách nhiệm về thiệt hại gián tiếp hoặc thiệt hại mang tính hệ quả, kể cả việc mất tiến độ, và tổng trách nhiệm của chúng tôi với bạn không vượt quá số tiền bạn đã trả cho Pro.
 
 Không điều gì trong các điều khoản này giới hạn trách nhiệm mà luật không cho phép giới hạn, hay lấy đi quyền của bạn với tư cách người tiêu dùng.
 
