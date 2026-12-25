@@ -33,12 +33,13 @@ flutter run --release                                     # real phone only; the
 - `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, publishes `scored` and `done`, and reports presses, empty pumps, hits, landings and frames through callbacks. A piece scores while it still falls; the count, the sound and the result wait until it lands. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument). Undoing a restart restores such a round, which the play screen keeps in memory for 5 seconds.
 - `lib/app/settings.dart`: the settings page, opened by the gear on the shelf.
 - `lib/app/result.dart`: the result card, the `DoneCard` it shares with the tutorial, and `compareWithRecords`, which compares a finished round with the records. The play screen stores what it returns.
+- `lib/app/skins.dart`: which skin a toy wears (`skinOf`), which ones may be used, the 24-hour loan (`borrowSkin`, called by nothing until #26), and the sheet that changes the skin. The rules take the time as an argument. A play screen decides on its skin once, when it opens.
 - `lib/app/tutorial.dart`: the tutorial with three rings, opened at the first launch and from the settings. It is not a round: only `progress.tutorialSeen` is stored.
 - `lib/app/tutorial_game.dart`: `Lesson` watches the sim to choose the hint; `TutorialGame` is the `TankGame` that draws the hand, the air ring, the arrows and the path over the tank.
 - `lib/app/tank_view.dart`: `TankView` shows a `TankGame` and forwards raw pointers to it, for the play screen and the tutorial.
 - `lib/services/store.dart`: `Store` keeps `settings`, `progress`, `records` and `rounds` (the unfinished round of each toy) on the device. Assigning one saves it and notifies. Services never import the game, so toys are stored by name.
 - `lib/services/feedback.dart`: `Feedback` is the only way to make a sound or a vibration. It holds the rules (settings, silent mode, pump rumble) and plays through a `FeedbackOutput`: `PhoneOutput` (the plugins) in the app, `test/fake_output.dart` in tests.
-- `lib/theme/`: `tokens.dart` is the only file with raw colours, font sizes and durations (`test/tokens_test.dart` enforces it); `skins.dart` assembles the case colours.
+- `lib/theme/`: `tokens.dart` is the only file with raw colours, font sizes and durations (`test/tokens_test.dart` enforces it); `skins.dart` holds the `Skin` enum, whose names are storage keys.
 - `lib/main.dart`: loads the `Store`, then the shelf and play screens. The play screen saves its round when it closes or the app leaves the foreground, and the app opens on a round it was closed in. The static `Session` collects the H1 and H6 numbers.
 - `initializeForge2D()` must complete before any `TankSim` exists (tests call it in `setUpAll`). The world is native memory, so always `dispose()` a sim.
 

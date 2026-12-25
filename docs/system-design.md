@@ -44,6 +44,7 @@ Hiện tại (prototype):
 lib/main.dart        kệ, màn chơi, đo H1/H6
 lib/app/             settings.dart: màn cài đặt
                      result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
+                     skins.dart: luật dùng, mượn và trả vỏ; bảng chọn vỏ
                      tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
                      tank_view.dart: bể và phần nhận chạm, dùng chung cho màn chơi và hướng dẫn
@@ -60,8 +61,10 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, hướng dẫn
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, hướng dẫn, đổi vỏ
 test/result_test.dart  luật so kỷ lục
+test/skins_test.dart  luật mở, mượn và trả vỏ
+test/pump_test.dart  viền nút bơm ở mọi vỏ
 test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
@@ -160,12 +163,12 @@ Không dùng thư viện quản lý trạng thái. Mỗi service tạo một l�
 
 Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records` và `rounds`; các khóa còn lại **(chưa làm)**.
 
-`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` làm mất dữ liệu cũ. Nơi dùng gặp tên vỏ lạ thì lấy vỏ mặc định của món. Ván dở là Map do `TankSim.save()` trả về; `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. Ván dở không khớp (sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới.
+`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về; `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. Ván dở không khớp (sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới.
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
-| `settings` | âm thanh, rung, giảm chuyển động, skin của từng món | đổi cài đặt hoặc đổi skin |
-| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đã mở, skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
+| `settings` | âm thanh, rung, giảm chuyển động; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món | đổi cài đặt hoặc đổi skin |
+| `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
@@ -173,6 +176,8 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 | `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
 
 Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lấy lại bằng nút khôi phục mua.
+
+Vỏ của một món (`skinOf` trong `lib/app/skins.dart`) là vỏ trong `skins`; nếu vỏ đó không còn dùng được thì là vỏ trong `freeSkins`, rồi tới vỏ mặc định của món. Vì vậy hết hạn mượn hay hoàn tiền Pro không cần ghi gì. `mint` mở khi số ván xong đạt 10, không lưu riêng. Mỗi lúc chỉ có một vỏ được mượn (`borrowSkin`); lượt mượn mới chỉ đổi vỏ của món đang mở bảng chọn. Màn chơi và hướng dẫn chốt vỏ một lần lúc mở, nên vỏ mượn hết hạn giữa ván vẫn giữ tới khi về kệ; app bị tắt giữa ván thì lần mở sau tính lại. Kệ tính lại khi quay về, khi app trở lại foreground và khi mở bảng chọn; không hẹn giờ. Chỉnh lùi đồng hồ máy thì mượn được lâu hơn; chấp nhận, như bể hằng ngày.
 
 Mở app: `rounds.playing` có giá trị và món đó có ván dở thì vào thẳng màn chơi; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Còn lại thì vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi món, nên JSON hỏng làm mất ván dở của cả hai món.
 
@@ -279,6 +284,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
+| Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |

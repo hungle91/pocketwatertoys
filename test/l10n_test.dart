@@ -8,6 +8,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/result.dart';
+import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
@@ -90,7 +91,9 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
 
-        // Easy records, so that the result card is at its fullest.
+        // Easy records and the round that opens mint, so that the result card
+        // is at its fullest.
+        store.progress = store.progress.copyWith(roundsDone: mintRounds - 1);
         store.records = store.records.copyWith(
           bestSeconds: {'rings.free': 9999},
           bestPresses: {'rings.free': 9999},
@@ -104,6 +107,23 @@ void main() {
         );
         await tester.pump();
         expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+
+        // The toy stays in view above the sheet with its skins.
+        for (final (i, name) in [l10n.toyRings, l10n.toyHoops].indexed) {
+          await tester.tap(find.byTooltip(l10n.skinTitle(name)));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.text(l10n.skinRoundsLeft(1)), findsOneWidget);
+          final sheet = tester.getRect(find.byType(BottomSheet));
+          expect(
+            tester.getRect(find.byType(ToyCase).at(i)).bottom,
+            lessThanOrEqualTo(sheet.top),
+          );
+          await tester.tapAt(Offset(sheet.center.dx, 1));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(BottomSheet), findsNothing);
+        }
 
         await tester.tap(find.byTooltip(l10n.settingsTitle));
         await tester.pump();
@@ -199,6 +219,7 @@ void main() {
         game.done.value = true;
         await tester.pump();
         expect(find.text(l10n.newRecord), findsNWidgets(2));
+        expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
         expect(
           tester.getBottomLeft(find.byType(ResultCard)).dy,
           lessThan(

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
@@ -7,6 +8,7 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import 'app/result.dart';
 import 'app/settings.dart';
+import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
 import 'l10n/app_localizations.dart';
@@ -122,7 +124,7 @@ class PocketWaterToysApp extends StatelessWidget {
           ? null
           : '/tutorial',
       routes: {
-        '/': (_) => ShelfScreen(feedback: feedback),
+        '/': (_) => ShelfScreen(store: store, feedback: feedback),
         '/settings': (_) => SettingsScreen(store: store, feedback: feedback),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
@@ -134,8 +136,9 @@ class PocketWaterToysApp extends StatelessWidget {
 }
 
 class ShelfScreen extends StatefulWidget {
-  const ShelfScreen({super.key, required this.feedback});
+  const ShelfScreen({super.key, required this.store, required this.feedback});
 
+  final Store store;
   final Feedback feedback;
 
   @override
@@ -143,34 +146,102 @@ class ShelfScreen extends StatefulWidget {
 }
 
 class _ShelfScreenState extends State<ShelfScreen> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    // A borrowed skin may have run out in the meantime.
+    _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
   void _open(String route) {
     widget.feedback.tap();
     Navigator.of(context).pushNamed(route);
   }
 
-  Widget _shelf(List<Widget> toys) => Column(
-    children: [
-      Row(
-        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-        crossAxisAlignment: CrossAxisAlignment.end,
-        children: toys,
-      ),
-      Container(
-        height: ShelfTokens.boardHeight,
-        margin: const EdgeInsets.symmetric(horizontal: Space.md),
-        decoration: BoxDecoration(
-          color: AppColors.shelfBoard,
-          borderRadius: BorderRadius.circular(Radii.sm),
-          boxShadow: Shadows.md,
+  void _openSkins(Toy toy, String name) {
+    widget.feedback.tap();
+    showSkinSheet(
+      context,
+      toy,
+      name,
+      store: widget.store,
+      feedback: widget.feedback,
+    );
+  }
+
+  Widget _shelf(AppLocalizations l10n) {
+    final now = DateTime.now();
+    final toys = [
+      (Toy.rings, l10n.toyRings, Icons.trip_origin),
+      (Toy.hoops, l10n.toyHoops, Icons.sports_basketball),
+    ];
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          children: [
+            for (final (toy, name, icon) in toys)
+              ToyCase(
+                label: name,
+                skin: skinOf(toy, widget.store, now),
+                icon: icon,
+                onTap: () => _open('/${toy.name}'),
+              ),
+          ],
         ),
-      ),
-    ],
-  );
+        Container(
+          height: ShelfTokens.boardHeight,
+          margin: const EdgeInsets.symmetric(horizontal: Space.md),
+          decoration: BoxDecoration(
+            color: AppColors.shelfBoard,
+            borderRadius: BorderRadius.circular(Radii.sm),
+            boxShadow: Shadows.md,
+          ),
+        ),
+        const SizedBox(height: Space.md),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final (toy, name, _) in toys)
+              SizedBox(
+                width: ToyCaseTokens.width,
+                child: Column(
+                  children: [
+                    // Read out with the case.
+                    ExcludeSemantics(
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: AppText.label,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: l10n.skinTitle(name),
+                      icon: const Icon(Icons.palette, color: AppColors.ink),
+                      onPressed: () => _openSkins(toy, name),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     // Rebuilds when the play screen above closes, to refresh the session
-    // numbers.
+    // numbers and the skins.
     ModalRoute.isCurrentOf(context);
     final l10n = AppLocalizations.of(context);
     return Scaffold(
@@ -198,33 +269,10 @@ class _ShelfScreenState extends State<ShelfScreen> {
                     style: AppText.body.copyWith(color: AppColors.inkMuted),
                   ),
                   const Spacer(),
-                  _shelf([
-                    ToyCase(
-                      label: l10n.toyRings,
-                      skin: defaultSkins[Toy.rings]!,
-                      icon: Icons.trip_origin,
-                      onTap: () => _open('/${Toy.rings.name}'),
-                    ),
-                    ToyCase(
-                      label: l10n.toyHoops,
-                      skin: defaultSkins[Toy.hoops]!,
-                      icon: Icons.sports_basketball,
-                      onTap: () => _open('/${Toy.hoops.name}'),
-                    ),
-                  ]),
-                  const Spacer(),
-                  _shelf([
-                    ToyCase(
-                      label: l10n.toySoon(l10n.toyFishing),
-                      skin: Skins.mint,
-                      icon: Icons.phishing,
-                    ),
-                    ToyCase(
-                      label: l10n.toySoon(l10n.toyCoins),
-                      skin: Skins.grape,
-                      icon: Icons.savings,
-                    ),
-                  ]),
+                  ListenableBuilder(
+                    listenable: widget.store,
+                    builder: (_, _) => _shelf(l10n),
+                  ),
                   const Spacer(),
                   Text(
                     Session.summary,
@@ -250,83 +298,93 @@ class _ShelfScreenState extends State<ShelfScreen> {
   }
 }
 
-/// A miniature toy standing on the shelf. Without [onTap] it is a preview.
-class ToyCase extends StatelessWidget {
+/// A miniature toy standing on the shelf.
+class ToyCase extends StatefulWidget {
   const ToyCase({
     super.key,
     required this.label,
     required this.skin,
     required this.icon,
-    this.onTap,
+    required this.onTap,
   });
 
   final String label;
   final Skin skin;
   final IconData icon;
-  final VoidCallback? onTap;
+  final VoidCallback onTap;
+
+  @override
+  State<ToyCase> createState() => _ToyCaseState();
+}
+
+class _ToyCaseState extends State<ToyCase> {
+  bool _pressed = false;
+
+  void _press(bool pressed) => setState(() => _pressed = pressed);
 
   @override
   Widget build(BuildContext context) {
-    Widget dot() => Container(
-      width: ToyCaseTokens.button,
-      height: ToyCaseTokens.button,
-      decoration: BoxDecoration(color: skin.button, shape: BoxShape.circle),
-    );
-    return Opacity(
-      opacity: onTap == null ? 0.45 : 1,
+    final (duration, curve) = Motion.fast;
+    return Semantics(
+      button: true,
+      label: widget.label,
       child: GestureDetector(
-        onTap: onTap,
-        child: Column(
-          children: [
-            SizedBox(
-              width: ToyCaseTokens.width,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: AppText.label,
-              ),
+        onTapDown: (_) => _press(true),
+        onTapUp: (_) => _press(false),
+        onTapCancel: () => _press(false),
+        onTap: widget.onTap,
+        child: AnimatedScale(
+          scale: _pressed ? ToyCaseTokens.pressedScale : 1,
+          alignment: Alignment.bottomCenter,
+          duration: duration,
+          curve: curve,
+          child: Container(
+            width: ToyCaseTokens.width,
+            height: ToyCaseTokens.height,
+            padding: const EdgeInsets.all(Space.md),
+            decoration: BoxDecoration(
+              color: widget.skin.caseColor,
+              borderRadius: BorderRadius.circular(Radii.lg),
+              boxShadow: _pressed ? null : Shadows.sm,
             ),
-            const SizedBox(height: Space.sm),
-            Container(
-              width: ToyCaseTokens.width,
-              height: ToyCaseTokens.height,
-              padding: const EdgeInsets.all(Space.md),
-              decoration: BoxDecoration(
-                color: skin.caseColor,
-                borderRadius: BorderRadius.circular(Radii.lg),
-                boxShadow: Shadows.sm,
-              ),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(Radii.md),
-                        gradient: const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: AppColors.water,
-                          stops: AppColors.waterStops,
-                        ),
+            child: Column(
+              children: [
+                Expanded(
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(Radii.md),
+                      gradient: const LinearGradient(
+                        begin: Alignment.topCenter,
+                        end: Alignment.bottomCenter,
+                        colors: AppColors.water,
+                        stops: AppColors.waterStops,
                       ),
-                      child: Center(
-                        child: Icon(
-                          icon,
-                          size: ToyCaseTokens.icon,
-                          color: AppColors.gloss,
-                        ),
+                    ),
+                    child: Center(
+                      child: Icon(
+                        widget.icon,
+                        size: ToyCaseTokens.icon,
+                        color: AppColors.target,
+                        // An outline, as white does not stand out on water.
+                        shadows: [
+                          for (var i = 0; i < 8; i++)
+                            Shadow(
+                              color: AppColors.pieceOutline,
+                              offset: Offset.fromDirection(
+                                i * math.pi / 4,
+                                ToyCaseTokens.iconOutline,
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                   ),
-                  const SizedBox(height: Space.sm),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                    children: [dot(), dot()],
-                  ),
-                ],
-              ),
+                ),
+                const SizedBox(height: Space.sm),
+                SkinButtons(widget.skin, size: ToyCaseTokens.button),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -351,8 +409,12 @@ class PlayScreen extends StatefulWidget {
 
 class _PlayScreenState extends State<PlayScreen> {
   late final Feedback _feedback = widget.feedback;
+
+  /// Kept while this screen is open, even when it was borrowed and runs out.
+  late final Skin _skin = skinOf(widget.toy, widget.store, DateTime.now());
   late final TankGame game = TankGame(
     widget.toy,
+    skin: _skin,
     saved: widget.store.rounds.byToy[widget.toy.name],
     onPress: _feedback.press,
     onEmpty: _feedback.pumpEmpty,
@@ -366,6 +428,7 @@ class _PlayScreenState extends State<PlayScreen> {
   );
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
+  bool _openedMint = false;
 
   /// The round that was started over, while that can still be undone.
   Map<String, dynamic>? _undoRound;
@@ -402,6 +465,7 @@ class _PlayScreenState extends State<PlayScreen> {
     store.progress = store.progress.copyWith(
       roundsDone: store.progress.roundsDone + 1,
     );
+    _openedMint = store.progress.roundsDone == mintRounds;
     _result.value = result;
   }
 
@@ -481,7 +545,7 @@ class _PlayScreenState extends State<PlayScreen> {
         MediaQuery.disableAnimationsOf(context);
     final canUndo = _undoRound != null;
     return Scaffold(
-      backgroundColor: defaultSkins[widget.toy]!.caseColor,
+      backgroundColor: _skin.caseColor,
       body: SafeArea(
         child: Stack(
           children: [
@@ -537,6 +601,7 @@ class _PlayScreenState extends State<PlayScreen> {
                       alignment: const Alignment(0, -0.2),
                       child: ResultCard(
                         result,
+                        openedSkin: _openedMint ? Skin.mint : null,
                         onAgain: _restart,
                         onShelf: _toShelf,
                       ),

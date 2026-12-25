@@ -55,13 +55,13 @@ void main() {
       sound: false,
       haptics: false,
       reduceMotion: true,
-      skins: {'rings': 'mint'},
+      skins: {'rings': 'grape'},
+      freeSkins: {'rings': 'mint'},
     );
     store.progress = store.progress.copyWith(
       tutorialSeen: true,
       sessions: 3,
       roundsDone: 10,
-      unlockedSkins: {'mint'},
       borrowed: (skin: 'grape', until: until),
     );
     store.records = store.records.copyWith(
@@ -73,11 +73,11 @@ void main() {
     expect(store.settings.sound, isFalse);
     expect(store.settings.haptics, isFalse);
     expect(store.settings.reduceMotion, isTrue);
-    expect(store.settings.skins, {'rings': 'mint'});
+    expect(store.settings.skins, {'rings': 'grape'});
+    expect(store.settings.freeSkins, {'rings': 'mint'});
     expect(store.progress.tutorialSeen, isTrue);
     expect(store.progress.sessions, 3);
     expect(store.progress.roundsDone, 10);
-    expect(store.progress.unlockedSkins, {'mint'});
     expect(store.progress.borrowed, (skin: 'grape', until: until));
     expect(store.records.bestSeconds, {'rings.free': 42.0});
     expect(store.records.bestPresses, {'rings.free': 31, 'hoops.free': 18});
@@ -89,10 +89,10 @@ void main() {
     expect(store.settings.haptics, isTrue);
     expect(store.settings.reduceMotion, isFalse);
     expect(store.settings.skins, isEmpty);
+    expect(store.settings.freeSkins, isEmpty);
     expect(store.progress.tutorialSeen, isFalse);
     expect(store.progress.sessions, 0);
     expect(store.progress.roundsDone, 0);
-    expect(store.progress.unlockedSkins, isEmpty);
     expect(store.progress.borrowed, isNull);
     expect(store.records.bestSeconds, isEmpty);
     expect(store.records.bestPresses, isEmpty);
@@ -146,7 +146,6 @@ void main() {
     ('JSON that is not an object', '[7]'),
     ('a value that is not text', 7),
     ('a field of the wrong type', '{"v":1,"roundsDone":7,"sessions":"3"}'),
-    ('a list with a wrong item', '{"v":1,"roundsDone":7,"unlockedSkins":[1]}'),
     ('a loan without an end', '{"v":1,"roundsDone":7,"borrowed":{"skin":"a"}}'),
     ('a loan that is not an object', '{"v":1,"roundsDone":7,"borrowed":3}'),
     ('no version', '{"roundsDone":7}'),
@@ -229,16 +228,12 @@ void main() {
   test('collections cannot change without being assigned', () async {
     final store = await open();
     final skins = {'rings': 'mint'};
-    final unlocked = {'mint'};
     final seconds = {'rings.free': 42.0};
     store.settings = store.settings.copyWith(skins: skins);
-    store.progress = store.progress.copyWith(unlockedSkins: unlocked);
     store.records = store.records.copyWith(bestSeconds: seconds);
     skins.clear();
-    unlocked.clear();
     seconds.clear();
     expect(store.settings.skins, {'rings': 'mint'});
-    expect(store.progress.unlockedSkins, {'mint'});
     expect(store.records.bestSeconds, {'rings.free': 42.0});
     expect(() => store.records.bestPresses['a'] = 1, throwsUnsupportedError);
   });

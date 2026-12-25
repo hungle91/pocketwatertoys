@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/result.dart';
+import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
@@ -13,6 +14,7 @@ import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/sim.dart';
 import 'package:pocketwatertoys/tank_game.dart';
+import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -811,5 +813,150 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
     }
+  });
+
+  group('skins:', () {
+    const locked = [(20, 90), (20, 90)];
+
+    Skin worn(WidgetTester tester, Toy toy) => tester
+        .widgetList<ToyCase>(find.byType(ToyCase))
+        .elementAt(toy.index)
+        .skin;
+
+    Future<void> openSheet(WidgetTester tester, String toy) =>
+        tester.tapAndWait(find.byTooltip(l10n.skinTitle(toy)));
+
+    testWidgets('one picked is put on at once and kept', (tester) async {
+      var store = await tester.launch();
+      expect(worn(tester, Toy.rings), Skin.sunny);
+      expect(worn(tester, Toy.hoops), Skin.bubblegum);
+
+      // The sheet stays, to try another.
+      await openSheet(tester, l10n.toyRings);
+      await tester.tapAndWait(find.text(l10n.skinBubblegum));
+      expect(worn(tester, Toy.rings), Skin.bubblegum);
+      await tester.tapAndWait(find.text(l10n.skinSunny));
+      await tester.tapAndWait(find.text(l10n.skinBubblegum));
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text(l10n.skinBubblegum), findsNothing);
+      expect(find.byType(ToyCase), findsNWidgets(2));
+
+      store = await tester.launch();
+      expect(store.settings.skins, {'rings': 'bubblegum'});
+      expect(worn(tester, Toy.rings), Skin.bubblegum);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(tester.game.skin, Skin.bubblegum);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('locked ones say why and are not put on', (tester) async {
+      final output = FakeOutput();
+      final store = await tester.launch(output);
+      store.progress = store.progress.copyWith(roundsDone: 7);
+      await openSheet(tester, l10n.toyRings);
+      expect(find.text(l10n.skinRoundsLeft(3)), findsOneWidget);
+      expect(find.text(l10n.pro), findsOneWidget);
+      expect(find.byIcon(Icons.lock), findsNWidgets(2));
+      for (final name in [l10n.skinMint, l10n.skinGrape]) {
+        output.beats.clear();
+        await tester.tapAndWait(find.text(name));
+        expect(output.beats, [locked]);
+        expect(worn(tester, Toy.rings), Skin.sunny);
+      }
+      expect(store.settings.skins, isEmpty);
+    });
+
+    testWidgets('a loan that ends in a round is worn back to the shelf', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      borrowSkin(store, Toy.rings, Skin.grape, DateTime.now());
+      await tester.pump();
+      expect(worn(tester, Toy.rings), Skin.grape);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+
+      store.progress = store.progress.copyWith(
+        borrowed: (skin: 'grape', until: DateTime.now()),
+      );
+      await tester.tapAndWait(find.byTooltip(l10n.startOver));
+      expect(tester.game.skin, Skin.grape);
+      expect(
+        tester.widget<Scaffold>(find.byType(Scaffold).last).backgroundColor,
+        Skin.grape.caseColor,
+      );
+
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(worn(tester, Toy.rings), Skin.sunny);
+    });
+
+    testWidgets('closed in a round, the app opens without a loan that ended', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      borrowSkin(store, Toy.rings, Skin.grape, DateTime.now());
+      await tester.pump();
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      store.progress = store.progress.copyWith(
+        borrowed: (skin: 'grape', until: DateTime.now()),
+      );
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+      expect(tester.game.skin, Skin.grape);
+
+      await tester.launch();
+      expect(tester.game.skin, Skin.sunny);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a loan that ends in the background is over on the shelf and '
+        'in its sheet', (tester) async {
+      final store = await tester.launch();
+      await openSheet(tester, l10n.toyRings);
+      const left = Duration(seconds: 1);
+      borrowSkin(
+        store,
+        Toy.rings,
+        Skin.grape,
+        DateTime.now().subtract(const Duration(hours: 24) - left),
+      );
+      await tester.pump();
+      expect(worn(tester, Toy.rings), Skin.grape);
+      expect(find.text(l10n.pro), findsNothing);
+
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.runAsync(() => Future<void>.delayed(left));
+      await tester.lifecycle(AppLifecycleState.resumed);
+      expect(worn(tester, Toy.rings), Skin.sunny);
+      expect(find.text(l10n.pro), findsOneWidget);
+    });
+
+    testWidgets('the round that opens mint says so, and only that one', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      store.progress = store.progress.copyWith(roundsDone: 8);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      final opened = find.text(l10n.skinOpened(l10n.skinMint));
+      for (final (round, says) in [
+        (9, findsNothing),
+        (10, findsOneWidget),
+        (11, findsNothing),
+      ]) {
+        tester.game.done.value = true;
+        await tester.pump();
+        expect(store.progress.roundsDone, round);
+        expect(find.byType(ResultCard), findsOneWidget);
+        expect(opened, says, reason: 'round $round');
+        await tester.tapAndWait(find.text(l10n.playAgain));
+      }
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(worn(tester, Toy.rings), Skin.sunny);
+
+      await openSheet(tester, l10n.toyRings);
+      await tester.tapAndWait(find.text(l10n.skinMint));
+      expect(worn(tester, Toy.rings), Skin.mint);
+    });
   });
 }

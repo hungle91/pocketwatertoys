@@ -91,6 +91,7 @@ class Lesson {
 /// Ring Toss with three rings, and the hints of a [Lesson] drawn over it.
 class TutorialGame extends TankGame {
   TutorialGame({
+    required super.skin,
     required this.onHint,
     super.onPress,
     super.onEmpty,

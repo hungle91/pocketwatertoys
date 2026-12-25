@@ -172,8 +172,8 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | Token | Giá trị | Dùng cho |
 |---|---|---|
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
-| `motion.base` | 220 ms, easeOutCubic | lớp kết quả hiện ra, chuyển trang |
-| `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ |
+| `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang |
+| `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
 | `motion.pop` | 300 ms, easeOutBack | vật vừa được tính, dấu hoàn thành, thẻ gợi ý của hướng dẫn |
 
 Khi hệ thống bật giảm chuyển động hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
@@ -205,13 +205,11 @@ Không có nhạc nền. Máy ở chế độ im lặng thì tắt tiếng, rung
 | Kích thước | 128 × 176 | thu còn 96% |
 | Nền | `skin.case` | như chơi được |
 | Bo góc / bóng | `radius.lg` / `shadow.sm` | bóng tắt |
-| Cửa sổ bể | dải màu nước, `radius.md`, biểu tượng trắng 46 | – |
-| Tên | `text.label`, `color.ink` | – |
+| Cửa sổ bể | dải màu nước, `radius.md`, biểu tượng `color.target` 46, viền `color.piece.outline` 2,5 dp | – |
+| Hai nút bơm | `skin.button` 22, viền `skin.button.rim` | – |
 | Chạm | mở món | – |
 
-Dưới tên món có nút bảng màu 24 dp, vùng chạm `touch.min`, mở bảng chọn vỏ.
-
-Trong bảng chọn vỏ, vỏ Pro có nhãn `color.pro` kèm ổ khóa, chạm thì `feedback.locked` rồi cho chọn mở trang Pro hoặc mượn 24 giờ. Vỏ `mint` chưa mở thì hiện số ván còn thiếu. Khóa luôn thể hiện bằng biểu tượng ổ khóa cộng chữ, không chỉ bằng độ mờ.
+Tên món và nút bảng màu nằm dưới ván kệ (mục 9.8). Trình đọc màn hình đọc tên món ở vỏ máy.
 
 ### 9.2 Nút bơm (`pumpButton`)
 
@@ -219,7 +217,7 @@ Trong bảng chọn vỏ, vỏ Pro có nhãn `color.pro` kèm ổ khóa, chạm 
 |---|---|---|---|---|
 | Mặt nút | `skin.button`, nhô lên | lún hết | lún hết | nhô dần theo lượng hơi |
 | Bán kính | nhỏ hơn giữa 36% chiều cao bảng và 17% chiều rộng màn hình | 90% | 90% | 90–96% theo lượng hơi |
-| Viền | `skin.button.rim` | như nghỉ | như nghỉ | như nghỉ |
+| Viền | `skin.button.rim`, bao kín mặt nút | như nghỉ | như nghỉ | như nghỉ |
 | Điểm sáng | trắng 45% | trắng 15% | trắng 15% | 15–45% |
 | Phản hồi | – | `feedback.pump` | `feedback.pumpEmpty` một lần | – |
 
@@ -235,7 +233,7 @@ Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `te
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -253,11 +251,11 @@ Chỉ có ở kệ và lớp kết quả. Luôn giữ sẵn chiều cao 50 dp c�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
+Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa màn hình. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
 
 ### 9.9 Hướng dẫn (`tutorial`)
 
-Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
+Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
 
 - **Chấm tiến độ:** mỗi bước một chấm 10 dp, bước đang làm 14 dp. Bước đã xong `color.success`, bước đang làm `color.action`, còn lại `color.surface.card`; viền `color.ink`.
 - **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền `color.action`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới.
@@ -268,6 +266,22 @@ Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`. Thanh trên có bốn 
 - **Đường tới cọc:** ở bước 4, chuỗi chấm `color.action` đi từ vòng gần đích nhất, qua đỉnh cọc rồi xuống cọc; mọi cọc có viền sáng `color.target.glow` nhấp nháy.
 - **Giảm chuyển động:** bàn tay, mũi tên, chuỗi chấm và viền sáng đứng yên. Vòng hơi vẫn chạy vì báo trạng thái thật.
 - **Xong:** tiếng và rung `feedback.score`, rồi một thẻ cùng kiểu với `resultCard` nhưng không có số liệu, gồm nút chính "Chơi luôn" và nút phụ "Về kệ".
+
+### 9.10 Bảng chọn vỏ (`skinSheet`)
+
+Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Tiêu đề `text.heading` "Vỏ của Ném vòng". Một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`.
+
+| Trạng thái | Thể hiện |
+|---|---|
+| Đang mặc | viền `color.action` 3 dp và dấu tích |
+| Dùng được | không có dấu |
+| `mint` chưa mở | ổ khóa và số ván còn thiếu, `text.caption` |
+| Vỏ Pro bị khóa | ổ khóa và nhãn "Pro" trên nền `color.pro` |
+
+- Chạm vỏ dùng được thì đổi và lưu ngay, bảng vẫn mở. Đóng bằng cách kéo xuống, chạm ra ngoài hoặc nút Back.
+- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, sau đó cho chọn mở trang Pro (#27) hoặc mượn 24 giờ (#26) **(chưa làm)**.
+- Vỏ đang mượn hiện thời gian còn lại **(chưa làm, #26)**.
+- Khóa luôn thể hiện bằng ổ khóa cộng chữ, không chỉ bằng độ mờ.
 
 ## 10. Trợ năng
 
@@ -283,5 +297,4 @@ Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`. Thanh trên có bốn 
 | Hiện tại trong mã | Theo tài liệu này |
 |---|---|
 | Vòng và bóng đã có màu `piece.*` và viền, chưa có ký hiệu | thêm ký hiệu (#22) |
-| Biểu tượng trắng trên cửa sổ bể thu nhỏ đạt khoảng 1,1–2,0 với nước mới | đạt 3:1 theo mục 10 (xử lý khi dựng lại `toyCase`, #21) |
-| Kệ có hai món "sắp có" | bỏ khỏi kệ (#21) |
+| Chạm một món thì màn chơi mở bằng hiệu ứng chuyển trang mặc định | món được "cầm lên" từ kệ bằng `motion.slow` (mục 7) |

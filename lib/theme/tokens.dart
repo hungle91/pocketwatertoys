@@ -83,6 +83,11 @@ abstract final class SkinColors {
   static const grapeRim = Color(0xFF5B3FB8);
 }
 
+abstract final class SkinTokens {
+  /// How long a borrowed Pro skin can be worn.
+  static const loan = Duration(hours: 24);
+}
+
 abstract final class AppText {
   static const display = TextStyle(
     fontSize: 30,
@@ -191,7 +196,20 @@ abstract final class ToyCaseTokens {
   static const width = 128.0;
   static const height = 176.0;
   static const icon = 46.0;
+  static const iconOutline = 2.5;
   static const button = 22.0;
+  static const pressedScale = 0.96;
+}
+
+abstract final class SkinSheetTokens {
+  static const width = 56.0;
+  static const height = 64.0;
+  static const button = 14.0;
+  static const mark = 24.0;
+  static const markIcon = 16.0;
+
+  /// Around the skin in use, and its distance to the case.
+  static const border = 3.0;
 }
 
 abstract final class ButtonTokens {

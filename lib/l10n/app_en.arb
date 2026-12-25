@@ -7,13 +7,44 @@
   "shelfSubtitle": "Pick up a toy",
   "toyRings": "Ring Toss",
   "toyHoops": "Water Hoops",
-  "toyFishing": "Fishing",
-  "toyCoins": "Coin Drop",
-  "toySoon": "{toy} · soon",
-  "@toySoon": {
-    "description": "A toy that cannot be played yet.",
+  "skinTitle": "Skin for {toy}",
+  "@skinTitle": {
+    "description": "Title of the sheet with the skins of a toy, and the name of the button that opens it. A skin is the look of the plastic case and its buttons.",
     "placeholders": {
       "toy": {
+        "type": "String"
+      }
+    }
+  },
+  "skinSunny": "Sunny",
+  "@skinSunny": {
+    "description": "Name of a yellow skin. Keep the names of the skins short."
+  },
+  "skinBubblegum": "Bubblegum",
+  "skinMint": "Mint",
+  "skinGrape": "Grape",
+  "skinLocked": "Locked",
+  "@skinLocked": {
+    "description": "What a screen reader says for the padlock on a skin."
+  },
+  "skinRoundsLeft": "{rounds, plural, one{{rounds} round to go} other{{rounds} rounds to go}}",
+  "@skinRoundsLeft": {
+    "description": "Below a locked skin: how many more rounds open it. Keep it short.",
+    "placeholders": {
+      "rounds": {
+        "type": "int"
+      }
+    }
+  },
+  "pro": "Pro",
+  "@pro": {
+    "description": "Name of the paid version. Not translated."
+  },
+  "skinOpened": "New skin: {skin}",
+  "@skinOpened": {
+    "description": "On the result card, when the round has opened a skin.",
+    "placeholders": {
+      "skin": {
         "type": "String"
       }
     }

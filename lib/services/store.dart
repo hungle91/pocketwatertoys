@@ -104,7 +104,9 @@ class Settings {
     required this.haptics,
     required this.reduceMotion,
     required Map<String, String> skins,
-  }) : skins = Map.unmodifiable(skins);
+    required Map<String, String> freeSkins,
+  }) : skins = Map.unmodifiable(skins),
+       freeSkins = Map.unmodifiable(freeSkins);
 
   Settings._fromJson(Map<String, dynamic> json)
     : this._(
@@ -112,6 +114,7 @@ class Settings {
         haptics: json['haptics'] as bool? ?? true,
         reduceMotion: json['reduceMotion'] as bool? ?? false,
         skins: Map.from(json['skins'] as Map? ?? const {}),
+        freeSkins: Map.from(json['freeSkins'] as Map? ?? const {}),
       );
 
   final bool sound, haptics, reduceMotion;
@@ -119,16 +122,22 @@ class Settings {
   /// Skin name by toy name. A toy without an entry uses its default skin.
   final Map<String, String> skins;
 
+  /// The last pick by toy name that was not a Pro skin. It returns when the one
+  /// in [skins] can no longer be used.
+  final Map<String, String> freeSkins;
+
   Settings copyWith({
     bool? sound,
     bool? haptics,
     bool? reduceMotion,
     Map<String, String>? skins,
+    Map<String, String>? freeSkins,
   }) => Settings._(
     sound: sound ?? this.sound,
     haptics: haptics ?? this.haptics,
     reduceMotion: reduceMotion ?? this.reduceMotion,
     skins: skins ?? this.skins,
+    freeSkins: freeSkins ?? this.freeSkins,
   );
 
   Map<String, Object?> _toJson() => {
@@ -136,6 +145,7 @@ class Settings {
     'haptics': haptics,
     'reduceMotion': reduceMotion,
     'skins': skins,
+    'freeSkins': freeSkins,
   };
 }
 
@@ -148,16 +158,14 @@ class Progress {
     required this.tutorialSeen,
     required this.sessions,
     required this.roundsDone,
-    required Set<String> unlockedSkins,
     required this.borrowed,
-  }) : unlockedSkins = Set.unmodifiable(unlockedSkins);
+  });
 
   Progress._fromJson(Map<String, dynamic> json)
     : this._(
         tutorialSeen: json['tutorialSeen'] as bool? ?? false,
         sessions: json['sessions'] as int? ?? 0,
         roundsDone: json['roundsDone'] as int? ?? 0,
-        unlockedSkins: Set.from(json['unlockedSkins'] as List? ?? const []),
         borrowed: switch (json['borrowed']) {
           null => null,
           final borrowed => (
@@ -174,20 +182,17 @@ class Progress {
 
   /// Rounds are counted over both toys.
   final int sessions, roundsDone;
-  final Set<String> unlockedSkins;
   final BorrowedSkin? borrowed;
 
   Progress copyWith({
     bool? tutorialSeen,
     int? sessions,
     int? roundsDone,
-    Set<String>? unlockedSkins,
     BorrowedSkin? borrowed,
   }) => Progress._(
     tutorialSeen: tutorialSeen ?? this.tutorialSeen,
     sessions: sessions ?? this.sessions,
     roundsDone: roundsDone ?? this.roundsDone,
-    unlockedSkins: unlockedSkins ?? this.unlockedSkins,
     borrowed: borrowed ?? this.borrowed,
   );
 
@@ -195,7 +200,6 @@ class Progress {
     'tutorialSeen': tutorialSeen,
     'sessions': sessions,
     'roundsDone': roundsDone,
-    'unlockedSkins': unlockedSkins.toList(),
     'borrowed': switch (borrowed) {
       null => null,
       final b => {'skin': b.skin, 'until': b.until.millisecondsSinceEpoch},

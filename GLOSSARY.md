@@ -62,3 +62,7 @@ _Avoid_: visit, lượt mở
 **Skin** (vỏ máy):
 Bộ màu vỏ và nút của một món. Skin nào cũng dùng được cho Toy nào.
 _Avoid_: theme, case color
+
+**Loan** (lượt mượn):
+Quyền dùng một Skin Pro trong 24 giờ, cho mọi Toy. Mỗi lúc chỉ có một Loan. Hết hạn thì Toy trở lại Skin trước đó.
+_Avoid_: rental, trial

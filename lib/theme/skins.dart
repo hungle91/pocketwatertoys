@@ -2,35 +2,24 @@ import 'dart:ui';
 
 import 'tokens.dart';
 
-class Skin {
-  const Skin({
-    required this.caseColor,
-    required this.button,
-    required this.buttonRim,
-  });
+/// The names are storage keys, so renaming one loses saved data.
+enum Skin {
+  sunny(SkinColors.sunnyCase, SkinColors.sunnyButton, SkinColors.sunnyRim),
+  bubblegum(
+    SkinColors.bubblegumCase,
+    SkinColors.bubblegumButton,
+    SkinColors.bubblegumRim,
+  ),
+  mint(SkinColors.mintCase, SkinColors.mintButton, SkinColors.mintRim),
+  grape(
+    SkinColors.grapeCase,
+    SkinColors.grapeButton,
+    SkinColors.grapeRim,
+    isPro: true,
+  );
+
+  const Skin(this.caseColor, this.button, this.buttonRim, {this.isPro = false});
 
   final Color caseColor, button, buttonRim;
-}
-
-abstract final class Skins {
-  static const sunny = Skin(
-    caseColor: SkinColors.sunnyCase,
-    button: SkinColors.sunnyButton,
-    buttonRim: SkinColors.sunnyRim,
-  );
-  static const bubblegum = Skin(
-    caseColor: SkinColors.bubblegumCase,
-    button: SkinColors.bubblegumButton,
-    buttonRim: SkinColors.bubblegumRim,
-  );
-  static const mint = Skin(
-    caseColor: SkinColors.mintCase,
-    button: SkinColors.mintButton,
-    buttonRim: SkinColors.mintRim,
-  );
-  static const grape = Skin(
-    caseColor: SkinColors.grapeCase,
-    button: SkinColors.grapeButton,
-    buttonRim: SkinColors.grapeRim,
-  );
+  final bool isPro;
 }

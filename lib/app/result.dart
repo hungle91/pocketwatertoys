@@ -4,7 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
+import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import 'skins.dart';
 
 /// A finished round next to the records, which already include it.
 typedef RoundResult = ({
@@ -51,11 +53,13 @@ class ResultCard extends StatelessWidget {
   const ResultCard(
     this.result, {
     super.key,
+    this.openedSkin,
     required this.onAgain,
     required this.onShelf,
   });
 
   final RoundResult result;
+  final Skin? openedSkin;
   final VoidCallback onAgain, onShelf;
 
   static const _digits = [FontFeature.tabularFigures()];
@@ -109,6 +113,14 @@ class ResultCard extends StatelessWidget {
           l10n.resultBestPresses(result.bestPresses),
           result.newBestPresses ? l10n.newRecord : null,
         ),
+        if (openedSkin case final skin?) ...[
+          const SizedBox(height: Space.sm),
+          Text(
+            l10n.skinOpened(skinName(l10n, skin)),
+            textAlign: TextAlign.center,
+            style: AppText.label,
+          ),
+        ],
       ],
       playLabel: l10n.playAgain,
       onPlay: onAgain,

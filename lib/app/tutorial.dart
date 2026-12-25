@@ -6,6 +6,7 @@ import '../services/store.dart';
 import '../sim.dart';
 import '../theme/tokens.dart';
 import 'result.dart';
+import 'skins.dart';
 import 'tank_view.dart';
 import 'tutorial_game.dart';
 
@@ -28,6 +29,7 @@ class TutorialScreen extends StatefulWidget {
 class _TutorialScreenState extends State<TutorialScreen> {
   late final Feedback _feedback = widget.feedback;
   late final TutorialGame game = TutorialGame(
+    skin: skinOf(Toy.rings, widget.store, DateTime.now()),
     onHint: () => setState(() {}),
     onPress: _feedback.press,
     onEmpty: _feedback.pumpEmpty,

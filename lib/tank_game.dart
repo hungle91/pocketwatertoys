@@ -8,8 +8,6 @@ import 'sim.dart';
 import 'theme/skins.dart';
 import 'theme/tokens.dart';
 
-const defaultSkins = {Toy.rings: Skins.sunny, Toy.hoops: Skins.bubblegum};
-
 class _Bubble {
   _Bubble(this.x, this.y, this.r, this.phase);
   double x, y, age = 0;
@@ -23,6 +21,7 @@ class TankGame extends FlameGame {
   /// round starts.
   TankGame(
     this.toy, {
+    required this.skin,
     this.pieceCount,
     Map<String, dynamic>? saved,
     this.onPress,
@@ -35,6 +34,7 @@ class TankGame extends FlameGame {
   }
 
   final Toy toy;
+  final Skin skin;
   final int? pieceCount;
   late TankSim sim;
 
@@ -99,7 +99,7 @@ class TankGame extends FlameGame {
   }
 
   @override
-  Color backgroundColor() => defaultSkins[toy]!.caseColor;
+  Color backgroundColor() => skin.caseColor;
 
   @override
   void onGameResize(Vector2 size) {
@@ -413,19 +413,26 @@ class TankGame extends FlameGame {
 
   void _buttons(Canvas canvas) {
     final r = pumpRadius;
-    final skin = defaultSkins[toy]!;
     for (var i = 0; i < 2; i++) {
       final pump = sim.pumps[i];
       final c = pumpCenter(i);
-      canvas.drawCircle(
-        c + Offset(0, r * 0.1),
-        r,
-        _fill..color = skin.buttonRim,
-      );
       // The rubber cap sinks when held and stays flat until the air is back.
       final up = pump.held ? 0.0 : pump.air;
       final cap = c + Offset(0, r * 0.1 * (1 - up) - r * 0.06 * up);
-      canvas.drawCircle(cap, r * (0.9 + 0.06 * up), _fill..color = skin.button);
+      final capRadius = r * (0.9 + 0.06 * up);
+      // The rim goes around the cap and stays put below it.
+      final rim = capRadius + r * 0.08;
+      canvas.drawRRect(
+        RRect.fromLTRBR(
+          c.dx - rim,
+          cap.dy - rim,
+          c.dx + rim,
+          c.dy + r * 1.1,
+          Radius.circular(rim),
+        ),
+        _fill..color = skin.buttonRim,
+      );
+      canvas.drawCircle(cap, capRadius, _fill..color = skin.button);
       canvas.drawCircle(
         cap + Offset(-r * 0.3, -r * 0.32),
         r * 0.2,
