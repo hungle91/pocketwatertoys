@@ -1,6 +1,6 @@
-# Điều khoản sử dụng — Pocket Water Toys
+# Điều khoản sử dụng - Pocket Water Toys
 
-Cập nhật lần cuối: [[OWNER: ngày đăng]]
+Cập nhật lần cuối: 25/12/2026
 
 Pocket Water Toys ("app") là trò chơi của Xocami, một nhà phát triển cá nhân tại Việt Nam ("chúng tôi"). Các điều khoản này là thỏa thuận giữa bạn và chúng tôi về việc dùng app.
 
@@ -44,7 +44,7 @@ Không điều gì ở đây làm mất quyền hủy hoặc quyền được ho
 
 ## 6. Tiến độ của bạn
 
-Cài đặt, tiến độ và kỷ lục chỉ được lưu trên máy của bạn. Chúng tôi không khôi phục được khi chúng bị mất, ví dụ khi bạn gỡ app hoặc đổi điện thoại mà không có bản sao lưu. Chính sách riêng tư giải thích app lưu gì và gửi gì: [[OWNER: URL chính sách riêng tư]].
+Cài đặt, tiến độ và kỷ lục chỉ được lưu trên máy của bạn. Chúng tôi không khôi phục được khi chúng bị mất, ví dụ khi bạn gỡ app hoặc đổi điện thoại mà không có bản sao lưu. Chính sách riêng tư giải thích app lưu gì và gửi gì: https://pocketwatertoys.xocami.com/privacy/?language=vi.
 
 ## 7. Thay đổi app
 
@@ -68,7 +68,7 @@ Nếu bạn có khiếu nại, xin viết cho chúng tôi trước. Tranh chấp
 
 ## 11. Thay đổi điều khoản
 
-Chúng tôi có thể cập nhật các điều khoản này. Bản mới, với ngày mới ở đầu trang, được đăng tại [[OWNER: URL điều khoản sử dụng]]. Nếu bạn tiếp tục dùng app sau khi có thay đổi, bạn chấp nhận điều khoản mới.
+Chúng tôi có thể cập nhật các điều khoản này. Bản mới, với ngày mới ở đầu trang, được đăng tại https://pocketwatertoys.xocami.com/terms/?language=vi. Nếu bạn tiếp tục dùng app sau khi có thay đổi, bạn chấp nhận điều khoản mới.
 
 ## 12. Ngôn ngữ
 

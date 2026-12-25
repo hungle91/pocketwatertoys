@@ -1,21 +1,24 @@
 # docs/legal
 
-Trạng thái (25/12/2026): **tác giả đã đọc và duyệt câu chữ; chưa đăng.** Còn chỗ trống cần điền và các điểm cần hỏi luật sư bên dưới. Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (25/12/2026): **tác giả đã đọc và duyệt câu chữ; trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
 
-File này dành cho người làm dự án. Không đăng nó lên web; #46 chỉ đăng bốn file dưới đây.
+File này dành cho người làm dự án. Không đăng nó lên web; `website/` chỉ lấy bốn file dưới đây.
 
 | File | Nội dung |
 |---|---|
 | `privacy/en.md`, `privacy/vi.md` | Chính sách riêng tư |
 | `terms/en.md`, `terms/vi.md` | Điều khoản sử dụng |
 
-Bản tiếng Anh là bản gốc. Sửa một bản thì sửa bản kia trong cùng thay đổi.
+Bản tiếng Anh là bản gốc. Sửa một bản thì sửa bản kia trong cùng thay đổi, đổi ngày ở đầu trang, rồi chạy `node website/tools/build.mjs` và commit file sinh ra.
 
 Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Mã hiện tại chưa gửi gì ra ngoài. Ảnh chia sẻ (#35) và các tính năng sau đó tự cập nhật tài liệu khi vào mã.
 
-## Chỗ tác giả cần điền
+## Địa chỉ
 
-Tìm bằng `grep -rn "\[\[OWNER" docs/legal`. Hiện có: ngày đăng, URL chính sách riêng tư, URL điều khoản. Điền khi #46 xong.
+- Chính sách riêng tư: `https://pocketwatertoys.xocami.com/privacy/`
+- Điều khoản sử dụng: `https://pocketwatertoys.xocami.com/terms/`
+
+Thêm `?language=vi` để mở bản tiếng Việt. Ngày đang ghi trong bốn file là 25/12/2026; đưa lên mạng vào ngày khác thì sửa lại. Chỗ nào cần tác giả điền thì viết `[[OWNER: ...]]`: script build dừng khi còn chỗ trống như vậy.
 
 ## Điều tài liệu khẳng định và nơi bảo đảm nó đúng
 

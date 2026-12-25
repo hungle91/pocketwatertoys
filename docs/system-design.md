@@ -70,6 +70,7 @@ test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
+website/             trang giới thiệu, chính sách riêng tư và điều khoản (mục 12.1)
 ```
 
 Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
@@ -312,7 +313,18 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 - Android: min SDK 24, target SDK 36, NDK cần có để build Box2D. iOS: Xcode 26 trở lên, deployment target 15.0.
 - `flutter build apk --release` cho bản thử; `flutter build appbundle` cho Play; `flutter build ipa` cho App Store.
 - Android phải qua thử nghiệm kín 12 người trong 14 ngày trước khi xin quyền phát hành.
-- `xocami.com` cần có trang chính sách riêng tư và file `app-ads.txt` trước khi bật quảng cáo.
+- Trang chính sách riêng tư (mục 12.1) và file `app-ads.txt` phải truy cập được trước khi bật quảng cáo.
+
+### 12.1 Trang web
+
+`website/` là site tĩnh cho `https://pocketwatertoys.xocami.com` (chưa đưa lên mạng), độc lập với Flutter, cùng cách build với trang của Smart Warranty.
+
+- `node website/tools/build.mjs` (không cần cài gói) đọc `docs/legal/`, `src/` và `content/`, rồi sinh `index.html`, `privacy/`, `terms/`, `legal/`, `sitemap.xml`, `robots.txt`. Không sửa tay các file này; commit chúng cùng thay đổi. Trang web không dùng dấu gạch ngang dài (U+2014); script dừng nếu gặp.
+- Tên miền nằm ở đầu `tools/build.mjs` và trong `docs/legal/`.
+- Ngôn ngữ: mặc định tiếng Anh, `?language=vi` cho tiếng Việt (nhận cả `lang=`, `locale=`, `vi-VN`).
+- `404.html` viết tay. Phải giữ: thiếu nó, Cloudflare Pages trả trang chủ với mã 200 cho đường dẫn lạ.
+- Chạy thử: `python -m http.server 8765 --directory website`. Mở file trực tiếp thì không tải được CSS và bản dịch.
+- Đưa lên mạng: host tĩnh, thư mục xuất bản `website`, không có lệnh build.
 
 ## 13. Việc theo phase
 

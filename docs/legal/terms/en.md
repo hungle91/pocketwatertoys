@@ -1,6 +1,6 @@
-# Terms of Use — Pocket Water Toys
+# Terms of Use - Pocket Water Toys
 
-Last updated: [[OWNER: publication date]]
+Last updated: 25 December 2026
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). These terms are the agreement between you and us for using the app.
 
@@ -44,7 +44,7 @@ Nothing here removes a right to cancel or to a refund that the law of your count
 
 ## 6. Your progress
 
-Settings, progress and records are stored only on your device. We cannot restore them if they are lost, for example when you uninstall the app or change phone without a backup. The Privacy Policy explains what the app stores and sends: [[OWNER: privacy policy URL]].
+Settings, progress and records are stored only on your device. We cannot restore them if they are lost, for example when you uninstall the app or change phone without a backup. The Privacy Policy explains what the app stores and sends: https://pocketwatertoys.xocami.com/privacy/.
 
 ## 7. Changes to the app
 
@@ -68,7 +68,7 @@ If you have a complaint, please write to us first. Disputes go to the courts of 
 
 ## 11. Changes to these terms
 
-We may update these terms. The new version, with a new date at the top, is posted at [[OWNER: terms of use URL]]. If you keep using the app after a change, you accept the new terms.
+We may update these terms. The new version, with a new date at the top, is posted at https://pocketwatertoys.xocami.com/terms/. If you keep using the app after a change, you accept the new terms.
 
 ## 12. Language
 

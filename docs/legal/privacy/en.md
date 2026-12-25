@@ -1,6 +1,6 @@
-# Privacy Policy — Pocket Water Toys
+# Privacy Policy - Pocket Water Toys
 
-Last updated: [[OWNER: publication date]]
+Last updated: 25 December 2026
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). This policy says what the app keeps on your device, what it sends to other companies, and what you can do about it.
 
@@ -85,7 +85,7 @@ Depending on where you live, the law may give you the right to access, correct o
 
 ## Changes to this policy
 
-When the app changes what it stores or sends, we update this policy and the date at the top. The current version is always at [[OWNER: privacy policy URL]].
+When the app changes what it stores or sends, we update this policy and the date at the top. The current version is always at https://pocketwatertoys.xocami.com/privacy/.
 
 ## Language
 

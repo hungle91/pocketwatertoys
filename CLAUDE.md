@@ -25,6 +25,7 @@ flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a p
 flutter build ios --simulator --debug
 flutter build apk --debug
 flutter run --release                                     # real phone only; the only valid H6 number
+node website/tools/build.mjs                              # after editing docs/legal, website/src or website/content; commit the output
 ```
 
 ## Architecture (current prototype)
@@ -41,6 +42,7 @@ flutter run --release                                     # real phone only; the
 - `lib/services/feedback.dart`: `Feedback` is the only way to make a sound or a vibration. It holds the rules (settings, silent mode, pump rumble) and plays through a `FeedbackOutput`: `PhoneOutput` (the plugins) in the app, `test/fake_output.dart` in tests.
 - `lib/theme/`: `tokens.dart` is the only file with raw colours, font sizes and durations (`test/tokens_test.dart` enforces it); `skins.dart` holds the `Skin` enum, whose names are storage keys.
 - `lib/main.dart`: loads the `Store`, then the shelf and play screens. The play screen saves its round when it closes or the app leaves the foreground, and the app opens on a round it was closed in. The static `Session` collects the H1 and H6 numbers.
+- `website/`: the static site with the privacy policy and the terms, built from `docs/legal/`. See `docs/system-design.md` section 12.1.
 - `initializeForge2D()` must complete before any `TankSim` exists (tests call it in `setUpAll`). The world is native memory, so always `dispose()` a sim.
 
 ## Docs — read before the matching work

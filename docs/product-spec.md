@@ -181,14 +181,14 @@ Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD m�
 
 - Android: tài khoản Play cá nhân mới nên phải thử nghiệm kín với ít nhất 12 người trong 14 ngày liên tục. Tác giả thuê người thử; nên tuyển 15–20 người, và họ cần chơi thật, gửi nhận xét. Target API 36.
 - iOS: tài khoản Apple Developer (99 USD mỗi năm), đăng ký Small Business Program để phí cửa hàng còn 15%, thử qua TestFlight.
-- `xocami.com`: trang chính sách riêng tư và file `app-ads.txt`.
+- Trang chính sách riêng tư ở `https://pocketwatertoys.xocami.com/privacy/` (đã dựng trong `website/`, chưa đưa lên mạng) và file `app-ads.txt`.
 - Khai Data safety (Play) và App Privacy (Apple) đúng với AdMob và Firebase Analytics.
 - Khai nhóm tuổi 13–15, 16–17 và 18+. Hình ảnh trong app và trên store không nhắm tới trẻ nhỏ.
 - Tra cơ sở dữ liệu nhãn hiệu cho tên app và tạo app trên App Store Connect để giữ tên, trước khi làm đồ họa thương hiệu.
 - Bản dịch es, pt-BR, id, ja được người bản ngữ xem lại; tác giả duyệt vi và en.
 - Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
 
-Chính sách riêng tư và điều khoản ở `docs/legal/`, tác giả đã duyệt câu chữ (25/12/2026); còn chỗ trống chờ điền khi có email và URL. Tài liệu cần viết khi tới bước này, chưa cần bây giờ: nội dung trang store, bảng khai dữ liệu.
+Chính sách riêng tư và điều khoản ở `docs/legal/`, tác giả đã duyệt câu chữ (25/12/2026); còn các điểm cần hỏi luật sư. Tài liệu cần viết khi tới bước này, chưa cần bây giờ: nội dung trang store, bảng khai dữ liệu.
 
 ## 10. Đối thủ trực tiếp
 
