@@ -1,13 +1,13 @@
 # Pocket Water Toys — Design System và Token
 
-Cập nhật: 25/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
+Cập nhật: 26/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
 
 Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghép ở `lib/theme/skins.dart`. Tài liệu này giải thích; giá trị lấy theo mã.
 
 ## 1. Nguyên tắc
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
-2. **Nhựa bóng, màu kẹo, một phong cách.** Mọi thứ tự vẽ. Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã; ảnh chỉ dùng để trang trí (tường và ván kệ, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
 3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
 5. **Không phân biệt chỉ bằng màu.** Mỗi màu vật luôn đi kèm một ký hiệu.
@@ -58,7 +58,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 
 | Token | Trỏ tới | Dùng cho | Tương phản đã đo |
 |---|---|---|---|
-| `color.surface.wall` | cream.100 | nền kệ, cài đặt, trang Pro | – |
+| `color.surface.wall` | cream.100 | nền kệ (phía sau ảnh tường), cài đặt, trang Pro, màn khởi động | – |
 | `color.surface.card` | white | thẻ kết quả, hộp thoại | – |
 | `color.ink` | brown.800 | chữ và biểu tượng chính | 9,5 trên wall; 11,6 trên card |
 | `color.ink.muted` | brown.600 | chữ phụ, **chỉ trên wall và card** | 5,8 trên wall; 7,0 trên card |
@@ -74,7 +74,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
 | `color.tank.floor` | ice.50 | sàn bể | – |
 | `color.nozzle` | slate.600 | vòi phun | – |
-| `color.shelf.board` | wood.500 | ván kệ | – |
+| `color.shelf.board` | wood.500 | ván kệ (phía sau ảnh ván) | – |
 
 `color.ink.muted` không dùng trên vỏ máy: trên vỏ hồng chỉ đạt 2,95. Chữ trên vỏ máy luôn dùng `color.ink`.
 
@@ -259,7 +259,9 @@ Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. L�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa phần màn hình phía trên ô banner (mục 9.7). Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
+Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa phần màn hình phía trên ô banner (mục 9.7). Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
+
+Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 72/108 dp giữa và kéo dài pixel mép ra viền. Màn khởi động là màu `color.surface.wall`, không có ảnh riêng. Ảnh và icon do `tool/make_images.dart` làm ra; nguồn và quyền dùng ở `docs/asset-licenses.md`.
 
 ### 9.9 Hướng dẫn (`tutorial`)
 

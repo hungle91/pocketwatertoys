@@ -1,0 +1,127 @@
+// Makes the images and app icons from the originals in art/. macOS only (sips).
+//
+//   flutter test tool/make_images.dart
+import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
+import 'dart:ui';
+
+import 'package:flutter_test/flutter_test.dart';
+
+const _icon = 'art/icon-ring.png';
+const _ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
+const _res = 'android/app/src/main/res';
+
+/// Pixels per dp of each Android density.
+const _densities = {
+  'mdpi': 1.0,
+  'hdpi': 1.5,
+  'xhdpi': 2.0,
+  'xxhdpi': 3.0,
+  'xxxhdpi': 4.0,
+};
+
+void main() {
+  test('make images', () async {
+    final temp = Directory.systemTemp.createTempSync('images');
+    addTearDown(() => temp.deleteSync(recursive: true));
+    Directory('assets/images').createSync(recursive: true);
+
+    _jpeg('art/wall.png', 'assets/images/wall.jpg', height: 1600);
+
+    // The board's two ends do not match, so it repeats mirrored. 84 px is the
+    // 28 dp board on a 3x screen.
+    final board = '${temp.path}/board.png';
+    _sips(['--resampleHeight', '84', 'art/shelf-board.png', '--out', board]);
+    final half = await _load(board);
+    final pair = '${temp.path}/pair.png';
+    await _paint(
+      pair,
+      half.width * 2,
+      half.height,
+      ImageShader(half, TileMode.mirror, TileMode.clamp, _move(0, 0)),
+    );
+    _jpeg(pair, 'assets/images/shelf_board.jpg');
+
+    final contents =
+        jsonDecode(File('$_ios/Contents.json').readAsStringSync()) as Map;
+    for (final entry in contents['images'] as List) {
+      final points = double.parse((entry['size'] as String).split('x').first);
+      final scale = int.parse((entry['scale'] as String)[0]);
+      _resize(_icon, '$_ios/${entry['filename']}', (points * scale).round());
+    }
+
+    // The adaptive icon shows the middle 72 of its 108 dp. The art fills that,
+    // and its edge pixels are stretched over the rest. The base's rounded
+    // corners are cut off first, or their outline would be stretched too.
+    const inset = 60;
+    final art = await _load(_icon);
+    final cut = '${temp.path}/cut.png';
+    await _paint(
+      cut,
+      art.width - 2 * inset,
+      art.height,
+      ImageShader(art, TileMode.clamp, TileMode.clamp, _move(-inset, 0)),
+    );
+    final margin = art.width ~/ 4;
+    final foreground = '${temp.path}/foreground.png';
+    await _paint(
+      foreground,
+      art.width + 2 * margin,
+      art.height + 2 * margin,
+      ImageShader(
+        await _load(cut),
+        TileMode.clamp,
+        TileMode.clamp,
+        _move(margin + inset, margin),
+      ),
+    );
+
+    for (final MapEntry(key: name, value: density) in _densities.entries) {
+      final folder = '$_res/mipmap-$name';
+      _resize(_icon, '$folder/ic_launcher.png', (48 * density).round());
+      _resize(
+        foreground,
+        '$folder/ic_launcher_foreground.png',
+        (108 * density).round(),
+      );
+    }
+  });
+}
+
+void _sips(List<String> arguments) {
+  final result = Process.runSync('sips', arguments);
+  expect(result.exitCode, 0, reason: '${result.stderr}');
+}
+
+void _resize(String from, String to, int size) =>
+    _sips(['-z', '$size', '$size', from, '--out', to]);
+
+void _jpeg(String from, String to, {int? height}) => _sips([
+  '-s', 'format', 'jpeg', '-s', 'formatOptions', '85', //
+  if (height != null) ...['--resampleHeight', '$height'],
+  from, '--out', to,
+]);
+
+Future<Image> _load(String path) async {
+  final codec = await instantiateImageCodec(File(path).readAsBytesSync());
+  return (await codec.getNextFrame()).image;
+}
+
+Float64List _move(int x, int y) => Float64List.fromList([
+  1, 0, 0, 0, //
+  0, 1, 0, 0,
+  0, 0, 1, 0,
+  x.toDouble(), y.toDouble(), 0, 1,
+]);
+
+Future<void> _paint(String path, int width, int height, Shader shader) async {
+  final recorder = PictureRecorder();
+  Canvas(recorder).drawRect(
+    Rect.fromLTWH(0, 0, width.toDouble(), height.toDouble()),
+    Paint()..shader = shader,
+  );
+  final image = await recorder.endRecording().toImage(width, height);
+  final png = await image.toByteData(format: ImageByteFormat.png);
+  File(path).writeAsBytesSync(png!.buffer.asUint8List());
+}

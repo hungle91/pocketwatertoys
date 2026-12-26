@@ -38,6 +38,7 @@ flutter:
   uses-material-design: true
   generate: true
   assets:
+    - assets/images/
     - assets/sounds/
 
 # The app only plays WAV, so SoLoud is built without the Ogg, Opus and FLAC

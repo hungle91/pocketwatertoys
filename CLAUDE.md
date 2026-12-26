@@ -20,6 +20,7 @@ flutter analyze
 dart format lib test tool
 flutter gen-l10n                                          # after editing lib/l10n/*.arb; commit the output
 dart run tool/make_sounds.dart                            # after editing it; commit the files in assets/sounds
+flutter test tool/make_images.dart                        # after changing art/ (macOS); commit assets/images and the icons
 flutter test                                              # compiles Box2D and SoLoud for the host; one run at a time
 flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a peg does not score"
 flutter build ios --simulator --debug

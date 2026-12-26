@@ -36,6 +36,9 @@ abstract final class AppColors {
   static const pro = _gold300;
   static const shelfBoard = _wood500;
 
+  /// Lets the wall image behind the shelf show through.
+  static const clear = Color(0x00000000);
+
   static const water = [_water100, _water300, _water500];
   static const waterStops = [0.0, 0.55, 1.0];
   static const tankFloor = _ice50;
@@ -218,7 +221,7 @@ abstract final class Haptics {
 }
 
 abstract final class ShelfTokens {
-  static const boardHeight = 16.0;
+  static const boardHeight = 28.0;
 }
 
 abstract final class ToyCaseTokens {

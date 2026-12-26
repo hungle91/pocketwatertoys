@@ -388,6 +388,11 @@ class _ShelfScreenState extends State<ShelfScreen> {
             color: AppColors.shelfBoard,
             borderRadius: BorderRadius.circular(Radii.sm),
             boxShadow: Shadows.md,
+            image: const DecorationImage(
+              image: AssetImage('assets/images/shelf_board.jpg'),
+              fit: BoxFit.fitHeight,
+              repeat: ImageRepeat.repeatX,
+            ),
           ),
         ),
         const SizedBox(height: Space.md),
@@ -459,70 +464,83 @@ class _ShelfScreenState extends State<ShelfScreen> {
     ModalRoute.isCurrentOf(context);
     final l10n = AppLocalizations.of(context);
     final wide = fitsBanner(MediaQuery.sizeOf(context).width);
-    return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Expanded(
-              child: Stack(
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.all(Space.lg),
-                    child: Column(
-                      children: [
-                        const SizedBox(height: Space.md),
-                        // Clear of the settings button.
-                        Padding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: Space.sm + touchMin - Space.lg,
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.wall,
+        image: DecorationImage(
+          image: AssetImage('assets/images/wall.jpg'),
+          fit: BoxFit.cover,
+        ),
+      ),
+      child: Scaffold(
+        backgroundColor: AppColors.clear,
+        body: SafeArea(
+          child: Column(
+            children: [
+              Expanded(
+                child: Stack(
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.all(Space.lg),
+                      child: Column(
+                        children: [
+                          const SizedBox(height: Space.md),
+                          // Clear of the settings button.
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.sm + touchMin - Space.lg,
+                            ),
+                            child: FittedBox(
+                              fit: BoxFit.scaleDown,
+                              child: Text(
+                                l10n.appTitle,
+                                style: AppText.display,
+                              ),
+                            ),
                           ),
-                          child: FittedBox(
-                            fit: BoxFit.scaleDown,
-                            child: Text(l10n.appTitle, style: AppText.display),
+                          Text(
+                            l10n.shelfSubtitle,
+                            textAlign: TextAlign.center,
+                            style: AppText.body.copyWith(
+                              color: AppColors.inkMuted,
+                            ),
                           ),
-                        ),
-                        Text(
-                          l10n.shelfSubtitle,
-                          textAlign: TextAlign.center,
-                          style: AppText.body.copyWith(
-                            color: AppColors.inkMuted,
+                          const Spacer(),
+                          ListenableBuilder(
+                            listenable: widget.store,
+                            builder: (_, _) => _shelf(l10n),
                           ),
-                        ),
-                        const Spacer(),
-                        ListenableBuilder(
-                          listenable: widget.store,
-                          builder: (_, _) => _shelf(l10n),
-                        ),
-                        const Spacer(),
-                        Text(
-                          Session.summary,
-                          textAlign: TextAlign.center,
-                          style: AppText.caption.copyWith(
-                            color: AppColors.inkMuted,
+                          const Spacer(),
+                          Text(
+                            Session.summary,
+                            textAlign: TextAlign.center,
+                            style: AppText.caption.copyWith(
+                              color: AppColors.inkMuted,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
-                  ),
-                  Positioned(
-                    top: Space.sm,
-                    right: Space.sm,
-                    child: IconButton(
-                      tooltip: l10n.settingsTitle,
-                      icon: const Icon(Icons.settings, color: AppColors.ink),
-                      onPressed: () => _open('/settings'),
+                    Positioned(
+                      top: Space.sm,
+                      right: Space.sm,
+                      child: IconButton(
+                        tooltip: l10n.settingsTitle,
+                        icon: const Icon(Icons.settings, color: AppColors.ink),
+                        onPressed: () => _open('/settings'),
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-            ListenableBuilder(
-              listenable: widget.store,
-              builder: (_, _) => wide && !widget.store.pro
-                  ? AdSlot(widget.ads)
-                  : const SizedBox.shrink(),
-            ),
-          ],
+              ListenableBuilder(
+                listenable: widget.store,
+                builder: (_, _) => wide && !widget.store.pro
+                    ? AdSlot(widget.ads)
+                    : const SizedBox.shrink(),
+              ),
+            ],
+          ),
         ),
       ),
     );
