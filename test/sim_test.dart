@@ -3,7 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
-import 'package:pocketwatertoys/sim.dart';
+import 'package:pocketwatertoys/game/tank_sim.dart';
 
 void run(TankSim sim, double seconds) {
   for (var i = 0; i < seconds * 60; i++) {

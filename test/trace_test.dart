@@ -3,7 +3,7 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
-import 'package:pocketwatertoys/sim.dart';
+import 'package:pocketwatertoys/game/tank_sim.dart';
 
 /// Ninety seconds of random pumping, as a hash of where every piece was after
 /// every step, with the swirl and the clock.

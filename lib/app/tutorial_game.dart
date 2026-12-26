@@ -3,8 +3,8 @@ import 'dart:ui';
 
 import 'package:forge2d/forge2d.dart' show Vector2;
 
-import '../sim.dart';
-import '../tank_game.dart';
+import '../game/tank_game.dart';
+import '../game/tank_sim.dart';
 import '../theme/tokens.dart';
 
 /// What the tutorial tells the player, in order. Each of its four steps but the

@@ -4,8 +4,8 @@ import 'dart:ui';
 import 'package:flame/game.dart' show Vector2;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart' show initializeForge2D;
-import 'package:pocketwatertoys/sim.dart';
-import 'package:pocketwatertoys/tank_game.dart';
+import 'package:pocketwatertoys/game/tank_sim.dart';
+import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 
 void main() {

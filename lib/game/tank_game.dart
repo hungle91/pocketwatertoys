@@ -4,9 +4,9 @@ import 'dart:ui';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 
-import 'sim.dart';
-import 'theme/skins.dart';
-import 'theme/tokens.dart';
+import '../theme/skins.dart';
+import '../theme/tokens.dart';
+import 'tank_sim.dart';
 
 class _Bubble {
   _Bubble(this.x, this.y, this.r, this.phase);

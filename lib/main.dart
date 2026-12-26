@@ -14,6 +14,8 @@ import 'app/settings.dart';
 import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
+import 'game/tank_game.dart';
+import 'game/tank_sim.dart';
 import 'l10n/app_localizations.dart';
 import 'services/ads.dart';
 import 'services/analytics.dart';
@@ -24,8 +26,6 @@ import 'services/phone_billing.dart';
 import 'services/phone_output.dart';
 import 'services/purchases.dart';
 import 'services/store.dart';
-import 'sim.dart';
-import 'tank_game.dart';
 import 'theme/skins.dart';
 import 'theme/tokens.dart';
 
