@@ -1,6 +1,6 @@
 # Pocket Water Toys — System Design
 
-Cập nhật: 25/12/2026. Trạng thái: prototype Phase 0 đã có; tài liệu này mô tả đích đến của bản 1.0.
+Cập nhật: 26/12/2026. Trạng thái: prototype Phase 0 đã có; tài liệu này mô tả đích đến của bản 1.0.
 Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. Phần nào ở đây chưa có trong mã được ghi **(chưa làm)**.
 
 ## 1. Ràng buộc đã chốt
@@ -36,14 +36,15 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
 
 Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`, và chỉ dùng token của `theme`.
 
-Service có luật cần test thì không gọi plugin trực tiếp mà nói chuyện với một interface nhỏ: `Feedback` với `FeedbackOutput`, `Purchases` với `Billing`. App nối bản thật (`PhoneOutput`, `PhoneBilling`), test nối bản giả.
+Service có luật cần test thì không gọi plugin trực tiếp mà nói chuyện với một interface nhỏ: `Feedback` với `FeedbackOutput`, `Purchases` với `Billing`, `Ads` với `AdSdk`. App nối bản thật (`PhoneOutput`, `PhoneBilling`, `PhoneAds`), test nối bản giả.
 
 ## 3. Cấu trúc thư mục
 
 Hiện tại (prototype):
 
 ```
-lib/main.dart        kệ, màn chơi, bộ đếm phiên (`Sessions`), đo H1/H6
+lib/main.dart        kệ và ô banner (`AdSlot`), màn chơi, bộ đếm phiên (`Sessions`),
+                     `ShelfWatch` báo cho `Ads` biết kệ có đang hiện không, đo H1/H6
 lib/app/             settings.dart: màn cài đặt
                      pro.dart: trang Pro, thông báo ngắn, nút khôi phục mua dùng chung với cài đặt
                      result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
@@ -53,11 +54,13 @@ lib/app/             settings.dart: màn cài đặt
                      tank_view.dart: bể, phần nhận chạm và nhãn hai bơm, dùng chung cho màn chơi và hướng dẫn
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
-lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, Pro
+lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, Pro, bộ đếm quảng cáo
                      feedback.dart: các tín hiệu rung và tiếng
                      phone_output.dart: loa và motor thật (plugin)
                      purchases.dart: luật Pro (`Purchases`) và interface `Billing`
                      phone_billing.dart: App Store và Google Play thật (plugin)
+                     ads.dart: luật quảng cáo (`Ads`) và interface `AdSdk`
+                     phone_ads.dart: AdMob và UMP thật (plugin), hàm `adRequest()`
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
 assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
@@ -66,7 +69,7 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
 test/result_test.dart  luật so kỷ lục
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
@@ -77,6 +80,8 @@ test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
 test/purchases_test.dart  luật Pro: mua, hủy, lỗi, chờ duyệt, khôi phục, hoàn tiền, đối chiếu
 test/fake_billing.dart  cửa hàng giả cho test
+test/ads_test.dart   luật quảng cáo: interstitial, lượt mượn, đồng ý, banner, tắt tiếng, yêu cầu quảng cáo
+test/fake_ads.dart   SDK quảng cáo giả cho test
 ios/Runner/Pro.storekit  cửa hàng thử của Xcode, gắn vào scheme Runner (mục 11)
 website/             trang giới thiệu, chính sách riêng tư và điều khoản (mục 12.1)
 ```
@@ -171,7 +176,7 @@ Vòng đầu tiên chạm chỗ trên cọc thì hướng dẫn xong, ở bất 
 
 Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
 
-Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `rounds` và `pro`; các khóa còn lại **(chưa làm)**.
+Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `rounds`, `pro` và `ads`; khóa `daily` **(chưa làm)**.
 
 `Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về; `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. Ván dở không khớp (sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới.
 
@@ -183,34 +188,53 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
 | `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3) |
-| `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
+| `ads` | `lastFullScreen`: thời điểm quảng cáo toàn màn hình gần nhất, interstitial hoặc rewarded (UTC). `day`: ngày của hai bộ đếm, dạng `yyyymmdd` theo giờ máy. `interstitials`: số interstitial đã hiện trong ngày. `loans`: số lượt mượn đã nhận trong ngày. Chỉ `Ads` ghi | khi một quảng cáo toàn màn hình lên màn hình, khi nó đóng, khi nhận thưởng |
 
 Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lần đối chiếu kế tiếp với cửa hàng tự bật lại (mục 6.3).
 
 Vỏ của một món (`skinOf` trong `lib/app/skins.dart`) là vỏ trong `skins`; nếu vỏ đó không còn dùng được thì là vỏ trong `freeSkins`, rồi tới vỏ mặc định của món. Vỏ Pro dùng được khi `store.pro` bật hoặc khi đang mượn nó. Vì vậy hết hạn mượn hay hoàn tiền Pro không cần ghi gì, và vỏ Pro đã chọn tự quay về khi Pro bật lại. `mint` mở khi số ván xong đạt 10, không lưu riêng. Mỗi lúc chỉ có một vỏ được mượn (`borrowSkin`); lượt mượn mới chỉ đổi vỏ của món đang mở bảng chọn. Màn chơi và hướng dẫn chốt vỏ một lần lúc mở, nên vỏ mượn hết hạn giữa ván vẫn giữ tới khi về kệ; app bị tắt giữa ván thì lần mở sau tính lại. Kệ tính lại khi quay về, khi app trở lại foreground và khi mở bảng chọn; không hẹn giờ. Chỉnh lùi đồng hồ máy thì mượn được lâu hơn; chấp nhận, như bể hằng ngày.
 
-Phiên: `Sessions` trong `lib/main.dart` tăng `progress.sessions`. Phiên 1 là lần mở app đầu tiên, kể cả khi app vào thẳng hướng dẫn. App quay lại sau ít nhất 30 phút rời foreground thì cộng một phiên. Mốc rời foreground chỉ nằm trong bộ nhớ, nên app bị tắt thì lần mở sau luôn là phiên mới. Luật dùng đồng hồ máy và nhận thời điểm làm tham số; chỉnh đồng hồ làm đếm lệch, chấp nhận như vỏ mượn. Thẻ Pro trên kệ đọc số này; `Ads` sẽ dùng lại (#26).
+Phiên: `Sessions` trong `lib/main.dart` tăng `progress.sessions`. Phiên 1 là lần mở app đầu tiên, kể cả khi app vào thẳng hướng dẫn. App quay lại sau ít nhất 30 phút rời foreground thì cộng một phiên. Mốc rời foreground chỉ nằm trong bộ nhớ, nên app bị tắt thì lần mở sau luôn là phiên mới. Luật dùng đồng hồ máy và nhận thời điểm làm tham số; chỉnh đồng hồ làm đếm lệch, chấp nhận như vỏ mượn. Thẻ Pro trên kệ và luật interstitial (mục 6.1) đọc số này. `Sessions` báo cho `Ads` mỗi lần mở phiên (`onStart`), để tính 3 phút từ đầu phiên.
 
 Mở app: `rounds.playing` có giá trị và món đó có ván dở thì vào thẳng màn chơi; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Còn lại thì vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi món, nên JSON hỏng làm mất ván dở của cả hai món.
 
-## 6. Kiếm tiền (Phase 1 và 3; 6.1 và 6.2 chưa làm)
+## 6. Kiếm tiền (Phase 1 và 3)
 
 ### 6.1 Quảng cáo
 
-Plugin `google_mobile_ads`. Luật nằm ở một chỗ duy nhất (`Ads.mayShowInterstitial()`), có test.
+Plugin `google_mobile_ads` 9.3.0, kèm sẵn UMP. `Ads` (`lib/services/ads.dart`) giữ mọi luật và nói chuyện với interface `AdSdk`. `PhoneAds` (`lib/services/phone_ads.dart`) là file duy nhất import plugin; test dùng `test/fake_ads.dart`. Trên Android, plugin dùng SDK mặc định (`play-services-ads`), không bật `USE_NEXT_GEN_SDK`; SDK này đang ở chế độ bảo trì, xét lại lúc phát hành. iOS lấy SDK qua Swift Package Manager.
 
 | Loại | Vị trí | Điều kiện |
 |---|---|---|
-| Banner | kệ và lớp kết quả | không bao giờ ở màn chơi |
-| Interstitial | khi rời lớp kết quả về kệ | không trong phiên đầu tiên; cách lần trước ít nhất 3 phút; tối đa 6 lần mỗi ngày |
-| Rewarded | người dùng tự chọn mượn một skin Pro 24 giờ | tối đa 3 lần mỗi ngày |
+| Banner | chỉ ở kệ, trong `adSlot` | không ở màn chơi và không ở lớp kết quả: AdMob không cho banner nổi trên nội dung app. Màn hẹp hơn 320 dp thì không có |
+| Interstitial | khi rời màn chơi lúc lớp kết quả đang hiện | đủ cả bốn điều bên dưới |
+| Rewarded | người dùng tự chọn mượn một skin Pro 24 giờ | dùng được từ phiên 1; tối đa 3 lượt mỗi ngày, chỉ tính khi nhận thưởng |
+
+**Interstitial** hiện khi đủ cả bốn điều (`Ads.mayShowInterstitial()`, nơi duy nhất giữ luật tần suất):
+
+1. `progress.sessions` từ 2 trở lên.
+2. Đã qua 3 phút kể từ quảng cáo toàn màn hình gần nhất (interstitial hoặc rewarded) và kể từ đầu phiên. Mốc được ghi lúc quảng cáo lên màn hình và ghi lại lúc nó đóng, nên 3 phút tính từ lúc quảng cáo đóng; app bị tắt giữa quảng cáo thì tính từ lúc nó hiện.
+3. Hôm nay chưa đủ 6 lần. Ngày tính theo giờ máy.
+4. Chưa có Pro.
+
+- Đồng hồ bị chỉnh lùi thì coi như đã đủ 3 phút. Chỉnh sang ngày khác thì hai bộ đếm ngày bắt đầu lại; chấp nhận, như vỏ mượn.
+- Kích ở ba lối rời lớp kết quả: nút "Về kệ", mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi (ván xong nhưng chưa có lớp kết quả), hay ở thẻ xong của hướng dẫn.
+- App gọi hiện rồi về kệ ngay, không chờ. Chỉ hiện quảng cáo đã tải sẵn; bộ đếm tăng lúc quảng cáo lên màn hình.
+- Interstitial chỉ được tải sẵn khi nó còn có thể hiện: từ phiên 2 và khi chưa đủ 6 lần trong ngày. Quảng cáo tải sẵn quá 1 giờ thì không hiện nữa và được tải lại khi kệ hiện.
+- `setAppMuted` theo công tắc âm thanh của app.
+
+**Banner.** Cỡ cố định 320 × 50. Banner bị hủy khi một màn khác che kệ và tải lại khi về kệ. Bảng chọn vỏ không phải là màn nên không làm hủy; trang Pro mở đè lên bảng thì có. `ShelfWatch`, một `NavigatorObserver` trong `lib/main.dart`, báo cho `Ads` biết kệ có đang hiện không.
+
+**Mượn vỏ.** Quảng cáo rewarded bắt đầu tải khi bảng chọn vỏ hiện lời mời (`design-system.md`, mục 9.10). Lượt mượn được trao ngay khi SDK báo nhận thưởng, lúc quảng cáo còn trên màn hình. Mượn vỏ khác khi đang mượn thì vỏ mới thay vỏ cũ, không hỏi, và vẫn tính một lượt.
 
 - Một phiên là một lần mở app, hoặc một lần quay lại sau khi app ở nền ít nhất 30 phút.
-- Không có quảng cáo khi mở app, lúc bắt đầu ván, hoặc khi về kệ giữa ván.
-- Quảng cáo không tải được thì bỏ qua, không chặn người dùng.
-- Người đã mua Pro: không khởi tạo banner và interstitial.
+- Không có quảng cáo khi mở app, lúc bắt đầu ván, hoặc khi về kệ giữa ván. Mở app vào thẳng ván dở thì lần về kệ đầu tiên không có interstitial, vì SDK chưa khởi động (mục 6.2).
+- Lời gọi tới SDK mà chờ mạng thì có hạn 10 giây; quá hạn coi như lỗi. Lời gọi chờ người dùng (form đồng ý, quảng cáo đang phát) không có hạn. Lỗi nào cũng chỉ làm mất quảng cáo, không chặn người chơi.
+- Người đã mua Pro: SDK quảng cáo không khởi động. Mua Pro giữa chừng thì banner bị gỡ ngay và không còn gì được tải; interstitial đã tải sẵn không bao giờ hiện.
 
-ID thật của AdMob, chỉ dùng cho bản release; bản debug dùng ID thử của Google:
+App ID thật nằm trong manifest và `Info.plist` ở mọi kiểu build. Ad unit thật chỉ dùng cho bản release; bản debug và profile dùng ad unit thử của Google.
+
+ID thật của AdMob:
 
 | | Android | iOS |
 |---|---|---|
@@ -219,15 +243,28 @@ ID thật của AdMob, chỉ dùng cho bản release; bản debug dùng ID thử
 | Interstitial | `ca-app-pub-6788084596628041/4414374686` | `ca-app-pub-6788084596628041/9982396130` |
 | Rewarded | `ca-app-pub-6788084596628041/9894077866` | `ca-app-pub-6788084596628041/9587965266` |
 
+`--dart-define` để thử: `TEST_ADS=true` ép ad unit thử trong bản release; `UMP_DEBUG_EEA=true` giả vùng EEA; `UMP_TEST_DEVICE=<mã băm>` khai một máy thật là máy thử của UMP. Emulator và simulator tự là máy thử.
+
 ### 6.2 Đồng ý và quyền riêng tư
 
-Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`). Android không dùng mã định danh quảng cáo: manifest gỡ quyền `com.google.android.gms.permission.AD_ID` mà SDK quảng cáo tự thêm, bằng `tools:node="remove"`.
+Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện thông điệp IDFA (`docs/adr/0001-quang-cao-khong-ca-nhan-hoa.md`). Android không dùng mã định danh quảng cáo: manifest gỡ bằng `tools:node="remove"` quyền `com.google.android.gms.permission.AD_ID` và ba quyền `ACCESS_ADSERVICES_AD_ID`, `ACCESS_ADSERVICES_ATTRIBUTION`, `ACCESS_ADSERVICES_TOPICS` mà SDK quảng cáo tự thêm. Hai quyền `WAKE_LOCK` và `FOREGROUND_SERVICE` của SDK được giữ. iOS: `Info.plist` có `GADApplicationIdentifier` và `SKAdNetworkItems` theo danh sách của Google (50 mục, bản 30/01/2026), không có `NSUserTrackingUsageDescription`.
 
-Thứ tự khi mở app lần đầu: hướng dẫn → về kệ lần đầu → form đồng ý của UMP (nơi luật yêu cầu) → khởi tạo SDK quảng cáo. Form không chen vào trước hướng dẫn, vì màn chơi không có quảng cáo nên chưa cần SDK. Chỉ gọi quảng cáo khi `canRequestAds()` trả về đúng. Cài đặt có mục mở lại form đồng ý. Firebase khởi tạo trước UMP, với thu thập analytics đang tắt (mục 7).
+**Thứ tự, ở mọi lần mở app.** UMP và SDK quảng cáo chỉ bắt đầu khi kệ hiện lần đầu trong lần mở đó: ở lần mở đầu tiên là sau hướng dẫn, khi mở vào thẳng ván dở là lúc về kệ. Màn chơi không có quảng cáo nên trước đó chưa cần SDK.
+
+1. Gọi `requestConsentInfoUpdate`.
+2. Ngay sau lời gọi đó, không chờ nó xong, hỏi `canRequestAds()`. Đúng, tức UMP còn nhớ câu trả lời của lần mở trước, thì khởi động SDK luôn.
+3. Khi bước 1 xong, hiện form đồng ý nếu UMP báo cần.
+4. Sau form, hỏi `canRequestAds()` lần nữa và khởi động SDK nếu chưa. SDK chỉ khởi động một lần.
+
+- Khởi động SDK là đặt `maxAdContentRating` thành `T` rồi mới gọi `initialize()`. `ageRestrictedTreatment` để `unspecified`; không gắn `tagForUnderAgeOfConsent`.
+- Mất mạng hoặc UMP lỗi: không có quảng cáo, ô banner để trống. App hỏi lại UMP mỗi lần kệ hiện và khi người chơi bấm mượn vỏ. UMP đã trả lời thì không bị hỏi lại trong lần mở đó.
+- Người có Pro vẫn thấy form ở vùng cần đồng ý, vì số liệu sử dụng dựa vào câu trả lời đó (mục 7); SDK quảng cáo không khởi động.
+- Cài đặt có mục "Lựa chọn quyền riêng tư" mở lại form. Mục này chỉ hiện khi UMP báo `required`.
+- #28 thêm Firebase vào `main()`, khởi tạo trước UMP với thu thập analytics đang tắt (mục 7).
 
 Cấu hình tài khoản do tác giả đặt trong AdMob: bật consent mode cho cả mục đích quảng cáo và mục đích analytics, để form UMP hỏi luôn về analytics; không tạo thông điệp riêng cho các bang của Mỹ.
 
-Restricted data processing (RDP) bật trong mã: mọi yêu cầu quảng cáo gửi `extras: {'rdp': '1'}`, ở mọi nước. AdMob không có nút bật RDP cho cả tài khoản (tác giả kiểm 25/12/2026).
+Restricted data processing (RDP) bật trong mã, ở mọi nước, bằng hai cách. Hàm `adRequest()` trong `phone_ads.dart` là nơi duy nhất tạo `AdRequest`, luôn với `nonPersonalizedAds: true` và `extras: {'rdp': '1'}`; test kiểm giá trị và quét mã để không có `AdRequest(` thứ hai. Khóa `gad_rdp` được ghi bằng mã native lúc mở app: `MainActivity` ghi số 1 vào SharedPreferences mặc định, `AppDelegate` ghi `true` vào `UserDefaults`. AdMob không có nút bật RDP cho cả tài khoản (tác giả kiểm 25/12/2026).
 
 `docs/legal/` mô tả đúng các điều trên; `docs/legal/README.md` liệt kê từng khẳng định và nơi bảo đảm nó. Khai Data safety (Play) và App Privacy (Apple) phải khớp với những gì AdMob và Firebase Analytics thu thập. App 90s Retro Toy khai "không thu thập dữ liệu" dù có AdMob; không lặp lại lỗi này.
 
@@ -322,6 +359,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Không có mạng | Chơi bình thường; không quảng cáo; trang Pro báo chưa kết nối được cửa hàng và có nút thử lại |
 | Cửa hàng không trả lời (mất mạng, lỗi, không có dịch vụ cửa hàng, quá 10 giây) | Giữ `pro` đã lưu, không có hạn (mục 6.3) |
 | SDK quảng cáo hoặc analytics lỗi khi khởi tạo | Bắt lỗi, ghi log, app chạy tiếp không có phần đó |
+| UMP không trả lời, form lỗi, quảng cáo không tải được hoặc không hiện được, lời gọi quá 10 giây | Ghi log, app chạy tiếp không có quảng cáo đó. Ô banner giữ chỗ trống; bảng chọn vỏ báo "Hiện chưa có quảng cáo. Thử lại sau." App thử lại khi kệ hiện lần sau (mục 6.1, 6.2) |
 | Mua bị hủy | Không hiện gì, không đổi trạng thái |
 | Mua lỗi | Thông báo ngắn, không đổi trạng thái; app hỏi lại cửa hàng, nếu tài khoản đã có Pro thì bật và báo "Đã khôi phục Pro" |
 | Dữ liệu lưu hỏng | Về mặc định cho khóa đó |
@@ -338,7 +376,8 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 |---|---|---|
 | Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 30 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
-| Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
+| Luật quảng cáo | Test `Ads` với `FakeAds` và đồng hồ giả (`ads_test.dart`): bốn điều kiện của interstitial, phiên mới sau 30 phút, đồng hồ lùi, quảng cáo quá 1 giờ, 3 lượt mượn mỗi ngày, thứ tự đồng ý, vùng EEA, mất mạng, Pro, banner, tắt tiếng; giá trị của `adRequest()` và việc không có `AdRequest(` thứ hai. Widget test cho ô banner, ba lối rời lớp kết quả, các lối không được kích, mở app vào ván dở, mượn vỏ, mục mở lại form (`app_test.dart`) | Có. `PhoneAds` không có test tự động |
+| Quảng cáo và đồng ý trên máy ảo | Thủ công, bản debug với ad unit thử của Google. Để tới lớp kết quả nhanh, ghi một ván gần xong vào bộ nhớ của app rồi mở lại. Vùng EEA: build với `--dart-define=UMP_DEBUG_EEA=true` | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3) và emulator Android 17: banner ở kệ, interstitial khi rời lớp kết quả (nút "Về kệ" trên iOS, Back hệ thống trên Android), mượn vỏ, bộ đếm `ads` và khóa `gad_rdp`. Riêng iOS: form EEA, từ chối rồi quảng cáo vẫn tải, mở lại form từ cài đặt, máy có Pro thì không có ô và không có yêu cầu quảng cáo. Riêng Android: quảng cáo vẫn tải sau khi gỡ bốn quyền, chế độ máy bay thì ô để trống và app chạy tiếp. Trước khi kệ hiện, app không gửi byte nào ra mạng trên Android (đọc bộ đếm theo UID) và không mở kết nối HTTP nào trên iOS. Chưa kiểm: xem "Chưa kiểm" bên dưới |
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds`, `pro` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
@@ -348,8 +387,17 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, ba lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |
 | Pro trên iOS Simulator | Thủ công, chạy app từ Xcode với `ios/Runner/Pro.storekit` (cửa hàng thử cục bộ, một sản phẩm `pro_lifetime`, đã gắn vào scheme Runner): mua, hủy, chờ duyệt, hoàn tiền, khôi phục. Hoàn tiền và duyệt nằm ở Debug ▸ StoreKit ▸ Manage Transactions… của Xcode. Chờ duyệt cần Ask to Buy: thêm `"_askToBuyEnabled": true` vào `settings` của file rồi chạy lại, và không commit dòng đó. Khôi phục mở hộp đăng nhập giả lập của Xcode; bấm Cancel ở đó thì app báo chưa kết nối được cửa hàng. `flutter run` không nạp file này và bản release không dùng nó | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3, Xcode 27.3): cả năm tình huống đúng, và Pro còn bật sau khi chạy lại app |
-| Mua thật, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm (#29) |
+| Mua thật, quảng cáo thật, đồng ý thật | Thủ công trên máy thật với tài khoản thử của hai cửa hàng và ad unit thật | Chưa làm (#29) |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |
+
+**Chưa kiểm về quảng cáo (chuyển sang #29 và #41):**
+
+- Tiếng của app có còn chạy sau một quảng cáo có tiếng không: máy ảo không nghe được.
+- Ad unit thật, bản release và máy thật; quảng cáo thật không có để tải (no fill); form ở vùng EEA thật.
+- Form EEA trên Android và mất mạng trên iOS: mỗi thứ mới thử trên một nền tảng.
+- Hạn 10 giây của các lời gọi trong `PhoneAds`, và banner tự làm mới.
+- Trên iOS, lúc mở app có một lần tra tên miền trước lời gọi của UMP; chưa biết của thành phần nào. Không có kết nối nào được mở theo sau nó.
+- Màn hẹp hơn 320 dp mới có widget test.
 
 ## 12. Build và phát hành
 

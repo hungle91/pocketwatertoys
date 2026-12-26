@@ -12,6 +12,7 @@ import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
+import 'package:pocketwatertoys/services/ads.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
@@ -21,6 +22,7 @@ import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_ads.dart';
 import 'fake_billing.dart';
 import 'fake_output.dart';
 
@@ -98,8 +100,13 @@ void main() {
         store.progress = store.progress.copyWith(
           roundsDone: mintRounds - 1,
           sessions: proCardSessions,
+          borrowed: (skin: 'grape', until: DateTime.now()),
         );
+        store.ads = store.ads.copyWith(loans: 0);
         final billing = FakeBilling()..outcome = BillingEvent.pending;
+        // Where the law asks for consent, the settings have one entry more.
+        final sdk = FakeAds()..eea = true;
+        final ads = Ads(store, sdk);
         store.records = store.records.copyWith(
           bestSeconds: {'rings.free': 9999},
           bestPresses: {'rings.free': 9999},
@@ -110,6 +117,7 @@ void main() {
             store: store,
             feedback: app.Feedback(store, FakeOutput()),
             purchases: Purchases(store, billing),
+            ads: ads,
           ),
         );
         await tester.pump();
@@ -121,29 +129,59 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
         }
 
-        // The toy stays in view above the sheet with its skins.
-        for (final (i, name) in [l10n.toyRings, l10n.toyHoops].indexed) {
-          await tester.tap(find.byTooltip(l10n.skinTitle(name)));
-          await tester.pump();
-          await tester.pump(const Duration(seconds: 1));
-          expect(find.text(l10n.skinRoundsLeft(1)), findsOneWidget);
-          final sheet = tester.getRect(find.byType(BottomSheet));
-          expect(
-            tester.getRect(find.byType(ToyCase).at(i)).bottom,
-            lessThanOrEqualTo(sheet.top),
-          );
-          await tap(find.text(l10n.skinGrape));
-          expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
-          expect(find.text(l10n.skinUnlock), findsOneWidget);
-          expect(
-            tester.getRect(find.byType(ToyCase).at(i)).bottom,
-            lessThanOrEqualTo(tester.getRect(find.byType(BottomSheet)).top),
-          );
-          await tester.tapAt(Offset(sheet.center.dx, 1));
+        // The toy stays in view above the sheet with its skins. The offer of
+        // a locked skin makes the sheet higher: large text may then cover the
+        // two buttons of the toy, never its window.
+        double clear(int toy) =>
+            tester.getRect(find.byType(BottomSheet)).top -
+            tester.getRect(find.byType(ToyCase).at(toy)).bottom;
+        final offerClear = scale > 1
+            ? -(Space.md + ToyCaseTokens.button + Space.sm)
+            : 0.0;
+        double row(String label) => tester.getCenter(find.text(label)).dy;
+        Future<void> close() async {
+          await tester.tapAt(const Offset(180, 1));
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           expect(find.byType(BottomSheet), findsNothing);
         }
+
+        for (final (i, name) in [l10n.toyRings, l10n.toyHoops].indexed) {
+          await tap(find.byTooltip(l10n.skinTitle(name)));
+          expect(find.text(l10n.skinRoundsLeft(1)), findsOneWidget);
+          expect(clear(i), greaterThanOrEqualTo(0));
+          sdk.none.add(FullScreenAd.rewarded);
+          await tap(find.text(l10n.skinGrape));
+          expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
+          expect(clear(i), greaterThanOrEqualTo(offerClear));
+          // On a small phone the two buttons share a row.
+          if (scale == 1) expect(row(l10n.skinUnlock), row(l10n.skinBorrow));
+
+          // Without an ad, then without a loan left today.
+          await tap(find.text(l10n.skinBorrow));
+          expect(find.text(l10n.adUnavailable), findsOneWidget);
+          expect(clear(i), greaterThanOrEqualTo(offerClear));
+          sdk.none.clear();
+          for (var loan = 0; loan < loansPerDay; loan++) {
+            await ads.watchForLoan(() {});
+          }
+          await tester.pump();
+          expect(find.text(l10n.skinNoLoansLeft), findsOneWidget);
+          expect(clear(i), greaterThanOrEqualTo(offerClear));
+          if (scale == 1) {
+            expect(row(l10n.skinUnlock), row(l10n.skinNoLoansLeft));
+          }
+          store.ads = store.ads.copyWith(loans: 0);
+          await close();
+        }
+
+        // A borrowed skin tells how long it stays.
+        await tap(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+        await tap(find.text(l10n.skinGrape));
+        await tap(find.text(l10n.skinBorrow));
+        expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
+        expect(clear(0), greaterThanOrEqualTo(0));
+        await close();
 
         // The Pro page: without a network, with a price, then waiting for
         // approval, which is when it holds the most text.
@@ -165,6 +203,7 @@ void main() {
         expect(find.byType(SwitchListTile), findsNWidgets(3));
         expect(find.text(l10n.settingRemoveAds), findsOneWidget);
         expect(find.text(l10n.restorePurchases), findsOneWidget);
+        expect(find.text(l10n.settingPrivacy), findsOneWidget);
 
         // Every hint stays above the pegs.
         await tester.tap(find.text(l10n.settingTutorial));
@@ -284,6 +323,7 @@ void main() {
         store: store,
         feedback: app.Feedback(store, FakeOutput()),
         purchases: Purchases(store, FakeBilling()),
+        ads: Ads(store, FakeAds()),
       ),
     );
     await tester.pump();

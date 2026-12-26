@@ -57,6 +57,11 @@
   "proNothingToRestore": "このストアアカウントに購入が見つかりません",
   "settingRemoveAds": "広告を削除",
   "shelfPro": "広告なし、カラー追加",
-  "skinIsPro": "{skin}はProカラーです",
-  "skinUnlock": "Proでロック解除"
+  "skinIsPro": "{skin}はProカラーです。広告を見ると24時間借りられます。",
+  "skinUnlock": "Proでロック解除",
+  "skinBorrow": "24時間借りる",
+  "skinNoLoansLeft": "今日はもう借りられません",
+  "adUnavailable": "いまは広告がありません。あとでもう一度お試しください。",
+  "skinHoursLeft": "あと{hours}時間",
+  "settingPrivacy": "プライバシーの選択"
 }

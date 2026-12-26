@@ -57,6 +57,11 @@
   "proNothingToRestore": "Tidak ada pembelian di akun toko ini",
   "settingRemoveAds": "Hapus iklan",
   "shelfPro": "Tanpa iklan, lebih banyak casing",
-  "skinIsPro": "{skin} adalah casing Pro",
-  "skinUnlock": "Buka dengan Pro"
+  "skinIsPro": "{skin} adalah casing Pro. Tonton iklan untuk meminjamnya 24 jam.",
+  "skinUnlock": "Buka dengan Pro",
+  "skinBorrow": "Pinjam 24 jam",
+  "skinNoLoansLeft": "Habis hari ini",
+  "adUnavailable": "Belum ada iklan. Coba lagi nanti.",
+  "skinHoursLeft": "{hours} jam lagi",
+  "settingPrivacy": "Pilihan privasi"
 }

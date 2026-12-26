@@ -1,6 +1,6 @@
 # Điều khoản sử dụng - Pocket Water Toys
 
-Cập nhật lần cuối: 25/12/2026
+Cập nhật lần cuối: 26/12/2026
 
 Pocket Water Toys ("app") là trò chơi của Xocami, một nhà phát triển cá nhân tại Việt Nam ("chúng tôi"). Các điều khoản này là thỏa thuận giữa bạn và chúng tôi về việc dùng app.
 
@@ -28,9 +28,9 @@ App, tên app, hình ảnh và âm thanh thuộc về chúng tôi. Các điều 
 
 ## 4. Bản miễn phí và quảng cáo
 
-Bản miễn phí hiện quảng cáo ở kệ và ở màn kết quả, không bao giờ trong lúc bạn chơi.
+Bản miễn phí hiện một banner quảng cáo ở kệ và, đôi lúc, một quảng cáo toàn màn hình khi bạn rời một ván đã xong để về kệ. Không có quảng cáo nào trong lúc bạn chơi.
 
-Bạn có thể chọn xem một quảng cáo có thưởng để mượn một vỏ máy Pro trong 24 giờ. Có giới hạn số lần mỗi ngày. Không phải lúc nào cũng có quảng cáo có thưởng, và lượt mượn hết sau 24 giờ dù bạn có dùng vỏ máy hay không.
+Bạn có thể chọn xem một quảng cáo có thưởng để mượn một vỏ máy Pro trong 24 giờ. Có giới hạn số lần mỗi ngày. Không phải lúc nào cũng có quảng cáo có thưởng, và lượt mượn hết sau 24 giờ dù bạn có dùng vỏ máy hay không. Mỗi lúc chỉ mượn được một vỏ máy: mượn vỏ khác thì lượt mượn trước kết thúc.
 
 ## 5. Pro
 

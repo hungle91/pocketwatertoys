@@ -255,11 +255,11 @@ Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa m
 
 ### 9.7 Ô quảng cáo banner (`adSlot`)
 
-Chỉ có ở kệ và lớp kết quả. Luôn giữ sẵn chiều cao 50 dp cộng `space.sm` phía trên để nội dung không nhảy khi quảng cáo tải xong. Cách mọi nút ít nhất `space.lg` để tránh bấm nhầm. Người dùng Pro: ô này không tồn tại.
+Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. Lớp kết quả không có banner: AdMob không cho banner nổi trên nội dung app. Banner có cỡ cố định 320 × 50 và nằm giữa ô. Ô luôn giữ sẵn chiều cao 50 dp cộng `space.sm` phía trên, cả khi quảng cáo chưa tải xong hoặc không tải được, để nội dung không nhảy. Cách mọi nút ít nhất `space.lg` để tránh bấm nhầm. Ô không tồn tại khi người dùng có Pro hoặc khi màn hẹp hơn 320 dp. Bảng chọn vỏ trượt lên che ô này.
 
 ### 9.8 Kệ (`shelf`)
 
-Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa màn hình. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
+Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa phần màn hình phía trên ô banner (mục 9.7). Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
 
 ### 9.9 Hướng dẫn (`tutorial`)
 
@@ -277,7 +277,7 @@ Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ đang chọ
 
 ### 9.10 Bảng chọn vỏ (`skinSheet`)
 
-Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Tiêu đề `text.heading` "Vỏ của Ném vòng". Một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`.
+Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Tiêu đề `text.heading` "Vỏ của Ném vòng". Một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`.
 
 | Trạng thái | Thể hiện |
 |---|---|
@@ -285,11 +285,22 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 | Dùng được | không có dấu |
 | `mint` chưa mở | ổ khóa và số ván còn thiếu, `text.caption` |
 | Vỏ Pro bị khóa | ổ khóa và nhãn "Pro" trên nền `color.pro` |
+| Vỏ đang mượn | như vỏ dùng được, thêm dòng `text.caption` "Còn N giờ" dưới tên, làm tròn lên |
 
 - Chạm vỏ dùng được thì đổi và lưu ngay, bảng vẫn mở. Đóng bằng cách kéo xuống, chạm ra ngoài hoặc nút Back.
-- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, dưới hàng vỏ hiện thêm một dòng `text.body` "Nho là vỏ Pro" và nút chính "Mở khóa bằng Pro". Nút mở trang Pro (mục 9.11) đè lên bảng đang mở; mua xong quay lại là chọn được vỏ ngay. Dòng ở đó tới khi đóng bảng hoặc tới khi vỏ dùng được, và trình đọc màn hình tự đọc nó. Nút phụ "Mượn 24 giờ" cạnh nút chính **(chưa làm, #26)**.
-- Có dòng mở khóa thì bảng cao thêm 90 dp. Trên màn 360 × 640, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che 27 dp dưới cùng của vỏ máy (đo trong widget test, tiếng Anh); màn cao hơn thì che ít dần.
-- Vỏ đang mượn hiện thời gian còn lại **(chưa làm, #26)**.
+- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, dưới hàng vỏ hiện thêm lời mời: một dòng `text.body` "Nho là vỏ Pro. Xem một quảng cáo để mượn 24 giờ.", rồi nút chính "Mở khóa bằng Pro" và nút phụ "Mượn 24 giờ" có biểu tượng video. Hai nút nằm cạnh nhau; chữ lớn không đủ chỗ thì nút phụ xuống dòng. Lề ngang của hai nút là `space.lg`, hẹp hơn nút thường, để chúng chung một dòng trên màn 360 dp ở cả sáu ngôn ngữ. Lời mời ở đó tới khi đóng bảng hoặc tới khi vỏ dùng được, và trình đọc màn hình tự đọc nó.
+- Nút chính mở trang Pro (mục 9.11) đè lên bảng đang mở; mua xong quay lại là chọn được vỏ ngay.
+- Nút phụ phát một quảng cáo có thưởng; xem tới lúc nhận thưởng thì món đang mở bảng mặc vỏ đó ngay, trong 24 giờ. Quảng cáo bắt đầu tải khi lời mời hiện ra.
+
+| Trạng thái nút mượn | Thể hiện |
+|---|---|
+| Sẵn sàng | biểu tượng video và "Mượn 24 giờ" |
+| Đã bấm, quảng cáo còn tải hoặc đang phát | nút tắt (mục 9.6), vòng xoay 16 dp `color.ink.disabled` thay cho biểu tượng |
+| Không có quảng cáo | dòng lời mời đổi thành "Hiện chưa có quảng cáo. Thử lại sau."; nút bấm lại được. Không dùng thông báo ngắn (mục 9.13) |
+| Hết 3 lượt trong ngày | nút tắt, chữ "Hết lượt hôm nay" |
+
+- Có lời mời thì bảng cao thêm 112 dp. Trên màn 360 × 640, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che 20 dp dưới cùng của vỏ máy (đo trong widget test, tiếng Anh); có thẻ Pro hoặc màn cao hơn thì không che. Khi chữ lớn (đo ở cỡ 1,4 trên màn 360 × 800), bảng có lời mời được phép che hai nút bơm của vỏ máy, không che cửa sổ bể.
+- "Còn N giờ" không tự chạy: số giờ được tính lại khi bảng vẽ lại, tức khi mở bảng, khi app trở lại foreground và khi dữ liệu đổi.
 - Khóa luôn thể hiện bằng ổ khóa cộng chữ, không chỉ bằng độ mờ.
 
 ### 9.11 Trang Pro (`proPage`)

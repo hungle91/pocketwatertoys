@@ -13,6 +13,7 @@ import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
+import 'package:pocketwatertoys/services/ads.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
@@ -22,6 +23,7 @@ import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_ads.dart';
 import 'fake_billing.dart';
 import 'fake_output.dart';
 
@@ -61,10 +63,17 @@ void closedIn(Map<String, Object?> round) =>
         });
 
 extension on WidgetTester {
-  /// Starts the app as a new process would, on what is in storage.
-  Future<Store> launch({FakeOutput? output, FakeBilling? billing}) async {
+  /// Starts the app as a new process would, on what is in storage. The ad
+  /// rules read the time from [clock].
+  Future<Store> launch({
+    FakeOutput? output,
+    FakeBilling? billing,
+    FakeAds? sdk,
+    DateTime Function() clock = DateTime.now,
+    Size size = const Size(360, 640),
+  }) async {
     view
-      ..physicalSize = const Size(360, 640)
+      ..physicalSize = size
       ..devicePixelRatio = 1;
     addTearDown(view.reset);
     await pumpWidget(const SizedBox());
@@ -77,6 +86,7 @@ extension on WidgetTester {
         store: store,
         feedback: app.Feedback(store, output ?? FakeOutput()),
         purchases: Purchases(store, billing ?? FakeBilling()),
+        ads: Ads(store, sdk ?? FakeAds(), clock: clock),
       ),
     );
     await pump();
@@ -1500,6 +1510,381 @@ void main() {
       await tester.pump();
       expect(worn(), Skin.grape);
       expect(find.byType(SnackBar), findsNothing);
+    });
+  });
+
+  group('ads:', () {
+    const interstitial = FullScreenAd.interstitial;
+    const rewarded = FullScreenAd.rewarded;
+    final banner = find.byKey(FakeAds.banner);
+
+    /// What the ad rules take for the time.
+    late DateTime now;
+    DateTime clock() => now;
+    setUp(() => now = DateTime(2026, 12, 26, 9));
+
+    /// Storage of a player whose next launch is session two.
+    void secondSession({Map<String, Object?>? round}) =>
+        SharedPreferencesAsyncPlatform
+            .instance = InMemorySharedPreferencesAsync.withData({
+          'progress': jsonEncode({'v': 1, 'tutorialSeen': true, 'sessions': 1}),
+          if (round != null)
+            'rounds': jsonEncode({
+              'v': 1,
+              'playing': 'hoops',
+              'byToy': {'hoops': round},
+            }),
+        });
+
+    Future<void> systemBack(WidgetTester tester) async {
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+    }
+
+    bool enabled(WidgetTester tester, String label) =>
+        tester
+            .widget<ButtonStyleButton>(
+              find.ancestor(
+                of: find.text(label),
+                matching: find.bySubtype<ButtonStyleButton>(),
+              ),
+            )
+            .onPressed !=
+        null;
+
+    testWidgets('the shelf keeps room for the banner, and nothing moves when '
+        'it arrives', (tester) async {
+      final sdk = FakeAds();
+      final loading = sdk.loading = Completer();
+      final store = await tester.launch(sdk: sdk);
+      store.progress = store.progress.copyWith(sessions: proCardSessions);
+      await tester.pump();
+      final slot = tester.getRect(find.byType(AdSlot));
+      expect(slot, const Rect.fromLTRB(0, 582, 360, 640));
+      expect(banner, findsNothing);
+      final shelf = [
+        for (final part in [find.byType(ToyCase), find.text(l10n.shelfPro)])
+          tester.getRect(part.first),
+      ];
+
+      loading.complete();
+      await tester.pump();
+      await tester.pump();
+      expect(tester.getRect(banner), const Rect.fromLTRB(20, 590, 340, 640));
+      expect(tester.getRect(find.byType(AdSlot)), slot);
+      expect([
+        for (final part in [find.byType(ToyCase), find.text(l10n.shelfPro)])
+          tester.getRect(part.first),
+      ], shelf);
+
+      // Clear of every button, so that no ad is tapped by accident.
+      final card = find.ancestor(
+        of: find.text(l10n.shelfPro),
+        matching: find.byType(GestureDetector),
+      );
+      expect(
+        tester.getRect(banner).top - tester.getRect(card.first).bottom,
+        greaterThanOrEqualTo(16),
+      );
+    });
+
+    testWidgets('a page over the shelf takes the banner away, the skin sheet '
+        'does not', (tester) async {
+      final sdk = FakeAds();
+      await tester.launch(sdk: sdk);
+      expect(banner, findsOneWidget);
+
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      expect(banner, findsOneWidget);
+      expect(sdk.count('disposeBanner'), 0);
+
+      // The Pro page lies on the sheet.
+      await tester.tapAndWait(find.text(l10n.skinUnlock));
+      expect(banner, findsNothing);
+      expect(sdk.count('disposeBanner'), 1);
+      await tester.tapAndWait(find.byTooltip(back));
+      expect(find.text(l10n.skinUnlock), findsOneWidget);
+      expect(banner, findsOneWidget);
+      await systemBack(tester);
+
+      for (final (open, close) in [
+        (find.byTooltip(l10n.settingsTitle), find.byTooltip(l10n.backToShelf)),
+        (find.byIcon(Icons.trip_origin), find.byTooltip(l10n.backToShelf)),
+      ]) {
+        await tester.tapAndWait(open);
+        expect(banner, findsNothing);
+        await tester.tapAndWait(close);
+        expect(banner, findsOneWidget);
+      }
+      expect(sdk.count('loadBanner'), 4);
+      expect(sdk.count('disposeBanner'), 3);
+      expect(sdk.count('start'), 1);
+    });
+
+    testWidgets('a narrow screen has no slot and loads no banner', (
+      tester,
+    ) async {
+      final sdk = FakeAds();
+      await tester.launch(sdk: sdk, size: const Size(319, 640));
+      expect(find.byType(AdSlot), findsNothing);
+      expect(sdk.calls, contains('start'));
+      expect(sdk.calls, isNot(contains('loadBanner')));
+    });
+
+    testWidgets('an owner of Pro has no slot, and buying Pro takes the banner '
+        'away at once', (tester) async {
+      final sdk = FakeAds();
+      final billing = FakeBilling();
+      await tester.launch(sdk: sdk, billing: billing);
+      expect(banner, findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      await tester.tapAndWait(find.text(l10n.settingRemoveAds));
+      await tester.tapAndWait(find.text(l10n.proBuy(r'$3.99')));
+      await tester.tapAndWait(find.byTooltip(back));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.byType(AdSlot), findsNothing);
+      expect(sdk.count('loadBanner'), 1);
+
+      // At the next launch the SDK does not start, also in a later session
+      // after a finished round.
+      final later = FakeAds();
+      await tester.launch(sdk: later, billing: billing, clock: clock);
+      await tester.pump();
+      expect(find.byType(AdSlot), findsNothing);
+      now = now.add(const Duration(minutes: 5));
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      tester.game.done.value = true;
+      await tester.pump();
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(later.calls, isNot(contains('start')));
+      expect(later.shown, isEmpty);
+    });
+
+    for (final (way, leave) in [
+      ('its button', (WidgetTester t) => t.tapAndWait(find.text(l10n.toShelf))),
+      (
+        'the arrow',
+        (WidgetTester t) => t.tapAndWait(find.byTooltip(l10n.backToShelf)),
+      ),
+      ('the Back of the system', systemBack),
+    ]) {
+      testWidgets('leaving the result card by $way shows an interstitial', (
+        tester,
+      ) async {
+        secondSession();
+        final sdk = FakeAds();
+        await tester.launch(sdk: sdk, clock: clock);
+        now = now.add(const Duration(minutes: 3));
+        await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+        tester.game.done.value = true;
+        await tester.pump();
+        expect(find.byType(ResultCard), findsOneWidget);
+        expect(sdk.shown, isEmpty);
+
+        await leave(tester);
+        expect(sdk.shown, [interstitial]);
+        expect(find.byType(PlayScreen), findsNothing);
+        expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('no interstitial for playing again, for leaving a round that '
+        'is not over, or for the tutorial', (tester) async {
+      secondSession();
+      final sdk = FakeAds();
+      await tester.launch(sdk: sdk, clock: clock);
+      now = now.add(const Duration(minutes: 3));
+
+      // In the middle of a round.
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      // Again from the result card, and then out of the new round.
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      tester.game.done.value = true;
+      await tester.pump();
+      await tester.tapAndWait(find.text(l10n.playAgain));
+      await systemBack(tester);
+
+      // While the last piece still falls: the round ends without its card.
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      final sim = tester.game.sim..presses = 3;
+      for (final piece in sim.pieces) {
+        piece.scored = piece.landed = true;
+      }
+      sim.pieces.first.landed = false;
+      sim.pieces.first.body.setTransform(
+        Vector2(pegs[0].x, pegs[0].top - 0.5),
+        const Rot.identity(),
+      );
+      await tester.pump(const Duration(milliseconds: 33));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      await tester.tapAndWait(find.text(l10n.settingTutorial));
+      await tester.landRing();
+      expect(find.text(l10n.tutorialDone), findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.toShelf));
+
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      expect(sdk.loaded, contains(interstitial));
+      expect(sdk.shown, isEmpty);
+    });
+
+    testWidgets('opened in a round, the app asks nothing of the ad SDK until '
+        'the shelf, and shows no interstitial on the way there', (
+      tester,
+    ) async {
+      secondSession(round: hoopsRound());
+      final sdk = FakeAds();
+      await tester.launch(sdk: sdk, clock: clock);
+      expect(find.byType(PlayScreen), findsOneWidget);
+      now = now.add(const Duration(minutes: 10));
+      tester.game.done.value = true;
+      await tester.pump();
+      expect(find.byType(ResultCard), findsOneWidget);
+      expect(sdk.calls, isEmpty);
+
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(sdk.shown, isEmpty);
+      expect(sdk.calls, contains('start'));
+      expect(banner, findsOneWidget);
+    });
+
+    testWidgets('at the first launch the consent form waits for the shelf '
+        'after the tutorial', (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      final sdk = FakeAds()..eea = true;
+      await tester.launch(sdk: sdk);
+      expect(find.byType(TutorialScreen), findsOneWidget);
+      await tester.play(1);
+      expect(sdk.calls, isEmpty);
+
+      await tester.tapAndWait(find.text(l10n.tutorialSkip));
+      expect(sdk.forms, 1);
+      expect(banner, findsOneWidget);
+    });
+
+    testWidgets('a locked Pro skin is borrowed for 24 hours by watching an '
+        'ad', (tester) async {
+      final sdk = FakeAds();
+      final loading = sdk.loading = Completer();
+      final store = await tester.launch(sdk: sdk);
+      loading.complete();
+      await tester.pump();
+
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      expect(sdk.calls, isNot(contains('load rewarded')));
+      final slow = sdk.loading = Completer();
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
+      expect(find.byIcon(Icons.smart_display), findsOneWidget);
+      expect(sdk.count('load rewarded'), 1);
+
+      // Tapped before the ad is there, the button waits for it.
+      await tester.tap(find.text(l10n.skinBorrow));
+      await tester.pump();
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(enabled(tester, l10n.skinBorrow), isFalse);
+      expect(sdk.shown, isEmpty);
+
+      final playing = sdk.playing = Completer();
+      slow.complete();
+      await tester.pump();
+      expect(sdk.shown, [rewarded]);
+      expect(store.progress.borrowed, isNull);
+
+      playing.complete();
+      await tester.pump();
+      await tester.pump();
+      final toy = tester.widget<ToyCase>(find.byType(ToyCase).first);
+      expect(toy.skin, Skin.grape);
+      expect(store.progress.borrowed!.skin, 'grape');
+      expect(store.ads.loans, 1);
+      expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
+      expect(find.text(l10n.skinBorrow), findsNothing);
+      expect(find.byIcon(Icons.lock), findsOneWidget);
+    });
+
+    testWidgets('without an ad the sheet says so, an ad closed early lends '
+        'nothing, and three loans are all of a day', (tester) async {
+      final sdk = FakeAds()..none.add(rewarded);
+      final store = await tester.launch(sdk: sdk);
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      await tester.tapAndWait(find.text(l10n.skinBorrow));
+      expect(find.text(l10n.adUnavailable), findsOneWidget);
+      expect(enabled(tester, l10n.skinBorrow), isTrue);
+      expect(find.byType(SnackBar), findsNothing);
+
+      sdk
+        ..none.clear()
+        ..earns = false;
+      await tester.tapAndWait(find.text(l10n.skinBorrow));
+      expect(sdk.shown, [rewarded]);
+      expect(find.text(l10n.adUnavailable), findsNothing);
+      expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
+      expect(store.progress.borrowed, isNull);
+      expect(store.ads.loans, 0);
+
+      sdk.earns = true;
+      for (var loan = 1; loan <= loansPerDay; loan++) {
+        await tester.tapAndWait(find.text(l10n.skinBorrow));
+        expect(store.ads.loans, loan);
+        expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
+        // The loan runs out, and the offer is back.
+        store.progress = store.progress.copyWith(
+          borrowed: (skin: 'grape', until: DateTime.now()),
+        );
+        await tester.pump();
+      }
+      expect(find.text(l10n.skinBorrow), findsNothing);
+      expect(enabled(tester, l10n.skinNoLoansLeft), isFalse);
+      expect(enabled(tester, l10n.skinUnlock), isTrue);
+    });
+
+    testWidgets('the settings open the consent form again, only where UMP '
+        'asks for that', (tester) async {
+      await tester.launch();
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      expect(find.text(l10n.settingPrivacy), findsNothing);
+
+      final sdk = FakeAds()..eea = true;
+      final output = FakeOutput();
+      await tester.launch(sdk: sdk, output: output);
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      output.beats.clear();
+      await tester.tapAndWait(find.text(l10n.settingPrivacy));
+      expect(sdk.privacyForms, 1);
+      expect(output.beats, [
+        [(15, 60)],
+      ]);
+    });
+
+    testWidgets('an ad SDK that fails leaves the game alone', (tester) async {
+      secondSession();
+      final sdk = FakeAds()..offline = true;
+      await tester.launch(sdk: sdk, clock: clock);
+      now = now.add(const Duration(minutes: 3));
+      expect(tester.getSize(find.byType(AdSlot)).height, 58);
+      expect(banner, findsNothing);
+
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      tester.game.done.value = true;
+      await tester.pump();
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      expect(sdk.count('updateConsent'), 2);
+
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      await tester.tapAndWait(find.text(l10n.skinBorrow));
+      expect(find.text(l10n.adUnavailable), findsOneWidget);
+      expect(sdk.calls, isNot(contains('start')));
     });
   });
 }

@@ -9,6 +9,7 @@ const _progressKey = 'progress';
 const _recordsKey = 'records';
 const _roundsKey = 'rounds';
 const _proKey = 'pro';
+const _adsKey = 'ads';
 
 /// Everything the app remembers between launches.
 class Store extends ChangeNotifier {
@@ -18,6 +19,7 @@ class Store extends ChangeNotifier {
     _records = _read(saved, _recordsKey, Records._fromJson);
     _rounds = _read(saved, _roundsKey, Rounds._fromJson);
     _pro = _read(saved, _proKey, (json) => json['owned'] as bool? ?? false);
+    _ads = _read(saved, _adsKey, AdCounts._fromJson);
   }
 
   static Future<Store> load() async {
@@ -32,6 +34,7 @@ class Store extends ChangeNotifier {
             _recordsKey,
             _roundsKey,
             _proKey,
+            _adsKey,
           },
         ),
       );
@@ -85,6 +88,15 @@ class Store extends ChangeNotifier {
   set pro(bool value) {
     _pro = value;
     _write(_proKey, {'owned': value});
+    notifyListeners();
+  }
+
+  /// Only `Ads` writes it.
+  late AdCounts _ads;
+  AdCounts get ads => _ads;
+  set ads(AdCounts value) {
+    _ads = value;
+    _write(_adsKey, value._toJson());
     notifyListeners();
   }
 
@@ -294,4 +306,65 @@ class Rounds {
       );
 
   Map<String, Object?> _toJson() => {'playing': playing, 'byToy': byToy};
+}
+
+/// What the ad rules count.
+class AdCounts {
+  AdCounts._({
+    required this.lastFullScreen,
+    required this.day,
+    required this.interstitials,
+    required this.loans,
+  });
+
+  AdCounts._fromJson(Map<String, dynamic> json)
+    : this._(
+        lastFullScreen: switch (json['lastFullScreen']) {
+          null => null,
+          final ms => DateTime.fromMillisecondsSinceEpoch(
+            ms as int,
+            isUtc: true,
+          ),
+        },
+        day: json['day'] as int? ?? 0,
+        interstitials: json['interstitials'] as int? ?? 0,
+        loans: json['loans'] as int? ?? 0,
+      );
+
+  /// When an interstitial or a rewarded ad was last on screen.
+  final DateTime? lastFullScreen;
+
+  /// The day of the two counts as `yyyymmdd`, by the clock of the phone.
+  final int day;
+
+  /// Interstitials shown and loans earned on [day].
+  final int interstitials, loans;
+
+  /// These counts on [day]: another day starts from zero.
+  AdCounts on(int day) => day == this.day
+      ? this
+      : AdCounts._(
+          lastFullScreen: lastFullScreen,
+          day: day,
+          interstitials: 0,
+          loans: 0,
+        );
+
+  AdCounts copyWith({
+    DateTime? lastFullScreen,
+    int? interstitials,
+    int? loans,
+  }) => AdCounts._(
+    lastFullScreen: lastFullScreen ?? this.lastFullScreen,
+    day: day,
+    interstitials: interstitials ?? this.interstitials,
+    loans: loans ?? this.loans,
+  );
+
+  Map<String, Object?> _toJson() => {
+    'lastFullScreen': lastFullScreen?.millisecondsSinceEpoch,
+    'day': day,
+    'interstitials': interstitials,
+    'loans': loans,
+  };
 }

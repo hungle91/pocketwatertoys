@@ -57,6 +57,11 @@
   "proNothingToRestore": "Nenhuma compra encontrada nesta conta da loja",
   "settingRemoveAds": "Remover anúncios",
   "shelfPro": "Sem anúncios, mais visuais",
-  "skinIsPro": "{skin} é um visual Pro",
-  "skinUnlock": "Desbloquear com o Pro"
+  "skinIsPro": "{skin} é um visual Pro. Veja um anúncio para usá-lo por 24 horas.",
+  "skinUnlock": "Desbloquear com o Pro",
+  "skinBorrow": "Usar 24 h",
+  "skinNoLoansLeft": "Só amanhã",
+  "adUnavailable": "Não há anúncio agora. Tente mais tarde.",
+  "skinHoursLeft": "{hours, plural, one{Resta {hours} h} other{Restam {hours} h}}",
+  "settingPrivacy": "Opções de privacidade"
 }

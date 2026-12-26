@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
+import '../services/ads.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
 import '../sim.dart';
@@ -43,7 +44,8 @@ void pickSkin(Store store, Toy toy, Skin skin) {
   );
 }
 
-/// Lends a Pro [skin] to every toy. Only [toy] puts it on.
+/// Lends a Pro [skin] to every toy, in place of the loan before. Only [toy]
+/// puts it on.
 void borrowSkin(Store store, Toy toy, Skin skin, DateTime now) {
   // The others keep what they wear now: one that wore the last loan to its end
   // would put the skin on again.
@@ -54,6 +56,21 @@ void borrowSkin(Store store, Toy toy, Skin skin, DateTime now) {
   store.settings = store.settings.copyWith(
     skins: {...worn, toy.name: skin.name},
   );
+}
+
+/// The hours left of the loan of [skin], rounded up. Null when it is not worn
+/// on loan.
+int? loanHoursLeft(
+  Skin skin,
+  Progress progress,
+  DateTime now, {
+  required bool pro,
+}) {
+  final loan = progress.borrowed;
+  if (pro || loan == null || loan.skin != skin.name) return null;
+  final left = loan.until.difference(now);
+  if (left <= Duration.zero) return null;
+  return (left.inMicroseconds / Duration.microsecondsPerHour).ceil();
 }
 
 String skinName(AppLocalizations l10n, Skin skin) => switch (skin) {
@@ -71,17 +88,23 @@ Future<void> showSkinSheet(
   String toyName, {
   required Store store,
   required Feedback feedback,
+  required Ads ads,
 }) {
   final (duration, curve) = Motion.base;
   return showModalBottomSheet(
     context: context,
+    // As high as its content: the offer of a locked skin and large text need
+    // more than the usual share of the screen.
+    isScrollControlled: true,
+    useSafeArea: true,
     backgroundColor: AppColors.card,
     barrierColor: AppColors.shade.withValues(alpha: 0),
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
     ),
     sheetAnimationStyle: AnimationStyle(duration: duration, curve: curve),
-    builder: (_) => _SkinSheet(toy, toyName, store: store, feedback: feedback),
+    builder: (_) =>
+        _SkinSheet(toy, toyName, store: store, feedback: feedback, ads: ads),
   );
 }
 
@@ -91,12 +114,14 @@ class _SkinSheet extends StatefulWidget {
     this.toyName, {
     required this.store,
     required this.feedback,
+    required this.ads,
   });
 
   final Toy toy;
   final String toyName;
   final Store store;
   final Feedback feedback;
+  final Ads ads;
 
   @override
   State<_SkinSheet> createState() => _SkinSheetState();
@@ -108,6 +133,9 @@ class _SkinSheetState extends State<_SkinSheet> {
   /// The locked Pro skin that was tapped last. Its offer stays until the sheet
   /// closes.
   Skin? _wanted;
+
+  /// The ad of a loan loads or plays; the last one asked for was not there.
+  bool _watching = false, _noAd = false;
 
   @override
   void initState() {
@@ -135,7 +163,25 @@ class _SkinSheetState extends State<_SkinSheet> {
       setState(() {
         if (skin.isPro) _wanted = skin;
       });
+      if (skin.isPro) widget.ads.prepareLoan();
     }
+  }
+
+  Future<void> _borrow(Skin skin) async {
+    final _SkinSheet(:store, :toy, :feedback, :ads) = widget;
+    feedback.tap();
+    setState(() {
+      _watching = true;
+      _noAd = false;
+    });
+    final result = await ads.watchForLoan(
+      () => borrowSkin(store, toy, skin, DateTime.now()),
+    );
+    if (!mounted) return;
+    setState(() {
+      _watching = false;
+      _noAd = result == LoanResult.unavailable;
+    });
   }
 
   void _openPro() {
@@ -147,6 +193,19 @@ class _SkinSheetState extends State<_SkinSheet> {
     final now = DateTime.now();
     final worn = skinOf(widget.toy, widget.store, now);
     final wanted = _wanted;
+    final Store(:progress, :pro) = widget.store;
+    final loansLeft = widget.ads.loansLeft;
+    // Narrower than usual, so that the two buttons of an offer share a row on
+    // a small phone. The font is the one of the theme: a button label names
+    // none, and a test would measure it in the wide test font.
+    final offerButton = ButtonStyle(
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: Space.lg),
+      ),
+      textStyle: WidgetStatePropertyAll(
+        TextTheme.of(context).labelLarge!.merge(AppText.label),
+      ),
+    );
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -159,7 +218,8 @@ class _SkinSheetState extends State<_SkinSheet> {
                   skin,
                   selected: skin == worn,
                   locked: !_canWear(skin, now),
-                  roundsDone: widget.store.progress.roundsDone,
+                  roundsDone: progress.roundsDone,
+                  hoursLeft: loanHoursLeft(skin, progress, now, pro: pro),
                   onTap: () => _pick(skin),
                 ),
               ),
@@ -169,14 +229,46 @@ class _SkinSheetState extends State<_SkinSheet> {
           const SizedBox(height: Space.md),
           Semantics(
             liveRegion: true,
+            // In place of the offer, so that the sheet does not grow.
             child: Text(
-              l10n.skinIsPro(skinName(l10n, wanted)),
+              _noAd
+                  ? l10n.adUnavailable
+                  : l10n.skinIsPro(skinName(l10n, wanted)),
               textAlign: TextAlign.center,
               style: AppText.body,
             ),
           ),
           const SizedBox(height: Space.sm),
-          FilledButton(onPressed: _openPro, child: Text(l10n.skinUnlock)),
+          Wrap(
+            alignment: WrapAlignment.center,
+            spacing: Space.sm,
+            runSpacing: Space.sm,
+            children: [
+              FilledButton(
+                style: offerButton,
+                onPressed: _openPro,
+                child: Text(l10n.skinUnlock),
+              ),
+              OutlinedButton.icon(
+                style: offerButton,
+                onPressed: _watching || loansLeft <= 0
+                    ? null
+                    : () => _borrow(wanted),
+                icon: _watching
+                    ? const SizedBox.square(
+                        dimension: ProTokens.spinner,
+                        child: CircularProgressIndicator(
+                          strokeWidth: ProTokens.spinnerWidth,
+                          color: AppColors.inkDisabled,
+                        ),
+                      )
+                    : const Icon(Icons.smart_display),
+                label: Text(
+                  loansLeft > 0 ? l10n.skinBorrow : l10n.skinNoLoansLeft,
+                ),
+              ),
+            ],
+          ),
         ],
       ],
     );
@@ -186,7 +278,7 @@ class _SkinSheetState extends State<_SkinSheet> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.all(Space.lg),
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -214,12 +306,14 @@ class _SkinChoice extends StatelessWidget {
     required this.selected,
     required this.locked,
     required this.roundsDone,
+    required this.hoursLeft,
     required this.onTap,
   });
 
   final Skin skin;
   final bool selected, locked;
   final int roundsDone;
+  final int? hoursLeft;
   final VoidCallback onTap;
 
   @override
@@ -274,6 +368,12 @@ class _SkinChoice extends StatelessWidget {
               else if (locked)
                 Text(
                   l10n.skinRoundsLeft(mintRounds - roundsDone),
+                  textAlign: TextAlign.center,
+                  style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                )
+              else if (hoursLeft case final hours?)
+                Text(
+                  l10n.skinHoursLeft(hours),
                   textAlign: TextAlign.center,
                   style: AppText.caption.copyWith(color: AppColors.inkMuted),
                 ),
