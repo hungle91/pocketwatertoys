@@ -55,7 +55,7 @@ void main() {
 
   test('lib/game imports no service, no screen and no widget', () {
     final banned = RegExp(
-      r"^import '.*(services/|app/|main\.dart|"
+      r'''^(import|export) ['"].*(services/|app/|main\.dart|'''
       r'flutter/(widgets|material|cupertino)\.dart|material_ui/)',
     );
     final found = [

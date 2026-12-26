@@ -53,7 +53,7 @@ lib/app/             settings.dart: màn cài đặt
                      tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
                      tank_view.dart: bể, phần nhận chạm và nhãn hai bơm, dùng chung cho màn chơi và hướng dẫn
-lib/game/            tank_config.dart: `TankConfig` mô tả một bể; kích thước của bể và đích; hai bể mặc định
+lib/game/            tank_config.dart: `TankConfig` mô tả một bể; kích thước của bể và đích; hai bể Free
                      tank_sim.dart: vật lý và mô hình nước
                      tank_game.dart: vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, Pro, bộ đếm quảng cáo
@@ -146,10 +146,10 @@ class TankConfig {
 ```
 
 - Hai constructor có tên, nên không dựng được bể vừa có cọc vừa có rổ.
-- Config chỉ mang vị trí đích. Kích thước của đích, bể, sàn và vòi là hằng chung trong cùng file. File này không import forge2d, nên mã chỉ dùng `TankConfig` test được mà không cần `initializeForge2D()`.
+- Config chỉ mang vị trí đích. Kích thước của bể, sàn, vòi, vật, thân cọc, vành và lưới là hằng chung trong cùng file; đế cọc còn viết thẳng trong sim và phần vẽ. File này không import forge2d, nên mã chỉ dùng `TankConfig` test được mà không cần `initializeForge2D()`.
 - Màu của từng vật được ghi rõ, không suy từ số vật. Bể Free của Ring Toss có 10 vòng 5 màu, của Water Hoops có 8 bóng 4 màu.
 - `toJson()` là dấu nhận dạng của bể: hai bể là một khi JSON trùng nhau (mục 5). Chưa có `fromJson`.
-- Chưa có trong lớp **(chưa làm)**: `rule` (none, colorMatch, pressLimit(n), narrow) cho thử thách; `waterDrag` ("độ đặc") và `fromJson` cho Tank Lab.
+- Chưa có trong lớp **(chưa làm)**: `rule` (none, colorMatch, pressLimit(n), narrow) cho thử thách; `waterDrag` ("độ đặc") và `fromJson` cho Tank Lab; phần kiểm giới hạn số vật, 3–10 vòng hoặc 3–8 bóng, cùng phần kiểm hợp lệ của bể (mục 4.3).
 - Không tạo lớp cha, không tạo interface cho "món đồ chơi" trước khi có món thứ ba. Nhánh theo món trong `TankSim` là `if (toy == …)`.
 
 ### 4.3 Bể hằng ngày (chưa làm, Phase 2)
@@ -194,7 +194,7 @@ Không dùng thư viện quản lý trạng thái. Mỗi service tạo một l�
 
 Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `rounds`, `pro` và `ads`; khóa `daily` **(chưa làm)**.
 
-`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về, gồm cả config của bể (`TankConfig.toJson()`); `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. `TankSim` chỉ nhận ván dở khi config trong ván trùng với config được yêu cầu, so bằng chuỗi JSON; nó không bao giờ dựng bể từ dữ liệu đã lưu. Ván dở không khớp (bể khác, không có config, sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới. Vì vậy đổi một bể mặc định, hoặc thêm trường vào `toJson()`, làm ván dở của bể cũ bị bỏ một lần.
+`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về, gồm cả config của bể (`TankConfig.toJson()`); `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. `TankSim` chỉ nhận ván dở khi config trong ván trùng với config được yêu cầu, so bằng chuỗi JSON; nó không bao giờ dựng bể từ dữ liệu đã lưu. Ván dở không khớp (bể khác, không có config, sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới. Vì vậy đổi một bể Free, hoặc thêm trường vào `toJson()`, làm ván dở của bể cũ bị bỏ một lần.
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|

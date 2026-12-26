@@ -140,7 +140,7 @@ Thứ tự làm Phase 1:
 
 Thứ tự làm Phase 2:
 
-1. **Đã xong mã (26/12/2026).** `TankConfig` thay `Toy` trong lõi vật lý, và lõi chuyển vào `lib/game/` (#30). Làm trước lần thử cuối của Phase 1 (#29) vì không đổi hành vi: bảy ván bơm ngẫu nhiên cho cùng mã băm trước và sau trên máy phát triển. Chưa chạy trên máy thật.
+1. **Đã xong mã (26/12/2026).** `TankConfig` thay `Toy` trong lõi vật lý, và lõi chuyển vào `lib/game/` (#30). Làm trước lần thử cuối của Phase 1 (#29) vì không đổi vật lý: bảy ván bơm ngẫu nhiên cho cùng mã băm trước và sau trên máy phát triển. Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator; chưa chạy trên máy thật.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
