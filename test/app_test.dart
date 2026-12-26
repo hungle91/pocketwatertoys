@@ -199,6 +199,18 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('a round stored without its tank gives way to a new round', (
+    tester,
+  ) async {
+    closedIn(hoopsRound()..remove('config'));
+
+    await tester.launch();
+    expect(find.byType(PlayScreen), findsOneWidget);
+    expect(tester.game.sim.presses, 0);
+    expect(find.text('0 / 8'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('leaving the foreground stores the round and lets go', (
     tester,
   ) async {
