@@ -98,6 +98,21 @@ abstract final class BillingTokens {
   static const answerWithin = Duration(seconds: 10);
 }
 
+abstract final class AdTokens {
+  /// An ad or consent call that takes longer has failed.
+  static const answerWithin = Duration(seconds: 10);
+
+  /// From a full-screen ad, and from the start of a session, to the next
+  /// interstitial.
+  static const interstitialGap = Duration(minutes: 3);
+
+  /// A loaded full-screen ad is too old to show after this long.
+  static const freshFor = Duration(hours: 1);
+
+  /// The banner. Its slot keeps the height while none is loaded.
+  static const bannerWidth = 320.0, bannerHeight = 50.0;
+}
+
 abstract final class NoticeTokens {
   static const shown = Duration(seconds: 4);
 }
@@ -227,7 +242,8 @@ abstract final class SkinSheetTokens {
 }
 
 abstract final class ProTokens {
-  /// Turns in the buy button while the price loads.
+  /// Turns in the buy button while the price loads, and in the borrow button
+  /// while its ad does.
   static const spinner = 16.0;
   static const spinnerWidth = 2.0;
 }

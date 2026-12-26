@@ -57,6 +57,11 @@
   "proNothingToRestore": "Không tìm thấy lần mua nào ở tài khoản cửa hàng này",
   "settingRemoveAds": "Bỏ quảng cáo",
   "shelfPro": "Bỏ quảng cáo, thêm vỏ máy",
-  "skinIsPro": "{skin} là vỏ Pro",
-  "skinUnlock": "Mở khóa bằng Pro"
+  "skinIsPro": "{skin} là vỏ Pro. Xem một quảng cáo để mượn 24 giờ.",
+  "skinUnlock": "Mở khóa bằng Pro",
+  "skinBorrow": "Mượn 24 giờ",
+  "skinNoLoansLeft": "Hết lượt hôm nay",
+  "adUnavailable": "Hiện chưa có quảng cáo. Thử lại sau.",
+  "skinHoursLeft": "Còn {hours} giờ",
+  "settingPrivacy": "Lựa chọn quyền riêng tư"
 }

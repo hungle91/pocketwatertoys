@@ -234,9 +234,9 @@
   "@shelfPro": {
     "description": "On a small card on the shelf, beside the word Pro. Opens the Pro page. Keep it short."
   },
-  "skinIsPro": "{skin} is a Pro skin",
+  "skinIsPro": "{skin} is a Pro skin. Watch an ad to borrow it for 24 hours.",
   "@skinIsPro": {
-    "description": "In the skin sheet after a tap on a locked Pro skin.",
+    "description": "In the skin sheet after a tap on a locked Pro skin. A rewarded ad lends the skin for 24 hours.",
     "placeholders": {
       "skin": {
         "type": "String"
@@ -246,5 +246,30 @@
   "skinUnlock": "Unlock with Pro",
   "@skinUnlock": {
     "description": "Button below the line about a locked Pro skin. Opens the Pro page."
+  },
+  "skinBorrow": "Borrow for 24 h",
+  "@skinBorrow": {
+    "description": "Button beside Unlock with Pro: watch a rewarded ad and wear the skin for 24 hours. Keep it short."
+  },
+  "skinNoLoansLeft": "None left today",
+  "@skinNoLoansLeft": {
+    "description": "On the borrow button once the daily number of loans is used up. Keep it short."
+  },
+  "adUnavailable": "No ad right now. Try again later.",
+  "@adUnavailable": {
+    "description": "In the skin sheet when no rewarded ad could be loaded."
+  },
+  "skinHoursLeft": "{hours} h left",
+  "@skinHoursLeft": {
+    "description": "Below a borrowed skin: the hours until its loan ends, rounded up. Keep it short.",
+    "placeholders": {
+      "hours": {
+        "type": "int"
+      }
+    }
+  },
+  "settingPrivacy": "Privacy choices",
+  "@settingPrivacy": {
+    "description": "Settings entry that opens the consent form of Google again. Shown only where the law asks for it. The privacy policy quotes this text, so keep both the same."
   }
 }

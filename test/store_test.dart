@@ -105,6 +105,41 @@ void main() {
     expect(store.rounds.playing, isNull);
     expect(store.rounds.byToy, isEmpty);
     expect(store.pro, isFalse);
+    expect(store.ads.lastFullScreen, isNull);
+    expect(store.ads.interstitials, 0);
+    expect(store.ads.loans, 0);
+  });
+
+  test('the ad counts survive a restart, and another day starts from '
+      'zero', () async {
+    var store = await open();
+    final shown = DateTime.utc(2026, 12, 26, 9);
+    store.ads = store.ads
+        .on(20261226)
+        .copyWith(lastFullScreen: shown, interstitials: 2, loans: 1);
+
+    store = await reopen();
+    expect(store.ads.lastFullScreen, shown);
+    expect(store.ads.day, 20261226);
+    expect(store.ads.interstitials, 2);
+    expect(store.ads.loans, 1);
+    expect(store.ads.on(20261226), same(store.ads));
+
+    final next = store.ads.on(20261227);
+    expect(next.lastFullScreen, shown);
+    expect(next.day, 20261227);
+    expect(next.interstitials, 0);
+    expect(next.loans, 0);
+  });
+
+  test('ad counts of the wrong type are reset, and the rest is kept', () async {
+    final store = await open({
+      'settings': '{"v":1,"sound":false}',
+      'ads': '{"v":1,"day":20261226,"interstitials":"6","loans":3}',
+    });
+    expect(store.ads.day, 0);
+    expect(store.ads.loans, 0);
+    expect(store.settings.sound, isFalse);
   });
 
   test('each toy keeps its unfinished round over a restart', () async {
@@ -271,7 +306,8 @@ void main() {
     store.records = store.records.copyWith(bestPresses: {'rings.free': 9});
     store.rounds = store.rounds.put('rings', {'presses': 1});
     store.pro = true;
-    expect(heard, 5);
+    store.ads = store.ads.copyWith(loans: 1);
+    expect(heard, 6);
   });
 
   test('toy names are storage keys, so renaming one loses saved data', () {

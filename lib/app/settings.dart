@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
+import '../services/ads.dart';
 import '../services/feedback.dart';
 import '../services/purchases.dart';
 import '../services/store.dart';
@@ -13,11 +14,13 @@ class SettingsScreen extends StatelessWidget {
     required this.store,
     required this.feedback,
     required this.purchases,
+    required this.ads,
   });
 
   final Store store;
   final Feedback feedback;
   final Purchases purchases;
+  final Ads ads;
 
   Widget _switch(String label, bool value, Settings Function(bool on) change) =>
       SwitchListTile(
@@ -48,7 +51,7 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: Listenable.merge([store, purchases]),
+          listenable: Listenable.merge([store, purchases, ads]),
           builder: (context, _) {
             final settings = store.settings;
             return ListView(
@@ -97,6 +100,14 @@ class SettingsScreen extends StatelessWidget {
                   enabled: !purchases.busy,
                   onTap: () => restorePurchases(context, purchases, feedback),
                 ),
+                if (ads.privacyOptions)
+                  ListTile(
+                    title: Text(l10n.settingPrivacy, style: AppText.heading),
+                    onTap: () {
+                      feedback.tap();
+                      ads.showPrivacyOptions();
+                    },
+                  ),
               ],
             );
           },

@@ -13,7 +13,9 @@ import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
 import 'l10n/app_localizations.dart';
+import 'services/ads.dart';
 import 'services/feedback.dart';
+import 'services/phone_ads.dart';
 import 'services/phone_billing.dart';
 import 'services/phone_output.dart';
 import 'services/purchases.dart';
@@ -69,6 +71,7 @@ Future<void> main() async {
       // Made before the first frame: the App Store hands over a purchase that
       // was left unfinished only once, right after launch.
       purchases: Purchases(store, PhoneBilling()),
+      ads: Ads(store, PhoneAds()),
     ),
   );
 }
@@ -79,16 +82,20 @@ const proCardSessions = 3;
 /// Counts the sessions in `progress.sessions`: one for every launch, and one
 /// for every return after [SessionTokens.away] out of the foreground.
 class Sessions {
-  Sessions(this._store);
+  Sessions(this._store, {this.onStart});
 
   final Store _store;
+  final VoidCallback? onStart;
 
   /// Kept in memory only, so every launch is a new session.
   DateTime? _leftAt;
 
-  void start() => _store.progress = _store.progress.copyWith(
-    sessions: _store.progress.sessions + 1,
-  );
+  void start() {
+    _store.progress = _store.progress.copyWith(
+      sessions: _store.progress.sessions + 1,
+    );
+    onStart?.call();
+  }
 
   void left(DateTime now) => _leftAt ??= now;
 
@@ -104,24 +111,71 @@ class Sessions {
   }
 }
 
+/// Whether a screen this wide has room for the banner.
+bool fitsBanner(double width) => width >= AdTokens.bannerWidth;
+
+/// Tells [Ads] whether the shelf is in view: no page lies over it. A sheet is
+/// not a page.
+class ShelfWatch extends NavigatorObserver {
+  ShelfWatch(this._ads);
+
+  final Ads _ads;
+  final _pages = <Route<dynamic>>{};
+
+  @override
+  void didPush(Route<dynamic> route, Route<dynamic>? previousRoute) {
+    if (route is PageRoute && previousRoute != null) _pages.add(route);
+  }
+
+  @override
+  void didPop(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _pages.remove(route);
+
+  @override
+  void didRemove(Route<dynamic> route, Route<dynamic>? previousRoute) =>
+      _pages.remove(route);
+
+  @override
+  void didReplace({Route<dynamic>? newRoute, Route<dynamic>? oldRoute}) {
+    _pages.remove(oldRoute);
+    if (newRoute is PageRoute) _pages.add(newRoute);
+  }
+
+  /// Called once after the calls above, also for the routes of a launch.
+  @override
+  void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
+    final view = View.of(navigator!.context);
+    _ads.shelfInView(
+      _pages.isEmpty,
+      slot: fitsBanner(view.physicalSize.width / view.devicePixelRatio),
+    );
+  }
+}
+
 class PocketWaterToysApp extends StatefulWidget {
   const PocketWaterToysApp({
     super.key,
     required this.store,
     required this.feedback,
     required this.purchases,
+    required this.ads,
   });
 
   final Store store;
   final Feedback feedback;
   final Purchases purchases;
+  final Ads ads;
 
   @override
   State<PocketWaterToysApp> createState() => _PocketWaterToysAppState();
 }
 
 class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
-  late final _sessions = Sessions(widget.store);
+  late final _sessions = Sessions(
+    widget.store,
+    onStart: widget.ads.sessionStarted,
+  );
+  late final _shelfWatch = ShelfWatch(widget.ads);
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -147,7 +201,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
 
   @override
   Widget build(BuildContext context) {
-    final PocketWaterToysApp(:store, :feedback, :purchases) = widget;
+    final PocketWaterToysApp(:store, :feedback, :purchases, :ads) = widget;
     final rounds = store.rounds;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -159,6 +213,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       ],
       supportedLocales: AppLocalizations.supportedLocales,
       debugShowCheckedModeBanner: false,
+      navigatorObservers: [_shelfWatch],
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
           seedColor: AppColors.action,
@@ -210,28 +265,35 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
           ? null
           : '/tutorial',
       routes: {
-        '/': (_) => ShelfScreen(store: store, feedback: feedback),
+        '/': (_) => ShelfScreen(store: store, feedback: feedback, ads: ads),
         '/settings': (_) => SettingsScreen(
           store: store,
           feedback: feedback,
           purchases: purchases,
+          ads: ads,
         ),
         '/pro': (_) =>
             ProScreen(store: store, feedback: feedback, purchases: purchases),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
           '/${toy.name}': (_) =>
-              PlayScreen(toy, store: store, feedback: feedback),
+              PlayScreen(toy, store: store, feedback: feedback, ads: ads),
       },
     );
   }
 }
 
 class ShelfScreen extends StatefulWidget {
-  const ShelfScreen({super.key, required this.store, required this.feedback});
+  const ShelfScreen({
+    super.key,
+    required this.store,
+    required this.feedback,
+    required this.ads,
+  });
 
   final Store store;
   final Feedback feedback;
+  final Ads ads;
 
   @override
   State<ShelfScreen> createState() => _ShelfScreenState();
@@ -266,6 +328,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
       name,
       store: widget.store,
       feedback: widget.feedback,
+      ads: widget.ads,
     );
   }
 
@@ -366,58 +429,98 @@ class _ShelfScreenState extends State<ShelfScreen> {
     // numbers and the skins.
     ModalRoute.isCurrentOf(context);
     final l10n = AppLocalizations.of(context);
+    final wide = fitsBanner(MediaQuery.sizeOf(context).width);
     return Scaffold(
       body: SafeArea(
-        child: Stack(
+        child: Column(
           children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.lg),
-              child: Column(
+            Expanded(
+              child: Stack(
                 children: [
-                  const SizedBox(height: Space.md),
-                  // Clear of the settings button.
                   Padding(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: Space.sm + touchMin - Space.lg,
+                    padding: const EdgeInsets.all(Space.lg),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: Space.md),
+                        // Clear of the settings button.
+                        Padding(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: Space.sm + touchMin - Space.lg,
+                          ),
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(l10n.appTitle, style: AppText.display),
+                          ),
+                        ),
+                        Text(
+                          l10n.shelfSubtitle,
+                          textAlign: TextAlign.center,
+                          style: AppText.body.copyWith(
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                        const Spacer(),
+                        ListenableBuilder(
+                          listenable: widget.store,
+                          builder: (_, _) => _shelf(l10n),
+                        ),
+                        const Spacer(),
+                        Text(
+                          Session.summary,
+                          textAlign: TextAlign.center,
+                          style: AppText.caption.copyWith(
+                            color: AppColors.inkMuted,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(l10n.appTitle, style: AppText.display),
+                  ),
+                  Positioned(
+                    top: Space.sm,
+                    right: Space.sm,
+                    child: IconButton(
+                      tooltip: l10n.settingsTitle,
+                      icon: const Icon(Icons.settings, color: AppColors.ink),
+                      onPressed: () => _open('/settings'),
                     ),
-                  ),
-                  Text(
-                    l10n.shelfSubtitle,
-                    textAlign: TextAlign.center,
-                    style: AppText.body.copyWith(color: AppColors.inkMuted),
-                  ),
-                  const Spacer(),
-                  ListenableBuilder(
-                    listenable: widget.store,
-                    builder: (_, _) => _shelf(l10n),
-                  ),
-                  const Spacer(),
-                  Text(
-                    Session.summary,
-                    textAlign: TextAlign.center,
-                    style: AppText.caption.copyWith(color: AppColors.inkMuted),
                   ),
                 ],
               ),
             ),
-            Positioned(
-              top: Space.sm,
-              right: Space.sm,
-              child: IconButton(
-                tooltip: l10n.settingsTitle,
-                icon: const Icon(Icons.settings, color: AppColors.ink),
-                onPressed: () => _open('/settings'),
-              ),
+            ListenableBuilder(
+              listenable: widget.store,
+              builder: (_, _) => wide && !widget.store.pro
+                  ? AdSlot(widget.ads)
+                  : const SizedBox.shrink(),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+/// The banner slot of the shelf (`adSlot`). It keeps its height while no
+/// banner is loaded, so that nothing jumps when one arrives.
+class AdSlot extends StatelessWidget {
+  const AdSlot(this.ads, {super.key});
+
+  final Ads ads;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.only(top: Space.sm),
+    alignment: Alignment.center,
+    child: SizedBox(
+      width: AdTokens.bannerWidth,
+      height: AdTokens.bannerHeight,
+      child: ListenableBuilder(
+        listenable: ads,
+        builder: (_, _) => ads.banner ?? const SizedBox.shrink(),
+      ),
+    ),
+  );
 }
 
 /// A miniature toy standing on the shelf.
@@ -519,11 +622,13 @@ class PlayScreen extends StatefulWidget {
     super.key,
     required this.store,
     required this.feedback,
+    required this.ads,
   });
 
   final Toy toy;
   final Store store;
   final Feedback feedback;
+  final Ads ads;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
@@ -713,7 +818,12 @@ class _PlayScreenState extends State<PlayScreen> {
                 Expanded(
                   child: PopScope(
                     onPopInvokedWithResult: (didPop, _) {
-                      if (didPop) _leave(playing: false);
+                      if (!didPop) return;
+                      // Read first: leaving ends a round whose last piece
+                      // still falls, and that is no time for an ad.
+                      final onResult = _result.value != null;
+                      _leave(playing: false);
+                      if (onResult) widget.ads.showInterstitial();
                     },
                     child: TankView(game),
                   ),

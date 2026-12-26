@@ -57,6 +57,11 @@
   "proNothingToRestore": "No hay ninguna compra en esta cuenta de la tienda",
   "settingRemoveAds": "Quitar anuncios",
   "shelfPro": "Sin anuncios, más carcasas",
-  "skinIsPro": "{skin} es una carcasa Pro",
-  "skinUnlock": "Desbloquear con Pro"
+  "skinIsPro": "{skin} es una carcasa Pro. Mira un anuncio para usarla 24 horas.",
+  "skinUnlock": "Desbloquear con Pro",
+  "skinBorrow": "Usar 24 h",
+  "skinNoLoansLeft": "Agotado hoy",
+  "adUnavailable": "Ahora no hay anuncios. Inténtalo más tarde.",
+  "skinHoursLeft": "{hours, plural, one{Queda {hours} h} other{Quedan {hours} h}}",
+  "settingPrivacy": "Opciones de privacidad"
 }

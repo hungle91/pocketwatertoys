@@ -67,6 +67,22 @@ void main() {
     expect(skinOf(Toy.rings, store, over), Skin.mint);
   });
 
+  test('a borrowed skin tells the hours it has left, rounded up', () {
+    int? left(Duration after, {bool pro = false}) =>
+        loanHoursLeft(Skin.grape, store.progress, now.add(after), pro: pro);
+    expect(left(Duration.zero), isNull);
+
+    borrowSkin(store, Toy.rings, Skin.grape, now);
+    expect(left(Duration.zero), 24);
+    expect(left(const Duration(seconds: 1)), 24);
+    expect(left(const Duration(hours: 1)), 23);
+    expect(left(const Duration(hours: 23, minutes: 59, seconds: 59)), 1);
+    expect(left(const Duration(hours: 24)), isNull);
+    expect(loanHoursLeft(Skin.mint, store.progress, now, pro: false), isNull);
+    // With Pro the skin is not worn on loan.
+    expect(left(Duration.zero, pro: true), isNull);
+  });
+
   test('the other toy can wear a borrowed skin, but only when told to', () {
     borrowSkin(store, Toy.rings, Skin.grape, now);
     expect(skinOf(Toy.hoops, store, now), Skin.bubblegum);
