@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- color.surface.wall, as in lib/theme/tokens.dart. -->
+    <color name="wall">#F6E7CE</color>
+</resources>
