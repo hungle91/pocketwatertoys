@@ -1,6 +1,6 @@
 # Chính sách riêng tư - Pocket Water Toys
 
-Cập nhật lần cuối: 25/12/2026
+Cập nhật lần cuối: 26/12/2026
 
 Pocket Water Toys ("app") là trò chơi của Xocami, một nhà phát triển cá nhân tại Việt Nam ("chúng tôi"). Chính sách này cho biết app lưu gì trên máy của bạn, gửi gì cho công ty khác, và bạn có thể làm gì với những dữ liệu đó.
 
@@ -23,7 +23,7 @@ App chỉ lưu những thứ sau trên máy của bạn:
 - kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món và từng chế độ;
 - ván đang chơi dở, để bạn chơi tiếp;
 - bạn đã có Pro hay chưa, theo thông tin từ cửa hàng;
-- thời điểm quảng cáo toàn màn hình gần nhất và số lần đã hiện trong ngày.
+- thời điểm quảng cáo toàn màn hình gần nhất, cùng số quảng cáo toàn màn hình đã hiện và số lượt mượn vỏ máy trong ngày.
 
 Chúng tôi không có máy chủ, nên không thấy được dữ liệu này.
 
@@ -44,7 +44,7 @@ Google xử lý dữ liệu này theo điều khoản riêng tư của họ và,
 ## Lựa chọn của bạn
 
 - **Số liệu sử dụng.** Cài đặt có một công tắc cho số liệu sử dụng. Tắt công tắc thì app ngừng gửi số liệu, xóa dữ liệu số liệu đang nằm trên máy và đặt lại ID ngẫu nhiên.
-- **Tại Khu vực Kinh tế châu Âu, Vương quốc Anh và Thụy Sĩ.** Lần đầu bạn về kệ, app hiện form đồng ý của Google trước khi gọi bất kỳ quảng cáo nào. Số liệu chỉ được gửi nếu bạn đồng ý trong form đó. Bạn mở lại form từ Cài đặt và đổi câu trả lời bất cứ lúc nào.
+- **Tại Khu vực Kinh tế châu Âu, Vương quốc Anh và Thụy Sĩ.** Lần đầu bạn về kệ, app hiện form đồng ý của Google trước khi gọi bất kỳ quảng cáo nào. Số liệu chỉ được gửi nếu bạn đồng ý trong form đó. Bạn mở lại form bằng mục "Lựa chọn quyền riêng tư" trong Cài đặt và đổi câu trả lời bất cứ lúc nào.
 - **Tại các nước khác.** Không có form. Số liệu bật từ đầu cho tới khi bạn tắt.
 - **Tại Hoa Kỳ.** Chúng tôi không bán thông tin cá nhân của bạn và không chia sẻ nó để quảng cáo dựa trên hành vi của bạn ở các app và trang web khác. Chế độ hạn chế xử lý dữ liệu của Google được bật cho app.
 - **Quảng cáo.** Pro bỏ banner và quảng cáo toàn màn hình. Quảng cáo có thưởng chỉ chạy khi bạn chọn xem.
@@ -62,7 +62,7 @@ Bạn vẫn có thể viết cho chúng tôi nếu có câu hỏi hay khiếu n�
 
 ## Quyền app sử dụng
 
-App dùng kết nối internet và xem máy có đang nối mạng không (cho quảng cáo, mua hàng và số liệu), dịch vụ thanh toán của Google Play trên Android (để mua Pro), và bộ rung. App không xin vị trí, máy ảnh, micro, danh bạ hay ảnh của bạn. Trò chơi chạy được khi không có mạng.
+App dùng kết nối internet và xem máy có đang nối mạng không (cho quảng cáo, mua hàng và số liệu), dịch vụ thanh toán của Google Play trên Android (để mua Pro), và bộ rung. Trên Android, thành phần quảng cáo của Google còn khai hai quyền hệ thống cho việc chạy nền của chính nó: giữ máy thức trong chốc lát, và chạy dịch vụ nền trước (foreground service). App không xin vị trí, máy ảnh, micro, danh bạ hay ảnh của bạn. Trò chơi chạy được khi không có mạng.
 
 ## Trẻ em
 

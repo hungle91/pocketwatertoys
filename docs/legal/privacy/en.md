@@ -1,6 +1,6 @@
 # Privacy Policy - Pocket Water Toys
 
-Last updated: 25 December 2026
+Last updated: 26 December 2026
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). This policy says what the app keeps on your device, what it sends to other companies, and what you can do about it.
 
@@ -23,7 +23,7 @@ The app stores these on your device only:
 - your records: best time and fewest pumps for each toy and mode;
 - a round you have not finished, so you can continue it;
 - whether you own Pro, as reported by the store;
-- when the last full-screen ad was shown and how many were shown today.
+- when the last full-screen ad was shown, and how many full-screen ads were shown and how many skins were borrowed today.
 
 We have no server, so we cannot see this data.
 
@@ -44,7 +44,7 @@ Google handles this data under its own privacy terms and, for usage statistics, 
 ## Your choices
 
 - **Usage statistics.** Settings has a switch for usage statistics. Switching it off stops the app from sending statistics, deletes the statistics data held on your device and resets the random ID.
-- **In the European Economic Area, the United Kingdom and Switzerland.** The first time you reach the shelf, the app shows Google's consent form before any ad is requested. Statistics are sent only if you agree to them in that form. You can open the form again from Settings and change your answer at any time.
+- **In the European Economic Area, the United Kingdom and Switzerland.** The first time you reach the shelf, the app shows Google's consent form before any ad is requested. Statistics are sent only if you agree to them in that form. You can open the form again with "Privacy choices" in Settings and change your answer at any time.
 - **In other countries.** No form is shown. Statistics are on from the start until you switch them off.
 - **In the United States.** We do not sell your personal information and do not share it for cross-context behavioural advertising. Google's restricted data processing is switched on for the app.
 - **Ads.** Pro removes banner and full-screen ads. A rewarded ad plays only when you choose to watch one.
@@ -62,7 +62,7 @@ You can still write to us with any question or complaint.
 
 ## Permissions
 
-The app uses the internet connection and checks whether the device is online (for ads, purchases and statistics), Google Play's billing service on Android (to buy Pro), and the vibration motor. It does not ask for your location, camera, microphone, contacts or photos. The game itself works without a connection.
+The app uses the internet connection and checks whether the device is online (for ads, purchases and statistics), Google Play's billing service on Android (to buy Pro), and the vibration motor. On Android, Google's ad component also declares two system permissions for its own background work: keeping the device awake for a short time, and running a foreground service. It does not ask for your location, camera, microphone, contacts or photos. The game itself works without a connection.
 
 ## Children
 
