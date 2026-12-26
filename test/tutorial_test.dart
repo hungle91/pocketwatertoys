@@ -10,7 +10,7 @@ void main() {
   late Lesson lesson;
 
   setUp(() {
-    sim = TankSim(Toy.rings, pieceCount: 3);
+    sim = TankSim(TutorialGame.tank);
     lesson = Lesson(sim);
   });
   tearDown(() => sim.dispose());

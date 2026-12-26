@@ -31,8 +31,9 @@ node website/tools/build.mjs                              # after editing docs/l
 
 ## Architecture (current prototype)
 
-- `lib/sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring. World units are metres with y up. Tank geometry (pegs, hoops, floor, nozzles) is top-level there and shared with the renderer, so change it in one place.
-- `lib/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, publishes `scored` and `done`, and reports presses, empty pumps, hits, landings and frames through callbacks. A piece scores while it still falls; the count, the sound and the result wait until it lands. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument). Undoing a restart restores such a round, which the play screen keeps in memory for 5 seconds.
+- `lib/game/tank_config.dart`: `TankConfig` is one tank: its toy, where the targets are and the colour of each piece. `TankConfig.free(toy)` is the tank of free play. The sizes of the tank and of its targets (floor, nozzles, rim, net) are top-level there and shared with the renderer, so change them in one place. It imports no forge2d, so code that only needs a `TankConfig` is tested without `initializeForge2D()`.
+- `lib/game/tank_sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring of one `TankConfig`. World units are metres with y up. `save()` keeps the tank's JSON in the round, and a saved round is taken back only on a tank with equal JSON: the sim never builds a tank from stored data.
+- `lib/game/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, publishes `scored` and `done`, and reports presses, empty pumps, hits, landings and frames through callbacks. A piece scores while it still falls; the count, the sound and the result wait until it lands. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument). Undoing a restart restores such a round, which the play screen keeps in memory for 5 seconds.
 - `lib/app/settings.dart`: the settings page, opened by the gear on the shelf.
 - `lib/app/pro.dart`: the Pro page (route `/pro`), opened from the settings, a locked Pro skin and the card on the shelf; Back returns to whichever opened it. Also `showNotice` (the short message) and `restorePurchases`, shared with the settings.
 - `lib/app/result.dart`: the result card, the `DoneCard` it shares with the tutorial, and `compareWithRecords`, which compares a finished round with the records. The play screen stores what it returns.
@@ -71,7 +72,7 @@ Settled; raise a concern once, then follow them.
 ## Working rules
 
 - Smallest change that fully solves the task. A new dependency, layer or abstraction needs a reason found in `docs/system-design.md`.
-- Game logic (`lib/sim.dart` now, `lib/game/` later) stays free of Flutter widgets and of services, so it runs under `flutter test`.
+- Game logic (`lib/game/`) stays free of Flutter widgets and of services, so it runs under `flutter test` (`test/game_test.dart` enforces the imports).
 - New logic (scoring, ad pacing, daily tank generation, storage) lands with a test. Finish every change with `flutter analyze` and `flutter test` both clean.
 - From Phase 1 on, colours, sizes and durations come from `lib/theme/tokens.dart` and user-facing text from the `.arb` files. `docs/design-system.md` section 11 lists what still differs from the design.
 - The banner appears only on the shelf, an interstitial only on the way from the result card to the shelf, a rewarded ad only when the player asks for a loan. `docs/system-design.md` section 6.1 is the single place for pacing rules, and section 6.2 for the order of consent.
@@ -79,10 +80,11 @@ Settled; raise a concern once, then follow them.
 
 ## Things the code does not tell you
 
-- **forge2d 0.15 is a rewrite**: bindings to native Box2D v3, with no `Fixture`, no contact listeners, and rotations as `Rot`. Older forge2d knowledge and most online examples are wrong for it. Read the package source in the pub cache (`.dart_tool/package_config.json` gives the path) before using an API you have not seen in `lib/sim.dart`.
+- **forge2d 0.15 is a rewrite**: bindings to native Box2D v3, with no `Fixture`, no contact listeners, and rotations as `Rot`. Older forge2d knowledge and most online examples are wrong for it. Read the package source in the pub cache (`.dart_tool/package_config.json` gives the path) before using an API you have not seen in `lib/game/tank_sim.dart`.
 - The C library is compiled at build time: Xcode for iOS and macOS tests, the Android NDK for Android.
 - The Flutter 3.50 template imports widgets from `package:material_ui/material_ui.dart`; keep using it.
-- Water is a velocity field computed in `TankSim.water()`, not particles. Feel constants sit at the top of `lib/sim.dart` and were tuned from simulation traces only.
+- Water is a velocity field computed in `TankSim.water()`, not particles. Feel constants sit at the top of `lib/game/tank_sim.dart` and were tuned from simulation traces only.
+- `test/trace_test.dart` holds the hashes of seven rounds of random pumping. Box2D repeats bit for bit on this Mac, so a changed hash means the physics changed. A change that does not mean to alter the feel leaves the hashes as they are; a new Flutter or Xcode can change them too.
 - Touch uses raw pointers (`Listener`) so both pumps can be held and a sliding thumb keeps its hold.
 - Frame statistics from an emulator or simulator are dominated by the emulated GPU. Only a release build on a real phone answers H6.
 

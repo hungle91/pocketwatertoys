@@ -3,13 +3,14 @@ import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
 
 /// Ninety seconds of random pumping, as a hash of where every piece was after
 /// every step, with the swirl and the clock.
-String trace(Toy toy, int seed, {int? pieceCount}) {
+String trace(TankConfig config, int seed) {
   final rnd = Random(seed);
-  final sim = TankSim(toy, pieceCount: pieceCount);
+  final sim = TankSim(config);
   final bytes = ByteData(8);
   var hash = 0xcbf29ce484222325;
   void mix(double value) {
@@ -41,17 +42,21 @@ void main() {
   // What the water and the pieces did before a change, to the last bit. Only a
   // change that means to alter how a toy feels may replace these hashes. They
   // come from the development Mac: a new Flutter or Xcode can change them too.
-  for (final (toy, seed, pieceCount, hash) in const [
-    (Toy.rings, 0, null, '338b0f04d5733f08'),
-    (Toy.rings, 1, null, '-4afd12a6b5c68f98'),
-    (Toy.rings, 2, null, '-39f24eba8a814f33'),
-    (Toy.hoops, 0, null, '2a1381994e502bdc'),
-    (Toy.hoops, 1, null, '35426422975c3b4a'),
-    (Toy.hoops, 2, null, '-c51a92e88cce6f2'),
-    (Toy.rings, 7, 3, '1686dc70f98a9259'),
+  final threeRings = TankConfig.rings(
+    pegs: freeRings.pegs,
+    pieceColors: const [0, 1, 2],
+  );
+  for (final (config, seed, hash) in [
+    (freeRings, 0, '338b0f04d5733f08'),
+    (freeRings, 1, '-4afd12a6b5c68f98'),
+    (freeRings, 2, '-39f24eba8a814f33'),
+    (freeHoops, 0, '2a1381994e502bdc'),
+    (freeHoops, 1, '35426422975c3b4a'),
+    (freeHoops, 2, '-c51a92e88cce6f2'),
+    (threeRings, 7, '1686dc70f98a9259'),
   ]) {
-    test('${toy.name}, seed $seed: a round runs as it did before', () {
-      expect(trace(toy, seed, pieceCount: pieceCount), hash);
+    test('${config.toy.name}, seed $seed: a round runs as it did before', () {
+      expect(trace(config, seed), hash);
     });
   }
 }

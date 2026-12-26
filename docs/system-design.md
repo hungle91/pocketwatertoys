@@ -53,8 +53,9 @@ lib/app/             settings.dart: màn cài đặt
                      tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
                      tank_view.dart: bể, phần nhận chạm và nhãn hai bơm, dùng chung cho màn chơi và hướng dẫn
-lib/sim.dart         vật lý và mô hình nước
-lib/tank_game.dart   vẽ và chạm
+lib/game/            tank_config.dart: `TankConfig` mô tả một bể; kích thước của bể và đích; hai bể mặc định
+                     tank_sim.dart: vật lý và mô hình nước
+                     tank_game.dart: vẽ và chạm
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, Pro, bộ đếm quảng cáo
                      feedback.dart: các tín hiệu rung và tiếng
                      phone_output.dart: loa và motor thật (plugin)
@@ -69,6 +70,8 @@ lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
 assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
 tool/make_sounds.dart  tổng hợp âm thanh
 test/sim_test.dart   luật vật lý
+test/trace_test.dart  mã băm của bảy ván bơm ngẫu nhiên: vật lý không đổi thì mã không đổi
+test/game_test.dart  đích được vẽ theo `TankConfig`; `lib/game/` không import services, app hay widget
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
@@ -91,7 +94,7 @@ ios/Runner/Pro.storekit  cửa hàng thử của Xcode, gắn vào scheme Runner
 website/             trang giới thiệu, chính sách riêng tư và điều khoản (mục 12.1)
 ```
 
-Đích đến **(chưa làm)**. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
+Đích đến **(chưa làm)**, trừ ba file đầu của `game/` đã có. Chỉ tách file khi phase tương ứng bắt đầu, không tách trước.
 
 ```
 lib/
@@ -99,7 +102,7 @@ lib/
   app/                      mỗi màn một file: shelf, play, result, settings, pro, daily, challenges, tank_lab
   game/
     tank_config.dart        dữ liệu mô tả một bể
-    tank_sim.dart           vật lý và nước (từ sim.dart)
+    tank_sim.dart           vật lý và nước
     tank_game.dart          vẽ và chạm
     daily.dart              ngày -> TankConfig
     challenges.dart         danh sách thử thách cố định
@@ -121,25 +124,33 @@ lib/
 - Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
 - Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Các vật chạm chỗ cùng lúc được báo lần lượt, cách nhau 0,1 giây, để mỗi vật có tiếng và nhịp rung riêng. Đồng hồ và số lần bơm vẫn dừng lúc vật cuối được tính, và thoát ra hoặc đổ lại khi vật cuối đang rơi vẫn là xong ván.
 - Báo va chạm: mỗi bước lấy cú va mạnh nhất giữa hai vật và cú va mạnh nhất vào cọc, rổ hoặc nền, từ 0,5 m/s trở lên, mỗi loại cách nhau ít nhất 0,08 giây. Va vào thành kính và nắp bể thì bỏ qua; vật đã tính mà còn đang rơi cũng vậy, vì lúc nó chạm chỗ đã có tiếng ghi điểm.
-- Các hằng số cảm giác nằm ở đầu file và chưa được chỉnh trên máy thật.
+- Các hằng số cảm giác nằm ở đầu `lib/game/tank_sim.dart` và chưa được chỉnh trên máy thật.
 
-### 4.2 TankConfig (chưa làm, cần từ Phase 2)
+### 4.2 TankConfig
 
-Hiện `TankSim` nhận `Toy` và chứa sẵn vị trí cọc, rổ. Bể hằng ngày, thử thách và Tank Lab đều cần một bể tùy biến, nên bước đầu của Phase 2 là thay `Toy` bằng dữ liệu:
+`TankSim` và `TankGame` nhận một `TankConfig` (`lib/game/tank_config.dart`): món, vị trí các đích và màu của từng vật. Bể hằng ngày, thử thách và Tank Lab dựng bể của mình bằng lớp này.
 
 ```dart
 class TankConfig {
+  const TankConfig.rings({required this.pegs, required this.pieceColors});
+  const TankConfig.hoops({required this.hoops, required this.pieceColors});
+  factory TankConfig.free(Toy toy); // bể của chế độ Free: freeRings, freeHoops
+
   final Toy toy;
-  final List<Peg> pegs;        // Ring Toss
-  final List<Hoop> hoops;      // Water Hoops
-  final int pieceCount;        // 3–10 vòng, 3–8 bóng
-  final List<int> pieceColors; // chỉ số màu trong bảng màu
-  final double waterDrag;      // "độ đặc" cho Tank Lab
-  final Rule rule;             // none, colorMatch, pressLimit(n), narrow
+  final List<Peg> pegs;        // Ring Toss: Peg(x, base, top)
+  final List<Hoop> hoops;      // Water Hoops: Hoop(x, y)
+  final List<int> pieceColors; // mỗi vật một chỉ số trong bảng màu
+  int get pieceCount => pieceColors.length;
+  Map<String, Object?> toJson();
 }
 ```
 
-Bản mặc định của mỗi món là một hằng `TankConfig`. Không tạo lớp cha, không tạo interface cho "món đồ chơi" trước khi có món thứ ba.
+- Hai constructor có tên, nên không dựng được bể vừa có cọc vừa có rổ.
+- Config chỉ mang vị trí đích. Kích thước của đích, bể, sàn và vòi là hằng chung trong cùng file. File này không import forge2d, nên mã chỉ dùng `TankConfig` test được mà không cần `initializeForge2D()`.
+- Màu của từng vật được ghi rõ, không suy từ số vật. Bể Free của Ring Toss có 10 vòng 5 màu, của Water Hoops có 8 bóng 4 màu.
+- `toJson()` là dấu nhận dạng của bể: hai bể là một khi JSON trùng nhau (mục 5). Chưa có `fromJson`.
+- Chưa có trong lớp **(chưa làm)**: `rule` (none, colorMatch, pressLimit(n), narrow) cho thử thách; `waterDrag` ("độ đặc") và `fromJson` cho Tank Lab.
+- Không tạo lớp cha, không tạo interface cho "món đồ chơi" trước khi có món thứ ba. Nhánh theo món trong `TankSim` là `if (toy == …)`.
 
 ### 4.3 Bể hằng ngày (chưa làm, Phase 2)
 
@@ -163,7 +174,7 @@ Dùng `Listener` (pointer thô), không dùng nhận diện tap. Lý do: phải 
 
 ### 4.6 Hướng dẫn
 
-`TutorialScreen` là màn riêng, chạy `TutorialGame`: một `TankGame` với `pieceCount: 3`, vẽ thêm bàn tay, vòng hơi, mũi tên nước và đường tới cọc. Màn này không ghi `rounds`, `records` hay số ván xong, nên mở lại từ cài đặt không đụng tới ván Ring Toss đang dở. `Lesson` xem trạng thái của `TankSim` ở mỗi khung hình để biết đang hiện gợi ý nào (`TutorialHint`):
+`TutorialScreen` là màn riêng, chạy `TutorialGame`: một `TankGame` trên `TutorialGame.tank` (bể Free của Ring Toss với 3 vòng), vẽ thêm bàn tay, vòng hơi, mũi tên nước và đường tới cọc. Màn này không ghi `rounds`, `records` hay số ván xong, nên mở lại từ cài đặt không đụng tới ván Ring Toss đang dở. `Lesson` xem trạng thái của `TankSim` ở mỗi khung hình để biết đang hiện gợi ý nào (`TutorialHint`):
 
 | Gợi ý | Qua khi |
 |---|---|
@@ -183,7 +194,7 @@ Không dùng thư viện quản lý trạng thái. Mỗi service tạo một l�
 
 Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `rounds`, `pro` và `ads`; khóa `daily` **(chưa làm)**.
 
-`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về; `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. Ván dở không khớp (sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới.
+`Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về, gồm cả config của bể (`TankConfig.toJson()`); `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. `TankSim` chỉ nhận ván dở khi config trong ván trùng với config được yêu cầu, so bằng chuỗi JSON; nó không bao giờ dựng bể từ dữ liệu đã lưu. Ván dở không khớp (bể khác, không có config, sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới. Vì vậy đổi một bể mặc định, hoặc thêm trường vào `toJson()`, làm ván dở của bể cũ bị bỏ một lần.
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
@@ -191,7 +202,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
-| `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
+| `rounds` | `byToy`: ván đang dở theo tên món, gồm config của bể, vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
 | `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. `pendingSource`: lối vào trang Pro của lần mua đang chờ duyệt (mục 7). Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3); khi một lần mua chờ duyệt và khi nó xong |
 | `ads` | `lastFullScreen`: thời điểm quảng cáo toàn màn hình gần nhất, interstitial hoặc rewarded (UTC). `day`: ngày của hai bộ đếm, dạng `yyyymmdd` theo giờ máy. `interstitials`: số interstitial đã hiện trong ngày. `loans`: số lượt mượn đã nhận trong ngày. Chỉ `Ads` ghi | khi một quảng cáo toàn màn hình lên màn hình, khi nó đóng, khi nhận thưởng |
 
@@ -394,7 +405,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 30 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 32 test trong `sim_test.dart`, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt, test lưu rồi dựng lại ván, test từ chối ván của bể khác và test bể có đích dời chỗ. `trace_test.dart` giữ mã băm của bảy ván bơm ngẫu nhiên: Box2D trên máy phát triển lặp lại đúng từng bit, nên mã đổi nghĩa là vật lý đổi. Chỉ cập nhật mã trong thay đổi cố ý đổi cảm giác nước; nâng Flutter hoặc Xcode cũng có thể làm đổi mã. `game_test.dart` kiểm đích được vẽ theo `TankConfig` và `lib/game/` không import services, app hay widget |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test `Ads` với `FakeAds` và đồng hồ giả (`ads_test.dart`): bốn điều kiện của interstitial, phiên mới sau 30 phút, đồng hồ lùi, quảng cáo quá 1 giờ, 3 lượt mượn mỗi ngày, thứ tự đồng ý, vùng EEA, mất mạng, Pro, banner, tắt tiếng; giá trị của `adRequest()` và việc không có `AdRequest(` thứ hai. Widget test cho ô banner, ba lối rời lớp kết quả, các lối không được kích, mở app vào ván dở, mượn vỏ, mục mở lại form (`app_test.dart`) | Có. `PhoneAds` không có test tự động |
 | Quảng cáo và đồng ý trên máy ảo | Thủ công, bản debug với ad unit thử của Google. Để tới lớp kết quả nhanh, ghi một ván gần xong vào bộ nhớ của app rồi mở lại. Vùng EEA: build với `--dart-define=UMP_DEBUG_EEA=true` | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3) và emulator Android 17: banner ở kệ, interstitial khi rời lớp kết quả (nút "Về kệ" trên iOS, Back hệ thống trên Android), mượn vỏ, bộ đếm `ads` và khóa `gad_rdp`. Riêng iOS: form EEA, từ chối rồi quảng cáo vẫn tải, mở lại form từ cài đặt, máy có Pro thì không có ô và không có yêu cầu quảng cáo. Riêng Android: quảng cáo vẫn tải sau khi gỡ bốn quyền, chế độ máy bay thì ô để trống và app chạy tiếp. Trước khi kệ hiện, app không gửi byte nào ra mạng trên Android (đọc bộ đếm theo UID) và không mở kết nối HTTP nào trên iOS. Chưa kiểm: xem "Chưa kiểm" bên dưới |

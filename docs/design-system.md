@@ -160,7 +160,7 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 
 ## 6. Kích thước trong bể
 
-Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/sim.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật) nằm ở `TankTokens`.
+Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật) nằm ở `TankTokens`.
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|

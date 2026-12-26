@@ -5,7 +5,7 @@ import '../services/ads.dart';
 import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
-import '../game/tank_sim.dart';
+import '../game/tank_config.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
 

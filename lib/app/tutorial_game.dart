@@ -3,6 +3,7 @@ import 'dart:ui';
 
 import 'package:forge2d/forge2d.dart' show Vector2;
 
+import '../game/tank_config.dart';
 import '../game/tank_game.dart';
 import '../game/tank_sim.dart';
 import '../theme/tokens.dart';
@@ -98,7 +99,13 @@ class TutorialGame extends TankGame {
     super.onLand,
     super.onHit,
     super.onStep,
-  }) : super(Toy.rings, pieceCount: 3);
+  }) : super(tank);
+
+  /// The free tank of Ring Toss with three rings, each of its own colour.
+  static final tank = TankConfig.rings(
+    pegs: freeRings.pegs,
+    pieceColors: const [0, 1, 2],
+  );
 
   /// Called when the hint has changed.
   final void Function() onHint;
@@ -223,7 +230,7 @@ class TutorialGame extends TankGame {
   (Piece, Peg) _chooseAim() {
     final pairs = [
       for (final piece in sim.pieces)
-        for (final peg in pegs) (piece, peg),
+        for (final peg in config.pegs) (piece, peg),
     ];
     final best = pairs.reduce((a, b) => _distance(a) <= _distance(b) ? a : b);
     final now = _aim;
@@ -232,7 +239,7 @@ class TutorialGame extends TankGame {
 
   void _pathToPeg(Canvas canvas) {
     final glow = 0.75 + 0.25 * math.sin(_time * 6);
-    for (final peg in pegs) {
+    for (final peg in config.pegs) {
       final side = toCanvas(TutorialTokens.pegGlow, 0) - toCanvas(0, 0);
       canvas.drawRRect(
         RRect.fromRectAndRadius(

@@ -14,8 +14,8 @@ import 'app/settings.dart';
 import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
+import 'game/tank_config.dart';
 import 'game/tank_game.dart';
-import 'game/tank_sim.dart';
 import 'l10n/app_localizations.dart';
 import 'services/ads.dart';
 import 'services/analytics.dart';
@@ -689,7 +689,7 @@ class _PlayScreenState extends State<PlayScreen> {
   /// Kept while this screen is open, even when it was borrowed and runs out.
   late final Skin _skin = skinOf(widget.toy, widget.store, DateTime.now());
   late final TankGame game = TankGame(
-    widget.toy,
+    TankConfig.free(widget.toy),
     skin: _skin,
     saved: widget.store.rounds.byToy[widget.toy.name],
     onPress: () {

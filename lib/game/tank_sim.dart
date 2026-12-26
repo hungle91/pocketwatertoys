@@ -1,39 +1,9 @@
+import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:forge2d/forge2d.dart';
 
-enum Toy { rings, hoops }
-
-// World units are metres, y points up, origin is the tank's bottom-left corner.
-const tankW = 6.0, tankH = 9.0;
-const nozzleX = [0.9, 5.1];
-const ringHalf = 0.44, ringTube = 0.11, ballR = 0.25, pegR = 0.09;
-
-class Peg {
-  const Peg(this.x, this.base, this.top);
-  final double x, base, top;
-}
-
-/// A rim centred at (x, y) with a net hanging below it.
-class Hoop {
-  const Hoop(this.x, this.y);
-  final double x, y;
-}
-
-// Each peg is tall enough for all ten rings, each net deep enough for four balls.
-const pegs = [Peg(2.0, 2.4, 4.8), Peg(4.1, 4.2, 6.6)];
-const hoops = [Hoop(1.5, 4.4), Hoop(3.0, 6.6), Hoop(4.5, 5.5)];
-const hoopHalf = 0.52, netDepth = 1.8, netBottomHalf = 0.38;
-
-/// Floor profile, left to right. It slopes down to each nozzle so pieces
-/// always drift back over a jet.
-const floorLine = [
-  (0.0, 0.35),
-  (0.9, 0.15),
-  (3.0, 0.7),
-  (5.1, 0.15),
-  (6.0, 0.35),
-];
+import 'tank_config.dart';
 
 // Feel constants: tune these on a real phone.
 const _jetRise = 1 / 0.35; // jet strength gained per second while held
@@ -69,20 +39,21 @@ class Piece {
 /// One sealed water tank: rigid pieces in Box2D, water as a velocity field
 /// (two jets plus one tank-wide swirl) that drags the pieces along.
 class TankSim {
-  /// [pieceCount] is that of a full round when it is left out. [saved] is what
-  /// [save] returned for a round of the same toy. Throws a [FormatException]
-  /// when it does not fit.
+  /// [saved] is what [save] returned for a round on the same tank. Throws a
+  /// [FormatException] when it does not fit.
   TankSim(
-    this.toy, {
-    int? pieceCount,
+    this.config, {
     this.onLand,
     this.onHit,
     this.onEmpty,
     Map<String, dynamic>? saved,
   }) {
-    final count = pieceCount ?? (toy == Toy.rings ? 10 : 8);
+    final count = config.pieceCount;
     final placed = <({Vector2 at, double angle, bool scored})>[];
     if (saved != null) {
+      if (jsonEncode(saved['config']) != jsonEncode(config.toJson())) {
+        throw const FormatException('not a round of this tank');
+      }
       if (saved
           case {
             'time': final num time,
@@ -142,12 +113,12 @@ class TankSim {
     }
 
     if (toy == Toy.rings) {
-      for (final p in pegs) {
+      for (final p in config.pegs) {
         wall(_tank, p.x, p.base, p.x, p.top, pegR, _pegCategory);
         wall(_tank, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
       }
     } else {
-      for (final h in hoops) {
+      for (final h in config.hoops) {
         final bottom = h.y - netDepth;
         wall(_tank, h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
         wall(_tank, h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
@@ -162,8 +133,7 @@ class TankSim {
       }
     }
 
-    // Two pieces of each colour, but at least three colours, stacked in three
-    // columns above the floor.
+    // Stacked in three columns above the floor.
     const startX = [3.0, 1.3, 4.7];
     final rowGap = toy == Toy.rings ? 0.28 : 0.55;
     for (var i = 0; i < count; i++) {
@@ -204,14 +174,15 @@ class TankSim {
       }
       final scored = was?.scored ?? false;
       pieces.add(
-        Piece(body, i % math.max(3, count ~/ 2))
+        Piece(body, config.pieceColors[i])
           ..scored = scored
           ..landed = scored,
       );
     }
   }
 
-  final Toy toy;
+  final TankConfig config;
+  Toy get toy => config.toy;
 
   /// Called when a scored piece lands; [allDone] when it was the last one.
   final void Function(bool allDone)? onLand;
@@ -271,9 +242,10 @@ class TankSim {
     _clockRuns = false;
   }
 
-  /// The round as JSON. Water and speeds are left out: a round restored from
-  /// this starts at rest.
+  /// The round and its tank as JSON. Water and speeds are left out: a round
+  /// restored from this starts at rest.
   Map<String, Object?> save() => {
+    'config': config.toJson(),
     'time': time,
     'presses': presses,
     'pieces': [
@@ -365,7 +337,7 @@ class TankSim {
   bool _inPlace(Piece piece) {
     final c = piece.body.position;
     if (toy == Toy.hoops) {
-      return hoops.any(
+      return config.hoops.any(
         (h) =>
             (c.x - h.x).abs() < 0.42 &&
             c.y < h.y - 0.15 &&
@@ -376,7 +348,7 @@ class TankSim {
     // slide 0.24 off centre; one resting beside it is at least 0.6 away.
     final flat = math.cos(piece.body.angle).abs() > 0.85;
     return flat &&
-        pegs.any(
+        config.pegs.any(
           (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
         );
   }
