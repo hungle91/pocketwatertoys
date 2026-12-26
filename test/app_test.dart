@@ -11,6 +11,9 @@ import 'package:pocketwatertoys/app/settings.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
+import 'package:pocketwatertoys/game/tank_game.dart';
+import 'package:pocketwatertoys/game/tank_sim.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/ads.dart';
@@ -18,8 +21,6 @@ import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
-import 'package:pocketwatertoys/sim.dart';
-import 'package:pocketwatertoys/tank_game.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -31,10 +32,11 @@ import 'fake_output.dart';
 
 final l10n = AppLocalizationsEn();
 final back = const DefaultMaterialLocalizations().backButtonTooltip;
+final pegs = freeRings.pegs, hoops = freeHoops.hoops;
 
 /// A hoops round with one ball in a net, two presses and some time played.
 Map<String, Object?> hoopsRound() {
-  final sim = TankSim(Toy.hoops);
+  final sim = TankSim(freeHoops);
   sim.pieces.first.body.setTransform(
     Vector2(hoops[0].x, hoops[0].y - 1.3),
     const Rot.identity(),
@@ -174,7 +176,7 @@ void main() {
 
     var store = await tester.launch();
     expect(find.byType(PlayScreen), findsOneWidget);
-    expect(tester.game.toy, Toy.hoops);
+    expect(tester.game.config.toy, Toy.hoops);
     expect(tester.game.sim.presses, 2);
     expect(tester.game.sim.time, round['time']);
     expect(find.text('1 / 8'), findsOneWidget);
@@ -194,6 +196,18 @@ void main() {
     await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
     expect(tester.game.sim.presses, 2);
     expect(find.text('1 / 8'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a round stored without its tank gives way to a new round', (
+    tester,
+  ) async {
+    closedIn(hoopsRound()..remove('config'));
+
+    await tester.launch();
+    expect(find.byType(PlayScreen), findsOneWidget);
+    expect(tester.game.sim.presses, 0);
+    expect(find.text('0 / 8'), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -765,7 +779,7 @@ void main() {
     ) async {
       var store = await tester.launch();
       expect(find.text(l10n.tutorialHold), findsOneWidget);
-      expect(tester.game.toy, Toy.rings);
+      expect(tester.game.config.toy, Toy.rings);
       expect(tester.game.sim.pieces, hasLength(3));
 
       await tester.tapAndWait(find.text(l10n.tutorialSkip));
@@ -871,7 +885,7 @@ void main() {
     testWidgets('opens again from the settings and keeps the open round', (
       tester,
     ) async {
-      final sim = TankSim(Toy.rings)..presses = 7;
+      final sim = TankSim(freeRings)..presses = 7;
       final round = sim.save();
       sim.dispose();
       SharedPreferencesAsyncPlatform.instance =

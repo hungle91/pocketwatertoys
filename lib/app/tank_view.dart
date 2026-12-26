@@ -3,7 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
-import '../tank_game.dart';
+import '../game/tank_game.dart';
 
 /// Asked for in the settings of the app, of Android or of iOS.
 bool reduceMotionOf(BuildContext context, Store store) =>

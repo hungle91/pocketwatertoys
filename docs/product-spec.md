@@ -1,6 +1,6 @@
 # Pocket Water Toys — Product Spec
 
-Cập nhật: 25/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
+Cập nhật: 26/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
 Kiến trúc nằm ở `system-design.md`. Giao diện và token nằm ở `design-system.md`.
 
 Tài liệu này rút từ báo cáo nghiên cứu `APK_FEATURE_ANALYSIS.md` (phân tích 3 APK đối thủ và thị trường, 24/12/2026). Báo cáo đó nằm ngoài thư mục project và không được cập nhật nữa; khi hai bên khác nhau thì theo tài liệu này.
@@ -138,6 +138,10 @@ Thứ tự làm Phase 1:
 5. Lớp kết quả, hướng dẫn, vỏ máy. **Lớp kết quả và kỷ lục đã xong mã (24/12/2026)**, đã xem trên iOS Simulator. **Hoàn tác đổ lại đã xong mã (25/12/2026).** **Hướng dẫn đã xong mã (25/12/2026)**, tác giả duyệt trên Xiaomi 13T. **Vỏ máy đã xong mã (25/12/2026)**, đã xem trên iOS Simulator; nút mở trang Pro có từ #27, nút mượn vỏ có từ #26. Phase 1 có 4 vỏ, `grape` là vỏ Pro duy nhất. **Trợ năng đã xong mã (25/12/2026)**: ký hiệu trên vật, nhãn cho trình đọc màn hình, giảm chuyển động theo hệ thống. Tác giả duyệt ký hiệu trên Xiaomi 13T; chưa thử TalkBack, VoiceOver và Reduce Motion trên máy thật.
 6. Quảng cáo, Pro, đo sự kiện. Đăng ký Apple Developer và Google Play Console khi bắt đầu bước này; trước đó dùng ID quảng cáo thử của AdMob. **Pro đã xong mã (25/12/2026)**: mua và khôi phục `pro_lifetime`, trang Pro, thẻ trên kệ từ phiên thứ ba, bộ đếm phiên. Luật có test với cửa hàng giả. Đã thử trên iOS Simulator với `Pro.storekit` (26/12/2026): mua, hủy, chờ duyệt, hoàn tiền, khôi phục đều đúng. Phần gọi plugin (`PhoneBilling`) chưa chạy với Google Play và chưa chạy với App Store thật; mua thật trên hai store chờ lần thử cuối phase (#29). **Quảng cáo đã xong mã (26/12/2026)**: form đồng ý UMP khi kệ hiện lần đầu, banner chỉ ở kệ, interstitial có giới hạn khi rời lớp kết quả, quảng cáo có thưởng để mượn vỏ Pro 24 giờ, mục mở lại form trong cài đặt. Luật có test với SDK giả. Đã thử bản debug với quảng cáo thử của Google trên iOS Simulator và emulator Android; quảng cáo thật, máy thật và tiếng sau quảng cáo chờ lần thử cuối phase (#29). **Đo sự kiện đã xong mã (26/12/2026)**: sáu sự kiện, chỉ gửi khi có đồng ý, công tắc số liệu sử dụng trong cài đặt. Luật có test với SDK giả; đã đọc log Firebase trên iOS Simulator và emulator Android. DebugView và máy thật chờ lần thử cuối phase (#29).
 
+Thứ tự làm Phase 2:
+
+1. **Đã xong mã (26/12/2026).** `TankConfig` thay `Toy` trong lõi vật lý, và lõi chuyển vào `lib/game/` (#30). Làm trước lần thử cuối của Phase 1 (#29) vì không đổi vật lý: bảy ván bơm ngẫu nhiên cho cùng mã băm trước và sau trên máy phát triển. Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator; chưa chạy trên máy thật.
+
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
 - Sau bước 1: cảm giác nước và H6.
@@ -211,7 +215,7 @@ Tên Pocket Water Toys chưa bị trùng chính xác trên các store đã tra, 
 |---|---|
 | Không ai tìm thấy app | Dẫn bằng Ring Toss trên store; video ngắn; dịch trang store |
 | Làm xong mọi phase mới biết thị trường phản ứng | Video H2 là tín hiệu sớm; không thêm phạm vi ngoài tài liệu này |
-| Cảm giác nước không đủ đã tay | Chỉnh hằng số ở đầu `lib/sim.dart` trên máy thật trước khi làm nội dung |
+| Cảm giác nước không đủ đã tay | Chỉnh hằng số ở đầu `lib/game/tank_sim.dart` trên máy thật trước khi làm nội dung |
 | Flutter không đủ mượt | Đo H6 sớm nhất có thể |
 | Đối thủ rẻ hơn và không quảng cáo | Bản miễn phí chơi không giới hạn; Pro có nhiều nội dung hơn |
 | Vi phạm chính sách quảng cáo hoặc khai dữ liệu sai | Theo đúng `system-design.md` mục 6 |

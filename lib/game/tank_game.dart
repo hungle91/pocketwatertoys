@@ -4,9 +4,10 @@ import 'dart:ui';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 
-import 'sim.dart';
-import 'theme/skins.dart';
-import 'theme/tokens.dart';
+import '../theme/skins.dart';
+import '../theme/tokens.dart';
+import 'tank_config.dart';
+import 'tank_sim.dart';
 
 class _Bubble {
   _Bubble(this.x, this.y, this.r, this.phase);
@@ -16,13 +17,11 @@ class _Bubble {
 
 /// Draws one toy (case, tank, two pump buttons) and feeds touches to the sim.
 class TankGame extends FlameGame {
-  /// [pieceCount] is that of a full round when it is left out. [saved] is a
-  /// round from [TankSim.save]. One that does not fit is dropped and a new
-  /// round starts.
+  /// [saved] is a round from [TankSim.save]. One that does not fit, such as a
+  /// round on another tank, is dropped and a new round starts.
   TankGame(
-    this.toy, {
+    this.config, {
     required this.skin,
-    this.pieceCount,
     Map<String, dynamic>? saved,
     this.onPress,
     this.onEmpty,
@@ -33,9 +32,8 @@ class TankGame extends FlameGame {
     _start(saved);
   }
 
-  final Toy toy;
+  final TankConfig config;
   final Skin skin;
-  final int? pieceCount;
   late TankSim sim;
 
   final void Function()? onPress, onEmpty;
@@ -62,8 +60,7 @@ class TankGame extends FlameGame {
   final _line = Paint()..style = PaintingStyle.stroke;
 
   TankSim _newSim([Map<String, dynamic>? saved]) => TankSim(
-    toy,
-    pieceCount: pieceCount,
+    config,
     saved: saved,
     onEmpty: onEmpty,
     onHit: onHit,
@@ -255,12 +252,12 @@ class TankGame extends FlameGame {
       );
     }
 
-    if (toy == Toy.rings) {
+    if (config.toy == Toy.rings) {
       for (final p in sim.pieces) {
         _ring(canvas, p, front: false);
       }
       _line.strokeCap = StrokeCap.round;
-      for (final p in pegs) {
+      for (final p in config.pegs) {
         for (final (color, inset) in [
           (AppColors.pieceOutline, 0.0),
           (AppColors.target, 2 * _outline),
@@ -281,7 +278,7 @@ class TankGame extends FlameGame {
         _ring(canvas, p, front: true);
       }
     } else {
-      for (final h in hoops) {
+      for (final h in config.hoops) {
         _hoop(canvas, h, front: false);
       }
       for (final p in sim.pieces) {
@@ -301,7 +298,7 @@ class TankGame extends FlameGame {
           _fill..color = AppColors.ballGloss,
         );
       }
-      for (final h in hoops) {
+      for (final h in config.hoops) {
         _hoop(canvas, h, front: true);
       }
     }

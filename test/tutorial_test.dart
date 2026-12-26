@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
-import 'package:pocketwatertoys/sim.dart';
+import 'package:pocketwatertoys/game/tank_sim.dart';
 
 void main() {
   setUpAll(initializeForge2D);
@@ -10,7 +10,7 @@ void main() {
   late Lesson lesson;
 
   setUp(() {
-    sim = TankSim(Toy.rings, pieceCount: 3);
+    sim = TankSim(TutorialGame.tank);
     lesson = Lesson(sim);
   });
   tearDown(() => sim.dispose());

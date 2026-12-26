@@ -271,8 +271,8 @@ abstract final class PumpPanelTokens {
   static const heightFraction = 0.2;
 }
 
-/// Looks of the tank only; physical sizes live in `sim.dart`. Metres of the
-/// physics world, except the names ending in Dp.
+/// Looks of the tank only; physical sizes live in `game/tank_config.dart`.
+/// Metres of the physics world, except the names ending in Dp.
 abstract final class TankTokens {
   static const glassRadius = 0.35;
   static const outlineWidth = 0.035;

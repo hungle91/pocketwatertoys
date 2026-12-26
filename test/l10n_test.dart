@@ -10,6 +10,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
+import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/ads.dart';
@@ -17,8 +19,6 @@ import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
-import 'package:pocketwatertoys/sim.dart';
-import 'package:pocketwatertoys/tank_game.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -222,7 +222,8 @@ void main() {
                     .game!
                 as TutorialGame;
         final view = tester.getRect(find.byType(GameWidget<TankGame>));
-        final pegTop = view.top + tutorial.toCanvas(0, pegs[1].top).dy;
+        final pegTop =
+            view.top + tutorial.toCanvas(0, freeRings.pegs[1].top).dy;
         Future<void> play(double seconds) async {
           for (var i = 0; i < seconds * 30; i++) {
             await tester.pump(const Duration(milliseconds: 33));
@@ -272,7 +273,7 @@ void main() {
           next();
         }
         tutorial.sim.pieces.first.body.setTransform(
-          Vector2(pegs[0].x, pegs[0].base + 0.5),
+          Vector2(freeRings.pegs[0].x, freeRings.pegs[0].base + 0.5),
           const Rot.identity(),
         );
         await play(3);

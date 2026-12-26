@@ -3,8 +3,8 @@ import 'dart:ui';
 import 'package:flame/game.dart' show Vector2;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart' show Rot, initializeForge2D;
-import 'package:pocketwatertoys/sim.dart';
-import 'package:pocketwatertoys/tank_game.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
+import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 
@@ -17,9 +17,13 @@ void main() {
   /// open water. Nothing else there is white, so this is what is left to tell
   /// it by once the colours are gone.
   Future<Set<(int, int)>> symbol(Toy toy, int color, {double angle = 0}) async {
-    final colors = AppColors.pieces.length;
-    final game = TankGame(toy, skin: Skin.sunny, pieceCount: 2 * colors)
-      ..onGameResize(Vector2(360, 592));
+    final colors = [for (var i = 0; i < AppColors.pieces.length; i++) i];
+    final game = TankGame(
+      toy == Toy.rings
+          ? TankConfig.rings(pegs: freeRings.pegs, pieceColors: colors)
+          : TankConfig.hoops(hoops: freeHoops.hoops, pieceColors: colors),
+      skin: Skin.sunny,
+    )..onGameResize(Vector2(360, 592));
     addTearDown(() => game.sim.dispose());
     for (final p in game.sim.pieces) {
       p.body.setTransform(Vector2(3, 8.5), const Rot.identity());

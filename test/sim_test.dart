@@ -3,7 +3,10 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
-import 'package:pocketwatertoys/sim.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
+import 'package:pocketwatertoys/game/tank_sim.dart';
+
+final pegs = freeRings.pegs, hoops = freeHoops.hoops;
 
 void run(TankSim sim, double seconds) {
   for (var i = 0; i < seconds * 60; i++) {
@@ -14,7 +17,7 @@ void run(TankSim sim, double seconds) {
 /// A round in progress: three pieces scored on the first target, the rest
 /// stirred by one pump.
 TankSim midRound(Toy toy) {
-  final sim = TankSim(toy);
+  final sim = TankSim(TankConfig.free(toy));
   for (final (i, p) in sim.pieces.take(3).indexed) {
     p.body.setTransform(
       toy == Toy.rings
@@ -38,7 +41,7 @@ bool onTarget(Toy toy, Vector2 c) => toy == Toy.rings
       );
 
 TankSim restore(TankSim sim) => TankSim(
-  sim.toy,
+  sim.config,
   saved: jsonDecode(jsonEncode(sim.save())) as Map<String, dynamic>,
 );
 
@@ -47,7 +50,7 @@ void main() {
 
   for (final toy in Toy.values) {
     test('$toy: pieces rest on the floor until pumped', () {
-      final sim = TankSim(toy);
+      final sim = TankSim(TankConfig.free(toy));
       run(sim, 6);
       // Piled up, but below the lowest target.
       expect(sim.pieces.map((p) => p.body.position.y).reduce(max), lessThan(2));
@@ -57,7 +60,7 @@ void main() {
 
     test('$toy: holding a pump lifts a piece, a tap barely moves it', () {
       double peak(double hold) {
-        final sim = TankSim(toy);
+        final sim = TankSim(TankConfig.free(toy));
         run(sim, 4);
         var top = 0.0;
         sim.press(0);
@@ -82,8 +85,7 @@ void main() {
   test('a tank can hold three rings, each of its own colour', () {
     var allDone = false;
     final sim = TankSim(
-      Toy.rings,
-      pieceCount: 3,
+      TankConfig.rings(pegs: pegs, pieceColors: const [0, 1, 2]),
       onLand: (done) => allDone = done,
     );
     expect(sim.pieces.map((p) => p.color), [0, 1, 2]);
@@ -102,7 +104,7 @@ void main() {
   for (final (n, peg) in pegs.indexed) {
     test('peg $n holds all ten rings and ends the round', () {
       var allDone = false;
-      final sim = TankSim(Toy.rings, onLand: (done) => allDone = done);
+      final sim = TankSim(freeRings, onLand: (done) => allDone = done);
       expect(sim.pieces.length, 10);
       for (final (i, p) in sim.pieces.indexed) {
         p.body.setTransform(
@@ -125,7 +127,7 @@ void main() {
   }
 
   test('a ring standing on edge beside a peg does not score', () {
-    final sim = TankSim(Toy.rings);
+    final sim = TankSim(freeRings);
     sim.pieces.first.body.setTransform(
       Vector2(pegs[0].x + 0.15, pegs[0].base + 0.9),
       Rot.fromAngle(1.5708),
@@ -137,7 +139,7 @@ void main() {
 
   for (final (n, hoop) in hoops.indexed) {
     test('balls dropped into hoop $n score, up to four', () {
-      final sim = TankSim(Toy.hoops);
+      final sim = TankSim(freeHoops);
       expect(sim.pieces.length, 8);
       for (final (i, p) in sim.pieces.take(5).indexed) {
         p.body.setTransform(
@@ -156,7 +158,7 @@ void main() {
       // Scored in mid-fall, and scored while a jet still throws it upwards.
       for (final speed in [0.0, 1.5]) {
         var reports = 0;
-        final sim = TankSim(toy, onLand: (_) => reports++);
+        final sim = TankSim(TankConfig.free(toy), onLand: (_) => reports++);
         final (top, bottom) = toy == Toy.rings
             ? (Vector2(pegs[0].x, pegs[0].top), pegs[0].base)
             : (Vector2(hoops[0].x, hoops[0].y), hoops[0].y - netDepth);
@@ -181,7 +183,10 @@ void main() {
     test('$toy: pieces that land together report one after the other', () {
       var t = 0.0;
       final reports = <(double, bool)>[];
-      final sim = TankSim(toy, onLand: (done) => reports.add((t, done)));
+      final sim = TankSim(
+        TankConfig.free(toy),
+        onLand: (done) => reports.add((t, done)),
+      );
       // Three lie on their target already, so they all score at once.
       for (final (i, p) in sim.pieces.indexed) {
         p.scored = p.landed = i > 2;
@@ -214,7 +219,7 @@ void main() {
       hits = [];
       landed = 0;
       sim = TankSim(
-        Toy.hoops,
+        freeHoops,
         onHit: (onTank, strength) => hits.add((onTank, strength)),
         onLand: (_) => landed++,
       );
@@ -287,7 +292,7 @@ void main() {
       var count = 0;
       final rnd = Random(3);
       final sim = TankSim(
-        toy,
+        TankConfig.free(toy),
         onHit: (onTank, strength) {
           count++;
           expect(strength, inInclusiveRange(0.1, 1));
@@ -312,7 +317,10 @@ void main() {
       for (var seed = 0; seed < 5; seed++) {
         final rnd = Random(seed);
         var allDone = false;
-        final sim = TankSim(toy, onLand: (done) => allDone = done);
+        final sim = TankSim(
+          TankConfig.free(toy),
+          onLand: (done) => allDone = done,
+        );
         while (!sim.done && sim.time < 3600) {
           final pump = rnd.nextInt(2);
           sim.press(pump);
@@ -379,17 +387,74 @@ void main() {
   }
 
   test('a saved round that does not fit is rejected', () {
-    final hoops = TankSim(Toy.hoops);
-    final saved = hoops.save();
-    expect(() => TankSim(Toy.rings, saved: saved), throwsFormatException);
-    expect(() => TankSim(Toy.hoops, saved: {}), throwsFormatException);
+    final sim = TankSim(freeHoops);
+    addTearDown(sim.dispose);
+    final saved = sim.save();
+    expect(() => TankSim(freeRings, saved: saved), throwsFormatException);
+    expect(() => TankSim(freeHoops, saved: {}), throwsFormatException);
+
+    // Another tank with as many balls: one hoop hangs lower.
+    final lower = TankConfig.hoops(
+      hoops: [hoops[0], hoops[1], Hoop(hoops[2].x, hoops[2].y - 0.5)],
+      pieceColors: freeHoops.pieceColors,
+    );
+    expect(() => TankSim(lower, saved: saved), throwsFormatException);
+
+    // A round from before rounds kept their tank.
+    final old = {...saved}..remove('config');
+    expect(() => TankSim(freeHoops, saved: old), throwsFormatException);
+
     (saved['pieces']! as List).first['x'] = tankW + 50;
-    expect(() => TankSim(Toy.hoops, saved: saved), throwsFormatException);
-    hoops.dispose();
+    expect(() => TankSim(freeHoops, saved: saved), throwsFormatException);
+  });
+
+  test('a ring scores on a peg where the tank has it, and nowhere else', () {
+    const peg = Peg(3.0, 3.0, 5.4);
+    final sim = TankSim(
+      TankConfig.rings(pegs: const [peg], pieceColors: const [0, 1]),
+    );
+    addTearDown(sim.dispose);
+    final [onPeg, onFreePeg] = sim.pieces;
+    onPeg.body.setTransform(
+      Vector2(peg.x, peg.base + 0.3),
+      const Rot.identity(),
+    );
+    onFreePeg.body.setTransform(
+      Vector2(pegs[0].x, pegs[0].base + 0.3),
+      const Rot.identity(),
+    );
+    run(sim, 3);
+    expect(onPeg.scored, isTrue);
+    expect(onPeg.body.position.y, greaterThan(peg.base));
+    // Nothing is left of the peg of the free tank: this ring fell past it.
+    expect(onFreePeg.scored, isFalse);
+    expect(onFreePeg.body.position.y, lessThan(pegs[0].base));
+  });
+
+  test('a ball scores in a hoop where the tank has it, and nowhere else', () {
+    const hoop = Hoop(3.0, 5.0);
+    final sim = TankSim(
+      TankConfig.hoops(hoops: const [hoop], pieceColors: const [0, 1]),
+    );
+    addTearDown(sim.dispose);
+    final [inHoop, inFreeHoop] = sim.pieces;
+    inHoop.body.setTransform(
+      Vector2(hoop.x, hoop.y - 1.3),
+      const Rot.identity(),
+    );
+    inFreeHoop.body.setTransform(
+      Vector2(hoops[0].x, hoops[0].y - 1.3),
+      const Rot.identity(),
+    );
+    run(sim, 3);
+    expect(inHoop.scored, isTrue);
+    expect(inHoop.body.position.y, greaterThan(hoop.y - netDepth));
+    expect(inFreeHoop.scored, isFalse);
+    expect(inFreeHoop.body.position.y, lessThan(hoops[0].y - netDepth));
   });
 
   test('presses after the last piece has scored are not counted', () {
-    final sim = TankSim(Toy.rings);
+    final sim = TankSim(freeRings);
     addTearDown(sim.dispose);
     sim.press(0);
     sim.release(0);
@@ -403,7 +468,7 @@ void main() {
 
   test('a held pump pushes until its air is gone, and says so once', () {
     var empty = 0;
-    final sim = TankSim(Toy.rings, onEmpty: () => empty++);
+    final sim = TankSim(freeRings, onEmpty: () => empty++);
     addTearDown(sim.dispose);
     expect(sim.push, 0);
 

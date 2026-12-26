@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 import '../l10n/app_localizations.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
-import '../sim.dart';
+import '../game/tank_config.dart';
 import '../theme/tokens.dart';
 import 'result.dart';
 import 'skins.dart';

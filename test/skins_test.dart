@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketwatertoys/app/skins.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/services/store.dart';
-import 'package:pocketwatertoys/sim.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
