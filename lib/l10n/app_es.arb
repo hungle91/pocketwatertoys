@@ -41,5 +41,22 @@
   "tutorialDone": "¡Ya sabes jugar!",
   "tutorialPlay": "Jugar",
   "tutorialSkip": "Saltar",
-  "settingTutorial": "Repetir tutorial"
+  "settingTutorial": "Repetir tutorial",
+  "proNoAds": "Sin banners ni anuncios a pantalla completa",
+  "proSkins": "Todas las carcasas Pro, incluidas las que lleguen después",
+  "proOnce": "Una sola compra. No es una suscripción.",
+  "proBuy": "Obtener Pro · {price}",
+  "restorePurchases": "Restaurar compras",
+  "proLoading": "Cargando el precio",
+  "proUnavailable": "No se puede conectar con la tienda. Revisa tu conexión y vuelve a intentarlo.",
+  "retry": "Reintentar",
+  "proPending": "Tu compra espera aprobación. Pro se activa solo cuando se apruebe.",
+  "proOwned": "Ya tienes Pro",
+  "proBuyFailed": "No se completó la compra. Inténtalo más tarde.",
+  "proRestored": "Pro restaurado",
+  "proNothingToRestore": "No hay ninguna compra en esta cuenta de la tienda",
+  "settingRemoveAds": "Quitar anuncios",
+  "shelfPro": "Sin anuncios, más carcasas",
+  "skinIsPro": "{skin} es una carcasa Pro",
+  "skinUnlock": "Desbloquear con Pro"
 }

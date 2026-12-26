@@ -11,7 +11,7 @@ File này dành cho người làm dự án. Không đăng nó lên web; `website
 
 Bản tiếng Anh là bản gốc. Sửa một bản thì sửa bản kia trong cùng thay đổi, đổi ngày ở đầu trang, rồi chạy `node website/tools/build.mjs` và commit file sinh ra.
 
-Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Mã hiện tại chưa gửi gì ra ngoài. Ảnh chia sẻ (#35) và các tính năng sau đó tự cập nhật tài liệu khi vào mã.
+Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Trong mã mới có phần mua Pro: app hỏi App Store hoặc Google Play về giá và quyền sở hữu Pro. Quảng cáo và số liệu chưa vào mã. Ảnh chia sẻ (#35) và các tính năng sau đó tự cập nhật tài liệu khi vào mã.
 
 ## Địa chỉ
 
@@ -37,10 +37,11 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 | Không bán, không chia sẻ dữ liệu; bật restricted data processing | #26 gửi `rdp=1` trong mọi yêu cầu quảng cáo, `docs/system-design.md` mục 6.2 |
 | Google xử lý số liệu theo điều khoản xử lý dữ liệu | Tác giả chấp nhận điều khoản xử lý dữ liệu của Google khi tạo dự án Firebase (#25) |
 | Các sự kiện trong trò chơi: năm trong sáu sự kiện của bảng; `daily_done` vào chính sách khi Phase 2 gọi nó (#32) | `docs/system-design.md` mục 7 |
-| Chỉ dùng internet và rung | Manifest Android: `VIBRATE` từ gói `vibration`; `INTERNET` vào bản release cùng SDK quảng cáo. Kiểm lại manifest đã gộp sau #26 và #28 |
+| Chỉ dùng internet, trạng thái mạng, thanh toán của Google Play và rung | Manifest đã gộp của bản release, đọc ngày 25/12/2026 sau #27: `VIBRATE` (gói `vibration`), `com.android.vending.BILLING` (thư viện Play Billing 9.1.0), `INTERNET` và `ACCESS_NETWORK_STATE` (`datatransport` 3.1.8, đi kèm Play Billing). Ngoài ra chỉ có quyền nội bộ `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` của `androidx.core`. Không có quyền vị trí. Kiểm lại sau #26 và #28 |
 | Quảng cáo chỉ ở kệ và màn kết quả; mượn vỏ 24 giờ, có giới hạn mỗi ngày | `docs/system-design.md` mục 6.1 |
-| Pro mua một lần, không chuyển giữa Android và iOS, hoàn tiền thì tắt | `docs/system-design.md` mục 6.3, #27 |
-| Tên các mục trong Cài đặt ("số liệu sử dụng", "Khôi phục mua") | Đối chiếu với file `.arb` khi #27 và #28 thêm chuỗi |
+| Pro mua một lần, không chuyển giữa Android và iOS, hoàn tiền thì tắt | `docs/system-design.md` mục 6.3, `test/purchases_test.dart`. Trên Android, câu "hoàn tiền thì Pro tắt" chỉ đúng khi lệnh hoàn tiền kèm thu hồi quyền; hoàn tiền mà không thu hồi thì Pro vẫn bật, có lợi cho người mua. Chưa chạy với cửa hàng thật (#29) |
+| Pro mở những gì trang Pro trong app mô tả | Trang Pro chỉ ghi quyền lợi đã có trong app (`docs/design-system.md` mục 9.11); #37 và #38 tự thêm dòng của mình |
+| Tên các mục trong Cài đặt ("số liệu sử dụng", "Khôi phục mua") | "Khôi phục mua" / "Restore purchases" khớp khóa `restorePurchases` trong `.arb` (25/12/2026). "số liệu sử dụng" đối chiếu khi #28 thêm chuỗi |
 
 ## Cần hỏi luật sư
 
@@ -58,3 +59,4 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 - Trạng thái mặc định của hai ô consent mode trong AdMob.
 - SDK AdMob trên iOS thu mã định danh nào khi không có IDFA. Chính sách ghi chung là "mã định danh của máy không phải mã định danh quảng cáo".
 - Bản ghi đơn hàng mà Play Console và App Store Connect cho nhà phát triển thấy gồm những trường nào.
+- Thành phần `datatransport` của Google, đi kèm thư viện Play Billing, gửi những gì và khi nào. Chính sách ghi chung là "dữ liệu chẩn đoán về hoạt động của chính nó".

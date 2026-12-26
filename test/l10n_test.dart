@@ -13,6 +13,7 @@ import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
+import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/sim.dart';
 import 'package:pocketwatertoys/tank_game.dart';
@@ -20,6 +21,7 @@ import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_billing.dart';
 import 'fake_output.dart';
 
 // The default test font is far wider than a real one, so load the real one.
@@ -92,8 +94,12 @@ void main() {
         final l10n = lookupAppLocalizations(locale);
 
         // Easy records and the round that opens mint, so that the result card
-        // is at its fullest.
-        store.progress = store.progress.copyWith(roundsDone: mintRounds - 1);
+        // is at its fullest; a late session, so that the shelf offers Pro.
+        store.progress = store.progress.copyWith(
+          roundsDone: mintRounds - 1,
+          sessions: proCardSessions,
+        );
+        final billing = FakeBilling()..outcome = BillingEvent.pending;
         store.records = store.records.copyWith(
           bestSeconds: {'rings.free': 9999},
           bestPresses: {'rings.free': 9999},
@@ -103,10 +109,17 @@ void main() {
           PocketWaterToysApp(
             store: store,
             feedback: app.Feedback(store, FakeOutput()),
+            purchases: Purchases(store, billing),
           ),
         );
         await tester.pump();
         expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+        expect(find.text(l10n.shelfPro), findsOneWidget);
+        Future<void> tap(Finder finder) async {
+          await tester.tap(finder);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
 
         // The toy stays in view above the sheet with its skins.
         for (final (i, name) in [l10n.toyRings, l10n.toyHoops].indexed) {
@@ -119,16 +132,39 @@ void main() {
             tester.getRect(find.byType(ToyCase).at(i)).bottom,
             lessThanOrEqualTo(sheet.top),
           );
+          await tap(find.text(l10n.skinGrape));
+          expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
+          expect(find.text(l10n.skinUnlock), findsOneWidget);
+          expect(
+            tester.getRect(find.byType(ToyCase).at(i)).bottom,
+            lessThanOrEqualTo(tester.getRect(find.byType(BottomSheet)).top),
+          );
           await tester.tapAt(Offset(sheet.center.dx, 1));
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
           expect(find.byType(BottomSheet), findsNothing);
         }
 
+        // The Pro page: without a network, with a price, then waiting for
+        // approval, which is when it holds the most text.
+        billing.offline = true;
+        await tap(find.text(l10n.shelfPro));
+        expect(find.text(l10n.proUnavailable), findsOneWidget);
+        billing.offline = false;
+        await tap(find.text(l10n.retry));
+        await tap(find.text(l10n.proBuy(billing.priceTag!)));
+        expect(find.text(l10n.proPending), findsOneWidget);
+        expect(find.text(l10n.restorePurchases), findsOneWidget);
+        await tap(find.text(l10n.restorePurchases));
+        expect(find.text(l10n.proNothingToRestore), findsOneWidget);
+        await tap(find.byIcon(Icons.arrow_back));
+
         await tester.tap(find.byTooltip(l10n.settingsTitle));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
         expect(find.byType(SwitchListTile), findsNWidgets(3));
+        expect(find.text(l10n.settingRemoveAds), findsOneWidget);
+        expect(find.text(l10n.restorePurchases), findsOneWidget);
 
         // Every hint stays above the pegs.
         await tester.tap(find.text(l10n.settingTutorial));
@@ -247,6 +283,7 @@ void main() {
       PocketWaterToysApp(
         store: store,
         feedback: app.Feedback(store, FakeOutput()),
+        purchases: Purchases(store, FakeBilling()),
       ),
     );
     await tester.pump();

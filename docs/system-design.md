@@ -36,13 +36,16 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
 
 Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`, và chỉ dùng token của `theme`.
 
+Service có luật cần test thì không gọi plugin trực tiếp mà nói chuyện với một interface nhỏ: `Feedback` với `FeedbackOutput`, `Purchases` với `Billing`. App nối bản thật (`PhoneOutput`, `PhoneBilling`), test nối bản giả.
+
 ## 3. Cấu trúc thư mục
 
 Hiện tại (prototype):
 
 ```
-lib/main.dart        kệ, màn chơi, đo H1/H6
+lib/main.dart        kệ, màn chơi, bộ đếm phiên (`Sessions`), đo H1/H6
 lib/app/             settings.dart: màn cài đặt
+                     pro.dart: trang Pro, thông báo ngắn, nút khôi phục mua dùng chung với cài đặt
                      result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
                      skins.dart: luật dùng, mượn và trả vỏ; bảng chọn vỏ
                      tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
@@ -50,9 +53,11 @@ lib/app/             settings.dart: màn cài đặt
                      tank_view.dart: bể, phần nhận chạm và nhãn hai bơm, dùng chung cho màn chơi và hướng dẫn
 lib/sim.dart         vật lý và mô hình nước
 lib/tank_game.dart   vẽ và chạm
-lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục
+lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, Pro
                      feedback.dart: các tín hiệu rung và tiếng
                      phone_output.dart: loa và motor thật (plugin)
+                     purchases.dart: luật Pro (`Purchases`) và interface `Billing`
+                     phone_billing.dart: App Store và Google Play thật (plugin)
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
 assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
@@ -61,7 +66,7 @@ test/sim_test.dart   luật vật lý
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào
 test/result_test.dart  luật so kỷ lục
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
@@ -70,6 +75,9 @@ test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
+test/purchases_test.dart  luật Pro: mua, hủy, lỗi, chờ duyệt, khôi phục, hoàn tiền, đối chiếu
+test/fake_billing.dart  cửa hàng giả cho test
+ios/Runner/Pro.storekit  cửa hàng thử của Xcode, gắn vào scheme Runner (mục 11)
 website/             trang giới thiệu, chính sách riêng tư và điều khoản (mục 12.1)
 ```
 
@@ -86,7 +94,7 @@ lib/
     daily.dart              ngày -> TankConfig
     challenges.dart         danh sách thử thách cố định
   services/
-    store.dart  ads.dart  purchases.dart  analytics.dart  feedback.dart  phone_output.dart
+    store.dart  ads.dart  purchases.dart  phone_billing.dart  analytics.dart  feedback.dart  phone_output.dart
   theme/
     tokens.dart  skins.dart
   l10n/                     file .arb, 6 ngôn ngữ
@@ -163,7 +171,7 @@ Vòng đầu tiên chạm chỗ trên cọc thì hướng dẫn xong, ở bất 
 
 Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
 
-Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records` và `rounds`; các khóa còn lại **(chưa làm)**.
+Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `rounds` và `pro`; các khóa còn lại **(chưa làm)**.
 
 `Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về; `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. Ván dở không khớp (sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới.
 
@@ -174,16 +182,18 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
-| `pro` | đã mua Pro hay chưa (bản lưu tạm của cửa hàng) | sau mua hoặc khôi phục |
+| `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3) |
 | `ads` | thời điểm interstitial gần nhất, số lần trong ngày | sau mỗi quảng cáo |
 
-Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lấy lại bằng nút khôi phục mua.
+Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lần đối chiếu kế tiếp với cửa hàng tự bật lại (mục 6.3).
 
-Vỏ của một món (`skinOf` trong `lib/app/skins.dart`) là vỏ trong `skins`; nếu vỏ đó không còn dùng được thì là vỏ trong `freeSkins`, rồi tới vỏ mặc định của món. Vì vậy hết hạn mượn hay hoàn tiền Pro không cần ghi gì. `mint` mở khi số ván xong đạt 10, không lưu riêng. Mỗi lúc chỉ có một vỏ được mượn (`borrowSkin`); lượt mượn mới chỉ đổi vỏ của món đang mở bảng chọn. Màn chơi và hướng dẫn chốt vỏ một lần lúc mở, nên vỏ mượn hết hạn giữa ván vẫn giữ tới khi về kệ; app bị tắt giữa ván thì lần mở sau tính lại. Kệ tính lại khi quay về, khi app trở lại foreground và khi mở bảng chọn; không hẹn giờ. Chỉnh lùi đồng hồ máy thì mượn được lâu hơn; chấp nhận, như bể hằng ngày.
+Vỏ của một món (`skinOf` trong `lib/app/skins.dart`) là vỏ trong `skins`; nếu vỏ đó không còn dùng được thì là vỏ trong `freeSkins`, rồi tới vỏ mặc định của món. Vỏ Pro dùng được khi `store.pro` bật hoặc khi đang mượn nó. Vì vậy hết hạn mượn hay hoàn tiền Pro không cần ghi gì, và vỏ Pro đã chọn tự quay về khi Pro bật lại. `mint` mở khi số ván xong đạt 10, không lưu riêng. Mỗi lúc chỉ có một vỏ được mượn (`borrowSkin`); lượt mượn mới chỉ đổi vỏ của món đang mở bảng chọn. Màn chơi và hướng dẫn chốt vỏ một lần lúc mở, nên vỏ mượn hết hạn giữa ván vẫn giữ tới khi về kệ; app bị tắt giữa ván thì lần mở sau tính lại. Kệ tính lại khi quay về, khi app trở lại foreground và khi mở bảng chọn; không hẹn giờ. Chỉnh lùi đồng hồ máy thì mượn được lâu hơn; chấp nhận, như bể hằng ngày.
+
+Phiên: `Sessions` trong `lib/main.dart` tăng `progress.sessions`. Phiên 1 là lần mở app đầu tiên, kể cả khi app vào thẳng hướng dẫn. App quay lại sau ít nhất 30 phút rời foreground thì cộng một phiên. Mốc rời foreground chỉ nằm trong bộ nhớ, nên app bị tắt thì lần mở sau luôn là phiên mới. Luật dùng đồng hồ máy và nhận thời điểm làm tham số; chỉnh đồng hồ làm đếm lệch, chấp nhận như vỏ mượn. Thẻ Pro trên kệ đọc số này; `Ads` sẽ dùng lại (#26).
 
 Mở app: `rounds.playing` có giá trị và món đó có ván dở thì vào thẳng màn chơi; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Còn lại thì vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi món, nên JSON hỏng làm mất ván dở của cả hai món.
 
-## 6. Kiếm tiền (chưa làm, Phase 1 và 3)
+## 6. Kiếm tiền (Phase 1 và 3; 6.1 và 6.2 chưa làm)
 
 ### 6.1 Quảng cáo
 
@@ -223,10 +233,39 @@ Restricted data processing (RDP) bật trong mã: mọi yêu cầu quảng cáo 
 
 ### 6.3 Pro
 
-- Plugin `in_app_purchase`, một sản phẩm không tiêu hao, mã `pro_lifetime` trên cả hai cửa hàng.
-- Không có backend nên không xác minh hóa đơn phía máy chủ. Tin kết quả của cửa hàng và lưu tạm vào `pro`. Rủi ro bị bẻ khóa được chấp nhận ở quy mô này.
-- Mỗi lần mở app: nghe luồng giao dịch để nhận lần mua đang chờ và hoàn tiền. Cài đặt có nút khôi phục mua (Apple bắt buộc).
-- Pro mua trên Android không chuyển sang iOS, vì không có tài khoản.
+- Plugin `in_app_purchase` cùng `in_app_purchase_storekit`, `in_app_purchase_android` và `in_app_purchase_platform_interface`, khai trực tiếp vì `PhoneBilling` import thẳng chúng. Một sản phẩm không tiêu hao, mã `pro_lifetime` trên cả hai cửa hàng. Giá hiển thị là chuỗi cửa hàng trả về, tải lại mỗi lần mở trang Pro.
+- Không có backend nên không xác minh hóa đơn phía máy chủ. Tin câu trả lời của cửa hàng và lưu vào `pro`. Rủi ro bị bẻ khóa được chấp nhận ở quy mô này.
+- Pro thuộc về tài khoản cửa hàng. Pro mua trên Android không chuyển sang iOS, vì không có tài khoản riêng.
+- `Purchases` (`lib/services/purchases.dart`) giữ mọi luật và là nơi duy nhất ghi `store.pro`. Kệ, cài đặt, bảng chọn vỏ và sau này `Ads` chỉ đọc `store.pro`. `Purchases` cũng là `ChangeNotifier` cho trạng thái của trang Pro: giá, đang mua, đang chờ duyệt.
+
+**Đối chiếu với cửa hàng.** `Purchases` hỏi cửa hàng lúc mở app, đầu mỗi phiên (mục 5), sau mỗi sự kiện của cửa hàng trên iOS và sau mỗi lần mua lỗi. Câu trả lời đi theo ba nhánh:
+
+1. "Đang sở hữu": bật `pro`, kể cả khi chưa ai bấm khôi phục. Máy mới hoặc app cài lại tự có Pro.
+2. Rõ ràng "không sở hữu": tắt `pro` ngay, dù bản lưu đang bật. Nhánh này xử lý hoàn tiền, và cả cờ `pro` đi theo bản sao lưu sang một tài khoản cửa hàng khác (app giữ cấu hình sao lưu mặc định của hệ điều hành).
+3. Không trả lời được (mất mạng, lỗi, không có dịch vụ cửa hàng, quá 10 giây): giữ bản lưu, không có hạn.
+
+Vậy app tắt Pro khi cửa hàng thu hồi quyền: iOS ngay khi sự kiện tới, Android ở lần đối chiếu kế tiếp. Trên Android, hoàn tiền mà không thu hồi quyền thì Pro vẫn bật. Đăng xuất hoặc đổi tài khoản cửa hàng thì mất Pro tới khi đăng nhập lại.
+
+Câu trả lời của một lần đối chiếu bắt đầu trước một lần mua thành công thì bị bỏ, để không tắt nhầm Pro vừa mua. Pro tự bật hoặc tự tắt khi người chơi không ở trang Pro thì không có thông báo; đang giữa ván thì vỏ giữ tới khi về kệ, như vỏ mượn hết hạn.
+
+**Hai cửa hàng khác nhau ở chỗ nào** (`lib/services/phone_billing.dart`, đọc từ mã nguồn plugin, chưa chạy trên máy thật):
+
+| | iOS (chỉ StoreKit 2) | Android |
+|---|---|---|
+| Hỏi quyền sở hữu | `SK2Transaction.currentEntitlements()`: không hiện hộp thoại, không gồm giao dịch đã hoàn tiền và giao dịch không qua xác minh của StoreKit | `queryPurchases` của billing client. Plugin ép mã trả lời thành `ok`, nên mã thật đọc từ `billingResult.responseCode`, qua `billingClientManager` (thành viên `@visibleForTesting` của plugin, một dòng `// ignore`). Mã khác `ok` là "không trả lời được" |
+| Sự kiện mua thành công | Chỉ là tín hiệu "có thay đổi": plugin báo hoàn tiền cũng bằng trạng thái `purchased`. App hỏi lại quyền sở hữu rồi mới bật hoặc tắt | Được tin ngay |
+| Hoàn tiền | Có sự kiện, xử lý như trên | Không có sự kiện; thấy ở lần đối chiếu kế tiếp |
+| Mua lỗi | `buyNonConsumable` ném lỗi | Sự kiện `error` trên luồng giao dịch |
+| Kết thúc giao dịch | `SK2Transaction.unfinishedTransactions()` rồi `SK2Transaction.finish`, sau mỗi lần hỏi. Không dùng `completePurchase` của plugin: nó lỗi với id 0 của cửa hàng thử trong Xcode | Xác nhận (`acknowledgePurchase`) ở sự kiện mua và ở mỗi lần đối chiếu; quá 3 ngày không xác nhận thì Play tự hoàn tiền |
+| Chờ duyệt | Chỉ biết lúc vừa mua (Ask to Buy). Mở lại app thì trang Pro hiện lại nút mua; Pro tự bật khi được duyệt | Thấy lại lần mua đang chờ ở mỗi lần hỏi, nên trang Pro vẫn báo sau khi mở lại app |
+
+- Luồng giao dịch của plugin được nghe từ trước `runApp`: App Store chỉ gửi giao dịch chưa kết thúc một lần, ngay sau khi mở app. Lần đối chiếu đầu không chặn khung hình đầu.
+- "Khôi phục mua" (trang Pro và cài đặt, Apple bắt buộc) chạy cùng phép hỏi đó và báo một trong ba kết quả: có Pro, không có lần mua nào, không tới được cửa hàng. Trên Android còn kết quả thứ tư là lần mua đang chờ duyệt. Riêng iOS gọi `AppStore.sync()` trước khi hỏi, và iOS có thể hiện hộp đăng nhập Apple; lúc mở app không bao giờ gọi `sync()`. Không dùng `restorePurchases()` của plugin.
+- Mua lỗi thì đối chiếu lại; nếu hóa ra tài khoản đã có Pro thì báo "Đã khôi phục Pro". Lần mua iOS không qua xác minh của StoreKit không được tính: app báo lỗi mua.
+- Chờ duyệt không lưu xuống máy.
+- Mọi lời gọi cửa hàng có hạn 10 giây, trừ hai lời gọi chờ người dùng thao tác trên hộp thoại của hệ thống: tờ mua của iOS và `AppStore.sync()`.
+- Bản debug mang ID `.dev` nên không thấy `pro_lifetime` trên cả hai cửa hàng: trang Pro của bản debug báo chưa kết nối được cửa hàng, trừ khi chạy từ Xcode với `Pro.storekit` (mục 11).
+- Không gọi analytics; #28 tự thêm `pro_view` và `pro_purchase`.
 
 ## 7. Đo lường (chưa làm, Phase 1)
 
@@ -280,9 +319,11 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Tình huống | Cách xử lý |
 |---|---|
-| Không có mạng | Chơi bình thường; không quảng cáo; trang Pro báo cần mạng một lần để mua |
+| Không có mạng | Chơi bình thường; không quảng cáo; trang Pro báo chưa kết nối được cửa hàng và có nút thử lại |
+| Cửa hàng không trả lời (mất mạng, lỗi, không có dịch vụ cửa hàng, quá 10 giây) | Giữ `pro` đã lưu, không có hạn (mục 6.3) |
 | SDK quảng cáo hoặc analytics lỗi khi khởi tạo | Bắt lỗi, ghi log, app chạy tiếp không có phần đó |
-| Mua bị hủy hoặc lỗi | Thông báo ngắn, không đổi trạng thái |
+| Mua bị hủy | Không hiện gì, không đổi trạng thái |
+| Mua lỗi | Thông báo ngắn, không đổi trạng thái; app hỏi lại cửa hàng, nếu tài khoản đã có Pro thì bật và báo "Đã khôi phục Pro" |
 | Dữ liệu lưu hỏng | Về mặc định cho khóa đó |
 | Máy không đọc được kho lưu | Ghi log, dùng mặc định và không ghi gì trong lần mở app đó, để không đè lên dữ liệu còn tốt |
 | Âm thanh hoặc rung lỗi | Ghi log, app chạy tiếp không có phần đó |
@@ -298,14 +339,16 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 30 test, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt và test lưu rồi dựng lại ván |
 | Sinh bể hằng ngày | Test: cùng ngày cho cùng bể; 365 ngày đều hợp lệ | Chưa làm |
 | Luật quảng cáo | Test thuần với đồng hồ giả | Chưa làm |
-| Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds` |
+| Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds`, `pro` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
 | Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu (`symbols_test.dart`) | Có |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
-| Mua, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm |
+| Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, ba lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |
+| Pro trên iOS Simulator | Thủ công, chạy app từ Xcode với `ios/Runner/Pro.storekit` (cửa hàng thử cục bộ, một sản phẩm `pro_lifetime`, đã gắn vào scheme Runner): mua, hủy, chờ duyệt, hoàn tiền, khôi phục. Hoàn tiền và duyệt nằm ở Debug ▸ StoreKit ▸ Manage Transactions… của Xcode. Chờ duyệt cần Ask to Buy: thêm `"_askToBuyEnabled": true` vào `settings` của file rồi chạy lại, và không commit dòng đó. Khôi phục mở hộp đăng nhập giả lập của Xcode; bấm Cancel ở đó thì app báo chưa kết nối được cửa hàng. `flutter run` không nạp file này và bản release không dùng nó | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3, Xcode 27.3): cả năm tình huống đúng, và Pro còn bật sau khi chạy lại app |
+| Mua thật, quảng cáo, đồng ý | Thủ công trên máy thật với tài khoản thử của hai cửa hàng | Chưa làm (#29) |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |
 
 ## 12. Build và phát hành

@@ -41,5 +41,22 @@
   "tutorialDone": "Você pegou o jeito!",
   "tutorialPlay": "Jogar",
   "tutorialSkip": "Pular",
-  "settingTutorial": "Rever tutorial"
+  "settingTutorial": "Rever tutorial",
+  "proNoAds": "Sem banners nem anúncios em tela cheia",
+  "proSkins": "Todos os visuais Pro, inclusive os que chegarem depois",
+  "proOnce": "Uma compra única. Não é assinatura.",
+  "proBuy": "Obter o Pro · {price}",
+  "restorePurchases": "Restaurar compras",
+  "proLoading": "Carregando o preço",
+  "proUnavailable": "Não foi possível conectar à loja. Verifique sua conexão e tente de novo.",
+  "retry": "Tentar de novo",
+  "proPending": "Sua compra aguarda aprovação. O Pro é ativado sozinho quando ela for aprovada.",
+  "proOwned": "Você tem o Pro",
+  "proBuyFailed": "A compra não foi concluída. Tente mais tarde.",
+  "proRestored": "Pro restaurado",
+  "proNothingToRestore": "Nenhuma compra encontrada nesta conta da loja",
+  "settingRemoveAds": "Remover anúncios",
+  "shelfPro": "Sem anúncios, mais visuais",
+  "skinIsPro": "{skin} é um visual Pro",
+  "skinUnlock": "Desbloquear com o Pro"
 }

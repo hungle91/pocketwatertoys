@@ -13,8 +13,9 @@ const _defaults = {Toy.rings: Skin.sunny, Toy.hoops: Skin.bubblegum};
 const mintRounds = 10;
 
 /// Whether the player may use [skin] at [now].
-bool canWear(Skin skin, Progress progress, DateTime now) {
+bool canWear(Skin skin, Progress progress, DateTime now, {required bool pro}) {
   if (skin.isPro) {
+    if (pro) return true;
     final loan = progress.borrowed;
     return loan != null && loan.skin == skin.name && now.isBefore(loan.until);
   }
@@ -27,7 +28,9 @@ Skin skinOf(Toy toy, Store store, DateTime now) {
   final Settings(:skins, :freeSkins) = store.settings;
   for (final name in [skins[toy.name], freeSkins[toy.name]]) {
     final skin = Skin.values.asNameMap()[name];
-    if (skin != null && canWear(skin, store.progress, now)) return skin;
+    if (skin != null && canWear(skin, store.progress, now, pro: store.pro)) {
+      return skin;
+    }
   }
   return _defaults[toy]!;
 }
@@ -102,6 +105,10 @@ class _SkinSheet extends StatefulWidget {
 class _SkinSheetState extends State<_SkinSheet> {
   late final AppLifecycleListener _lifecycle;
 
+  /// The locked Pro skin that was tapped last. Its offer stays until the sheet
+  /// closes.
+  Skin? _wanted;
+
   @override
   void initState() {
     super.initState();
@@ -115,60 +122,90 @@ class _SkinSheetState extends State<_SkinSheet> {
     super.dispose();
   }
 
+  bool _canWear(Skin skin, DateTime now) =>
+      canWear(skin, widget.store.progress, now, pro: widget.store.pro);
+
   void _pick(Skin skin) {
-    final store = widget.store;
-    if (canWear(skin, store.progress, DateTime.now())) {
+    if (_canWear(skin, DateTime.now())) {
       widget.feedback.tap();
-      pickSkin(store, widget.toy, skin);
+      pickSkin(widget.store, widget.toy, skin);
     } else {
       widget.feedback.locked();
-      // Draws the lock of a loan that has just run out.
-      setState(() {});
+      // Also draws the lock of a loan that has just run out.
+      setState(() {
+        if (skin.isPro) _wanted = skin;
+      });
     }
   }
 
-  Widget _choices() {
-    final progress = widget.store.progress;
+  void _openPro() {
+    widget.feedback.tap();
+    Navigator.of(context).pushNamed('/pro');
+  }
+
+  Widget _choices(AppLocalizations l10n) {
     final now = DateTime.now();
     final worn = skinOf(widget.toy, widget.store, now);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    final wanted = _wanted;
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
-        for (final skin in Skin.values)
-          Expanded(
-            child: _SkinChoice(
-              skin,
-              selected: skin == worn,
-              locked: !canWear(skin, progress, now),
-              roundsDone: progress.roundsDone,
-              onTap: () => _pick(skin),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final skin in Skin.values)
+              Expanded(
+                child: _SkinChoice(
+                  skin,
+                  selected: skin == worn,
+                  locked: !_canWear(skin, now),
+                  roundsDone: widget.store.progress.roundsDone,
+                  onTap: () => _pick(skin),
+                ),
+              ),
+          ],
+        ),
+        if (wanted != null && !_canWear(wanted, now)) ...[
+          const SizedBox(height: Space.md),
+          Semantics(
+            liveRegion: true,
+            child: Text(
+              l10n.skinIsPro(skinName(l10n, wanted)),
+              textAlign: TextAlign.center,
+              style: AppText.body,
             ),
           ),
+          const SizedBox(height: Space.sm),
+          FilledButton(onPressed: _openPro, child: Text(l10n.skinUnlock)),
+        ],
       ],
     );
   }
 
   @override
-  Widget build(BuildContext context) => SafeArea(
-    child: Padding(
-      padding: const EdgeInsets.all(Space.lg),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Text(
-            AppLocalizations.of(context).skinTitle(widget.toyName),
-            textAlign: TextAlign.center,
-            style: AppText.heading,
-          ),
-          const SizedBox(height: Space.md),
-          ListenableBuilder(
-            listenable: widget.store,
-            builder: (_, _) => _choices(),
-          ),
-        ],
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              l10n.skinTitle(widget.toyName),
+              textAlign: TextAlign.center,
+              style: AppText.heading,
+            ),
+            const SizedBox(height: Space.md),
+            ListenableBuilder(
+              listenable: widget.store,
+              builder: (_, _) => _choices(l10n),
+            ),
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 class _SkinChoice extends StatelessWidget {
@@ -208,41 +245,22 @@ class _SkinChoice extends StatelessWidget {
                     color: selected ? AppColors.action : AppColors.card,
                   ),
                 ),
-                child: Container(
-                  width: SkinSheetTokens.width,
-                  height: SkinSheetTokens.height,
-                  padding: const EdgeInsets.all(Space.sm),
-                  decoration: BoxDecoration(
-                    color: skin.caseColor,
-                    borderRadius: BorderRadius.circular(Radii.md),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      SizedBox.square(
-                        dimension: SkinSheetTokens.mark,
-                        child: selected || locked
-                            ? DecoratedBox(
-                                decoration: const BoxDecoration(
-                                  color: AppColors.card,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  locked ? Icons.lock : Icons.check,
-                                  size: SkinSheetTokens.markIcon,
-                                  color: locked
-                                      ? AppColors.ink
-                                      : AppColors.action,
-                                  semanticLabel: locked
-                                      ? l10n.skinLocked
-                                      : null,
-                                ),
-                              )
-                            : null,
-                      ),
-                      SkinButtons(skin, size: SkinSheetTokens.button),
-                    ],
-                  ),
+                child: SkinCase(
+                  skin,
+                  mark: selected || locked
+                      ? DecoratedBox(
+                          decoration: const BoxDecoration(
+                            color: AppColors.card,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            locked ? Icons.lock : Icons.check,
+                            size: SkinSheetTokens.markIcon,
+                            color: locked ? AppColors.ink : AppColors.action,
+                            semanticLabel: locked ? l10n.skinLocked : null,
+                          ),
+                        )
+                      : null,
                 ),
               ),
               const SizedBox(height: Space.xs),
@@ -252,14 +270,7 @@ class _SkinChoice extends StatelessWidget {
                 style: AppText.label,
               ),
               if (locked && skin.isPro)
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-                  decoration: BoxDecoration(
-                    color: AppColors.pro,
-                    borderRadius: BorderRadius.circular(Radii.full),
-                  ),
-                  child: Text(l10n.pro, style: AppText.caption),
-                )
+                const ProBadge()
               else if (locked)
                 Text(
                   l10n.skinRoundsLeft(mintRounds - roundsDone),
@@ -272,6 +283,46 @@ class _SkinChoice extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A small toy case in [skin], with room for a [mark] above its buttons.
+class SkinCase extends StatelessWidget {
+  const SkinCase(this.skin, {super.key, this.mark});
+
+  final Skin skin;
+  final Widget? mark;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: SkinSheetTokens.width,
+    height: SkinSheetTokens.height,
+    padding: const EdgeInsets.all(Space.sm),
+    decoration: BoxDecoration(
+      color: skin.caseColor,
+      borderRadius: BorderRadius.circular(Radii.md),
+    ),
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        SizedBox.square(dimension: SkinSheetTokens.mark, child: mark),
+        SkinButtons(skin, size: SkinSheetTokens.button),
+      ],
+    ),
+  );
+}
+
+class ProBadge extends StatelessWidget {
+  const ProBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+    decoration: BoxDecoration(
+      color: AppColors.pro,
+      borderRadius: BorderRadius.circular(Radii.full),
+    ),
+    child: Text(AppLocalizations.of(context).pro, style: AppText.caption),
+  );
 }
 
 class SkinButtons extends StatelessWidget {

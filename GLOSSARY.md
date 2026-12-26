@@ -57,6 +57,10 @@ _Avoid_: onboarding, màn giới thiệu
 Một lần mở app, hoặc một lần quay lại sau khi app ở nền ít nhất 30 phút.
 _Avoid_: visit, lượt mở
 
+**Pro**:
+Quyền mua một lần, thuộc về tài khoản cửa hàng (Apple hoặc Google) đã mua nó, không thuộc về máy hay bản cài. Cửa hàng thu hồi quyền thì app tắt Pro.
+_Avoid_: premium, bản đầy đủ, VIP
+
 ### Giao diện
 
 **Skin** (vỏ máy):

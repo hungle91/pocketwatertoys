@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/pro.dart';
 import 'app/result.dart';
 import 'app/settings.dart';
 import 'app/skins.dart';
@@ -13,7 +14,9 @@ import 'app/tank_view.dart';
 import 'app/tutorial.dart';
 import 'l10n/app_localizations.dart';
 import 'services/feedback.dart';
+import 'services/phone_billing.dart';
 import 'services/phone_output.dart';
+import 'services/purchases.dart';
 import 'services/store.dart';
 import 'sim.dart';
 import 'tank_game.dart';
@@ -60,22 +63,91 @@ Future<void> main() async {
   Session.init();
   final store = await Store.load();
   runApp(
-    PocketWaterToysApp(store: store, feedback: Feedback(store, PhoneOutput())),
+    PocketWaterToysApp(
+      store: store,
+      feedback: Feedback(store, PhoneOutput()),
+      // Made before the first frame: the App Store hands over a purchase that
+      // was left unfinished only once, right after launch.
+      purchases: Purchases(store, PhoneBilling()),
+    ),
   );
 }
 
-class PocketWaterToysApp extends StatelessWidget {
+/// The session from which the shelf offers Pro.
+const proCardSessions = 3;
+
+/// Counts the sessions in `progress.sessions`: one for every launch, and one
+/// for every return after [SessionTokens.away] out of the foreground.
+class Sessions {
+  Sessions(this._store);
+
+  final Store _store;
+
+  /// Kept in memory only, so every launch is a new session.
+  DateTime? _leftAt;
+
+  void start() => _store.progress = _store.progress.copyWith(
+    sessions: _store.progress.sessions + 1,
+  );
+
+  void left(DateTime now) => _leftAt ??= now;
+
+  /// Whether coming back at [now] has started a session.
+  bool back(DateTime now) {
+    final leftAt = _leftAt;
+    _leftAt = null;
+    if (leftAt == null || now.difference(leftAt) < SessionTokens.away) {
+      return false;
+    }
+    start();
+    return true;
+  }
+}
+
+class PocketWaterToysApp extends StatefulWidget {
   const PocketWaterToysApp({
     super.key,
     required this.store,
     required this.feedback,
+    required this.purchases,
   });
 
   final Store store;
   final Feedback feedback;
+  final Purchases purchases;
+
+  @override
+  State<PocketWaterToysApp> createState() => _PocketWaterToysAppState();
+}
+
+class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
+  late final _sessions = Sessions(widget.store);
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _sessions.start();
+    _lifecycle = AppLifecycleListener(
+      onStateChange: (state) {
+        if (state != AppLifecycleState.resumed) {
+          _sessions.left(DateTime.now());
+        } else if (_sessions.back(DateTime.now())) {
+          widget.purchases.reconcile();
+        }
+      },
+    );
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
+    final PocketWaterToysApp(:store, :feedback, :purchases) = widget;
     final rounds = store.rounds;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -99,6 +171,10 @@ class PocketWaterToysApp extends StatelessWidget {
               FilledButton.styleFrom(
                 minimumSize: const Size(0, ButtonTokens.height),
                 textStyle: AppText.label,
+                disabledBackgroundColor: AppColors.inkDisabled.withValues(
+                  alpha: ButtonTokens.disabledFill,
+                ),
+                disabledForegroundColor: AppColors.inkDisabled,
               ).copyWith(
                 overlayColor: WidgetStatePropertyAll(
                   AppColors.shade.withValues(alpha: 0.12),
@@ -106,14 +182,24 @@ class PocketWaterToysApp extends StatelessWidget {
               ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style: OutlinedButton.styleFrom(
-            minimumSize: const Size(0, ButtonTokens.height),
-            textStyle: AppText.label,
-            side: const BorderSide(
-              color: AppColors.action,
-              width: ButtonTokens.border,
-            ),
-          ),
+          style:
+              OutlinedButton.styleFrom(
+                minimumSize: const Size(0, ButtonTokens.height),
+                textStyle: AppText.label,
+                disabledBackgroundColor: AppColors.inkDisabled.withValues(
+                  alpha: ButtonTokens.disabledFill,
+                ),
+                disabledForegroundColor: AppColors.inkDisabled,
+              ).copyWith(
+                side: WidgetStateBorderSide.resolveWith(
+                  (states) => states.contains(WidgetState.disabled)
+                      ? BorderSide.none
+                      : const BorderSide(
+                          color: AppColors.action,
+                          width: ButtonTokens.border,
+                        ),
+                ),
+              ),
         ),
       ),
       // Closed in the middle of a round, the app opens on that round; before
@@ -125,7 +211,13 @@ class PocketWaterToysApp extends StatelessWidget {
           : '/tutorial',
       routes: {
         '/': (_) => ShelfScreen(store: store, feedback: feedback),
-        '/settings': (_) => SettingsScreen(store: store, feedback: feedback),
+        '/settings': (_) => SettingsScreen(
+          store: store,
+          feedback: feedback,
+          purchases: purchases,
+        ),
+        '/pro': (_) =>
+            ProScreen(store: store, feedback: feedback, purchases: purchases),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
           '/${toy.name}': (_) =>
@@ -234,9 +326,39 @@ class _ShelfScreenState extends State<ShelfScreen> {
               ),
           ],
         ),
+        if (widget.store.progress.sessions >= proCardSessions &&
+            !widget.store.pro)
+          _proCard(l10n),
       ],
     );
   }
+
+  Widget _proCard(AppLocalizations l10n) => MergeSemantics(
+    child: Semantics(
+      button: true,
+      child: GestureDetector(
+        onTap: () => _open('/pro'),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: touchMin),
+          margin: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
+          padding: const EdgeInsets.symmetric(horizontal: Space.md),
+          decoration: BoxDecoration(
+            color: AppColors.card,
+            borderRadius: BorderRadius.circular(Radii.md),
+            boxShadow: Shadows.sm,
+          ),
+          child: Row(
+            spacing: Space.sm,
+            children: [
+              const ProBadge(),
+              Expanded(child: Text(l10n.shelfPro, style: AppText.label)),
+              const Icon(Icons.chevron_right, color: AppColors.ink),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 
   @override
   Widget build(BuildContext context) {

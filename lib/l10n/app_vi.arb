@@ -41,5 +41,22 @@
   "tutorialDone": "Biết chơi rồi!",
   "tutorialPlay": "Chơi luôn",
   "tutorialSkip": "Bỏ qua",
-  "settingTutorial": "Xem lại hướng dẫn"
+  "settingTutorial": "Xem lại hướng dẫn",
+  "proNoAds": "Không còn banner và quảng cáo toàn màn hình",
+  "proSkins": "Mọi vỏ máy Pro, kể cả vỏ thêm sau này",
+  "proOnce": "Mua một lần. Không phải gói thuê bao.",
+  "proBuy": "Mua Pro · {price}",
+  "restorePurchases": "Khôi phục mua",
+  "proLoading": "Đang tải giá",
+  "proUnavailable": "Chưa kết nối được cửa hàng. Kiểm tra mạng rồi thử lại.",
+  "retry": "Thử lại",
+  "proPending": "Lần mua đang chờ duyệt. Pro sẽ tự bật khi được duyệt.",
+  "proOwned": "Bạn đã có Pro",
+  "proBuyFailed": "Chưa mua được. Thử lại sau.",
+  "proRestored": "Đã khôi phục Pro",
+  "proNothingToRestore": "Không tìm thấy lần mua nào ở tài khoản cửa hàng này",
+  "settingRemoveAds": "Bỏ quảng cáo",
+  "shelfPro": "Bỏ quảng cáo, thêm vỏ máy",
+  "skinIsPro": "{skin} là vỏ Pro",
+  "skinUnlock": "Mở khóa bằng Pro"
 }

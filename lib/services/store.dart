@@ -8,6 +8,7 @@ const _settingsKey = 'settings';
 const _progressKey = 'progress';
 const _recordsKey = 'records';
 const _roundsKey = 'rounds';
+const _proKey = 'pro';
 
 /// Everything the app remembers between launches.
 class Store extends ChangeNotifier {
@@ -16,6 +17,7 @@ class Store extends ChangeNotifier {
     _progress = _read(saved, _progressKey, Progress._fromJson);
     _records = _read(saved, _recordsKey, Records._fromJson);
     _rounds = _read(saved, _roundsKey, Rounds._fromJson);
+    _pro = _read(saved, _proKey, (json) => json['owned'] as bool? ?? false);
   }
 
   static Future<Store> load() async {
@@ -24,7 +26,13 @@ class Store extends ChangeNotifier {
       return Store._(
         prefs,
         await prefs.getAll(
-          allowList: {_settingsKey, _progressKey, _recordsKey, _roundsKey},
+          allowList: {
+            _settingsKey,
+            _progressKey,
+            _recordsKey,
+            _roundsKey,
+            _proKey,
+          },
         ),
       );
     } catch (e) {
@@ -67,6 +75,16 @@ class Store extends ChangeNotifier {
   set rounds(Rounds value) {
     _rounds = value;
     _write(_roundsKey, value._toJson());
+    notifyListeners();
+  }
+
+  /// What the store last said about Pro. It can come from a backup of another
+  /// store account, so only `Purchases` writes it, after asking the store.
+  late bool _pro;
+  bool get pro => _pro;
+  set pro(bool value) {
+    _pro = value;
+    _write(_proKey, {'owned': value});
     notifyListeners();
   }
 

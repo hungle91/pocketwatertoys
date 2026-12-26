@@ -1,16 +1,20 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
+import 'package:pocketwatertoys/app/settings.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
+import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/sim.dart';
 import 'package:pocketwatertoys/tank_game.dart';
@@ -18,9 +22,11 @@ import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_billing.dart';
 import 'fake_output.dart';
 
 final l10n = AppLocalizationsEn();
+final back = const DefaultMaterialLocalizations().backButtonTooltip;
 
 /// A hoops round with one ball in a net, two presses and some time played.
 Map<String, Object?> hoopsRound() {
@@ -56,7 +62,7 @@ void closedIn(Map<String, Object?> round) =>
 
 extension on WidgetTester {
   /// Starts the app as a new process would, on what is in storage.
-  Future<Store> launch([FakeOutput? output]) async {
+  Future<Store> launch({FakeOutput? output, FakeBilling? billing}) async {
     view
       ..physicalSize = const Size(360, 640)
       ..devicePixelRatio = 1;
@@ -70,6 +76,7 @@ extension on WidgetTester {
       PocketWaterToysApp(
         store: store,
         feedback: app.Feedback(store, output ?? FakeOutput()),
+        purchases: Purchases(store, billing ?? FakeBilling()),
       ),
     );
     await pump();
@@ -311,7 +318,7 @@ void main() {
 
   testWidgets('playing a round is heard and felt', (tester) async {
     final output = FakeOutput();
-    await tester.launch(output);
+    await tester.launch(output: output);
     const tap = [(15, 60)], score = [(40, 170)], done = [(80, 255), (80, 255)];
 
     await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
@@ -460,7 +467,7 @@ void main() {
 
   testWidgets('a score is felt in full while a pump is held', (tester) async {
     final output = FakeOutput();
-    await tester.launch(output);
+    await tester.launch(output: output);
     await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
     final game = tester.game;
     game.sim.pieces.first.body.setTransform(
@@ -487,7 +494,7 @@ void main() {
     tester,
   ) async {
     final output = FakeOutput(canVaryStrength: false);
-    await tester.launch(output);
+    await tester.launch(output: output);
     await tester.tapAndWait(find.byIcon(Icons.trip_origin));
     output.beats.clear();
     final corner = tester.getBottomLeft(find.byType(PlayScreen));
@@ -500,7 +507,7 @@ void main() {
 
   testWidgets('closing the play screen silences the pumps', (tester) async {
     final output = FakeOutput();
-    await tester.launch(output);
+    await tester.launch(output: output);
     await tester.tapAndWait(find.byIcon(Icons.trip_origin));
     tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
     await tester.pump(const Duration(milliseconds: 33));
@@ -521,7 +528,7 @@ void main() {
     tester,
   ) async {
     final output = FakeOutput();
-    var store = await tester.launch(output);
+    var store = await tester.launch(output: output);
     const tap = [(15, 60)];
     await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
     expect(output.beats, [tap]);
@@ -611,13 +618,30 @@ void main() {
       }
     }
 
-    await tester.launch();
+    final store = await tester.launch();
+    store.progress = store.progress.copyWith(sessions: proCardSessions);
+    await tester.pump();
+    expect(
+      tester.getSemantics(find.text(l10n.shelfPro)),
+      isSemantics(
+        label: '${l10n.pro}\n${l10n.shelfPro}',
+        isButton: true,
+        hasTapAction: true,
+      ),
+    );
     await check();
 
     await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+    await tester.tapAndWait(find.text(l10n.skinGrape));
+    expect(find.text(l10n.skinUnlock), findsOneWidget);
     await check();
     await tester.tapAt(const Offset(180, 1));
     await tester.play(1);
+
+    await tester.tapAndWait(find.text(l10n.shelfPro));
+    expect(find.text(l10n.proBuy(r'$3.99')), findsOneWidget);
+    await check();
+    await tester.tapAndWait(find.byTooltip(back));
 
     await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
     await check();
@@ -647,7 +671,7 @@ void main() {
   ) async {
     final semantics = tester.ensureSemantics();
     final output = FakeOutput();
-    await tester.launch(output);
+    await tester.launch(output: output);
     await tester.tapAndWait(find.byIcon(Icons.trip_origin));
     final sim = tester.game.sim;
     final [left, right] = sim.pumps;
@@ -758,7 +782,7 @@ void main() {
     ) async {
       final rounds = Session.rounds;
       final output = FakeOutput();
-      final store = await tester.launch(output);
+      final store = await tester.launch(output: output);
       await tester.landRing();
       expect(find.text(l10n.tutorialDone), findsOneWidget);
       expect(find.text(l10n.tutorialHold), findsNothing);
@@ -782,7 +806,7 @@ void main() {
       tester,
     ) async {
       final output = FakeOutput();
-      await tester.launch(output);
+      await tester.launch(output: output);
       final ring = tester.game.sim.pieces.first..scored = true;
       ring.body.setTransform(
         Vector2(pegs[0].x, pegs[0].base + 0.3),
@@ -800,7 +824,7 @@ void main() {
 
     testWidgets('leaves the pumps of the round after it alone', (tester) async {
       final output = FakeOutput();
-      await tester.launch(output);
+      await tester.launch(output: output);
       await tester.landRing();
       await tester.tap(find.text(l10n.tutorialPlay));
       await tester.pump();
@@ -981,7 +1005,7 @@ void main() {
 
     testWidgets('locked ones say why and are not put on', (tester) async {
       final output = FakeOutput();
-      final store = await tester.launch(output);
+      final store = await tester.launch(output: output);
       store.progress = store.progress.copyWith(roundsDone: 7);
       await openSheet(tester, l10n.toyRings);
       expect(find.text(l10n.skinRoundsLeft(3)), findsOneWidget);
@@ -1085,6 +1109,397 @@ void main() {
       await openSheet(tester, l10n.toyRings);
       await tester.tapAndWait(find.text(l10n.skinMint));
       expect(worn(tester, Toy.rings), Skin.mint);
+    });
+  });
+
+  test('a session is a launch, or a return after 30 minutes away', () async {
+    final store = await Store.load();
+    final sessions = Sessions(store)..start();
+    expect(store.progress.sessions, 1);
+    DateTime at(int minutes) => DateTime(2026, 12, 25, 8, minutes);
+
+    // Going through inactive, hidden and paused is leaving once.
+    sessions
+      ..left(at(0))
+      ..left(at(20));
+    expect(sessions.back(at(29)), isFalse);
+    expect(store.progress.sessions, 1);
+
+    // The time away is not added up.
+    sessions.left(at(30));
+    expect(sessions.back(at(59)), isFalse);
+
+    sessions.left(at(60));
+    expect(sessions.back(at(90)), isTrue);
+    expect(store.progress.sessions, 2);
+    expect(sessions.back(at(200)), isFalse);
+
+    // A clock that was set back counts wrongly, which is accepted.
+    sessions.left(at(300));
+    expect(sessions.back(at(200)), isFalse);
+    expect(store.progress.sessions, 2);
+
+    await pumpEventQueue();
+    expect((await Store.load()).progress.sessions, 2);
+  });
+
+  group('Pro:', () {
+    const price = r'$3.99';
+    final buy = find.text(l10n.proBuy(price));
+
+    Future<void> openFromSettings(WidgetTester tester) async {
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      await tester.tapAndWait(find.text(l10n.settingRemoveAds));
+      expect(find.byType(ProScreen), findsOneWidget);
+    }
+
+    bool enabled(WidgetTester tester, String label) =>
+        tester
+            .widget<ButtonStyleButton>(
+              find.ancestor(
+                of: find.text(label),
+                matching: find.bySubtype<ButtonStyleButton>(),
+              ),
+            )
+            .onPressed !=
+        null;
+
+    testWidgets('every launch is a session, a short time away is not', (
+      tester,
+    ) async {
+      final billing = FakeBilling();
+      var store = await tester.launch(billing: billing);
+      expect(store.progress.sessions, 1);
+      expect(billing.asked, 1);
+      for (final state in [
+        AppLifecycleState.inactive,
+        AppLifecycleState.hidden,
+        AppLifecycleState.paused,
+        AppLifecycleState.hidden,
+        AppLifecycleState.inactive,
+        AppLifecycleState.resumed,
+      ]) {
+        await tester.lifecycle(state);
+      }
+      expect(store.progress.sessions, 1);
+      expect(billing.asked, 1);
+
+      // The tutorial of a first launch is in session one as well.
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      store = await tester.launch();
+      expect(find.byType(TutorialScreen), findsOneWidget);
+      expect(store.progress.sessions, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the shelf offers it from the third session, and not to an '
+        'owner', (tester) async {
+      for (final session in [1, 2]) {
+        final store = await tester.launch();
+        expect(store.progress.sessions, session);
+        expect(find.text(l10n.shelfPro), findsNothing);
+      }
+      await tester.launch();
+      expect(find.text(l10n.shelfPro), findsOneWidget);
+      expect(find.textContaining(price), findsNothing);
+
+      // Back leads to the shelf.
+      final output = FakeOutput();
+      await tester.launch(output: output);
+      await tester.tapAndWait(find.text(l10n.shelfPro));
+      expect(output.beats, [
+        [(15, 60)],
+      ]);
+      expect(find.byType(ProScreen), findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(back));
+      expect(find.byType(ProScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+
+      final store = await tester.launch(
+        billing: FakeBilling()..owned = Ownership.owned,
+      );
+      await tester.pump();
+      expect(store.progress.sessions, 5);
+      expect(store.pro, isTrue);
+      expect(find.text(l10n.shelfPro), findsNothing);
+    });
+
+    testWidgets(
+      'bought on its page, it is on at once and the settings say so',
+      (tester) async {
+        final billing = FakeBilling();
+        var store = await tester.launch(billing: billing);
+        await openFromSettings(tester);
+        expect(find.text(l10n.proNoAds), findsOneWidget);
+        expect(find.text(l10n.proSkins), findsOneWidget);
+        expect(find.text(l10n.proOnce), findsOneWidget);
+        expect(find.text(l10n.restorePurchases), findsOneWidget);
+
+        await tester.tapAndWait(buy);
+        expect(store.pro, isTrue);
+        expect(find.text(l10n.proOwned), findsOneWidget);
+        expect(buy, findsNothing);
+        expect(find.text(l10n.restorePurchases), findsNothing);
+        expect(find.byType(SnackBar), findsNothing);
+
+        // Back leads to the settings, where the entry still opens the page.
+        await tester.tapAndWait(find.byTooltip(back));
+        expect(find.byType(SettingsScreen), findsOneWidget);
+        expect(find.text(l10n.settingRemoveAds), findsNothing);
+        expect(find.byIcon(Icons.check_circle), findsOneWidget);
+        await tester.tapAndWait(find.text(l10n.proOwned));
+        expect(find.byType(ProScreen), findsOneWidget);
+
+        store = await tester.launch(billing: billing);
+        await tester.pump();
+        expect(store.pro, isTrue);
+      },
+    );
+
+    testWidgets('while the price loads, the page cannot buy', (tester) async {
+      final billing = FakeBilling()..priceTag = '99.000 ₫';
+      await tester.launch(billing: billing);
+      final slow = billing.hold = Completer();
+      await openFromSettings(tester);
+      expect(find.text(l10n.proLoading), findsOneWidget);
+      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(enabled(tester, l10n.proLoading), isFalse);
+      expect(enabled(tester, l10n.restorePurchases), isTrue);
+
+      slow.complete();
+      await tester.pump();
+      expect(find.text(l10n.proBuy('99.000 ₫')), findsOneWidget);
+      expect(enabled(tester, l10n.proBuy('99.000 ₫')), isTrue);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    });
+
+    testWidgets('without a network the page says so, asks again on request, '
+        'and the game still plays', (tester) async {
+      final billing = FakeBilling()..offline = true;
+      final store = await tester.launch(billing: billing);
+      await openFromSettings(tester);
+      expect(find.text(l10n.proUnavailable), findsOneWidget);
+      expect(buy, findsNothing);
+
+      // Still no network: the spinner, then the message again.
+      final slow = billing.hold = Completer();
+      await tester.tap(find.text(l10n.retry));
+      await tester.pump();
+      expect(find.text(l10n.proLoading), findsOneWidget);
+      expect(find.text(l10n.proUnavailable), findsNothing);
+      slow.complete();
+      await tester.pump();
+      expect(find.text(l10n.proUnavailable), findsOneWidget);
+
+      billing
+        ..hold = null
+        ..offline = false;
+      await tester.tapAndWait(find.text(l10n.retry));
+      expect(buy, findsOneWidget);
+      expect(find.text(l10n.proUnavailable), findsNothing);
+
+      // Opened again, the page asks for the price again.
+      billing.offline = true;
+      await tester.tapAndWait(find.byTooltip(back));
+      await tester.tapAndWait(find.text(l10n.settingRemoveAds));
+      expect(find.text(l10n.proUnavailable), findsOneWidget);
+
+      await tester.tapAndWait(find.byTooltip(back));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(store.pro, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a cancelled purchase shows nothing, a failed one a short '
+        'message, and neither changes anything', (tester) async {
+      final billing = FakeBilling()..outcome = BillingEvent.canceled;
+      final store = await tester.launch(billing: billing);
+      await openFromSettings(tester);
+      await tester.tapAndWait(buy);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(buy, findsOneWidget);
+      expect(enabled(tester, l10n.proBuy(price)), isTrue);
+
+      for (final outcome in [BillingEvent.failed, null]) {
+        billing.outcome = outcome;
+        await tester.tapAndWait(buy);
+        expect(find.text(l10n.proBuyFailed), findsOneWidget);
+        final message = tester.widget<SnackBar>(find.byType(SnackBar));
+        expect(message.action, isNull);
+        expect(message.duration, const Duration(seconds: 4));
+        expect(store.pro, isFalse);
+        expect(enabled(tester, l10n.proBuy(price)), isTrue);
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(SnackBar), findsNothing);
+      }
+
+      // It failed because the store account owns Pro already.
+      billing
+        ..outcome = BillingEvent.failed
+        ..owned = Ownership.owned;
+      await tester.tapAndWait(buy);
+      expect(find.text(l10n.proRestored), findsOneWidget);
+      expect(find.text(l10n.proOwned), findsOneWidget);
+      expect(store.pro, isTrue);
+    });
+
+    testWidgets('a purchase that waits for approval is said on the page, and '
+        'Pro comes by itself', (tester) async {
+      final billing = FakeBilling()..outcome = BillingEvent.pending;
+      final store = await tester.launch(billing: billing);
+      await openFromSettings(tester);
+      await tester.tapAndWait(buy);
+      expect(find.text(l10n.proPending), findsOneWidget);
+      expect(enabled(tester, l10n.proBuy(price)), isFalse);
+      expect(find.byType(SnackBar), findsNothing);
+      expect(store.pro, isFalse);
+
+      // Approved while the player is back in the settings: no message.
+      await tester.tapAndWait(find.byTooltip(back));
+      billing
+        ..owned = Ownership.owned
+        ..say(BillingEvent.changed);
+      await tester.pump();
+      await tester.pump();
+      expect(store.pro, isTrue);
+      expect(find.text(l10n.proOwned), findsOneWidget);
+      expect(find.byType(SnackBar), findsNothing);
+    });
+
+    testWidgets('restoring says what the store answered, on its page and in '
+        'the settings', (tester) async {
+      final billing = FakeBilling();
+      final output = FakeOutput();
+      final store = await tester.launch(billing: billing, output: output);
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+
+      Future<void> restore(String says) async {
+        output.beats.clear();
+        await tester.tapAndWait(find.text(l10n.restorePurchases));
+        expect(output.beats, [
+          [(15, 60)],
+        ]);
+        expect(
+          find.descendant(of: find.byType(SnackBar), matching: find.text(says)),
+          findsOneWidget,
+        );
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pump(const Duration(seconds: 1));
+        expect(find.byType(SnackBar), findsNothing);
+      }
+
+      for (final page in ['settings', 'Pro']) {
+        billing.offline = false;
+        if (page == 'Pro') {
+          await tester.tapAndWait(find.text(l10n.settingRemoveAds));
+        }
+        await restore(l10n.proNothingToRestore);
+        billing.owned = Ownership.pending;
+        await restore(l10n.proPending);
+        billing
+          ..owned = Ownership.none
+          ..offline = true;
+        await restore(l10n.proUnavailable);
+        expect(store.pro, isFalse);
+      }
+
+      billing
+        ..offline = false
+        ..owned = Ownership.owned;
+      await restore(l10n.proRestored);
+      expect(store.pro, isTrue);
+      expect(find.text(l10n.proOwned), findsOneWidget);
+
+      // The settings still restore for an owner.
+      await tester.tapAndWait(find.byTooltip(back));
+      await restore(l10n.proRestored);
+      expect(billing.synced, 8);
+    });
+
+    testWidgets('a locked Pro skin leads to the page, and back to its sheet', (
+      tester,
+    ) async {
+      final output = FakeOutput();
+      final store = await tester.launch(output: output);
+      Skin worn() =>
+          tester.widgetList<ToyCase>(find.byType(ToyCase)).first.skin;
+      final offer = find.text(l10n.skinIsPro(l10n.skinGrape));
+
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      expect(find.text(l10n.skinUnlock), findsNothing);
+      await tester.tapAndWait(find.text(l10n.skinMint));
+      expect(find.text(l10n.skinUnlock), findsNothing);
+
+      // The offer stays while other skins are tried.
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      expect(offer, findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.skinBubblegum));
+      expect(offer, findsOneWidget);
+      expect(worn(), Skin.bubblegum);
+
+      output.beats.clear();
+      await tester.tapAndWait(find.text(l10n.skinUnlock));
+      expect(output.beats, [
+        [(15, 60)],
+      ]);
+      expect(find.byType(ProScreen), findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.proBuy(price)));
+      expect(store.pro, isTrue);
+
+      // The sheet is still open below, and the skin can be picked at once.
+      await tester.tapAndWait(find.byTooltip(back));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(offer, findsNothing);
+      expect(find.byIcon(Icons.lock), findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      expect(worn(), Skin.grape);
+
+      // A closed sheet forgets the offer.
+      store.pro = false;
+      await tester.pump();
+      expect(offer, findsOneWidget);
+      await tester.tapAt(const Offset(180, 1));
+      await tester.play(1);
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      expect(offer, findsNothing);
+    });
+
+    testWidgets('a refund in a round is felt back on the shelf, without a '
+        'message, and Pro brings the skin back', (tester) async {
+      final billing = FakeBilling()..owned = Ownership.owned;
+      final store = await tester.launch(billing: billing);
+      await tester.pump();
+      Skin worn() =>
+          tester.widgetList<ToyCase>(find.byType(ToyCase)).first.skin;
+      pickSkin(store, Toy.rings, Skin.grape);
+      await tester.pump();
+      expect(worn(), Skin.grape);
+
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      billing
+        ..owned = Ownership.none
+        ..say(BillingEvent.changed);
+      await tester.pump();
+      expect(store.pro, isFalse);
+      await tester.tapAndWait(find.byTooltip(l10n.startOver));
+      expect(tester.game.skin, Skin.grape);
+      expect(find.byType(SnackBar), findsNothing);
+
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(worn(), Skin.sunny);
+      expect(store.settings.skins, {'rings': 'grape'});
+
+      billing
+        ..owned = Ownership.owned
+        ..say(BillingEvent.changed);
+      await tester.pump();
+      await tester.pump();
+      expect(worn(), Skin.grape);
+      expect(find.byType(SnackBar), findsNothing);
     });
   });
 }

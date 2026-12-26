@@ -259,7 +259,7 @@ Chỉ có ở kệ và lớp kết quả. Luôn giữ sẵn chiều cao 50 dp c�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa màn hình. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba, không phải popup.
+Nền `color.surface.wall`. Mỗi tầng: một hàng vỏ máy đứng trên ván `color.shelf.board` cao 16 dp, `radius.sm`, `shadow.md`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa màn hình. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
 
 ### 9.9 Hướng dẫn (`tutorial`)
 
@@ -287,9 +287,43 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 | Vỏ Pro bị khóa | ổ khóa và nhãn "Pro" trên nền `color.pro` |
 
 - Chạm vỏ dùng được thì đổi và lưu ngay, bảng vẫn mở. Đóng bằng cách kéo xuống, chạm ra ngoài hoặc nút Back.
-- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, sau đó cho chọn mở trang Pro (#27) hoặc mượn 24 giờ (#26) **(chưa làm)**.
+- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, dưới hàng vỏ hiện thêm một dòng `text.body` "Nho là vỏ Pro" và nút chính "Mở khóa bằng Pro". Nút mở trang Pro (mục 9.11) đè lên bảng đang mở; mua xong quay lại là chọn được vỏ ngay. Dòng ở đó tới khi đóng bảng hoặc tới khi vỏ dùng được, và trình đọc màn hình tự đọc nó. Nút phụ "Mượn 24 giờ" cạnh nút chính **(chưa làm, #26)**.
+- Có dòng mở khóa thì bảng cao thêm 90 dp. Trên màn 360 × 640, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che 27 dp dưới cùng của vỏ máy (đo trong widget test, tiếng Anh); màn cao hơn thì che ít dần.
 - Vỏ đang mượn hiện thời gian còn lại **(chưa làm, #26)**.
 - Khóa luôn thể hiện bằng ổ khóa cộng chữ, không chỉ bằng độ mờ.
+
+### 9.11 Trang Pro (`proPage`)
+
+Nền `color.surface.wall`. Thanh trên như cài đặt: mũi tên Back và tiêu đề "Pro" `text.title`. Nội dung cuộn được khi chữ lớn, lề `space.lg`. Từ trên xuống:
+
+1. Một hàng vỏ Pro ở giữa, mỗi vỏ là một vỏ máy thu nhỏ 56 × 64 như trong bảng chọn vỏ; trình đọc màn hình đọc tên vỏ. Thêm vỏ Pro vào `Skin` thì nó tự hiện ở đây.
+2. Hai dòng quyền lợi `text.body`, mỗi dòng một biểu tượng 24 dp `color.ink`: bỏ banner và quảng cáo toàn màn hình; mọi vỏ máy Pro, kể cả vỏ thêm sau. Chỉ ghi quyền lợi đã có trong app, vì điều khoản viết "Pro mở những gì trang Pro trong app mô tả". Tank Lab (#37) và kho bể hằng ngày (#38) tự thêm dòng của mình.
+3. Dòng "Mua một lần. Không phải gói thuê bao." `text.caption`, `color.ink.muted`.
+4. Nút chính "Mua Pro · {giá}", rồi nút phụ "Khôi phục mua". Hai nút rộng hết chiều ngang. Giá là chuỗi cửa hàng trả về, tải lại mỗi lần mở trang.
+
+Chỗ của nút mua đổi theo trạng thái:
+
+| Trạng thái | Thể hiện |
+|---|---|
+| Đang tải giá | nút mua tắt (mục 9.6), bên trong là vòng xoay 16 dp `color.ink.disabled` và chữ "Đang tải giá" |
+| Không tới được cửa hàng | một câu `text.body` và nút chính "Thử lại" |
+| Đang chờ duyệt | một câu `text.body` phía trên nút mua, nút mua tắt |
+| Đã có Pro | dấu tích `color.success` và "Bạn đã có Pro" `text.heading`; không còn nút mua và nút khôi phục |
+
+- Nút "Khôi phục mua" có ở mọi trạng thái trừ "đã có Pro". Trong lúc một lần mua hoặc khôi phục đang chạy, cả hai nút tắt.
+- Mua xong thì trang đổi tại chỗ sang "đã có Pro". Không thêm tiếng hay rung ngoài `feedback.tap`.
+- Mua bị hủy: không hiện gì. Mua lỗi và kết quả khôi phục: thông báo ngắn (mục 9.13).
+- Nút Back về nơi đã mở trang: cài đặt, bảng chọn vỏ hoặc kệ.
+
+Trong cài đặt, mục "Bỏ quảng cáo" mở trang này. Khi đã có Pro, mục đó đổi thành "Bạn đã có Pro" với dấu tích `color.success` thay cho mũi tên, và vẫn mở trang Pro. Mục "Khôi phục mua" ngay dưới luôn hiện và chạy khôi phục tại chỗ.
+
+### 9.12 Thẻ Pro trên kệ (`proCard`)
+
+Một dòng, nằm dưới hàng tên món và nút bảng màu, cách `space.md`, thẳng lề với ván kệ. Hiện khi `sessions` từ 3 trở lên và chưa có Pro. Nền `color.surface.card`, `radius.md`, `shadow.sm`, cao ít nhất `touch.min` (chữ lớn xuống dòng thì thẻ cao thêm). Bên trong: nhãn "Pro" như trong bảng chọn vỏ, chữ `text.label` "Bỏ quảng cáo, thêm vỏ máy", mũi tên `color.ink`. Không hiện giá, không có nút đóng. Chạm thì `feedback.tap` và mở trang Pro. Trình đọc màn hình đọc cả thẻ là một nút.
+
+### 9.13 Thông báo ngắn (`notice`)
+
+SnackBar ở đáy màn hình: nền `color.ink`, chữ trắng `text.body`, hiện 4 giây, không có nút. Dùng cho mua lỗi và kết quả khôi phục mua, ở cả trang Pro lẫn cài đặt. Việc tự xảy ra khi người chơi không yêu cầu (Pro tự bật, tự tắt) thì không có thông báo.
 
 ## 10. Trợ năng
 

@@ -168,5 +168,83 @@
   "@tutorialSkip": {
     "description": "Button: leave the tutorial. Keep it short."
   },
-  "settingTutorial": "Replay tutorial"
+  "settingTutorial": "Replay tutorial",
+  "proNoAds": "No banners or full-screen ads",
+  "@proNoAds": {
+    "description": "On the Pro page: the first thing Pro gives. Keep the three lines of the page short."
+  },
+  "proSkins": "Every Pro skin, including the ones added later",
+  "@proSkins": {
+    "description": "On the Pro page: the second thing Pro gives. A skin is the look of the plastic case and its buttons."
+  },
+  "proOnce": "One purchase. Not a subscription.",
+  "@proOnce": {
+    "description": "On the Pro page, in small print above the buy button."
+  },
+  "proBuy": "Get Pro · {price}",
+  "@proBuy": {
+    "description": "Button that buys Pro. The price comes from the store, already written for the country, such as $3.99.",
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "restorePurchases": "Restore purchases",
+  "@restorePurchases": {
+    "description": "Button and settings entry: asks the store for a purchase made earlier. The terms of use quote this text, so keep both the same."
+  },
+  "proLoading": "Loading the price",
+  "@proLoading": {
+    "description": "On the buy button while the store has not told the price yet."
+  },
+  "proUnavailable": "Can't reach the store. Check your connection, then try again.",
+  "@proUnavailable": {
+    "description": "The store could not be reached: on the Pro page above the retry button, and as a short message after Restore purchases."
+  },
+  "retry": "Try again",
+  "@retry": {
+    "description": "Button: ask the store again. Keep it short."
+  },
+  "proPending": "Your purchase is waiting for approval. Pro turns on by itself once it is approved.",
+  "@proPending": {
+    "description": "On the Pro page while a purchase waits for a parent or for the payment."
+  },
+  "proOwned": "You have Pro",
+  "@proOwned": {
+    "description": "On the Pro page and in the settings once Pro is owned."
+  },
+  "proBuyFailed": "The purchase didn't go through. Try again later.",
+  "@proBuyFailed": {
+    "description": "Short message after a purchase that failed."
+  },
+  "proRestored": "Pro restored",
+  "@proRestored": {
+    "description": "Short message after Restore purchases found Pro."
+  },
+  "proNothingToRestore": "No purchase found on this store account",
+  "@proNothingToRestore": {
+    "description": "Short message after Restore purchases found nothing. The store account is the Apple or Google account of the phone."
+  },
+  "settingRemoveAds": "Remove ads",
+  "@settingRemoveAds": {
+    "description": "Settings entry that opens the Pro page."
+  },
+  "shelfPro": "No ads, more skins",
+  "@shelfPro": {
+    "description": "On a small card on the shelf, beside the word Pro. Opens the Pro page. Keep it short."
+  },
+  "skinIsPro": "{skin} is a Pro skin",
+  "@skinIsPro": {
+    "description": "In the skin sheet after a tap on a locked Pro skin.",
+    "placeholders": {
+      "skin": {
+        "type": "String"
+      }
+    }
+  },
+  "skinUnlock": "Unlock with Pro",
+  "@skinUnlock": {
+    "description": "Button below the line about a locked Pro skin. Opens the Pro page."
+  }
 }

@@ -2,18 +2,22 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
 import '../services/feedback.dart';
+import '../services/purchases.dart';
 import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'pro.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
     super.key,
     required this.store,
     required this.feedback,
+    required this.purchases,
   });
 
   final Store store;
   final Feedback feedback;
+  final Purchases purchases;
 
   Widget _switch(String label, bool value, Settings Function(bool on) change) =>
       SwitchListTile(
@@ -44,7 +48,7 @@ class SettingsScreen extends StatelessWidget {
       ),
       body: SafeArea(
         child: ListenableBuilder(
-          listenable: store,
+          listenable: Listenable.merge([store, purchases]),
           builder: (context, _) {
             final settings = store.settings;
             return ListView(
@@ -74,6 +78,24 @@ class SettingsScreen extends StatelessWidget {
                     feedback.tap();
                     Navigator.of(context).pushNamed('/tutorial');
                   },
+                ),
+                ListTile(
+                  title: Text(
+                    store.pro ? l10n.proOwned : l10n.settingRemoveAds,
+                    style: AppText.heading,
+                  ),
+                  trailing: store.pro
+                      ? const Icon(Icons.check_circle, color: AppColors.success)
+                      : const Icon(Icons.chevron_right, color: AppColors.ink),
+                  onTap: () {
+                    feedback.tap();
+                    Navigator.of(context).pushNamed('/pro');
+                  },
+                ),
+                ListTile(
+                  title: Text(l10n.restorePurchases, style: AppText.heading),
+                  enabled: !purchases.busy,
+                  onTap: () => restorePurchases(context, purchases, feedback),
                 ),
               ],
             );

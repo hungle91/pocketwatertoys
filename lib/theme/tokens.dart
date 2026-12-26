@@ -88,6 +88,20 @@ abstract final class SkinTokens {
   static const loan = Duration(hours: 24);
 }
 
+abstract final class SessionTokens {
+  /// Out of the foreground for this long, the app comes back in a new session.
+  static const away = Duration(minutes: 30);
+}
+
+abstract final class BillingTokens {
+  /// A store that takes longer has not answered.
+  static const answerWithin = Duration(seconds: 10);
+}
+
+abstract final class NoticeTokens {
+  static const shown = Duration(seconds: 4);
+}
+
 abstract final class AppText {
   static const display = TextStyle(
     fontSize: 30,
@@ -212,9 +226,18 @@ abstract final class SkinSheetTokens {
   static const border = 3.0;
 }
 
+abstract final class ProTokens {
+  /// Turns in the buy button while the price loads.
+  static const spinner = 16.0;
+  static const spinnerWidth = 2.0;
+}
+
 abstract final class ButtonTokens {
   static const height = 48.0;
   static const border = 1.5;
+
+  /// How much of `inkDisabled` fills a button that cannot be pressed.
+  static const disabledFill = 0.2;
 }
 
 abstract final class PlayBarTokens {

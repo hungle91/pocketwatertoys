@@ -41,5 +41,22 @@
   "tutorialDone": "もうバッチリ！",
   "tutorialPlay": "遊ぶ",
   "tutorialSkip": "スキップ",
-  "settingTutorial": "チュートリアルをもう一度見る"
+  "settingTutorial": "チュートリアルをもう一度見る",
+  "proNoAds": "バナー広告と全画面広告なし",
+  "proSkins": "今後追加されるものも含め、すべてのProカラー",
+  "proOnce": "1回の購入だけ。サブスクリプションではありません。",
+  "proBuy": "Proを入手 · {price}",
+  "restorePurchases": "購入を復元",
+  "proLoading": "価格を読み込み中",
+  "proUnavailable": "ストアに接続できません。通信状況を確認して、もう一度お試しください。",
+  "retry": "もう一度試す",
+  "proPending": "購入は承認待ちです。承認されるとProが自動で有効になります。",
+  "proOwned": "Proを持っています",
+  "proBuyFailed": "購入できませんでした。あとでもう一度お試しください。",
+  "proRestored": "Proを復元しました",
+  "proNothingToRestore": "このストアアカウントに購入が見つかりません",
+  "settingRemoveAds": "広告を削除",
+  "shelfPro": "広告なし、カラー追加",
+  "skinIsPro": "{skin}はProカラーです",
+  "skinUnlock": "Proでロック解除"
 }

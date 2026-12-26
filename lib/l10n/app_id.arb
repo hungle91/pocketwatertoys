@@ -41,5 +41,22 @@
   "tutorialDone": "Sudah bisa main!",
   "tutorialPlay": "Main",
   "tutorialSkip": "Lewati",
-  "settingTutorial": "Ulangi tutorial"
+  "settingTutorial": "Ulangi tutorial",
+  "proNoAds": "Tanpa banner dan iklan layar penuh",
+  "proSkins": "Semua casing Pro, termasuk yang ditambahkan nanti",
+  "proOnce": "Sekali beli. Bukan langganan.",
+  "proBuy": "Dapatkan Pro · {price}",
+  "restorePurchases": "Pulihkan pembelian",
+  "proLoading": "Memuat harga",
+  "proUnavailable": "Tidak bisa terhubung ke toko. Periksa koneksi, lalu coba lagi.",
+  "retry": "Coba lagi",
+  "proPending": "Pembelianmu menunggu persetujuan. Pro aktif sendiri setelah disetujui.",
+  "proOwned": "Kamu punya Pro",
+  "proBuyFailed": "Pembelian tidak berhasil. Coba lagi nanti.",
+  "proRestored": "Pro dipulihkan",
+  "proNothingToRestore": "Tidak ada pembelian di akun toko ini",
+  "settingRemoveAds": "Hapus iklan",
+  "shelfPro": "Tanpa iklan, lebih banyak casing",
+  "skinIsPro": "{skin} adalah casing Pro",
+  "skinUnlock": "Buka dengan Pro"
 }

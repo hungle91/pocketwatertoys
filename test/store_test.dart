@@ -68,6 +68,7 @@ void main() {
       bestSeconds: {'rings.free': 42},
       bestPresses: {'rings.free': 31, 'hoops.free': 18},
     );
+    store.pro = true;
 
     store = await reopen();
     expect(store.settings.sound, isFalse);
@@ -81,6 +82,11 @@ void main() {
     expect(store.progress.borrowed, (skin: 'grape', until: until));
     expect(store.records.bestSeconds, {'rings.free': 42.0});
     expect(store.records.bestPresses, {'rings.free': 31, 'hoops.free': 18});
+    expect(store.pro, isTrue);
+
+    store.pro = false;
+    store = await reopen();
+    expect(store.pro, isFalse);
   });
 
   test('a first launch gets the defaults', () async {
@@ -98,6 +104,7 @@ void main() {
     expect(store.records.bestPresses, isEmpty);
     expect(store.rounds.playing, isNull);
     expect(store.rounds.byToy, isEmpty);
+    expect(store.pro, isFalse);
   });
 
   test('each toy keeps its unfinished round over a restart', () async {
@@ -169,6 +176,23 @@ void main() {
       expect(jsonDecode(saved!), {'v': 1});
       store = await reopen();
       check();
+    });
+  }
+
+  for (final (name, broken) in [
+    ('of the wrong type', '{"v":1,"owned":"yes"}'),
+    ('of an unknown version', '{"v":2,"owned":true}'),
+    ('that is not an object', 'true'),
+  ]) {
+    test('Pro $name is not Pro, and the rest is kept', () async {
+      var store = await open({
+        'settings': '{"v":1,"sound":false}',
+        'pro': broken,
+      });
+      expect(store.pro, isFalse);
+      expect(store.settings.sound, isFalse);
+      store = await reopen();
+      expect(store.pro, isFalse);
     });
   }
 
@@ -246,7 +270,8 @@ void main() {
     store.progress = store.progress.copyWith(sessions: 1);
     store.records = store.records.copyWith(bestPresses: {'rings.free': 9});
     store.rounds = store.rounds.put('rings', {'presses': 1});
-    expect(heard, 4);
+    store.pro = true;
+    expect(heard, 5);
   });
 
   test('toy names are storage keys, so renaming one loses saved data', () {
