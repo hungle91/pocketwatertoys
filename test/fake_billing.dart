@@ -15,6 +15,10 @@ class FakeBilling implements Billing {
   /// Null: the store does not sell Pro.
   String? priceTag = r'$3.99';
 
+  /// As Google Play does, and the App Store does not.
+  @override
+  bool reportsPending = false;
+
   /// What the store answers to [ownership].
   Ownership owned = Ownership.none;
 

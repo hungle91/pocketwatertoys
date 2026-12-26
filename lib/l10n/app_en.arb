@@ -271,5 +271,9 @@
   "settingPrivacy": "Privacy choices",
   "@settingPrivacy": {
     "description": "Settings entry that opens the consent form of Google again. Shown only where the law asks for it. The privacy policy quotes this text, so keep both the same."
+  },
+  "settingStatistics": "Usage statistics",
+  "@settingStatistics": {
+    "description": "Settings switch for sending usage statistics. The privacy policy names it, so keep both the same."
   }
 }

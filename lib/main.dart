@@ -1,6 +1,8 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:firebase_core/firebase_core.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
@@ -14,8 +16,10 @@ import 'app/tank_view.dart';
 import 'app/tutorial.dart';
 import 'l10n/app_localizations.dart';
 import 'services/ads.dart';
+import 'services/analytics.dart';
 import 'services/feedback.dart';
 import 'services/phone_ads.dart';
+import 'services/phone_analytics.dart';
 import 'services/phone_billing.dart';
 import 'services/phone_output.dart';
 import 'services/purchases.dart';
@@ -64,14 +68,27 @@ Future<void> main() async {
   await initializeForge2D();
   Session.init();
   final store = await Store.load();
+  // Before UMP, which hands its answer to Firebase.
+  try {
+    await Firebase.initializeApp();
+  } catch (e) {
+    debugPrint('Firebase did not start: $e');
+  }
+  // Debug and profile builds share the Firebase project of the release.
+  final analytics = Analytics(
+    store,
+    PhoneAnalytics(),
+    collect: kReleaseMode || const bool.fromEnvironment('ANALYTICS'),
+  );
   runApp(
     PocketWaterToysApp(
       store: store,
       feedback: Feedback(store, PhoneOutput()),
       // Made before the first frame: the App Store hands over a purchase that
       // was left unfinished only once, right after launch.
-      purchases: Purchases(store, PhoneBilling()),
-      ads: Ads(store, PhoneAds()),
+      purchases: Purchases(store, PhoneBilling(), analytics),
+      ads: Ads(store, PhoneAds(), analytics),
+      analytics: analytics,
     ),
   );
 }
@@ -159,12 +176,14 @@ class PocketWaterToysApp extends StatefulWidget {
     required this.feedback,
     required this.purchases,
     required this.ads,
+    required this.analytics,
   });
 
   final Store store;
   final Feedback feedback;
   final Purchases purchases;
   final Ads ads;
+  final Analytics analytics;
 
   @override
   State<PocketWaterToysApp> createState() => _PocketWaterToysAppState();
@@ -201,7 +220,8 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
 
   @override
   Widget build(BuildContext context) {
-    final PocketWaterToysApp(:store, :feedback, :purchases, :ads) = widget;
+    final PocketWaterToysApp(:store, :feedback, :purchases, :ads, :analytics) =
+        widget;
     final rounds = store.rounds;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
@@ -272,12 +292,21 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
           purchases: purchases,
           ads: ads,
         ),
-        '/pro': (_) =>
-            ProScreen(store: store, feedback: feedback, purchases: purchases),
+        '/pro': (context) => ProScreen(
+          store: store,
+          feedback: feedback,
+          purchases: purchases,
+          source: ModalRoute.of(context)!.settings.arguments! as ProSource,
+        ),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
-          '/${toy.name}': (_) =>
-              PlayScreen(toy, store: store, feedback: feedback, ads: ads),
+          '/${toy.name}': (_) => PlayScreen(
+            toy,
+            store: store,
+            feedback: feedback,
+            ads: ads,
+            analytics: analytics,
+          ),
       },
     );
   }
@@ -315,9 +344,9 @@ class _ShelfScreenState extends State<ShelfScreen> {
     super.dispose();
   }
 
-  void _open(String route) {
+  void _open(String route, {Object? arguments}) {
     widget.feedback.tap();
-    Navigator.of(context).pushNamed(route);
+    Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
   void _openSkins(Toy toy, String name) {
@@ -400,7 +429,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
     child: Semantics(
       button: true,
       child: GestureDetector(
-        onTap: () => _open('/pro'),
+        onTap: () => _open('/pro', arguments: ProSource.shelf),
         child: Container(
           constraints: const BoxConstraints(minHeight: touchMin),
           margin: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
@@ -623,12 +652,14 @@ class PlayScreen extends StatefulWidget {
     required this.store,
     required this.feedback,
     required this.ads,
+    required this.analytics,
   });
 
   final Toy toy;
   final Store store;
   final Feedback feedback;
   final Ads ads;
+  final Analytics analytics;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
@@ -643,7 +674,12 @@ class _PlayScreenState extends State<PlayScreen> {
     widget.toy,
     skin: _skin,
     saved: widget.store.rounds.byToy[widget.toy.name],
-    onPress: _feedback.press,
+    onPress: () {
+      // Called before the pump takes the press, so none yet means that this
+      // one begins the round.
+      if (game.sim.presses == 0) widget.analytics.roundStarted(widget.toy.name);
+      _feedback.press();
+    },
     onEmpty: _feedback.pumpEmpty,
     onHit: _feedback.hit,
     onLand: (allDone) => allDone ? _feedback.done() : _feedback.score(),
@@ -689,6 +725,11 @@ class _PlayScreenState extends State<PlayScreen> {
       presses: game.sim.presses,
     );
     store.records = records;
+    widget.analytics.roundDone(
+      widget.toy.name,
+      seconds: result.seconds,
+      pumps: result.presses,
+    );
     store.progress = store.progress.copyWith(
       roundsDone: store.progress.roundsDone + 1,
     );

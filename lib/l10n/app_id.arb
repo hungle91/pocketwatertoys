@@ -63,5 +63,6 @@
   "skinNoLoansLeft": "Habis hari ini",
   "adUnavailable": "Belum ada iklan. Coba lagi nanti.",
   "skinHoursLeft": "{hours} jam lagi",
-  "settingPrivacy": "Pilihan privasi"
+  "settingPrivacy": "Pilihan privasi",
+  "settingStatistics": "Statistik penggunaan"
 }

@@ -63,5 +63,6 @@
   "skinNoLoansLeft": "Hết lượt hôm nay",
   "adUnavailable": "Hiện chưa có quảng cáo. Thử lại sau.",
   "skinHoursLeft": "Còn {hours} giờ",
-  "settingPrivacy": "Lựa chọn quyền riêng tư"
+  "settingPrivacy": "Lựa chọn quyền riêng tư",
+  "settingStatistics": "Số liệu sử dụng"
 }

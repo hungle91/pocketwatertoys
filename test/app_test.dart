@@ -14,6 +14,7 @@ import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/ads.dart';
+import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
@@ -24,6 +25,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fake_ads.dart';
+import 'fake_analytics.dart';
 import 'fake_billing.dart';
 import 'fake_output.dart';
 
@@ -69,6 +71,7 @@ extension on WidgetTester {
     FakeOutput? output,
     FakeBilling? billing,
     FakeAds? sdk,
+    FakeAnalytics? statistics,
     DateTime Function() clock = DateTime.now,
     Size size = const Size(360, 640),
   }) async {
@@ -81,12 +84,18 @@ extension on WidgetTester {
       await pumpEventQueue();
       return Store.load();
     }))!;
+    final analytics = Analytics(
+      store,
+      statistics ?? FakeAnalytics(),
+      collect: true,
+    );
     await pumpWidget(
       PocketWaterToysApp(
         store: store,
         feedback: app.Feedback(store, output ?? FakeOutput()),
-        purchases: Purchases(store, billing ?? FakeBilling()),
-        ads: Ads(store, sdk ?? FakeAds(), clock: clock),
+        purchases: Purchases(store, billing ?? FakeBilling(), analytics),
+        ads: Ads(store, sdk ?? FakeAds(), analytics, clock: clock),
+        analytics: analytics,
       ),
     );
     await pump();
@@ -1151,6 +1160,104 @@ void main() {
 
     await pumpEventQueue();
     expect((await Store.load()).progress.sessions, 2);
+  });
+
+  group('statistics:', () {
+    testWidgets('a round is counted at its first press and at its end', (
+      tester,
+    ) async {
+      final statistics = FakeAnalytics();
+      await tester.launch(statistics: statistics);
+      List<String> sent() => statistics.lines;
+      const start = 'round_start {toy: rings, mode: free}';
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(sent(), isEmpty);
+      final corner = tester.getBottomLeft(find.byType(PlayScreen));
+
+      Future<void> press() async {
+        tester.game.pointerDown(1, corner);
+        await tester.pump(const Duration(milliseconds: 33));
+        tester.game.pointerUp(1);
+        await tester.pump(const Duration(milliseconds: 33));
+      }
+
+      await press();
+      await press();
+      expect(sent(), [start]);
+
+      // Neither an undo nor coming back to the round starts it again.
+      await tester.tap(find.byTooltip(l10n.startOver));
+      await tester.pump();
+      await tester.tap(find.byTooltip(l10n.undo));
+      await press();
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await press();
+      expect(sent(), [start]);
+
+      await tester.tap(find.byTooltip(l10n.startOver));
+      await tester.pump();
+      await press();
+      expect(sent(), [start, start]);
+
+      tester.game.sim
+        ..time = 12.34
+        ..presses = 9;
+      tester.game.done.value = true;
+      await tester.pump();
+      expect(
+        sent().last,
+        'round_done {toy: rings, mode: free, seconds: 12.3, pumps: 9}',
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the switch of the settings stops them and is kept', (
+      tester,
+    ) async {
+      final statistics = FakeAnalytics();
+      var store = await tester.launch(statistics: statistics);
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      expect(statistics.enabled, isTrue);
+      await tester.tapAndWait(find.text(l10n.settingStatistics));
+      expect(statistics.enabled, isFalse);
+      expect(statistics.resets, 1);
+
+      store = await tester.launch(statistics: statistics);
+      expect(store.settings.statistics, isFalse);
+      expect(statistics.enabled, isFalse);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the Pro page is counted with the way that led to it', (
+      tester,
+    ) async {
+      final statistics = FakeAnalytics();
+      final store = await tester.launch(statistics: statistics);
+      store.progress = store.progress.copyWith(sessions: proCardSessions);
+      await tester.pump();
+
+      await tester.tapAndWait(find.text(l10n.shelfPro));
+      await tester.tapAndWait(find.byTooltip(back));
+
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      await tester.tapAndWait(find.text(l10n.settingRemoveAds));
+      await tester.tapAndWait(find.byTooltip(back));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.text(l10n.skinGrape));
+      await tester.tapAndWait(find.text(l10n.skinUnlock));
+      await tester.tapAndWait(find.text(l10n.proBuy(r'$3.99')));
+
+      expect(statistics.lines, [
+        'pro_view {source: shelf}',
+        'pro_view {source: settings}',
+        'pro_view {source: skin}',
+        'pro_purchase {source: skin}',
+      ]);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   group('Pro:', () {

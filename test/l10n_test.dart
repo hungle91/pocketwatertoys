@@ -13,6 +13,7 @@ import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/main.dart';
 import 'package:pocketwatertoys/services/ads.dart';
+import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
@@ -23,6 +24,7 @@ import 'package:shared_preferences_platform_interface/in_memory_shared_preferenc
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fake_ads.dart';
+import 'fake_analytics.dart';
 import 'fake_billing.dart';
 import 'fake_output.dart';
 
@@ -106,7 +108,8 @@ void main() {
         final billing = FakeBilling()..outcome = BillingEvent.pending;
         // Where the law asks for consent, the settings have one entry more.
         final sdk = FakeAds()..eea = true;
-        final ads = Ads(store, sdk);
+        final analytics = Analytics(store, FakeAnalytics(), collect: true);
+        final ads = Ads(store, sdk, analytics);
         store.records = store.records.copyWith(
           bestSeconds: {'rings.free': 9999},
           bestPresses: {'rings.free': 9999},
@@ -116,8 +119,9 @@ void main() {
           PocketWaterToysApp(
             store: store,
             feedback: app.Feedback(store, FakeOutput()),
-            purchases: Purchases(store, billing),
+            purchases: Purchases(store, billing, analytics),
             ads: ads,
+            analytics: analytics,
           ),
         );
         await tester.pump();
@@ -200,7 +204,8 @@ void main() {
         await tester.tap(find.byTooltip(l10n.settingsTitle));
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
-        expect(find.byType(SwitchListTile), findsNWidgets(3));
+        expect(find.byType(SwitchListTile), findsNWidgets(4));
+        expect(find.text(l10n.settingStatistics), findsOneWidget);
         expect(find.text(l10n.settingRemoveAds), findsOneWidget);
         expect(find.text(l10n.restorePurchases), findsOneWidget);
         expect(find.text(l10n.settingPrivacy), findsOneWidget);
@@ -318,12 +323,14 @@ void main() {
   ) async {
     tester.platformDispatcher.localesTestValue = [const Locale('fr')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
+    final analytics = Analytics(store, FakeAnalytics(), collect: true);
     await tester.pumpWidget(
       PocketWaterToysApp(
         store: store,
         feedback: app.Feedback(store, FakeOutput()),
-        purchases: Purchases(store, FakeBilling()),
-        ads: Ads(store, FakeAds()),
+        purchases: Purchases(store, FakeBilling(), analytics),
+        ads: Ads(store, FakeAds(), analytics),
+        analytics: analytics,
       ),
     );
     await tester.pump();

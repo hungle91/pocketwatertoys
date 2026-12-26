@@ -18,7 +18,14 @@ class Store extends ChangeNotifier {
     _progress = _read(saved, _progressKey, Progress._fromJson);
     _records = _read(saved, _recordsKey, Records._fromJson);
     _rounds = _read(saved, _roundsKey, Rounds._fromJson);
-    _pro = _read(saved, _proKey, (json) => json['owned'] as bool? ?? false);
+    final pro = _read(
+      saved,
+      _proKey,
+      (json) =>
+          (json['owned'] as bool? ?? false, json['pendingSource'] as String?),
+    );
+    _pro = pro.$1;
+    _proSource = pro.$2;
     _ads = _read(saved, _adsKey, AdCounts._fromJson);
   }
 
@@ -87,9 +94,22 @@ class Store extends ChangeNotifier {
   bool get pro => _pro;
   set pro(bool value) {
     _pro = value;
-    _write(_proKey, {'owned': value});
+    _writePro();
     notifyListeners();
   }
+
+  /// Where a purchase that waits for approval was started from, to report it
+  /// once it goes through. Only `Purchases` uses it.
+  late String? _proSource;
+  String? get proSource => _proSource;
+  set proSource(String? value) {
+    _proSource = value;
+    _writePro();
+    notifyListeners();
+  }
+
+  void _writePro() =>
+      _write(_proKey, {'owned': _pro, 'pendingSource': _proSource});
 
   /// Only `Ads` writes it.
   late AdCounts _ads;
@@ -133,6 +153,7 @@ class Settings {
     required this.sound,
     required this.haptics,
     required this.reduceMotion,
+    required this.statistics,
     required Map<String, String> skins,
     required Map<String, String> freeSkins,
   }) : skins = Map.unmodifiable(skins),
@@ -143,11 +164,15 @@ class Settings {
         sound: json['sound'] as bool? ?? true,
         haptics: json['haptics'] as bool? ?? true,
         reduceMotion: json['reduceMotion'] as bool? ?? false,
+        statistics: json['statistics'] as bool? ?? true,
         skins: Map.from(json['skins'] as Map? ?? const {}),
         freeSkins: Map.from(json['freeSkins'] as Map? ?? const {}),
       );
 
   final bool sound, haptics, reduceMotion;
+
+  /// Usage statistics may be sent, where UMP allows it too.
+  final bool statistics;
 
   /// Skin name by toy name. A toy without an entry uses its default skin.
   final Map<String, String> skins;
@@ -160,12 +185,14 @@ class Settings {
     bool? sound,
     bool? haptics,
     bool? reduceMotion,
+    bool? statistics,
     Map<String, String>? skins,
     Map<String, String>? freeSkins,
   }) => Settings._(
     sound: sound ?? this.sound,
     haptics: haptics ?? this.haptics,
     reduceMotion: reduceMotion ?? this.reduceMotion,
+    statistics: statistics ?? this.statistics,
     skins: skins ?? this.skins,
     freeSkins: freeSkins ?? this.freeSkins,
   );
@@ -174,6 +201,7 @@ class Settings {
     'sound': sound,
     'haptics': haptics,
     'reduceMotion': reduceMotion,
+    'statistics': statistics,
     'skins': skins,
     'freeSkins': freeSkins,
   };

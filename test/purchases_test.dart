@@ -1,28 +1,48 @@
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
+import 'fake_analytics.dart';
 import 'fake_billing.dart';
 
 void main() {
   late FakeBilling billing;
   late Store store;
+  late FakeAnalytics statistics;
+
+  Future<Purchases> open() async {
+    store = await Store.load();
+    final analytics = Analytics(store, statistics, collect: true)
+      ..consent(true);
+    final purchases = Purchases(store, billing, analytics);
+    await pumpEventQueue();
+    return purchases;
+  }
+
+  /// The app is closed and launched again on the same phone.
+  Future<Purchases> relaunch() async {
+    await pumpEventQueue();
+    return open();
+  }
+
+  List<String> reported() => [
+    for (final (name, parameters) in statistics.events)
+      '$name ${parameters['source']}',
+  ];
 
   /// Starts the app's purchases on a phone that has [saved] Pro or not, and
   /// waits for the store's answer at launch.
-  Future<Purchases> launch({bool saved = false}) async {
+  Future<Purchases> launch({bool saved = false}) {
     SharedPreferencesAsyncPlatform.instance =
         InMemorySharedPreferencesAsync.withData({
           if (saved) 'pro': '{"v":1,"owned":true}',
         });
-    store = await Store.load();
-    final purchases = Purchases(store, billing);
-    await pumpEventQueue();
-    return purchases;
+    return open();
   }
 
   Future<bool> savedAfterRestart() async {
@@ -30,13 +50,112 @@ void main() {
     return (await Store.load()).pro;
   }
 
-  setUp(() => billing = FakeBilling());
+  setUp(() {
+    billing = FakeBilling();
+    statistics = FakeAnalytics();
+  });
+
+  group('statistics', () {
+    test('a purchase is reported once, with where it started', () async {
+      final purchases = await launch();
+      await purchases.buy(ProSource.shelf);
+      await purchases.reconcile();
+      billing.say(BillingEvent.bought);
+      await relaunch();
+      expect(reported(), ['pro_purchase shelf']);
+    });
+
+    test('a purchase approved while the app is open', () async {
+      final purchases = await launch();
+      billing.outcome = BillingEvent.pending;
+      await purchases.buy(ProSource.skin);
+      expect(reported(), isEmpty);
+      billing.owned = Ownership.owned;
+      billing.say(BillingEvent.changed);
+      await pumpEventQueue();
+      expect(reported(), ['pro_purchase skin']);
+    });
+
+    test('a purchase approved before the next launch', () async {
+      final purchases = await launch();
+      billing.outcome = BillingEvent.pending;
+      await purchases.buy(ProSource.settings);
+      billing.owned = Ownership.owned;
+      await relaunch();
+      await relaunch();
+      expect(reported(), ['pro_purchase settings']);
+    });
+
+    test('what is restored is not a purchase', () async {
+      billing.owned = Ownership.owned;
+      final purchases = await launch();
+      await purchases.restore();
+      billing.outcome = BillingEvent.failed;
+      expect(await purchases.buy(ProSource.shelf), BuyResult.restored);
+      await relaunch();
+      expect(reported(), isEmpty);
+    });
+
+    test('a purchase given up is not reported when restored', () async {
+      final purchases = await launch();
+      billing.outcome = BillingEvent.canceled;
+      await purchases.buy(ProSource.shelf);
+      billing.owned = Ownership.owned;
+      await purchases.restore();
+      await pumpEventQueue();
+      expect(reported(), isEmpty);
+    });
+
+    test('a later try is reported with its own way in', () async {
+      final purchases = await launch();
+      billing.outcome = BillingEvent.pending;
+      await purchases.buy(ProSource.shelf);
+      billing
+        ..outcome = BillingEvent.changed
+        ..owned = Ownership.owned;
+      await purchases.buy(ProSource.skin);
+      await pumpEventQueue();
+      expect(reported(), ['pro_purchase skin']);
+    });
+
+    test('Google Play forgets a purchase that was declined', () async {
+      billing.reportsPending = true;
+      var purchases = await launch();
+      billing.outcome = BillingEvent.pending;
+      await purchases.buy(ProSource.shelf);
+      billing.owned = Ownership.none;
+      purchases = await relaunch();
+      billing.owned = Ownership.owned;
+      await purchases.restore();
+      await pumpEventQueue();
+      expect(reported(), isEmpty);
+    });
+
+    test('the App Store cannot tell, so it is kept for the approval', () async {
+      final purchases = await launch();
+      billing.outcome = BillingEvent.pending;
+      await purchases.buy(ProSource.shelf);
+      await relaunch();
+      billing.owned = Ownership.owned;
+      await relaunch();
+      expect(reported(), ['pro_purchase shelf']);
+    });
+
+    test('the page is counted, but not for an owner', () async {
+      final purchases = await launch();
+      purchases.pageOpened(ProSource.settings);
+      await purchases.buy(ProSource.settings);
+      purchases.pageOpened(ProSource.settings);
+      await pumpEventQueue();
+      expect(reported(), ['pro_view settings', 'pro_purchase settings']);
+    });
+  });
 
   test('a purchase turns Pro on and it stays on', () async {
     final purchases = await launch();
     expect(store.pro, isFalse);
 
-    expect(await purchases.buy(), BuyResult.bought);
+    expect(await purchases.buy(ProSource.shelf), BuyResult.bought);
     expect(store.pro, isTrue);
     expect(purchases.busy, isFalse);
     expect(await savedAfterRestart(), isTrue);
@@ -48,7 +167,7 @@ void main() {
   test('a cancelled purchase changes nothing', () async {
     final purchases = await launch();
     billing.outcome = BillingEvent.canceled;
-    expect(await purchases.buy(), BuyResult.canceled);
+    expect(await purchases.buy(ProSource.shelf), BuyResult.canceled);
     expect(store.pro, isFalse);
     expect(purchases.pending, isFalse);
     expect(purchases.busy, isFalse);
@@ -61,7 +180,7 @@ void main() {
     test('a purchase that fails on $store_ changes nothing', () async {
       final purchases = await launch();
       billing.outcome = outcome;
-      expect(await purchases.buy(), BuyResult.failed);
+      expect(await purchases.buy(ProSource.shelf), BuyResult.failed);
       expect(store.pro, isFalse);
       expect(purchases.busy, isFalse);
 
@@ -75,7 +194,7 @@ void main() {
     billing
       ..outcome = BillingEvent.failed
       ..owned = Ownership.owned;
-    expect(await purchases.buy(), BuyResult.restored);
+    expect(await purchases.buy(ProSource.shelf), BuyResult.restored);
     expect(store.pro, isTrue);
   });
 
@@ -84,7 +203,7 @@ void main() {
     billing
       ..outcome = BillingEvent.changed
       ..owned = Ownership.owned;
-    expect(await purchases.buy(), BuyResult.bought);
+    expect(await purchases.buy(ProSource.shelf), BuyResult.bought);
     expect(store.pro, isTrue);
   });
 
@@ -93,7 +212,7 @@ void main() {
     () async {
       final purchases = await launch();
       billing.outcome = BillingEvent.changed;
-      expect(await purchases.buy(), BuyResult.failed);
+      expect(await purchases.buy(ProSource.shelf), BuyResult.failed);
       expect(store.pro, isFalse);
     },
   );
@@ -104,7 +223,7 @@ void main() {
       for (final approval in [BillingEvent.bought, BillingEvent.changed]) {
         billing = FakeBilling()..outcome = BillingEvent.pending;
         final purchases = await launch();
-        expect(await purchases.buy(), BuyResult.pending);
+        expect(await purchases.buy(ProSource.shelf), BuyResult.pending);
         expect(purchases.pending, isTrue);
         expect(store.pro, isFalse);
         expect(await savedAfterRestart(), isFalse);
@@ -266,7 +385,7 @@ void main() {
     final purchases = await launch();
     final busy = <bool>[];
     purchases.addListener(() => busy.add(purchases.busy));
-    await purchases.buy();
+    await purchases.buy(ProSource.shelf);
     expect(busy.first, isTrue);
     expect(busy.last, isFalse);
   });

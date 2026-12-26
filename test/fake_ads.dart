@@ -24,7 +24,10 @@ class FakeAds implements AdSdk {
 
   /// While set: the consent update waits, the consent form stays open, loads
   /// wait, and a full-screen ad stays on screen.
-  Completer<void>? updating, form, loading, playing;
+  Completer<void>? updating, form, starting, loading, playing;
+
+  /// The answer in the consent form, and whether it can be read.
+  bool agrees = true, failStatistics = false;
 
   /// Whether a rewarded ad is watched up to its reward.
   bool earns = true;
@@ -69,11 +72,18 @@ class FakeAds implements AdSdk {
   Future<bool> privacyOptionsRequired() async => eea;
 
   @override
+  Future<bool> statisticsAllowed() async {
+    if (failStatistics) throw StateError('no values');
+    return !eea || (!_formDue && agrees);
+  }
+
+  @override
   Future<void> showPrivacyOptions() async => privacyForms++;
 
   @override
   Future<void> start() async {
     calls.add('start');
+    await starting?.future;
     if (failStart) throw StateError('no start');
   }
 

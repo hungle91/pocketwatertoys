@@ -22,7 +22,7 @@ The app stores these on your device only:
 - your progress: whether you have seen the tutorial, how many sessions and rounds you have played, and a borrowed skin with the time its loan ends;
 - your records: best time and fewest pumps for each toy and mode;
 - a round you have not finished, so you can continue it;
-- whether you own Pro, as reported by the store;
+- whether you own Pro, as reported by the store, and, while a purchase waits for approval, where you opened the Pro page from;
 - when the last full-screen ad was shown, and how many full-screen ads were shown and how many skins were borrowed today.
 
 We have no server, so we cannot see this data.
@@ -34,7 +34,7 @@ Your phone may copy it into its own backup. Android can back it up to your Googl
 | What | Who receives it | Why | How long it is kept |
 |---|---|---|---|
 | **Ads.** Your IP address, from which a general location such as your city can be estimated. Device identifiers that are not the advertising ID, for example the Android app set ID. Device and app details such as model, system version, language and app version. How you interact with ads. Diagnostic data from the ad component of the app. | Google (AdMob), and the ad companies Google works with to deliver an ad | To show ads, to limit how often you see the same ad, to measure ads in total, and to stop fraud | Decided by Google; see the links below |
-| **Usage statistics.** A random ID created for this installation of the app. An approximate location (country, region, city) worked out from your IP address; the IP address itself is not stored. Device and app details. Game events: which toy and mode you start and finish, how long a round took and how many pumps it needed, when the Pro page opens and from where, when a purchase completes, when an ad is shown. Standard events that Firebase records by itself, such as first open and session start. | Google (Google Analytics for Firebase), which processes the data for us | To learn which toys are played, how hard the rounds are, and whether the game is worth developing further | Data linked to the random ID: 2 months. Totals that are not linked to any ID are kept longer |
+| **Usage statistics.** A random ID created for this installation of the app. An approximate location (country, region, city) worked out from your IP address; the IP address itself is not stored. Device and app details. Game events: which toy and mode you start and finish, how long a round took and how many pumps it needed, when the Pro page opens and from where, when a purchase completes, when an ad is shown. Standard events that Firebase records by itself, such as first open, session start and an ad being requested. On Android, how the app was installed, as Google Play reports it. | Google (Google Analytics for Firebase), which processes the data for us | To learn which toys are played, how hard the rounds are, and whether the game is worth developing further | Data linked to the random ID: 2 months. Totals that are not linked to any ID are kept longer |
 | **Purchases.** When you buy or restore Pro, the store tells the app that the purchase is valid. The Google Play billing component in the app may send diagnostic data about its own operation to Google. | Apple (App Store) or Google (Google Play) processes the payment. We receive order records such as order number, date and status, but no payment details | To unlock Pro, and to answer support and refund questions | Decided by the store |
 
 The app does not use the advertising ID on Android or on iOS, does not ask for permission to track you across other apps, and does not send advertising personalisation signals. Statistics carry no name, no email address and nothing you type.
@@ -62,7 +62,7 @@ You can still write to us with any question or complaint.
 
 ## Permissions
 
-The app uses the internet connection and checks whether the device is online (for ads, purchases and statistics), Google Play's billing service on Android (to buy Pro), and the vibration motor. On Android, Google's ad component also declares two system permissions for its own background work: keeping the device awake for a short time, and running a foreground service. It does not ask for your location, camera, microphone, contacts or photos. The game itself works without a connection.
+The app uses the internet connection and checks whether the device is online (for ads, purchases and statistics), Google Play's billing service on Android (to buy Pro), and the vibration motor. On Android, the statistics component also asks to read from Google Play how the app was installed, and Google's ad component also declares two system permissions for its own background work: keeping the device awake for a short time, and running a foreground service. It does not ask for your location, camera, microphone, contacts or photos. The game itself works without a connection.
 
 ## Children
 

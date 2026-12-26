@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/foundation.dart';
 
+import 'analytics.dart';
 import 'store.dart';
 
 /// What the store says about Pro for the store account on this phone.
@@ -33,6 +34,10 @@ abstract interface class Billing {
   /// How a purchase went, and changes made outside the app.
   Stream<BillingEvent> get events;
 
+  /// Whether [ownership] still tells of a purchase that waits for approval
+  /// after a restart.
+  bool get reportsPending;
+
   /// The price of Pro as the store writes it, or null when the store does not
   /// sell it.
   Future<String?> price();
@@ -60,13 +65,17 @@ enum BuyResult {
 /// events: "owned" turns Pro on, "not owned" turns it off, and no answer
 /// leaves it as it was saved.
 class Purchases extends ChangeNotifier {
-  Purchases(this._store, this._billing) {
+  Purchases(this._store, this._billing, this._analytics) {
     _billing.events.listen(_onEvent);
     reconcile();
   }
 
   final Store _store;
   final Billing _billing;
+  final Analytics _analytics;
+
+  /// Where the purchase under way was started from.
+  ProSource? _source;
 
   /// Null while it loads and when [unavailable].
   String? get price => _price;
@@ -105,8 +114,13 @@ class Purchases extends ChangeNotifier {
     notifyListeners();
   }
 
+  void pageOpened(ProSource source) {
+    if (!_store.pro) _analytics.proViewed(source);
+  }
+
   /// Completes when the store has said how the purchase went.
-  Future<BuyResult> buy() async {
+  Future<BuyResult> buy(ProSource source) async {
+    _source = source;
     final buying = _buying = Completer();
     _setBusy(true);
     try {
@@ -140,6 +154,13 @@ class Purchases extends ChangeNotifier {
     if (answer == Ownership.unknown) return answer;
     _pending = answer == Ownership.pending;
     _setPro(answer == Ownership.owned);
+    if (answer == Ownership.owned) {
+      // Approved while the app was closed, or not looking.
+      if (_store.proSource case final saved?) _sold(_source?.name ?? saved);
+    } else if (answer == Ownership.none && _billing.reportsPending) {
+      // Declined or expired.
+      if (_store.proSource != null) _store.proSource = null;
+    }
     notifyListeners();
     return answer;
   }
@@ -151,6 +172,7 @@ class Purchases extends ChangeNotifier {
         _end(BuyResult.bought);
       case BillingEvent.pending:
         _pending = true;
+        _waits();
         _end(BuyResult.pending);
       case BillingEvent.canceled:
         _end(BuyResult.canceled);
@@ -160,6 +182,7 @@ class Purchases extends ChangeNotifier {
             _own();
             _end(BuyResult.bought);
           case Ownership.pending:
+            _waits();
             _end(BuyResult.pending);
           // Also a purchase that the store could not verify.
           case Ownership.none || Ownership.unknown:
@@ -176,9 +199,26 @@ class Purchases extends ChangeNotifier {
     _bought++;
     _pending = false;
     _setPro(true);
+    _sold(_source?.name ?? _store.proSource);
+  }
+
+  /// The purchase under way waits for approval, maybe past this launch.
+  void _waits() {
+    if (_source case final source?) _store.proSource = source.name;
+  }
+
+  /// A purchase made in this app went through: reported once. Nothing is
+  /// reported for a restore, which was started nowhere.
+  void _sold(String? name) {
+    final source = ProSource.values.asNameMap()[name];
+    if (source == null) return;
+    _source = null;
+    if (_store.proSource != null) _store.proSource = null;
+    _analytics.proPurchased(source);
   }
 
   void _end(BuyResult result) {
+    _source = null;
     _buying?.complete(result);
     _buying = null;
   }

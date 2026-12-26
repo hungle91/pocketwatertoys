@@ -63,5 +63,6 @@
   "skinNoLoansLeft": "今日はもう借りられません",
   "adUnavailable": "いまは広告がありません。あとでもう一度お試しください。",
   "skinHoursLeft": "あと{hours}時間",
-  "settingPrivacy": "プライバシーの選択"
+  "settingPrivacy": "プライバシーの選択",
+  "settingStatistics": "利用状況の統計"
 }

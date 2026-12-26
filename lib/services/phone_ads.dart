@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:shared_preferences_android/shared_preferences_android.dart';
 
 import '../theme/tokens.dart';
 import 'ads.dart';
@@ -118,6 +120,24 @@ class PhoneAds implements AdSdk {
     FormError? failed;
     await ConsentForm.showPrivacyOptionsForm((error) => failed = error);
     if (failed case final error?) throw _error(error);
+  }
+
+  @override
+  Future<bool> statisticsAllowed() async {
+    final status = await ConsentInformation.instance.getConsentStatus().timeout(
+      AdTokens.answerWithin,
+    );
+    if (status == ConsentStatus.notRequired) return true;
+    // UMP writes into the default preferences of the app, which on Android are
+    // not where `SharedPreferencesAsync` looks on its own.
+    final prefs = SharedPreferencesAsync(
+      options: _ios
+          ? const SharedPreferencesOptions()
+          : const SharedPreferencesAsyncAndroidOptions(
+              backend: SharedPreferencesAndroidBackendLibrary.SharedPreferences,
+            ),
+    );
+    return consentsToStatistics(await prefs.getString('UMP_consentModeValues'));
   }
 
   @override

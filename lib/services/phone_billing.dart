@@ -25,6 +25,9 @@ class PhoneBilling implements Billing {
   ProductDetails? _product;
 
   @override
+  bool get reportsPending => !_ios;
+
+  @override
   late final Stream<BillingEvent> events = _plugin.purchaseStream.expand(
     (purchases) => purchases.map(_event).nonNulls,
   );

@@ -55,6 +55,7 @@ void main() {
       sound: false,
       haptics: false,
       reduceMotion: true,
+      statistics: false,
       skins: {'rings': 'grape'},
       freeSkins: {'rings': 'mint'},
     );
@@ -69,11 +70,14 @@ void main() {
       bestPresses: {'rings.free': 31, 'hoops.free': 18},
     );
     store.pro = true;
+    store.proSource = 'shelf';
 
     store = await reopen();
     expect(store.settings.sound, isFalse);
     expect(store.settings.haptics, isFalse);
     expect(store.settings.reduceMotion, isTrue);
+    expect(store.settings.statistics, isFalse);
+    expect(store.proSource, 'shelf');
     expect(store.settings.skins, {'rings': 'grape'});
     expect(store.settings.freeSkins, {'rings': 'mint'});
     expect(store.progress.tutorialSeen, isTrue);
@@ -94,6 +98,8 @@ void main() {
     expect(store.settings.sound, isTrue);
     expect(store.settings.haptics, isTrue);
     expect(store.settings.reduceMotion, isFalse);
+    expect(store.settings.statistics, isTrue);
+    expect(store.proSource, isNull);
     expect(store.settings.skins, isEmpty);
     expect(store.settings.freeSkins, isEmpty);
     expect(store.progress.tutorialSeen, isFalse);

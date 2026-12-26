@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
 import '../services/ads.dart';
+import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
 import '../sim.dart';
@@ -186,7 +187,7 @@ class _SkinSheetState extends State<_SkinSheet> {
 
   void _openPro() {
     widget.feedback.tap();
-    Navigator.of(context).pushNamed('/pro');
+    Navigator.of(context).pushNamed('/pro', arguments: ProSource.skin);
   }
 
   Widget _choices(AppLocalizations l10n) {

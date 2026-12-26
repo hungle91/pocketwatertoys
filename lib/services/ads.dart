@@ -4,6 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show Widget;
 
 import '../theme/tokens.dart';
+import 'analytics.dart';
 import 'store.dart';
 
 /// The session from which an interstitial may show.
@@ -24,6 +25,11 @@ enum LoanResult {
   unavailable,
 }
 
+/// Reads `UMP_consentModeValues`, which holds one digit for each purpose of
+/// consent mode. The fourth is for statistics, and 1 is a yes.
+bool consentsToStatistics(String? values) =>
+    values != null && values.length >= 4 && values[3] == '1';
+
 /// The ad SDK of the phone and its consent form (UMP). A call that throws has
 /// failed.
 abstract interface class AdSdk {
@@ -41,6 +47,9 @@ abstract interface class AdSdk {
 
   /// Completes when the form is closed.
   Future<void> showPrivacyOptions();
+
+  /// Whether UMP asks for no consent, or has it for usage statistics.
+  Future<bool> statisticsAllowed();
 
   /// Starts the SDK. None of the calls below is made before it.
   Future<void> start();
@@ -69,15 +78,20 @@ abstract interface class AdSdk {
 /// SDK start when the shelf first comes into view, and a failure only costs
 /// the ads.
 class Ads extends ChangeNotifier {
-  Ads(this._store, this._sdk, {DateTime Function() clock = DateTime.now})
-    : _clock = clock,
-      _pro = _store.pro,
-      _sessionStart = clock() {
+  Ads(
+    this._store,
+    this._sdk,
+    this._analytics, {
+    DateTime Function() clock = DateTime.now,
+  }) : _clock = clock,
+       _pro = _store.pro,
+       _sessionStart = clock() {
     _store.addListener(_onStore);
   }
 
   final Store _store;
   final AdSdk _sdk;
+  final Analytics _analytics;
   final DateTime Function() _clock;
 
   bool _pro;
@@ -137,9 +151,14 @@ class Ads extends ChangeNotifier {
     final updated = _try('the consent update', _sdk.updateConsent);
     // What UMP learned at an earlier launch lets the ads start meanwhile.
     final early = _allow();
-    if (await updated && await _try('the consent form', _sdk.showConsentForm)) {
+    final answered = await updated;
+    if (answered && await _try('the consent form', _sdk.showConsentForm)) {
       _consentAsked = true;
     }
+    // Right after UMP, before anything that can take long: UMP grants Firebase
+    // what has to do with ads, and this takes it back. Without an answer the
+    // statistics stay as the launch before left them.
+    if (answered) await _tellAnalytics();
     await early;
     try {
       _privacyOptions = await _sdk.privacyOptionsRequired();
@@ -149,6 +168,16 @@ class Ads extends ChangeNotifier {
     _asking = null;
     notifyListeners();
     await _allow();
+  }
+
+  Future<void> _tellAnalytics() async {
+    var allowed = false;
+    try {
+      allowed = await _sdk.statisticsAllowed();
+    } catch (e) {
+      debugPrint('Ads: UMP did not say whether statistics are allowed: $e');
+    }
+    _analytics.consent(allowed);
   }
 
   Future<void> _allow() async {
@@ -283,6 +312,7 @@ class Ads extends ChangeNotifier {
 
   Future<void> showPrivacyOptions() async {
     await _try('the privacy options', _sdk.showPrivacyOptions);
+    await _tellAnalytics();
     await _allow();
   }
 
@@ -311,6 +341,7 @@ class Ads extends ChangeNotifier {
         ad,
         onShown: () {
           shown = true;
+          _analytics.adShown(ad.name);
           final now = _clock();
           final counts = _counts(now);
           _store.ads = counts.copyWith(

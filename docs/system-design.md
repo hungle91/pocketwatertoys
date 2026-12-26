@@ -30,13 +30,14 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
 └───────┬────────┘        │  âm thanh)      │
         │                 └────────┬────────┘
    Forge2D (Box2D v3)      plugin: shared_preferences, google_mobile_ads,
-                           in_app_purchase, firebase_analytics, flutter_soloud,
+                           in_app_purchase, firebase_core, firebase_analytics,
+                           flutter_soloud,
                            audio_session, vibration
 ```
 
 Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`, và chỉ dùng token của `theme`.
 
-Service có luật cần test thì không gọi plugin trực tiếp mà nói chuyện với một interface nhỏ: `Feedback` với `FeedbackOutput`, `Purchases` với `Billing`, `Ads` với `AdSdk`. App nối bản thật (`PhoneOutput`, `PhoneBilling`, `PhoneAds`), test nối bản giả.
+Service có luật cần test thì không gọi plugin trực tiếp mà nói chuyện với một interface nhỏ: `Feedback` với `FeedbackOutput`, `Purchases` với `Billing`, `Ads` với `AdSdk`, `Analytics` với `AnalyticsSdk`. App nối bản thật (`PhoneOutput`, `PhoneBilling`, `PhoneAds`, `PhoneAnalytics`), test nối bản giả.
 
 ## 3. Cấu trúc thư mục
 
@@ -61,6 +62,8 @@ lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, vá
                      phone_billing.dart: App Store và Google Play thật (plugin)
                      ads.dart: luật quảng cáo (`Ads`) và interface `AdSdk`
                      phone_ads.dart: AdMob và UMP thật (plugin), hàm `adRequest()`
+                     analytics.dart: luật đo lường (`Analytics`) và interface `AnalyticsSdk`
+                     phone_analytics.dart: Firebase Analytics thật (plugin)
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
 assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
@@ -82,6 +85,8 @@ test/purchases_test.dart  luật Pro: mua, hủy, lỗi, chờ duyệt, khôi ph
 test/fake_billing.dart  cửa hàng giả cho test
 test/ads_test.dart   luật quảng cáo: interstitial, lượt mượn, đồng ý, banner, tắt tiếng, yêu cầu quảng cáo
 test/fake_ads.dart   SDK quảng cáo giả cho test
+test/analytics_test.dart  luật đo lường: đồng ý, công tắc, bản debug, sự kiện
+test/fake_analytics.dart  Firebase giả cho test
 ios/Runner/Pro.storekit  cửa hàng thử của Xcode, gắn vào scheme Runner (mục 11)
 website/             trang giới thiệu, chính sách riêng tư và điều khoản (mục 12.1)
 ```
@@ -182,12 +187,12 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 
 | Khóa | Nội dung | Ghi khi nào |
 |---|---|---|
-| `settings` | âm thanh, rung, giảm chuyển động; công tắc số liệu sử dụng **(chưa làm)**; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món | đổi cài đặt hoặc đổi skin |
+| `settings` | âm thanh, rung, giảm chuyển động; công tắc số liệu sử dụng; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món | đổi cài đặt hoặc đổi skin |
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
 | `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
 | `rounds` | `byToy`: ván đang dở theo tên món, gồm vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm; thêm config từ Phase 2. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
-| `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3) |
+| `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. `pendingSource`: lối vào trang Pro của lần mua đang chờ duyệt (mục 7). Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3); khi một lần mua chờ duyệt và khi nó xong |
 | `ads` | `lastFullScreen`: thời điểm quảng cáo toàn màn hình gần nhất, interstitial hoặc rewarded (UTC). `day`: ngày của hai bộ đếm, dạng `yyyymmdd` theo giờ máy. `interstitials`: số interstitial đã hiện trong ngày. `loans`: số lượt mượn đã nhận trong ngày. Chỉ `Ads` ghi | khi một quảng cáo toàn màn hình lên màn hình, khi nó đóng, khi nhận thưởng |
 
 Khóa có JSON hỏng, sai kiểu hoặc `v` lạ thì về mặc định và bị ghi đè ngay lúc mở app; các khóa khác giữ nguyên. Thiếu một trường thì chỉ trường đó về mặc định, nên thêm trường mới không cần đổi `v`. Mất `pro` thì lần đối chiếu kế tiếp với cửa hàng tự bật lại (mục 6.3).
@@ -260,7 +265,7 @@ Chỉ dùng quảng cáo không cá nhân hóa; không xin ATT, không hiện th
 - Mất mạng hoặc UMP lỗi: không có quảng cáo, ô banner để trống. App hỏi lại UMP mỗi lần kệ hiện và khi người chơi bấm mượn vỏ. UMP đã trả lời thì không bị hỏi lại trong lần mở đó.
 - Người có Pro vẫn thấy form ở vùng cần đồng ý, vì số liệu sử dụng dựa vào câu trả lời đó (mục 7); SDK quảng cáo không khởi động.
 - Cài đặt có mục "Lựa chọn quyền riêng tư" mở lại form. Mục này chỉ hiện khi UMP báo `required`.
-- #28 thêm Firebase vào `main()`, khởi tạo trước UMP với thu thập analytics đang tắt (mục 7).
+- Firebase khởi tạo trong `main()`, trước UMP, với thu thập analytics đang tắt; `Ads` báo câu trả lời của UMP cho `Analytics` (mục 7).
 
 Cấu hình tài khoản do tác giả đặt trong AdMob: bật consent mode cho cả mục đích quảng cáo và mục đích analytics, để form UMP hỏi luôn về analytics; không tạo thông điệp riêng cho các bang của Mỹ.
 
@@ -302,13 +307,28 @@ Câu trả lời của một lần đối chiếu bắt đầu trước một l�
 - Chờ duyệt không lưu xuống máy.
 - Mọi lời gọi cửa hàng có hạn 10 giây, trừ hai lời gọi chờ người dùng thao tác trên hộp thoại của hệ thống: tờ mua của iOS và `AppStore.sync()`.
 - Bản debug mang ID `.dev` nên không thấy `pro_lifetime` trên cả hai cửa hàng: trang Pro của bản debug báo chưa kết nối được cửa hàng, trừ khi chạy từ Xcode với `Pro.storekit` (mục 11).
-- Không gọi analytics; #28 tự thêm `pro_view` và `pro_purchase`.
+- `Purchases` gửi `pro_view` và `pro_purchase` qua `Analytics` (mục 7). Ba lối vào trang Pro truyền `ProSource` làm tham số của route.
 
-## 7. Đo lường (chưa làm, Phase 1)
+## 7. Đo lường
 
-Plugin `firebase_analytics`. Thu thập tắt từ đầu và chỉ bật khi cả hai điều sau đúng: công tắc "số liệu sử dụng" trong cài đặt đang bật (mặc định bật), và UMP báo máy không cần đồng ý (`notRequired`) hoặc form UMP đã cho phép analytics (đọc `UMP_consentModeValues`). Không đọc được kết quả của UMP thì analytics tắt ở vùng cần đồng ý. Không dùng consent mode kiểu advanced, vì nó vẫn gửi ping khi người dùng từ chối. Tắt công tắc thì gọi `setAnalyticsCollectionEnabled(false)` và `resetAnalyticsData()`.
+Plugin `firebase_analytics`, cùng `firebase_core` để gọi `initializeApp()` và plugin Gradle `com.google.gms.google-services` để đọc `google-services.json`. `shared_preferences_android` được khai trực tiếp vì `PhoneAds` đọc SharedPreferences mặc định, nơi UMP ghi. `Analytics` (`lib/services/analytics.dart`) giữ mọi luật và nói chuyện với interface `AnalyticsSdk`. `PhoneAnalytics` (`lib/services/phone_analytics.dart`) là file duy nhất import plugin; test dùng `test/fake_analytics.dart`. `main()` gọi `Firebase.initializeApp()` trước `runApp`, trước UMP; lỗi thì ghi log và app chạy tiếp.
 
-Tắt thu thập ID quảng cáo, IDFV trên iOS và tín hiệu cá nhân hóa quảng cáo, cùng nguyên tắc với ADR 0001. Thời hạn giữ dữ liệu trong Firebase đặt 2 tháng; các báo cáo chuẩn không phụ thuộc thời hạn này. Không gửi ID tự tạo, không gửi nội dung người dùng nhập. Hướng dẫn không phải là ván nên không gửi sự kiện nào.
+**Khi nào gửi.** Thu thập tắt từ đầu (cờ native) và chỉ bật khi đủ ba điều: bản release (bản debug và profile chỉ gửi khi build với `--dart-define=ANALYTICS=true`, vì dùng chung dự án Firebase); công tắc "số liệu sử dụng" đang bật (mặc định bật); và UMP báo `notRequired` hoặc chữ số thứ tư của `UMP_consentModeValues` là `1`. Đọc khóa đó lỗi ở vùng cần đồng ý thì tắt.
+
+- `Ads` hỏi UMP (mục 6.2) rồi báo cho `Analytics`: sau lần cập nhật đồng ý và form, và sau "Lựa chọn quyền riêng tư". Người có Pro cũng vậy.
+- Trước khi UMP trả lời trong lần mở đó, SDK giữ trạng thái bật/tắt của lần trước, để không mất `round_done` của ván dở được mở thẳng. UMP không trả lời (mất mạng) thì cũng giữ. Tắt rồi bật lại công tắc khi UMP chưa trả lời thì số liệu còn tắt tới khi UMP trả lời.
+- UMP ghi `UMP_consentModeValues` vào `UserDefaults` trên iOS và SharedPreferences mặc định trên Android; app đọc bằng `shared_preferences`.
+- UMP tự gọi `setConsent` của Firebase và cấp cả các mục quảng cáo khi người chơi đồng ý. Sau mỗi câu trả lời, app gọi `setConsent` lần nữa: `analytics_storage` theo kết quả, ba mục quảng cáo luôn từ chối.
+- Không dùng consent mode kiểu advanced, vì nó vẫn gửi ping khi người dùng từ chối.
+- Tắt công tắc thì gọi `setAnalyticsCollectionEnabled(false)` và `resetAnalyticsData()`. Rút đồng ý trong form chỉ tắt thu thập.
+
+**Cờ native** (`AndroidManifest.xml`, `Info.plist`), đều tắt: thu thập lúc mở app, `ad_storage`, `ad_user_data`, tín hiệu cá nhân hóa quảng cáo, tự gửi `screen_view`; riêng Android thêm ID quảng cáo và đọc chuỗi TCF (`google_analytics_tcf_data_enabled`), riêng iOS thêm IDFV và `GOOGLE_ANALYTICS_TCF_DATA_ENABLED`. Thời hạn giữ dữ liệu trong Firebase đặt 2 tháng; các báo cáo chuẩn không phụ thuộc thời hạn này. Không gửi ID tự tạo, không gửi nội dung người dùng nhập. Hướng dẫn không phải là ván nên không gửi sự kiện nào.
+
+- `round_start`: lần bơm đầu của một ván mới. Chơi tiếp ván dở và hoàn tác đổ lại không tính lại.
+- `pro_view`: không gửi khi máy đã có Pro.
+- `pro_purchase`: chỉ lần mua thực hiện trong app, một lần. Đang chờ duyệt thì `source` được lưu trong khóa `pro`, để gửi khi Pro bật, kể cả ở lần mở sau. Khôi phục không gửi. Google Play còn báo được lần mua đang chờ, nên câu trả lời "không sở hữu" thì xóa `source`. Giới hạn đã biết: Ask to Buy bị từ chối trên iOS thì `source` còn lưu, lần khôi phục sau đó bị tính là mua.
+- `ad_shown`: interstitial và rewarded. Banner đã có số liệu trong AdMob; AdMob cũng tự ghi `ad_query`, `ad_impression` vào Firebase.
+- `daily_done`: khai báo sẵn, Phase 2 mới gọi.
 
 | Sự kiện | Tham số | Trả lời |
 |---|---|---|
@@ -387,6 +407,8 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, ba lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |
 | Pro trên iOS Simulator | Thủ công, chạy app từ Xcode với `ios/Runner/Pro.storekit` (cửa hàng thử cục bộ, một sản phẩm `pro_lifetime`, đã gắn vào scheme Runner): mua, hủy, chờ duyệt, hoàn tiền, khôi phục. Hoàn tiền và duyệt nằm ở Debug ▸ StoreKit ▸ Manage Transactions… của Xcode. Chờ duyệt cần Ask to Buy: thêm `"_askToBuyEnabled": true` vào `settings` của file rồi chạy lại, và không commit dòng đó. Khôi phục mở hộp đăng nhập giả lập của Xcode; bấm Cancel ở đó thì app báo chưa kết nối được cửa hàng. `flutter run` không nạp file này và bản release không dùng nó | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3, Xcode 27.3): cả năm tình huống đúng, và Pro còn bật sau khi chạy lại app |
+| Luật đo lường | Test `Analytics` với `FakeAnalytics` (`analytics_test.dart`): đồng ý, công tắc, bản debug, SDK lỗi, sáu sự kiện. Đường UMP → `Analytics` và `ad_shown` ở `ads_test.dart`, `pro_purchase` ở `purchases_test.dart`, sự kiện từ màn hình ở `app_test.dart` | Có. `PhoneAnalytics` và phần đọc đồng ý trong `PhoneAds` không có test tự động |
+| Đo lường trên máy ảo | Thủ công, bản debug với `--dart-define=ANALYTICS=true --dart-define=UMP_DEBUG_EEA=true`, đọc log Firebase. iOS: mở app bằng `xcrun simctl launch` với `-FIRDebugEnabled`, đọc `log stream --level debug`. Android: `adb shell setprop log.tag.FA VERBOSE` và `log.tag.FA-SVC VERBOSE`, đọc `logcat` (sự kiện ở `FA-SVC`) | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator và emulator Android 17: từ chối thì tắt (`2222`), đồng ý thì bật (`1111`) và ba mục quảng cáo vẫn bị từ chối, `round_start` và `pro_view` được ghi, tắt công tắc thì tắt thu thập và `reset`. Chưa thử: DebugView trên console, bản release, máy thật, `round_done`, `pro_purchase`, `ad_shown`, vùng không cần đồng ý |
 | Mua thật, quảng cáo thật, đồng ý thật | Thủ công trên máy thật với tài khoản thử của hai cửa hàng và ad unit thật | Chưa làm (#29) |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở kệ | Xiaomi 13T đạt; chưa đo máy khác |
 
@@ -403,6 +425,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 - App ID `com.xocami.pocketwatertoys`; bản debug thêm `.dev` để cài song song với bản release.
 - Máy phát triển là Mac Mini; mọi thao tác Claude Code làm trên máy này.
+- Ba file cấu hình Firebase (`android/app/google-services.json`, `ios/Runner/GoogleService-Info.plist` và `GoogleService-Info-dev.plist`) bị gitignore, nên bản clone mới và worktree phải chép vào. Thiếu thì build lỗi. Trên iOS, một build phase chép file plist theo bundle ID.
 - Android: min SDK 24, target SDK 36, NDK cần có để build Box2D. iOS: Xcode 26 trở lên, deployment target 15.0.
 - `flutter build apk --release` cho bản thử; `flutter build appbundle` cho Play; `flutter build ipa` cho App Store.
 - Android phải qua thử nghiệm kín 12 người trong 14 ngày trước khi xin quyền phát hành.

@@ -63,5 +63,6 @@
   "skinNoLoansLeft": "Só amanhã",
   "adUnavailable": "Não há anúncio agora. Tente mais tarde.",
   "skinHoursLeft": "{hours, plural, one{Resta {hours} h} other{Restam {hours} h}}",
-  "settingPrivacy": "Opções de privacidade"
+  "settingPrivacy": "Opções de privacidade",
+  "settingStatistics": "Estatísticas de uso"
 }

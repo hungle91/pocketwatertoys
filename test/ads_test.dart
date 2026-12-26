@@ -4,12 +4,14 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketwatertoys/main.dart' show Sessions;
 import 'package:pocketwatertoys/services/ads.dart';
+import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/phone_ads.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
 import 'fake_ads.dart';
+import 'fake_analytics.dart';
 
 const gap = Duration(minutes: 3);
 const second = Duration(seconds: 1);
@@ -20,6 +22,7 @@ void main() {
   late Store store;
   late FakeAds sdk;
   late Ads ads;
+  late FakeAnalytics statistics;
   late DateTime now;
 
   void pass(Duration time) => now = now.add(time);
@@ -43,7 +46,13 @@ void main() {
     store.progress = store.progress.copyWith(sessions: 2);
     sdk = FakeAds();
     now = DateTime(2026, 12, 26, 9);
-    ads = Ads(store, sdk, clock: () => now);
+    statistics = FakeAnalytics();
+    ads = Ads(
+      store,
+      sdk,
+      Analytics(store, statistics, collect: true),
+      clock: () => now,
+    );
   });
 
   group('an interstitial', () {
@@ -288,6 +297,84 @@ void main() {
       expect(await ads.watchForLoan(() {}), LoanResult.unavailable);
       sdk.offline = false;
       expect(await ads.watchForLoan(() {}), LoanResult.earned);
+    });
+  });
+
+  group('statistics:', () {
+    test('follow what UMP says, once it has answered', () async {
+      expect(statistics.consent, isNull);
+      await shelf();
+      expect(statistics.consent, isTrue);
+      expect(statistics.enabled, isTrue);
+    });
+
+    test('in the EEA they wait for the form and follow a change', () async {
+      sdk
+        ..eea = true
+        ..agrees = false;
+      final form = sdk.form = Completer();
+      await shelf();
+      expect(statistics.consent, isNull);
+      form.complete();
+      await pumpEventQueue();
+      expect(statistics.enabled, isFalse);
+      expect(statistics.consent, isFalse);
+
+      sdk.agrees = true;
+      await ads.showPrivacyOptions();
+      await pumpEventQueue();
+      expect(statistics.enabled, isTrue);
+    });
+
+    test('do not wait for the ad SDK to start', () async {
+      // Remembered from an earlier launch, so the SDK starts at once.
+      sdk.mayRequest = true;
+      final starting = sdk.starting = Completer();
+      await shelf();
+      expect(statistics.consent, isTrue);
+      starting.complete();
+    });
+
+    test('stay as they were without a network', () async {
+      sdk.offline = true;
+      statistics.enabled = true;
+      await shelf();
+      expect(statistics.consent, isNull);
+      expect(statistics.enabled, isTrue);
+    });
+
+    test('are off when the answer cannot be read', () async {
+      sdk.failStatistics = true;
+      statistics.enabled = true;
+      await shelf();
+      expect(statistics.enabled, isFalse);
+    });
+
+    test('are asked about for an owner of Pro too', () async {
+      store.pro = true;
+      await shelf();
+      expect(statistics.consent, isTrue);
+    });
+
+    test('count the ads that get on screen', () async {
+      await shelf();
+      pass(gap);
+      await leaveResult();
+      await ads.watchForLoan(() {});
+      await pumpEventQueue();
+      expect(statistics.lines, [
+        'ad_shown {type: interstitial}',
+        'ad_shown {type: rewarded}',
+      ]);
+    });
+
+    test('only the fourth digit of UMP allows them', () {
+      for (final yes in ['1111', '2221', '0001']) {
+        expect(consentsToStatistics(yes), isTrue, reason: yes);
+      }
+      for (final no in [null, '', '111', '1112', '1110', '1113', '1114']) {
+        expect(consentsToStatistics(no), isFalse, reason: '$no');
+      }
     });
   });
 

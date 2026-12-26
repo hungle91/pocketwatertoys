@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
 import '../services/ads.dart';
+import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/purchases.dart';
 import '../services/store.dart';
@@ -92,13 +93,19 @@ class SettingsScreen extends StatelessWidget {
                       : const Icon(Icons.chevron_right, color: AppColors.ink),
                   onTap: () {
                     feedback.tap();
-                    Navigator.of(context).pushNamed('/pro');
+                    Navigator.of(context)
+                        .pushNamed('/pro', arguments: ProSource.settings);
                   },
                 ),
                 ListTile(
                   title: Text(l10n.restorePurchases, style: AppText.heading),
                   enabled: !purchases.busy,
                   onTap: () => restorePurchases(context, purchases, feedback),
+                ),
+                _switch(
+                  l10n.settingStatistics,
+                  settings.statistics,
+                  (on) => settings.copyWith(statistics: on),
                 ),
                 if (ads.privacyOptions)
                   ListTile(

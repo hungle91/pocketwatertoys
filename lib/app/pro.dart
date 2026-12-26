@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
+import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/purchases.dart';
 import '../services/store.dart';
@@ -44,11 +45,13 @@ class ProScreen extends StatefulWidget {
     required this.store,
     required this.feedback,
     required this.purchases,
+    required this.source,
   });
 
   final Store store;
   final Feedback feedback;
   final Purchases purchases;
+  final ProSource source;
 
   @override
   State<ProScreen> createState() => _ProScreenState();
@@ -60,7 +63,9 @@ class _ProScreenState extends State<ProScreen> {
   @override
   void initState() {
     super.initState();
-    _purchases.loadPrice();
+    _purchases
+      ..pageOpened(widget.source)
+      ..loadPrice();
   }
 
   void _retry() {
@@ -73,7 +78,7 @@ class _ProScreenState extends State<ProScreen> {
 
   Future<void> _buy() async {
     widget.feedback.tap();
-    final result = await _purchases.buy();
+    final result = await _purchases.buy(widget.source);
     if (!mounted) return;
     final l10n = AppLocalizations.of(context);
     switch (result) {
