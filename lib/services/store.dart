@@ -167,8 +167,10 @@ class Settings {
     required this.statistics,
     required Map<String, String> skins,
     required Map<String, String> freeSkins,
+    required Map<String, String> backdrops,
   }) : skins = Map.unmodifiable(skins),
-       freeSkins = Map.unmodifiable(freeSkins);
+       freeSkins = Map.unmodifiable(freeSkins),
+       backdrops = Map.unmodifiable(backdrops);
 
   Settings._fromJson(Map<String, dynamic> json)
     : this._(
@@ -178,6 +180,7 @@ class Settings {
         statistics: json['statistics'] as bool? ?? true,
         skins: Map.from(json['skins'] as Map? ?? const {}),
         freeSkins: Map.from(json['freeSkins'] as Map? ?? const {}),
+        backdrops: Map.from(json['backdrops'] as Map? ?? const {}),
       );
 
   final bool sound, haptics, reduceMotion;
@@ -192,6 +195,9 @@ class Settings {
   /// in [skins] can no longer be used.
   final Map<String, String> freeSkins;
 
+  /// Backdrop name by toy name. A toy without an entry has the plain water.
+  final Map<String, String> backdrops;
+
   Settings copyWith({
     bool? sound,
     bool? haptics,
@@ -199,6 +205,7 @@ class Settings {
     bool? statistics,
     Map<String, String>? skins,
     Map<String, String>? freeSkins,
+    Map<String, String>? backdrops,
   }) => Settings._(
     sound: sound ?? this.sound,
     haptics: haptics ?? this.haptics,
@@ -206,6 +213,7 @@ class Settings {
     statistics: statistics ?? this.statistics,
     skins: skins ?? this.skins,
     freeSkins: freeSkins ?? this.freeSkins,
+    backdrops: backdrops ?? this.backdrops,
   );
 
   Map<String, Object?> _toJson() => {
@@ -215,6 +223,7 @@ class Settings {
     'statistics': statistics,
     'skins': skins,
     'freeSkins': freeSkins,
+    'backdrops': backdrops,
   };
 }
 

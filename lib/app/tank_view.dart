@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
 import '../game/tank_game.dart';
+import '../theme/backdrops.dart';
 import '../theme/tokens.dart';
 
 /// Asked for in the settings of the app, of Android or of iOS.
@@ -61,10 +62,49 @@ class HintCard extends StatelessWidget {
   }
 }
 
-class TankView extends StatelessWidget {
-  const TankView(this.game, {super.key});
+class TankView extends StatefulWidget {
+  const TankView(this.game, {super.key, required this.backdrop});
 
   final TankGame game;
+
+  /// Stays the same while this view is open.
+  final Backdrop backdrop;
+
+  @override
+  State<TankView> createState() => _TankViewState();
+}
+
+class _TankViewState extends State<TankView> {
+  TankGame get game => widget.game;
+
+  ImageStream? _picture;
+  ImageInfo? _shown;
+  late final _listener = ImageStreamListener(
+    (picture, _) {
+      _shown?.dispose();
+      _shown = picture;
+      game.backdrop = picture.image;
+    },
+    // The game goes on with plain water.
+    onError: (e, _) => debugPrint('The backdrop was not loaded: $e'),
+  );
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final asset = widget.backdrop.asset;
+    if (asset == null || _picture != null) return;
+    _picture = AssetImage(asset).resolve(createLocalImageConfiguration(context))
+      ..addListener(_listener);
+  }
+
+  @override
+  void dispose() {
+    _picture?.removeListener(_listener);
+    game.backdrop = null;
+    _shown?.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {

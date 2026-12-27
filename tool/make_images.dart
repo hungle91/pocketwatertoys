@@ -29,6 +29,12 @@ void main() {
 
     _jpeg('art/wall.png', 'assets/images/wall.jpg', height: 1600);
 
+    // 1260 px is the width of the tank on the largest phones.
+    for (final name in ['reef', 'pond', 'sunset']) {
+      final to = 'assets/images/tank_$name.jpg';
+      _jpeg('art/tank-$name.png', to, height: 1890);
+    }
+
     // The board's two ends do not match, so it repeats mirrored. 84 px is the
     // 28 dp board on a 3x screen.
     final board = '${temp.path}/board.png';

@@ -5,6 +5,7 @@ import '../services/feedback.dart';
 import '../services/store.dart';
 import '../game/tank_config.dart';
 import '../theme/tokens.dart';
+import 'backdrops.dart';
 import 'result.dart';
 import 'skins.dart';
 import 'tank_view.dart';
@@ -44,6 +45,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
       push: game.sim.push,
     ),
   );
+  late final _backdrop = backdropOf(Toy.rings, widget.store);
   late final AppLifecycleListener _lifecycle;
   bool _done = false;
 
@@ -203,7 +205,10 @@ class _TutorialScreenState extends State<TutorialScreen> {
                   Expanded(
                     child: Stack(
                       alignment: Alignment.topCenter,
-                      children: [TankView(game), if (!_done) _hint(l10n)],
+                      children: [
+                        TankView(game, backdrop: _backdrop),
+                        if (!_done) _hint(l10n),
+                      ],
                     ),
                   ),
                 ],

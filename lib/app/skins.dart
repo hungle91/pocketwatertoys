@@ -5,23 +5,27 @@ import '../services/ads.dart';
 import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
+import '../game/daily.dart';
 import '../game/tank_config.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import 'backdrops.dart';
+import 'milestones.dart';
+import 'sheet_choice.dart';
 
 const _defaults = {Toy.rings: Skin.sunny, Toy.hoops: Skin.bubblegum};
 
-/// Finished rounds, over all toys, that open [Skin.mint].
-const mintRounds = 10;
+/// What opens [Skin.mint].
+const mintMilestone = Milestone(MilestoneKind.rounds, 10);
 
 /// Whether the player may use [skin] at [now].
-bool canWear(Skin skin, Progress progress, DateTime now, {required bool pro}) {
+bool canWear(Skin skin, Store store, DateTime now) {
   if (skin.isPro) {
-    if (pro) return true;
-    final loan = progress.borrowed;
+    if (store.pro) return true;
+    final loan = store.progress.borrowed;
     return loan != null && loan.skin == skin.name && now.isBefore(loan.until);
   }
-  return skin != Skin.mint || progress.roundsDone >= mintRounds;
+  return skin != Skin.mint || mintMilestone.isReached(store);
 }
 
 /// The skin [toy] wears: the one picked for it, or the one before when that can
@@ -30,7 +34,7 @@ Skin skinOf(Toy toy, Store store, DateTime now) {
   final Settings(:skins, :freeSkins) = store.settings;
   for (final name in [skins[toy.name], freeSkins[toy.name]]) {
     final skin = Skin.values.asNameMap()[name];
-    if (skin != null && canWear(skin, store.progress, now, pro: store.pro)) {
+    if (skin != null && canWear(skin, store, now)) {
       return skin;
     }
   }
@@ -81,8 +85,9 @@ String skinName(AppLocalizations l10n, Skin skin) => switch (skin) {
   Skin.grape => l10n.skinGrape,
 };
 
-/// Lets the player change the skin of [toy], called [toyName] on the shelf. The
-/// shelf stays in view, because the toy on it changes at once.
+/// Lets the player change the skin and the backdrop of [toy], called [toyName]
+/// on the shelf. The shelf stays in view, because the toy on it changes at once.
+/// [clock] tells the day of a streak.
 Future<void> showSkinSheet(
   BuildContext context,
   Toy toy,
@@ -90,6 +95,7 @@ Future<void> showSkinSheet(
   required Store store,
   required Feedback feedback,
   required Ads ads,
+  required DateTime Function() clock,
 }) {
   final (duration, curve) = Motion.base;
   return showModalBottomSheet(
@@ -104,8 +110,14 @@ Future<void> showSkinSheet(
       borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
     ),
     sheetAnimationStyle: AnimationStyle(duration: duration, curve: curve),
-    builder: (_) =>
-        _SkinSheet(toy, toyName, store: store, feedback: feedback, ads: ads),
+    builder: (_) => _SkinSheet(
+      toy,
+      toyName,
+      store: store,
+      feedback: feedback,
+      ads: ads,
+      clock: clock,
+    ),
   );
 }
 
@@ -116,6 +128,7 @@ class _SkinSheet extends StatefulWidget {
     required this.store,
     required this.feedback,
     required this.ads,
+    required this.clock,
   });
 
   final Toy toy;
@@ -123,6 +136,7 @@ class _SkinSheet extends StatefulWidget {
   final Store store;
   final Feedback feedback;
   final Ads ads;
+  final DateTime Function() clock;
 
   @override
   State<_SkinSheet> createState() => _SkinSheetState();
@@ -151,8 +165,10 @@ class _SkinSheetState extends State<_SkinSheet> {
     super.dispose();
   }
 
-  bool _canWear(Skin skin, DateTime now) =>
-      canWear(skin, widget.store.progress, now, pro: widget.store.pro);
+  bool _canWear(Skin skin, DateTime now) => canWear(skin, widget.store, now);
+
+  /// The tab that is open: the backdrops, or the skins.
+  bool _backdrops = false;
 
   void _pick(Skin skin) {
     if (_canWear(skin, DateTime.now())) {
@@ -215,13 +231,24 @@ class _SkinSheetState extends State<_SkinSheet> {
           children: [
             for (final skin in Skin.values)
               Expanded(
-                child: _SkinChoice(
-                  skin,
+                child: SheetChoice(
+                  name: skinName(l10n, skin),
                   selected: skin == worn,
                   locked: !_canWear(skin, now),
-                  roundsDone: progress.roundsDone,
-                  hoursLeft: loanHoursLeft(skin, progress, now, pro: pro),
                   onTap: () => _pick(skin),
+                  picture: (mark) => SkinCase(skin, mark: mark),
+                  note: switch (loanHoursLeft(skin, progress, now, pro: pro)) {
+                    final hours? => ChoiceNote(l10n.skinHoursLeft(hours)),
+                    _ when _canWear(skin, now) => null,
+                    _ when skin.isPro => const ProBadge(),
+                    _ => ChoiceNote(
+                      mintMilestone.leftText(
+                        l10n,
+                        widget.store,
+                        dayKey(widget.clock()),
+                      ),
+                    ),
+                  },
                 ),
               ),
           ],
@@ -280,106 +307,72 @@ class _SkinSheetState extends State<_SkinSheet> {
     final l10n = AppLocalizations.of(context);
     return SafeArea(
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(Space.lg),
+        padding: const EdgeInsets.fromLTRB(
+          Space.lg,
+          Space.xs,
+          Space.lg,
+          Space.lg,
+        ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Text(
-              l10n.skinTitle(widget.toyName),
-              textAlign: TextAlign.center,
-              style: AppText.heading,
+            // The tabs bring space of their own above and below.
+            Row(
+              spacing: Space.sm,
+              children: [
+                // Large text shrinks to one line, so that the sheet stays low.
+                Expanded(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    alignment: AlignmentDirectional.centerStart,
+                    child: Text(widget.toyName, style: AppText.heading),
+                  ),
+                ),
+                // Larger text would leave no room for the name.
+                MediaQuery.withClampedTextScaling(
+                  maxScaleFactor: SkinSheetTokens.tabTextScale,
+                  child: SegmentedButton(
+                    style: SegmentedButton.styleFrom(
+                      foregroundColor: AppColors.ink,
+                      selectedForegroundColor: AppColors.onAction,
+                      selectedBackgroundColor: AppColors.action,
+                      side: const BorderSide(
+                        color: AppColors.action,
+                        width: ButtonTokens.border,
+                      ),
+                      // Named, so that a test does not measure the wide test
+                      // font.
+                      textStyle: TextTheme.of(context).labelLarge!
+                          .merge(AppText.label),
+                    ),
+                    segments: [
+                      ButtonSegment(value: false, label: Text(l10n.tabSkins)),
+                      ButtonSegment(
+                        value: true,
+                        label: Text(l10n.tabBackdrops),
+                      ),
+                    ],
+                    selected: {_backdrops},
+                    onSelectionChanged: (selected) {
+                      widget.feedback.tap();
+                      setState(() => _backdrops = selected.single);
+                    },
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: Space.md),
             ListenableBuilder(
               listenable: widget.store,
-              builder: (_, _) => _choices(l10n),
+              builder: (_, _) => _backdrops
+                  ? BackdropChoices(
+                      widget.toy,
+                      store: widget.store,
+                      feedback: widget.feedback,
+                      day: dayKey(widget.clock()),
+                    )
+                  : _choices(l10n),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SkinChoice extends StatelessWidget {
-  const _SkinChoice(
-    this.skin, {
-    required this.selected,
-    required this.locked,
-    required this.roundsDone,
-    required this.hoursLeft,
-    required this.onTap,
-  });
-
-  final Skin skin;
-  final bool selected, locked;
-  final int roundsDone;
-  final int? hoursLeft;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    return MergeSemantics(
-      child: Semantics(
-        button: true,
-        selected: selected,
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: onTap,
-          child: Column(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(SkinSheetTokens.border),
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(
-                    Radii.md + 2 * SkinSheetTokens.border,
-                  ),
-                  border: Border.all(
-                    width: SkinSheetTokens.border,
-                    color: selected ? AppColors.action : AppColors.card,
-                  ),
-                ),
-                child: SkinCase(
-                  skin,
-                  mark: selected || locked
-                      ? DecoratedBox(
-                          decoration: const BoxDecoration(
-                            color: AppColors.card,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Icon(
-                            locked ? Icons.lock : Icons.check,
-                            size: SkinSheetTokens.markIcon,
-                            color: locked ? AppColors.ink : AppColors.action,
-                            semanticLabel: locked ? l10n.skinLocked : null,
-                          ),
-                        )
-                      : null,
-                ),
-              ),
-              const SizedBox(height: Space.xs),
-              Text(
-                skinName(l10n, skin),
-                textAlign: TextAlign.center,
-                style: AppText.label,
-              ),
-              if (locked && skin.isPro)
-                const ProBadge()
-              else if (locked)
-                Text(
-                  l10n.skinRoundsLeft(mintRounds - roundsDone),
-                  textAlign: TextAlign.center,
-                  style: AppText.caption.copyWith(color: AppColors.inkMuted),
-                )
-              else if (hoursLeft case final hours?)
-                Text(
-                  l10n.skinHoursLeft(hours),
-                  textAlign: TextAlign.center,
-                  style: AppText.caption.copyWith(color: AppColors.inkMuted),
-                ),
-            ],
-          ),
         ),
       ),
     );

@@ -61,6 +61,7 @@ class TankGame extends FlameGame {
   var _tank = Rect.zero;
   var _s = 1.0;
   final _water = Paint();
+  final _picture = Paint()..filterQuality = FilterQuality.medium;
   final _fill = Paint();
   final _line = Paint()..style = PaintingStyle.stroke;
 
@@ -78,6 +79,10 @@ class TankGame extends FlameGame {
 
   /// Halves the bubbles; the water and the physics stay as they are.
   bool reduceMotion = false;
+
+  /// Drawn in place of the plain water, once it is there. It has the shape of
+  /// the tank. Whoever sets it disposes it.
+  Image? backdrop;
 
   int get bubbleCount => _bubbles.length;
 
@@ -243,7 +248,16 @@ class TankGame extends FlameGame {
     );
     canvas.save();
     canvas.clipRRect(glass);
-    canvas.drawRect(_tank, _water);
+    if (backdrop case final picture?) {
+      canvas.drawImageRect(
+        picture,
+        Offset.zero & Size(picture.width.toDouble(), picture.height.toDouble()),
+        _tank,
+        _picture,
+      );
+    } else {
+      canvas.drawRect(_tank, _water);
+    }
 
     final floor = Path()..moveTo(_tank.left, _tank.bottom);
     for (final (x, y) in floorLine) {

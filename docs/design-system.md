@@ -7,7 +7,7 @@ Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghé
 ## 1. Nguyên tắc
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
-2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã; ảnh chỉ dùng để trang trí (tường và ván kệ, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã; ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
 3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Riêng thử thách có thêm một màn chọn ở giữa (mục 9.14). Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
 5. **Không phân biệt chỉ bằng màu.** Mỗi màu vật luôn đi kèm một ký hiệu.
@@ -129,6 +129,21 @@ Hai vỏ đầu miễn phí vì hai món cần hai màu mặc định khác nhau
 
 Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3.
 
+### 3.5 Nền bể (backdrop)
+
+Nền thay cho dải màu nước, phủ kín bể và nằm sau mọi thứ khác. Mọi món dùng được mọi nền đã mở.
+
+| | `water` | `reef` | `pond` | `sunset` |
+|---|---|---|---|---|
+| Tên | Nước | Rạn san hô | Hồ sen | Hoàng hôn |
+| Hình | dải màu nước | `art/tank-reef.png`: tia sáng, rong và san hô | `art/tank-pond.png`: tia sáng, lá và hoa sen | `art/tank-sunset.png`: mặt trời mờ, vỏ sò và sao biển |
+| Viền vật, thấp nhất | 5,8 | 5,2 | 5,1 | 5,5 |
+| Cách có | mặc định của cả hai món | 3 ván xong | 16 sao | chuỗi 5 ngày |
+
+Nền mới phải đạt: viền `color.piece.outline` ≥ 5 với **mọi điểm** của ảnh (`test/game_test.dart` đo trên file ảnh), và tác giả duyệt bằng mắt. Vì viền vật màu nâu tối nên nền luôn phải sáng; nền tối kiểu biển đêm không dùng được. Chỗ sáng nhất cũng không được gần trắng, để còn thấy bọt khí và sợi lưới màu trắng: trắng trên chỗ sáng nhất đạt khoảng 1,1 như ở mặt nước, và trên phần lớn ảnh từ 1,3. Màu vật có thể dưới 3 trên nền, như trên nước ở đáy bể, vì đã có viền và ký hiệu (mục 3.3).
+
+Phong cách: mảng phẳng không viền, một tông màu, các lớp gần nhau về độ sáng, nửa trên gần như trống, chi tiết nằm ở một phần ba dưới. Ảnh tỉ lệ 2:3, bằng bể 6 × 9.
+
 ## 4. Chữ
 
 | Token | Cỡ / dòng | Độ đậm | Dùng cho |
@@ -219,7 +234,7 @@ Không có nhạc nền. Máy ở chế độ im lặng thì tắt tiếng, rung
 | Kích thước | 128 × 176 | thu còn 96% |
 | Nền | `skin.case` | như chơi được |
 | Bo góc / bóng | `radius.lg` / `shadow.sm` | bóng tắt |
-| Cửa sổ bể | dải màu nước, `radius.md`, biểu tượng `color.target` 46, viền `color.piece.outline` 2,5 dp | – |
+| Cửa sổ bể | phần dưới của nền bể đang chọn (mục 3.5), dưới ảnh là dải màu nước; `radius.md`, biểu tượng `color.target` 46, viền `color.piece.outline` 2,5 dp | – |
 | Hai nút bơm | `skin.button` 22, viền `skin.button.rim` | – |
 | Chạm | mở món | – |
 
@@ -239,7 +254,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
 
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 
@@ -256,7 +271,7 @@ Người chơi cần biết mình còn giữ được sao nào thì mới chơi 
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Góc trên phía cuối dòng chữ là nút chia sẻ: biểu tượng `share` 24 dp `color.ink`, vùng chạm `touch.min`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint` hoặc một nền bể, thêm cho mỗi thứ một dòng `text.label` "Đã mở vỏ Bạc hà", "Đã mở nền Rạn san hô" (không tự đổi vỏ hay nền); nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Góc trên phía cuối dòng chữ là nút chia sẻ: biểu tượng `share` 24 dp `color.ink`, vùng chạm `touch.min`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
 
@@ -276,7 +291,7 @@ Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. L�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Mỗi món chiếm một cột rộng tới 152 dp. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng.
+Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Mỗi món chiếm một cột rộng tới 152 dp. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ và nền (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng.
 
 Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6) trên nền `color.surface.card`, lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
 
@@ -286,7 +301,7 @@ Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 
 
 ### 9.9 Hướng dẫn (`tutorial`)
 
-Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
+Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ và nền đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
 
 - **Chấm tiến độ:** mỗi bước một chấm 10 dp, bước đang làm 14 dp. Bước đã xong `color.success`, bước đang làm `color.action`, còn lại `color.surface.card`; viền `color.ink`.
 - **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền `color.action`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới. Thẻ luật của thử thách (mục 9.15) dùng cùng thẻ này.
@@ -298,9 +313,9 @@ Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ đang chọ
 - **Giảm chuyển động:** bàn tay, mũi tên, chuỗi chấm và viền sáng đứng yên. Vòng hơi vẫn chạy vì báo trạng thái thật.
 - **Xong:** tiếng và rung `feedback.score`, rồi một thẻ cùng kiểu với `resultCard` nhưng không có số liệu, gồm nút chính "Chơi luôn" và nút phụ "Về kệ".
 
-### 9.10 Bảng chọn vỏ (`skinSheet`)
+### 9.10 Bảng chọn vỏ và nền (`skinSheet`)
 
-Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Tiêu đề `text.heading` "Vỏ của Ném vòng". Một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`.
+Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Dòng đầu là tên món `text.heading`, và ở cuối dòng là hai thẻ "Vỏ" và "Nền" (`SegmentedButton`, viền `color.action`; thẻ đang mở có nền `color.action`, chữ trắng và dấu tích; chữ lớn tối đa 1,4 lần). Tên món dài hoặc chữ lớn thì tên thu nhỏ cho vừa một dòng, để bảng không cao thêm. Bảng luôn mở ở thẻ "Vỏ". Trong thẻ đó là một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`.
 
 | Trạng thái | Thể hiện |
 |---|---|
@@ -314,6 +329,8 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 - Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, dưới hàng vỏ hiện thêm lời mời: một dòng `text.body` "Nho là vỏ Pro. Xem một quảng cáo để mượn 24 giờ.", rồi nút chính "Mở khóa bằng Pro" và nút phụ "Mượn 24 giờ" có biểu tượng video. Hai nút nằm cạnh nhau; chữ lớn không đủ chỗ thì nút phụ xuống dòng. Lề ngang của hai nút là `space.lg`, hẹp hơn nút thường, để chúng chung một dòng trên màn 360 dp ở cả sáu ngôn ngữ. Lời mời ở đó tới khi đóng bảng hoặc tới khi vỏ dùng được, và trình đọc màn hình tự đọc nó.
 - Nút chính mở trang Pro (mục 9.11) đè lên bảng đang mở; mua xong quay lại là chọn được vỏ ngay.
 - Nút phụ phát một quảng cáo có thưởng; xem tới lúc nhận thưởng thì món đang mở bảng mặc vỏ đó ngay, trong 24 giờ. Quảng cáo bắt đầu tải khi lời mời hiện ra.
+
+**Thẻ "Nền".** Một hàng bốn nền; mỗi nền là một cửa sổ bể 56 × 64, `radius.md`, hiện phần dưới của ảnh, bên dưới là tên nền. Viền, dấu tích và ổ khóa như vỏ. Dưới nền bị khóa là phần còn thiếu, `text.caption`: "Còn 2 ván", "Còn 5 sao", "Còn 3 ngày liền". Chạm nền đã mở thì đổi và lưu ngay, cửa sổ bể trên kệ đổi theo; chạm nền bị khóa thì chỉ có `feedback.locked`.
 
 | Trạng thái nút mượn | Thể hiện |
 |---|---|

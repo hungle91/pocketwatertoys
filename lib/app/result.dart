@@ -5,8 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import '../game/challenges.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
+import '../theme/backdrops.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import 'backdrops.dart';
 import 'challenges.dart';
 import 'skins.dart';
 
@@ -58,6 +60,7 @@ class ResultCard extends StatelessWidget {
     this.streak,
     this.challenge,
     this.openedSkin,
+    this.openedBackdrops = const [],
     required this.onShare,
     required this.onAgain,
     required this.onLeave,
@@ -72,6 +75,7 @@ class ResultCard extends StatelessWidget {
   /// the challenge and the stars of this round.
   final (Challenge, int stars)? challenge;
   final Skin? openedSkin;
+  final List<Backdrop> openedBackdrops;
 
   /// Called with the place of the button on the screen.
   final ValueChanged<Rect> onShare;
@@ -182,13 +186,14 @@ class ResultCard extends StatelessWidget {
             result.newBestPresses ? l10n.newRecord : null,
           ),
         ],
-        if (openedSkin case final skin?) ...[
-          const SizedBox(height: Space.sm),
-          Text(
+        for (final opened in [
+          if (openedSkin case final skin?)
             l10n.skinOpened(skinName(l10n, skin)),
-            textAlign: TextAlign.center,
-            style: AppText.label,
-          ),
+          for (final backdrop in openedBackdrops)
+            l10n.backdropOpened(backdropName(l10n, backdrop)),
+        ]) ...[
+          const SizedBox(height: Space.sm),
+          Text(opened, textAlign: TextAlign.center, style: AppText.label),
         ],
       ],
       playLabel: l10n.playAgain,

@@ -58,6 +58,7 @@ void main() {
       statistics: false,
       skins: {'rings': 'grape'},
       freeSkins: {'rings': 'mint'},
+      backdrops: {'rings': 'reef'},
     );
     store.progress = store.progress.copyWith(
       tutorialSeen: true,
@@ -81,6 +82,7 @@ void main() {
     expect(store.proSource, 'shelf');
     expect(store.settings.skins, {'rings': 'grape'});
     expect(store.settings.freeSkins, {'rings': 'mint'});
+    expect(store.settings.backdrops, {'rings': 'reef'});
     expect(store.progress.tutorialSeen, isTrue);
     expect(store.progress.sessions, 3);
     expect(store.progress.roundsDone, 10);

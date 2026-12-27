@@ -20,6 +20,11 @@ Map<String, int> earnStars(Map<String, int> stars, String id, int earned) => {
   id: math.max(earned, stars[id] ?? 0),
 };
 
+/// The stars earned on the challenges [of]. Those of a challenge that is gone
+/// do not count.
+int totalStars(Map<String, int> stars, {List<Challenge> of = challenges}) =>
+    of.fold(0, (sum, c) => sum + (stars[c.id] ?? 0));
+
 /// The rule of [challenge] as an instruction.
 String ruleText(AppLocalizations l10n, Challenge challenge) {
   final tank = challenge.tank;
@@ -170,7 +175,7 @@ class StarCount extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final earned = of.fold(0, (sum, c) => sum + (stars[c.id] ?? 0));
+    final earned = totalStars(stars, of: of);
     final total = of.length * Challenge.maxStars;
     return Text(
       '$earned / $total',

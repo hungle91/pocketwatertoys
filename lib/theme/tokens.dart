@@ -264,6 +264,9 @@ abstract final class SkinSheetTokens {
 
   /// Around the skin in use, and its distance to the case.
   static const border = 3.0;
+
+  /// The most that the text of the two tabs grows with the setting of the phone.
+  static const tabTextScale = 1.4;
 }
 
 abstract final class ProTokens {

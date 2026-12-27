@@ -105,7 +105,7 @@ void main() {
         // Easy records and the round that opens mint, so that the result card
         // is at its fullest; a late session, so that the shelf offers Pro.
         store.progress = store.progress.copyWith(
-          roundsDone: mintRounds - 1,
+          roundsDone: mintMilestone.count - 1,
           sessions: proCardSessions,
           borrowed: (skin: 'grape', until: DateTime.now()),
         );
@@ -168,8 +168,8 @@ void main() {
         }
 
         for (final (i, name) in [l10n.toyRings, l10n.toyHoops].indexed) {
-          await tap(find.byTooltip(l10n.skinTitle(name)));
-          expect(find.text(l10n.skinRoundsLeft(1)), findsOneWidget);
+          await tap(find.byTooltip(l10n.changeLook(name)));
+          expect(find.text(l10n.roundsLeft(1)), findsOneWidget);
           expect(clear(i), greaterThanOrEqualTo(0));
           sdk.none.add(FullScreenAd.rewarded);
           await tap(find.text(l10n.skinGrape));
@@ -197,10 +197,17 @@ void main() {
         }
 
         // A borrowed skin tells how long it stays.
-        await tap(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+        await tap(find.byTooltip(l10n.changeLook(l10n.toyRings)));
         await tap(find.text(l10n.skinGrape));
         await tap(find.text(l10n.skinBorrow));
         expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
+        expect(clear(0), greaterThanOrEqualTo(0));
+
+        // The backdrops, with the longest text below the locked ones.
+        await tap(find.text(l10n.tabBackdrops));
+        expect(find.text(l10n.backdropReef), findsOneWidget);
+        expect(find.text(l10n.starsLeft(16)), findsOneWidget);
+        expect(find.text(l10n.daysLeft(5)), findsOneWidget);
         expect(clear(0), greaterThanOrEqualTo(0));
         await close();
 
@@ -371,7 +378,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
         store.progress = store.progress.copyWith(
-          roundsDone: mintRounds - 1,
+          roundsDone: mintMilestone.count - 1,
           sessions: proCardSessions,
           stars: {for (final challenge in challenges) challenge.id: 3},
         );
@@ -463,10 +470,21 @@ void main() {
                 .width,
             lessThanOrEqualTo(tester.getSize(bar).width),
           );
-          store.progress = store.progress.copyWith(roundsDone: mintRounds - 1);
+          store.progress = store.progress.copyWith(
+            roundsDone: mintMilestone.count - 1,
+            // One star short of the pond.
+            stars: {
+              for (final other in challenges.where((c) => c.id != id).take(5))
+                other.id: 3,
+            },
+          );
           game.done.value = true;
           await tester.pump();
           expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
+          expect(
+            find.text(l10n.backdropOpened(l10n.backdropPond)),
+            findsOneWidget,
+          );
           final pumps = math.max(
             PumpPanelTokens.minHeight,
             tester.getSize(find.byType(GameWidget<TankGame>)).height *

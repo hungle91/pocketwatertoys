@@ -18,7 +18,7 @@ Liên hệ về quyền riêng tư: support@xocami.com
 
 App chỉ lưu những thứ sau trên máy của bạn:
 
-- cài đặt: âm thanh, rung, giảm chuyển động, công tắc số liệu sử dụng, và vỏ máy đã chọn cho từng món;
+- cài đặt: âm thanh, rung, giảm chuyển động, công tắc số liệu sử dụng, vỏ máy và nền bể đã chọn cho từng món;
 - tiến độ: đã xem hướng dẫn hay chưa, số phiên và số ván đã chơi, số sao cao nhất bạn đạt ở từng thử thách, vỏ máy đang mượn cùng thời điểm hết hạn mượn;
 - kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món;
 - bể hằng ngày: những ngày bạn đã chơi xong, theo từng món;

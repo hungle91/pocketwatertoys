@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/backdrops.dart';
 import 'app/challenges.dart';
 import 'app/daily.dart';
 import 'app/pro.dart';
@@ -32,6 +33,7 @@ import 'services/phone_output.dart';
 import 'services/phone_share.dart';
 import 'services/purchases.dart';
 import 'services/store.dart';
+import 'theme/backdrops.dart';
 import 'theme/skins.dart';
 import 'theme/tokens.dart';
 
@@ -409,6 +411,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
       store: widget.store,
       feedback: widget.feedback,
       ads: widget.ads,
+      clock: widget.clock,
     );
   }
 
@@ -465,6 +468,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                     child: ToyCase(
                       label: name,
                       skin: skinOf(toy, widget.store, now),
+                      backdrop: backdropOf(toy, widget.store),
                       icon: icon,
                       onTap: () => _open('/${Mode.free.keyOf(toy)}'),
                     ),
@@ -513,7 +517,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                         children: [
                           _dailyButton(l10n, toy, name),
                           IconButton(
-                            tooltip: l10n.skinTitle(name),
+                            tooltip: l10n.changeLook(name),
                             icon: const Icon(
                               Icons.palette,
                               color: AppColors.ink,
@@ -704,12 +708,14 @@ class ToyCase extends StatefulWidget {
     super.key,
     required this.label,
     required this.skin,
+    required this.backdrop,
     required this.icon,
     required this.onTap,
   });
 
   final String label;
   final Skin skin;
+  final Backdrop backdrop;
   final IconData icon;
   final VoidCallback onTap;
 
@@ -751,15 +757,7 @@ class _ToyCaseState extends State<ToyCase> {
               children: [
                 Expanded(
                   child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(Radii.md),
-                      gradient: const LinearGradient(
-                        begin: Alignment.topCenter,
-                        end: Alignment.bottomCenter,
-                        colors: AppColors.water,
-                        stops: AppColors.waterStops,
-                      ),
-                    ),
+                    decoration: backdropWindow(widget.backdrop),
                     child: Center(
                       child: Icon(
                         widget.icon,
@@ -827,6 +825,8 @@ class _PlayScreenState extends State<PlayScreen> {
   /// Kept while this screen is open, even when it was borrowed and runs out.
   late final Skin _skin = skinOf(widget.toy, widget.store, DateTime.now());
 
+  late final Backdrop _backdrop = backdropOf(widget.toy, widget.store);
+
   Challenge? get _challenge => widget.challenge;
 
   /// The day of the daily tank, null in the other modes. It stays when midnight
@@ -874,7 +874,8 @@ class _PlayScreenState extends State<PlayScreen> {
 
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
-  bool _openedMint = false;
+  Skin? _openedSkin;
+  List<Backdrop> _openedBackdrops = const [];
 
   /// After a daily tank, the streak up to its day.
   int? _streak;
@@ -925,6 +926,8 @@ class _PlayScreenState extends State<PlayScreen> {
   void _finish() {
     final store = widget.store;
     final challenge = _challenge;
+    final hadMint = mintMilestone.isReached(store);
+    final had = [...Backdrop.values.where((b) => isOpen(b, store))];
     final (records, result) = compareWithRecords(
       store.records,
       _key,
@@ -950,7 +953,11 @@ class _PlayScreenState extends State<PlayScreen> {
           ? null
           : earnStars(store.progress.stars, challenge.id, _stars),
     );
-    _openedMint = store.progress.roundsDone == mintRounds;
+    _openedSkin = !hadMint && mintMilestone.isReached(store) ? Skin.mint : null;
+    _openedBackdrops = [
+      for (final backdrop in Backdrop.values)
+        if (!had.contains(backdrop) && isOpen(backdrop, store)) backdrop,
+    ];
     _result.value = result;
   }
 
@@ -1160,7 +1167,7 @@ class _PlayScreenState extends State<PlayScreen> {
                     child: Stack(
                       alignment: Alignment.topCenter,
                       children: [
-                        TankView(game),
+                        TankView(game, backdrop: _backdrop),
                         if (challenge != null) RuleCard(game, challenge),
                       ],
                     ),
@@ -1178,7 +1185,8 @@ class _PlayScreenState extends State<PlayScreen> {
                         result,
                         streak: _streak,
                         challenge: _earned,
-                        openedSkin: _openedMint ? Skin.mint : null,
+                        openedSkin: _openedSkin,
+                        openedBackdrops: _openedBackdrops,
                         onShare: (origin) => _share(result, origin),
                         onAgain: _restart,
                         onLeave: _back,

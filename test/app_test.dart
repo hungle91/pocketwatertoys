@@ -27,6 +27,7 @@ import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
+import 'package:pocketwatertoys/theme/backdrops.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -679,7 +680,7 @@ void main() {
     );
     await check();
 
-    await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+    await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
     await tester.tapAndWait(find.text(l10n.skinGrape));
     expect(find.text(l10n.skinUnlock), findsOneWidget);
     await check();
@@ -1963,6 +1964,129 @@ void main() {
     }
   });
 
+  group('backdrops:', () {
+    // The test font is wide, and the two tabs need more room with it.
+    const size = Size(400, 720);
+
+    Backdrop shown(WidgetTester tester, Toy toy) => tester
+        .widgetList<ToyCase>(find.byType(ToyCase))
+        .elementAt(toy.index)
+        .backdrop;
+
+    Future<void> openTab(WidgetTester tester, String toy) async {
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(toy)));
+      await tester.tapAndWait(find.text(l10n.tabBackdrops));
+    }
+
+    testWidgets('one picked is on the shelf at once, in the tank and on the '
+        'picture of a round, and is kept', (tester) async {
+      var store = await tester.launch(size: size);
+      store.progress = store.progress.copyWith(roundsDone: 3);
+      await openTab(tester, l10n.toyRings);
+      await tester.tapAndWait(find.text(l10n.backdropReef));
+      expect(shown(tester, Toy.rings), Backdrop.reef);
+      expect(shown(tester, Toy.hoops), Backdrop.water);
+
+      store = await tester.launch(size: size);
+      expect(store.settings.backdrops, {'rings': 'reef'});
+      expect(shown(tester, Toy.rings), Backdrop.reef);
+      await tester.runAsync(
+        () => precacheImage(
+          AssetImage(Backdrop.reef.asset!),
+          tester.element(find.byType(ToyCase).first),
+        ),
+      );
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      final game = tester.game;
+      expect(game.backdrop, isNotNull);
+
+      // The view lets go of the picture when it closes.
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(game.backdrop, isNull);
+
+      await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+      expect(tester.game.backdrop, isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('locked ones say what is missing and are not put on', (
+      tester,
+    ) async {
+      final output = FakeOutput();
+      final store = await tester.launch(
+        output: output,
+        size: size,
+        clock: () => DateTime(2027, 1, 10, 12),
+      );
+      store
+        ..progress = store.progress.copyWith(
+          roundsDone: 1,
+          stars: {'rings.1': 3},
+        )
+        ..daily = store.daily.finish('rings', 20270109);
+      await openTab(tester, l10n.toyRings);
+      expect(find.text(l10n.roundsLeft(2)), findsOneWidget);
+      expect(find.text(l10n.starsLeft(13)), findsOneWidget);
+      expect(find.text(l10n.daysLeft(4)), findsOneWidget);
+      expect(find.byIcon(Icons.lock), findsNWidgets(3));
+      for (final name in [
+        l10n.backdropReef,
+        l10n.backdropPond,
+        l10n.backdropSunset,
+      ]) {
+        output.beats.clear();
+        await tester.tapAndWait(find.text(name));
+        expect(output.beats, [
+          [(20, 90), (20, 90)],
+        ]);
+      }
+      expect(shown(tester, Toy.rings), Backdrop.water);
+      expect(store.settings.backdrops, isEmpty);
+    });
+
+    testWidgets('the round that opens one says so, and only that one', (
+      tester,
+    ) async {
+      final store = await tester.launch(size: size);
+      store.progress = store.progress.copyWith(roundsDone: 1);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      for (final (round, says) in [
+        (2, findsNothing),
+        (3, findsOneWidget),
+        (4, findsNothing),
+      ]) {
+        tester.game.done.value = true;
+        await tester.pump();
+        expect(
+          find.text(l10n.backdropOpened(l10n.backdropReef)),
+          says,
+          reason: 'round $round',
+        );
+        await tester.tapAndWait(find.text(l10n.playAgain));
+      }
+      // It is not put on by itself.
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(shown(tester, Toy.rings), Backdrop.water);
+    });
+
+    testWidgets('the fifth day in a row opens the sunset', (tester) async {
+      final store = await tester.launch(clock: () => DateTime(2027, 1, 10, 12));
+      store.progress = store.progress.copyWith(roundsDone: 5);
+      for (var day = 20270106; day < 20270110; day++) {
+        store.daily = store.daily.finish('hoops', day);
+      }
+      await tester.pump();
+      await tester.tapAndWait(find.text(l10n.today).first);
+      tester.game.done.value = true;
+      await tester.pump();
+      expect(
+        find.text(l10n.backdropOpened(l10n.backdropSunset)),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   group('skins:', () {
     const locked = [(20, 90), (20, 90)];
 
@@ -1972,7 +2096,7 @@ void main() {
         .skin;
 
     Future<void> openSheet(WidgetTester tester, String toy) =>
-        tester.tapAndWait(find.byTooltip(l10n.skinTitle(toy)));
+        tester.tapAndWait(find.byTooltip(l10n.changeLook(toy)));
 
     testWidgets('one picked is put on at once and kept', (tester) async {
       var store = await tester.launch();
@@ -2004,7 +2128,7 @@ void main() {
       final store = await tester.launch(output: output);
       store.progress = store.progress.copyWith(roundsDone: 7);
       await openSheet(tester, l10n.toyRings);
-      expect(find.text(l10n.skinRoundsLeft(3)), findsOneWidget);
+      expect(find.text(l10n.roundsLeft(3)), findsOneWidget);
       expect(find.text(l10n.pro), findsOneWidget);
       expect(find.byIcon(Icons.lock), findsNWidgets(2));
       for (final name in [l10n.skinMint, l10n.skinGrape]) {
@@ -2222,7 +2346,7 @@ void main() {
       await tester.tapAndWait(find.byTooltip(back));
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
 
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       await tester.tapAndWait(find.text(l10n.skinGrape));
       await tester.tapAndWait(find.text(l10n.skinUnlock));
       await tester.tapAndWait(find.text(l10n.proBuy(r'$3.99')));
@@ -2523,7 +2647,7 @@ void main() {
           tester.widgetList<ToyCase>(find.byType(ToyCase)).first.skin;
       final offer = find.text(l10n.skinIsPro(l10n.skinGrape));
 
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       expect(find.text(l10n.skinUnlock), findsNothing);
       await tester.tapAndWait(find.text(l10n.skinMint));
       expect(find.text(l10n.skinUnlock), findsNothing);
@@ -2558,7 +2682,7 @@ void main() {
       expect(offer, findsOneWidget);
       await tester.tapAt(const Offset(180, 1));
       await tester.play(1);
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       expect(offer, findsNothing);
     });
 
@@ -2679,7 +2803,7 @@ void main() {
       await tester.launch(sdk: sdk);
       expect(banner, findsOneWidget);
 
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       await tester.tapAndWait(find.text(l10n.skinGrape));
       expect(banner, findsOneWidget);
       expect(sdk.count('disposeBanner'), 0);
@@ -2861,7 +2985,7 @@ void main() {
       loading.complete();
       await tester.pump();
 
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       expect(sdk.calls, isNot(contains('load rewarded')));
       final slow = sdk.loading = Completer();
       await tester.tapAndWait(find.text(l10n.skinGrape));
@@ -2898,7 +3022,7 @@ void main() {
         'nothing, and three loans are all of a day', (tester) async {
       final sdk = FakeAds()..none.add(rewarded);
       final store = await tester.launch(sdk: sdk);
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       await tester.tapAndWait(find.text(l10n.skinGrape));
       await tester.tapAndWait(find.text(l10n.skinBorrow));
       expect(find.text(l10n.adUnavailable), findsOneWidget);
@@ -2964,7 +3088,7 @@ void main() {
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
       expect(sdk.count('updateConsent'), 2);
 
-      await tester.tapAndWait(find.byTooltip(l10n.skinTitle(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       await tester.tapAndWait(find.text(l10n.skinGrape));
       await tester.tapAndWait(find.text(l10n.skinBorrow));
       expect(find.text(l10n.adUnavailable), findsOneWidget);

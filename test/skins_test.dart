@@ -28,19 +28,21 @@ void main() {
 
   test('mint opens with the tenth finished round', () {
     store.progress = store.progress.copyWith(roundsDone: 9);
-    expect(canWear(Skin.mint, store.progress, now, pro: false), isFalse);
+    expect(canWear(Skin.mint, store, now), isFalse);
     // Pro does not open it.
-    expect(canWear(Skin.mint, store.progress, now, pro: true), isFalse);
+    store.pro = true;
+    expect(canWear(Skin.mint, store, now), isFalse);
+    store.pro = false;
     store.progress = store.progress.copyWith(roundsDone: 10);
-    expect(canWear(Skin.mint, store.progress, now, pro: false), isTrue);
+    expect(canWear(Skin.mint, store, now), isTrue);
   });
 
   test('Pro opens the Pro skins, and losing it brings back the one before', () {
-    expect(canWear(Skin.grape, store.progress, now, pro: false), isFalse);
-    expect(canWear(Skin.grape, store.progress, now, pro: true), isTrue);
+    expect(canWear(Skin.grape, store, now), isFalse);
 
     pickSkin(store, Toy.rings, Skin.bubblegum);
     store.pro = true;
+    expect(canWear(Skin.grape, store, now), isTrue);
     pickSkin(store, Toy.rings, Skin.grape);
     expect(skinOf(Toy.rings, store, now), Skin.grape);
 
@@ -55,7 +57,7 @@ void main() {
   test('a borrowed skin is worn for 24 hours, then the one before it', () {
     store.progress = store.progress.copyWith(roundsDone: 10);
     pickSkin(store, Toy.rings, Skin.mint);
-    expect(canWear(Skin.grape, store.progress, now, pro: false), isFalse);
+    expect(canWear(Skin.grape, store, now), isFalse);
 
     borrowSkin(store, Toy.rings, Skin.grape, now);
     final last = now.add(const Duration(hours: 23, minutes: 59));
@@ -63,7 +65,7 @@ void main() {
     expect(skinOf(Toy.rings, store, last), Skin.grape);
 
     final over = now.add(const Duration(hours: 24));
-    expect(canWear(Skin.grape, store.progress, over, pro: false), isFalse);
+    expect(canWear(Skin.grape, store, over), isFalse);
     expect(skinOf(Toy.rings, store, over), Skin.mint);
   });
 

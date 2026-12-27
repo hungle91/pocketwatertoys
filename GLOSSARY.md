@@ -79,6 +79,14 @@ _Avoid_: premium, bản đầy đủ, VIP
 
 ### Giao diện
 
+**Backdrop** (nền bể):
+Hình phía sau nước của một Toy. Người chơi chọn riêng cho từng Toy; Backdrop đã mở dùng được cho mọi Toy. Không đổi Tank, Rule hay Record. Mặc định là nước trơn.
+_Avoid_: background, hình nền, phông
+
+**Milestone** (mốc mở khóa):
+Điều kiện mở một Backdrop hoặc một Skin mãi mãi: số Round đã xong, tổng Star, hoặc Streak dài nhất từng đạt. Khác với mốc số Press của một Challenge.
+_Avoid_: thành tựu, achievement, cấp độ
+
 **Skin** (vỏ máy):
 Bộ màu vỏ và nút của một món. Skin nào cũng dùng được cho Toy nào.
 _Avoid_: theme, case color
