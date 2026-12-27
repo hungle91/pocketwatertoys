@@ -141,7 +141,7 @@ Thứ tự làm Phase 1:
 Thứ tự làm Phase 2:
 
 1. **Đã xong mã (26/12/2026).** `TankConfig` thay `Toy` trong lõi vật lý, và lõi chuyển vào `lib/game/` (#30). Làm trước lần thử cuối của Phase 1 (#29) vì không đổi vật lý: bảy ván bơm ngẫu nhiên cho cùng mã băm trước và sau trên máy phát triển. Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator; chưa chạy trên máy thật.
-2. **Đã xong mã (27/12/2026).** Ba rổ của bể Free của Water Hoops dời chỗ (#62), vì một bóng có thể kẹt giữa hai lưới và ván không xong được. Trên bể mới, người chơi giả lập xong cả 100 ván, với thời gian trung vị như bể cũ (177 giây). Làm trước bể hằng ngày (#31), vì bể Free phải qua cùng phần kiểm hợp lệ. Ván dở của bể cũ bị bỏ một lần. Tác giả chưa chơi thử bể mới trên máy thật.
+2. **Đã xong mã (27/12/2026).** Ba rổ của bể Free của Water Hoops dời chỗ (#62), vì một bóng có thể kẹt giữa hai lưới và ván không xong được. Trên bể mới, người chơi giả lập xong cả 100 ván, với thời gian trung vị như bể cũ (177 giây). Làm trước bể hằng ngày (#31), vì bể Free phải qua cùng phần kiểm hợp lệ. Ván dở của bể cũ bị bỏ một lần. Tác giả chơi thử bể mới trên Xiaomi 13T và duyệt (27/12/2026); chưa thử trên iPhone.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
