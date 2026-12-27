@@ -299,7 +299,7 @@ abstract final class TankTokens {
   static const ballGloss = 0.03;
   static const ballGlossX = 0.128, ballGlossY = 0.132;
 
-  /// The tag of a target for one colour, as large as a ball: how far its
+  /// The badge of a target for one colour, as large as a ball: how far its
   /// middle hangs below the foot of the peg or the bottom of the net, and the
   /// width of its white rim.
   static const badgeDrop = 0.38;

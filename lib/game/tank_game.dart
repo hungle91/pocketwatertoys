@@ -372,7 +372,7 @@ class TankGame extends FlameGame {
   Color _targetColor(int? color) =>
       color == null ? AppColors.target : AppColors.pieces[color];
 
-  /// The tag of a target for one colour, hung under ([x], [y]): the colour and
+  /// The badge of a target for one colour, hung under ([x], [y]): the colour and
   /// its symbol as a ball has them, in a white rim. Pieces pass in front of it.
   void _badge(Canvas canvas, int? color, double x, double y) {
     if (color == null) return;

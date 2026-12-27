@@ -88,7 +88,7 @@ Settled; raise a concern once, then follow them.
 - The Flutter 3.50 template imports widgets from `package:material_ui/material_ui.dart`; keep using it.
 - Water is a velocity field computed in `TankSim.water()`, not particles. Feel constants sit at the top of `lib/game/tank_sim.dart` and were tuned from simulation traces only.
 - `test/trace_test.dart` holds the hashes of seven rounds of random pumping. Box2D repeats bit for bit on this Mac, so a changed hash means the physics changed. A change that does not mean to alter the feel leaves the hashes as they are; a new Flutter or Xcode can change them too.
-- `test/daily_test.dart` holds one hash for each toy of ten years of daily tanks and of the sizes in `tank_config.dart`. Before 1.0, replace it when the draw, `TankConfig.valid` or a size changes on purpose. From 1.0 on a day keeps its tank for good, so a change starts on a day and the days before it keep their hash.
+- `test/daily_test.dart` holds one hash for each toy of ten years of daily tanks and of the sizes in `tank_config.dart` that a daily tank uses (not `narrowHoopHalf`). Before 1.0, replace it when the draw, `TankConfig.valid` or a size changes on purpose. From 1.0 on a day keeps its tank for good, so a change starts on a day and the days before it keep their hash.
 - Touch uses raw pointers (`Listener`) so both pumps can be held and a sliding thumb keeps its hold.
 - Frame statistics from an emulator or simulator are dominated by the emulated GPU. Only a release build on a real phone answers H6.
 

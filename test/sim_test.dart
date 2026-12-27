@@ -728,28 +728,61 @@ void main() {
       expect(goesIn(0.49, narrow: true), isFalse);
     });
 
-    // Three hoops, the middle one as near the middle of the tank as a narrow
-    // hoop may be. A hoop by the glass with a high rim is slow: four hours,
-    // as for the daily tanks.
+    test('a ball counts only within 0.1 of the rim of its tank', () {
+      // No ball in a net is this far from the middle, because the net is in
+      // the way. This one is held there, out of the physics: inside the count
+      // of a wide hoop and outside that of a narrow one.
+      bool counts({required bool narrow}) {
+        final sim = TankSim(
+          TankConfig.hoops(
+            hoops: const [hoop],
+            pieceColors: const [0],
+            narrow: narrow,
+          ),
+        );
+        final ball = sim.pieces.single;
+        ball.body
+          ..isEnabled = false
+          ..setTransform(
+            Vector2(hoop.x + 0.39, hoop.y - 0.9),
+            const Rot.identity(),
+          );
+        run(sim, 1);
+        final scored = ball.scored;
+        sim.dispose();
+        return scored;
+      }
+
+      expect(counts(narrow: false), isTrue);
+      expect(counts(narrow: true), isFalse);
+    });
+
+    // Three hoops with 5 to 8 balls, the middle one as near the middle of the
+    // tank as a narrow hoop may be, and two hoops with 3 or 4 balls. A hoop by
+    // the glass with a high rim is slow: four hours, as for the daily tanks.
     test('random pumping finishes the round on narrow tanks', () {
       const layouts = [
         [0.8, 2.7, 4.6],
         [1.4, 3.3, 5.2],
         [0.7, 2.5, 4.3],
         [1.7, 3.5, 5.3],
+        [2.7, 4.5],
+        [1.5, 3.3],
       ];
       final stuck = <String>[];
       for (var n = 0; n < 60; n++) {
         final rnd = Random(n);
-        double rim(int low) => (low + rnd.nextInt(81 - low)) / 10;
-        final [left, middle, right] = layouts[n % 4];
+        final xs = layouts[n % layouts.length];
+        final balls = xs.length == 3 ? 5 + rnd.nextInt(4) : 3 + rnd.nextInt(2);
+        // In the middle of the tank a rim is at 6.0 or higher.
+        double rim(double x) {
+          final low = x > 2.2 && x < 3.8 ? 60 : 46;
+          return (low + rnd.nextInt(81 - low)) / 10;
+        }
+
         final tank = TankConfig.hoops(
-          hoops: [
-            Hoop(left, rim(46)),
-            Hoop(middle, rim(60)),
-            Hoop(right, rim(46)),
-          ],
-          pieceColors: [for (var i = 0; i < 5 + rnd.nextInt(4); i++) i % 4],
+          hoops: [for (final x in xs) Hoop(x, rim(x))],
+          pieceColors: [for (var i = 0; i < balls; i++) i % 4],
           narrow: true,
         );
         expect(tank.valid, isTrue, reason: 'tank $n');

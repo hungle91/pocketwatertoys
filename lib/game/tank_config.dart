@@ -127,12 +127,14 @@ class TankConfig {
   /// breaking a rule: no piece can wedge, the targets hold every piece, and
   /// the rules leave a way. It does not say how hard that is. The limits were
   /// measured with a player who pumps at random.
-  bool get valid =>
-      (pressLimit ?? 1) >= 1 &&
-      switch (toy) {
-        Toy.rings => _validRings(pieceColors, pegs, balance),
-        Toy.hoops => _validHoops(pieceColors, hoops, narrow),
-      };
+  bool get valid {
+    final limit = pressLimit;
+    if (limit != null && limit < 1) return false;
+    return switch (toy) {
+      Toy.rings => _validRings(pieceColors, pegs, balance),
+      Toy.hoops => _validHoops(pieceColors, hoops, narrow),
+    };
+  }
 }
 
 /// [metres] in tenths of a metre, or null off the 0.1 m grid. The rules count
@@ -148,7 +150,7 @@ bool _validRings(List<int> colors, List<Peg> pegs, int? balance) {
   if (count < 3 || count > 10 || pegs.isEmpty) return false;
   // Each ring has a peg that is for its colour.
   if (!colors.every(
-    (color) => pegs.any((peg) => (peg.color ?? color) == color),
+    (color) => pegs.any((peg) => peg.color == null || peg.color == color),
   )) {
     return false;
   }

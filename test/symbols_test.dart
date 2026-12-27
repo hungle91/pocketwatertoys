@@ -170,6 +170,12 @@ void main() {
         final plain = await look(game, plainX, plainY, 0.06);
         expect(plain(AppColors.target), isNotEmpty, reason: reason);
         expect(plain(own), isEmpty, reason: reason);
+        if (toy == Toy.rings) {
+          // The foot of the peg, beside the shaft.
+          final foot = await look(game, 2.3, 2.4, 0.06);
+          expect(foot(own), isNotEmpty, reason: reason);
+          expect(foot(AppColors.target), isEmpty, reason: reason);
+        }
 
         // Inside its rim, the badge has the symbol of a ball of that colour.
         final badge = (await look(game, badgeX, badgeY, 0.25))(
