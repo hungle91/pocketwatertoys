@@ -22,6 +22,10 @@ void main() {
     }
   }
 
+  test('the tutorial tank is valid', () {
+    expect(TutorialGame.tank.valid, isTrue);
+  });
+
   for (final pump in [0, 1]) {
     test('holding pump $pump until it is empty passes the first step', () {
       run(1);

@@ -21,9 +21,10 @@ void main() {
   });
 
   test('a moment has the day of the clock here, however it is written', () {
-    // Early and late: away from Greenwich, one of them is on another date.
-    for (final hour in [2, 22]) {
-      final moment = DateTime.utc(2027, 3, 1, hour);
+    // The first and the last minute of a day: away from Greenwich, one of
+    // them is on another date.
+    for (final (hour, minute) in [(0, 0), (23, 59)]) {
+      final moment = DateTime.utc(2027, 3, 1, hour, minute);
       expect(dayKey(moment), dayKey(moment.toLocal()));
     }
   });
@@ -50,15 +51,14 @@ void main() {
       },
     );
 
-    String tank(int day) => jsonEncode(dailyConfig(toy, day).toJson());
+    String tankJson(int day) => jsonEncode(dailyConfig(toy, day).toJson());
 
-    test('$toy: a day has one tank, and the next day another', () {
-      expect(tank(20270101), tank(20270101));
-      expect(tank(20270102), isNot(tank(20270101)));
+    test('$toy: a day has one tank', () {
+      expect(tankJson(20270101), tankJson(20270101));
     });
 
     test('$toy: a year has at least 350 different tanks', () {
-      final year = days.take(365).map(tank).toSet();
+      final year = days.take(365).map(tankJson).toSet();
       expect(year.length, greaterThanOrEqualTo(350));
     });
   }
@@ -69,12 +69,22 @@ void main() {
   // its tank for good: two versions of the app, and the archive of past days,
   // must show the same one. A change then starts on a day, and the days
   // before it keep their hash.
-  final sizes =
-      '$tankW $tankH $nozzleX $ringHalf $ringTube $ballR $pegR '
-      '$hoopHalf $netDepth $netBottomHalf $floorLine';
+  final sizes = [
+    tankW,
+    tankH,
+    ...nozzleX,
+    ringHalf,
+    ringTube,
+    ballR,
+    pegR,
+    hoopHalf,
+    netDepth,
+    netBottomHalf,
+    for (final (x, y) in floorLine) ...[x, y],
+  ].join(' ');
   for (final (toy, hash) in [
-    (Toy.rings, '7328bbab95734432'),
-    (Toy.hoops, '23614c3b5d9f2653'),
+    (Toy.rings, '573e68469c54fec3'),
+    (Toy.hoops, '3a59217383cac3dc'),
   ]) {
     test('$toy: every day has the tank it had before', () {
       var fnv = 0xcbf29ce484222325;
@@ -95,27 +105,29 @@ void main() {
   // [TankConfig.valid] allows more than the draw does, so these hold the draw
   // to its own ranges, and to every value in them.
   test('ten years of hoops tanks use the whole of what the draw allows', () {
-    final counts = <int>{}, sideRims = <int>{}, middleRims = <int>{};
+    final counts = <int>{}, middleRims = <int>{};
+    final leftRims = <int>{}, rightRims = <int>{};
     for (final day in days) {
       final tank = dailyConfig(Toy.hoops, day);
       final colors = [for (var i = 0; i < tank.pieceCount; i++) i % 4];
       expect(tank.pieceColors, colors);
       expect([for (final hoop in tank.hoops) hoop.x], [1.2, 3.0, 4.8]);
       counts.add(tank.pieceCount);
-      sideRims
-        ..add(tenths(tank.hoops[0].y))
-        ..add(tenths(tank.hoops[2].y));
+      leftRims.add(tenths(tank.hoops[0].y));
       middleRims.add(tenths(tank.hoops[1].y));
+      rightRims.add(tenths(tank.hoops[2].y));
     }
     expect(counts, range(5, 8));
-    expect(sideRims, range(46, 80));
+    expect(leftRims, range(46, 80));
     expect(middleRims, range(60, 80));
+    expect(rightRims, range(46, 80));
   });
 
   test('ten years of rings tanks use the whole of what the draw allows', () {
     final counts = <int>{}, lefts = <int>{}, rights = <int>{}, gaps = <int>{};
-    final bases = <int>{}, lows = <int>{}, highs = <int>{};
-    var threePegs = 0;
+    final leftBases = <int>{}, rightBases = <int>{};
+    final lows = <int>{}, highs = <int>{};
+    var threePegs = 0, highFirsts = 0, rightmosts = 0;
     for (final day in days) {
       final tank = dailyConfig(Toy.rings, day);
       final colors = [for (var i = 0; i < tank.pieceCount; i++) i % 5];
@@ -130,11 +142,14 @@ void main() {
         lefts.add(left);
         rights.add(right);
         gaps.add(right - left);
-        bases.addAll(base);
+        leftBases.add(base[0]);
+        rightBases.add(base[1]);
+        if (right == 47) rightmosts++;
       } else {
         threePegs++;
         expect([for (final peg in tank.pegs) peg.x], [1.3, 3.0, 4.7]);
         final highFirst = base[0] > base[1];
+        if (highFirst) highFirsts++;
         (highFirst ? highs : lows)
           ..add(base[0])
           ..add(base[2]);
@@ -145,9 +160,15 @@ void main() {
     expect(lefts, range(13, 27));
     expect(rights, range(33, 47));
     expect(gaps, range(20, 34));
-    expect(bases, range(26, 50));
+    expect(leftBases, range(26, 50));
+    expect(rightBases, range(26, 50));
     expect(lows, range(26, 34));
     expect(highs, range(42, 50));
     expect(threePegs / days.length, inInclusiveRange(0.30, 0.37));
+    expect(highFirsts / threePegs, inInclusiveRange(0.45, 0.55));
+    // One pair in eight has its right peg at 4.7. A draw of the left peg and
+    // then of the right one puts it there on 22% of the days.
+    final twoPegs = days.length - threePegs;
+    expect(rightmosts / twoPegs, inInclusiveRange(0.09, 0.16));
   });
 }

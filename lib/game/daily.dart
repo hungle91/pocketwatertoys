@@ -19,7 +19,9 @@ TankConfig? drawDaily(Toy toy, int day) {
     Toy.rings => 1,
     Toy.hoops => 2,
   };
-  final random = _Xorshift(day * 0x9E3779B1 + salt * 0x85EBCA6B);
+  // shortcut: this product needs 64-bit ints, so a web build would draw other
+  // tanks; mix the seed in 32 bits before there is one.
+  final random = _Xorshift(day * 0x9E37_79B1 + salt * 0x85EB_CA6B);
   // The numbers of pieces and of targets are drawn once. A draw that fails
   // only moves the targets, so three pegs stay one day in three.
   final draw = switch (toy) {
@@ -55,15 +57,17 @@ TankConfig Function() _rings(_Xorshift random) {
       ];
     } else {
       // One of the 120 pairs of places from 1.3 to 4.7 that are at least 2.0
-      // apart, each as likely as any other.
-      var pair = random.next() % 120, left = 0;
-      while (pair >= 15 - left) {
-        pair -= 15 - left;
+      // apart, each as likely as any other: the left peg is [left] steps in
+      // from 1.3, and what is left of the number is the right peg's steps in
+      // from 4.7.
+      var right = random.next() % 120, left = 0;
+      while (right >= 15 - left) {
+        right -= 15 - left;
         left++;
       }
       pegs = [
         peg(13 + left, random.between(26, 50)),
-        peg(47 - pair, random.between(26, 50)),
+        peg(47 - right, random.between(26, 50)),
       ];
     }
     return TankConfig.rings(
@@ -85,7 +89,7 @@ TankConfig Function() _hoops(_Xorshift random) {
 /// Marsaglia's xorshift32. `dart:math` does not promise the same numbers on
 /// every platform and version.
 class _Xorshift {
-  _Xorshift(int seed) : _state = seed & 0xFFFFFFFF {
+  _Xorshift(int seed) : _state = seed.toUnsigned(32) {
     if (_state == 0) _state = 1;
     // The first numbers still follow the seed closely.
     for (var i = 0; i < 8; i++) {
@@ -96,9 +100,9 @@ class _Xorshift {
   int _state;
 
   int next() {
-    _state ^= (_state << 13) & 0xFFFFFFFF;
+    _state ^= (_state << 13).toUnsigned(32);
     _state ^= _state >> 17;
-    _state ^= (_state << 5) & 0xFFFFFFFF;
+    _state ^= (_state << 5).toUnsigned(32);
     return _state;
   }
 

@@ -85,7 +85,7 @@ int? _tenths(double metres) {
 
 bool _validRings(int count, List<Peg> pegs) {
   if (count < 3 || count > 10 || pegs.isEmpty) return false;
-  final at = <(int, int)>[];
+  final places = <(int, int)>[];
   for (final peg in pegs) {
     final x = _tenths(peg.x), base = _tenths(peg.base), top = _tenths(peg.top);
     if (x == null || base == null || top == null) return false;
@@ -96,10 +96,10 @@ bool _validRings(int count, List<Peg> pegs) {
     // too many may never leave a full peg. No taller peg was measured.
     final height = top - base;
     if (height < 4 + 2 * count || height > 24) return false;
-    at.add((x, base));
+    places.add((x, base));
   }
-  for (final (i, (x, base)) in at.indexed) {
-    for (final (otherX, otherBase) in at.skip(i + 1)) {
+  for (final (i, (x, base)) in places.indexed) {
+    for (final (otherX, otherBase) in places.skip(i + 1)) {
       // A ring wedges between two pegs that are close at about one height.
       final apart = (x - otherX).abs(), step = (base - otherBase).abs();
       if (apart < 17 || apart < 20 && step < 16) return false;
@@ -111,7 +111,7 @@ bool _validRings(int count, List<Peg> pegs) {
 bool _validHoops(int count, List<Hoop> hoops) {
   // A net holds four balls and sometimes counts only three: one net is spare.
   if (count < 3 || count > 8 || 4 * hoops.length < count + 4) return false;
-  final at = <int>[];
+  final places = <int>[];
   for (final hoop in hoops) {
     final x = _tenths(hoop.x), y = _tenths(hoop.y);
     if (x == null || y == null) return false;
@@ -123,11 +123,13 @@ bool _validHoops(int count, List<Hoop> hoops) {
     if (y < 46 || y > 80) return false;
     // A ball too many stays on a full net that is low in the middle.
     if (x >= 23 && x <= 37 && y < 60) return false;
-    at.add(x);
+    places.add(x);
   }
-  for (final (i, x) in at.indexed) {
+  for (final (i, x) in places.indexed) {
     // Closer, a ball wedges between two nets or rests on two rims.
-    if (at.skip(i + 1).any((other) => (x - other).abs() < 18)) return false;
+    if (places.skip(i + 1).any((other) => (x - other).abs() < 18)) {
+      return false;
+    }
   }
   return true;
 }

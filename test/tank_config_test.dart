@@ -1,5 +1,4 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 
 TankConfig rings(List<Peg> pegs, {int count = 10}) =>
@@ -9,10 +8,9 @@ TankConfig hoops(List<Hoop> hoops, {int count = 8}) =>
     TankConfig.hoops(hoops: hoops, pieceColors: List.filled(count, 0));
 
 void main() {
-  test('the free tanks and the tutorial tank are valid', () {
+  test('the free tanks are valid', () {
     expect(freeRings.valid, isTrue);
     expect(freeHoops.valid, isTrue);
-    expect(TutorialGame.tank.valid, isTrue);
   });
 
   const peg = Peg(3.0, 3.0, 5.4);
