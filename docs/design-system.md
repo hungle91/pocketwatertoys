@@ -96,13 +96,17 @@ Cách vẽ ký hiệu, màu `color.piece.symbol`:
 - **Vòng:** ba ký hiệu dọc nửa trước, nghiêng theo vòng. Vòng không có vệt bóng nhựa, vì dải màu chỉ rộng khoảng 8 dp và vệt bóng sẽ đè lên ký hiệu.
 - **Bóng:** một ký hiệu ở giữa, luôn đứng thẳng dù bóng xoay, vì sọc nghiêng dễ lẫn vào sợi lưới. Vệt bóng nhựa nhỏ và nằm sát mép.
 
-`test/symbols_test.dart` kiểm sáu ký hiệu khác nhau từng đôi khi bỏ màu.
+`test/symbols_test.dart` kiểm sáu ký hiệu khác nhau từng đôi khi bỏ màu, và kiểm đích có màu (bên dưới): màu của đích, ký hiệu trong huy hiệu trùng với ký hiệu trên bóng cùng màu, đích không màu vẫn trắng và không có huy hiệu.
 
 Bể mặc định: Ring Toss dùng `piece.1`–`piece.5`, mỗi màu 2 vòng; Water Hoops dùng `piece.1`–`piece.4`, mỗi màu 2 bóng.
 
 Ở đáy bể một số màu không đạt 3:1, vì vậy mọi vật đều có viền `color.piece.outline`. Viền đạt ít nhất 5,8 ở mọi độ sâu.
 
 Cọc, vành rổ và lưới dùng `color.target` màu trắng, không dùng màu của vật, để không gợi ý rằng đích chỉ nhận một màu. Trắng trên nước chỉ đạt 1,1–2,0 nên cũng phải có viền này. Riêng lưới chỉ viền hai sợi biên và dây đáy: sợi trong để mảnh và không viền, nếu không sẽ che mất bóng.
+
+**Đích có màu.** Trong bể có luật "đúng màu", đích chỉ nhận một màu thì mang màu đó: cọc tô thân và đế bằng màu của vật, rổ tô vành. Lưới vẫn trắng và viền `color.piece.outline` giữ nguyên. Đích nhận mọi màu vẫn trắng, kể cả khi đứng cạnh đích có màu.
+
+Màu không đủ cho người mù màu, nên đích có màu treo thêm một **huy hiệu**: hình tròn cỡ quả bóng, tâm nằm dưới đế cọc hoặc dưới đáy lưới một khoảng `badge.drop`. Từ ngoài vào: viền `color.piece.outline`, vành trắng rộng `badge.rim`, nền màu của vật, và ký hiệu của màu đó với cùng cỡ như trên bóng. Vành trắng và việc không có vệt bóng nhựa giúp huy hiệu không bị nhìn nhầm thành một quả bóng nằm dưới rổ. Huy hiệu chỉ để nhìn: không va chạm, và vật trôi qua thì che nó.
 
 Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
 
@@ -160,7 +164,7 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 
 ## 6. Kích thước trong bể
 
-Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật) nằm ở `TankTokens`.
+Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật, huy hiệu của đích) nằm ở `TankTokens`.
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|
@@ -170,7 +174,9 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 | `ball.radius` | 0,25 | |
 | `peg.radius` / `peg.height` | 0,09 / 2,4 | đủ cho 10 vòng xếp chồng |
 | `hoop.halfWidth` / `net.depth` | 0,52 / 1,8 | đủ cho 4 bóng |
+| `hoop.narrowHalfWidth` | 0,46 | vành của bể có luật "vành hẹp"; đáy lưới giữ nguyên 0,38 |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
+| `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |
 | `bubble.radius` | 0,04–0,13 | |
 
 Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất 20% chiều cao và không dưới 130 dp.
@@ -233,7 +239,9 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
+Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
+
+Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật là việc của #34.
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 

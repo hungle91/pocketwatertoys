@@ -298,6 +298,12 @@ abstract final class TankTokens {
   /// is to the left of and above the middle.
   static const ballGloss = 0.03;
   static const ballGlossX = 0.128, ballGlossY = 0.132;
+
+  /// The badge of a target for one colour, as large as a ball: how far its
+  /// middle hangs below the foot of the peg or the bottom of the net, and the
+  /// width of its white rim.
+  static const badgeDrop = 0.38;
+  static const badgeRim = 0.03;
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;
   static const frameDp = 5.0;

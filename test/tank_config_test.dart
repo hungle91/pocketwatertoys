@@ -1,11 +1,17 @@
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 
 TankConfig rings(List<Peg> pegs, {int count = 10}) =>
     TankConfig.rings(pegs: pegs, pieceColors: List.filled(count, 0));
 
-TankConfig hoops(List<Hoop> hoops, {int count = 8}) =>
-    TankConfig.hoops(hoops: hoops, pieceColors: List.filled(count, 0));
+TankConfig hoops(List<Hoop> hoops, {int count = 8, bool narrow = false}) =>
+    TankConfig.hoops(
+      hoops: hoops,
+      pieceColors: List.filled(count, 0),
+      narrow: narrow,
+    );
 
 void main() {
   test('the free tanks are valid', () {
@@ -13,8 +19,65 @@ void main() {
     expect(freeHoops.valid, isTrue);
   });
 
+  test('a tank without rules is the JSON it was before there were rules', () {
+    expect(
+      jsonEncode(freeRings.toJson()),
+      '{"toy":"rings","pegs":[{"x":2.0,"base":2.4,"top":4.8},'
+      '{"x":4.1,"base":4.2,"top":6.6}],"hoops":[],'
+      '"pieceColors":[0,1,2,3,4,0,1,2,3,4]}',
+    );
+    expect(
+      jsonEncode(freeHoops.toJson()),
+      '{"toy":"hoops","pegs":[],"hoops":[{"x":1.2,"y":4.6},'
+      '{"x":3.0,"y":6.6},{"x":4.8,"y":5.5}],'
+      '"pieceColors":[0,1,2,3,0,1,2,3]}',
+    );
+  });
+
+  test('a rule is part of what a tank is', () {
+    final rings = TankConfig.rings(
+      pegs: const [Peg(3.0, 3.0, 5.4, color: 2)],
+      pieceColors: const [2, 2, 2],
+      pressLimit: 9,
+      balance: 1,
+    ).toJson();
+    expect(rings['pressLimit'], 9);
+    expect(rings['balance'], 1);
+    expect(
+      jsonEncode(rings['pegs']),
+      '[{"x":3.0,"base":3.0,"top":5.4,"color":2}]',
+    );
+
+    final hoops = TankConfig.hoops(
+      hoops: const [Hoop(1.2, 5.0, color: 1), Hoop(4.8, 5.5)],
+      pieceColors: const [1, 1, 1],
+      pressLimit: 4,
+    ).toJson();
+    expect(hoops['pressLimit'], 4);
+    expect(hoops.containsKey('narrow'), isFalse);
+    expect(
+      TankConfig.hoops(
+        hoops: freeHoops.hoops,
+        pieceColors: freeHoops.pieceColors,
+        narrow: true,
+      ).toJson()['narrow'],
+      isTrue,
+    );
+    expect(
+      jsonEncode(hoops['hoops']),
+      '[{"x":1.2,"y":5.0,"color":1},{"x":4.8,"y":5.5}]',
+    );
+  });
+
   const peg = Peg(3.0, 3.0, 5.4);
   const left = Hoop(1.2, 5.0), middle = Hoop(3.0, 6.6), right = Hoop(4.8, 5.5);
+  const twoPegs = [Peg(1.3, 3.0, 5.4), Peg(3.5, 3.0, 5.4)];
+  const ownPegs = [Peg(1.3, 3.0, 5.4, color: 0), Peg(3.5, 3.0, 5.4, color: 1)];
+  const ownHoops = [
+    Hoop(1.2, 5.0, color: 0),
+    Hoop(3.0, 6.6, color: 1),
+    Hoop(4.8, 5.5, color: 1),
+  ];
 
   // A tank that keeps the rule, and one that breaks it by one number.
   for (final (rule, kept, broken) in [
@@ -184,6 +247,142 @@ void main() {
       'a lower rim only right of 3.7',
       hoops(const [left, Hoop(3.8, 5.9)], count: 4),
       hoops(const [left, Hoop(3.7, 5.9)], count: 4),
+    ),
+    (
+      'a peg for the colour of each ring',
+      const TankConfig.rings(pegs: ownPegs, pieceColors: [0, 1, 0, 1]),
+      const TankConfig.rings(pegs: ownPegs, pieceColors: [0, 1, 0, 2]),
+    ),
+    (
+      'a peg of no colour for the other rings',
+      const TankConfig.rings(
+        pegs: [Peg(1.3, 3.0, 5.4, color: 0), Peg(3.5, 3.0, 5.4)],
+        pieceColors: [0, 1, 2],
+      ),
+      const TankConfig.rings(
+        pegs: [Peg(1.3, 3.0, 5.4, color: 0), Peg(3.5, 3.0, 5.4, color: 1)],
+        pieceColors: [0, 1, 2],
+      ),
+    ),
+    (
+      '3 balls of a colour for each hoop of that colour',
+      const TankConfig.hoops(hoops: ownHoops, pieceColors: [0, 0, 0, 1, 1, 1]),
+      const TankConfig.hoops(hoops: ownHoops, pieceColors: [0, 0, 0, 0, 1, 1]),
+    ),
+    (
+      'a hoop of no colour for the balls that are too many',
+      const TankConfig.hoops(
+        hoops: [Hoop(1.2, 5.0, color: 0), middle, Hoop(4.8, 5.5, color: 1)],
+        pieceColors: [0, 0, 0, 0, 1, 1],
+      ),
+      const TankConfig.hoops(hoops: ownHoops, pieceColors: [0, 0, 0, 0, 1, 1]),
+    ),
+    (
+      '3 of those balls for each hoop of no colour',
+      const TankConfig.hoops(
+        hoops: [Hoop(1.2, 5.0, color: 1), middle, right],
+        pieceColors: [0, 0, 0, 0, 0, 0],
+      ),
+      const TankConfig.hoops(
+        hoops: [Hoop(1.2, 5.0, color: 1), middle, right],
+        pieceColors: [0, 0, 0, 0, 0, 0, 0],
+      ),
+    ),
+    (
+      '2 pegs to balance',
+      TankConfig.rings(
+        pegs: twoPegs,
+        pieceColors: List.filled(10, 0),
+        balance: 1,
+      ),
+      TankConfig.rings(
+        pegs: const [peg],
+        pieceColors: List.filled(10, 0),
+        balance: 1,
+      ),
+    ),
+    (
+      'a balance of 1 or more',
+      TankConfig.rings(
+        pegs: twoPegs,
+        pieceColors: List.filled(10, 0),
+        balance: 1,
+      ),
+      TankConfig.rings(
+        pegs: twoPegs,
+        pieceColors: List.filled(10, 0),
+        balance: 0,
+      ),
+    ),
+    (
+      'no balance on coloured pegs',
+      TankConfig.rings(
+        pegs: twoPegs,
+        pieceColors: List.filled(10, 0),
+        balance: 1,
+      ),
+      TankConfig.rings(
+        pegs: const [Peg(1.3, 3.0, 5.4), Peg(3.5, 3.0, 5.4, color: 0)],
+        pieceColors: List.filled(10, 0),
+        balance: 1,
+      ),
+    ),
+    (
+      'a narrow hoop at 2.7 but none at 2.8',
+      hoops(const [
+        Hoop(0.8, 5.0),
+        Hoop(2.7, 6.6),
+        Hoop(4.6, 5.5),
+      ], narrow: true),
+      hoops(const [
+        Hoop(0.8, 5.0),
+        Hoop(2.8, 6.6),
+        Hoop(4.6, 5.5),
+      ], narrow: true),
+    ),
+    (
+      'a narrow hoop at 3.3 but none at 3.2',
+      hoops(const [
+        Hoop(1.4, 5.0),
+        Hoop(3.3, 6.6),
+        Hoop(5.2, 5.5),
+      ], narrow: true),
+      hoops(const [
+        Hoop(1.4, 5.0),
+        Hoop(3.2, 6.6),
+        Hoop(5.2, 5.5),
+      ], narrow: true),
+    ),
+    (
+      'a hoop in the middle only with wide rims',
+      hoops(const [left, middle, right]),
+      hoops(const [left, middle, right], narrow: true),
+    ),
+    (
+      'a press limit of 1 or more on rings',
+      TankConfig.rings(
+        pegs: const [peg],
+        pieceColors: List.filled(10, 0),
+        pressLimit: 1,
+      ),
+      TankConfig.rings(
+        pegs: const [peg],
+        pieceColors: List.filled(10, 0),
+        pressLimit: 0,
+      ),
+    ),
+    (
+      'a press limit of 1 or more on hoops',
+      TankConfig.hoops(
+        hoops: const [left, middle, right],
+        pieceColors: List.filled(8, 0),
+        pressLimit: 1,
+      ),
+      TankConfig.hoops(
+        hoops: const [left, middle, right],
+        pieceColors: List.filled(8, 0),
+        pressLimit: 0,
+      ),
     ),
   ]) {
     test('a valid tank has $rule', () {
