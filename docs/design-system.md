@@ -8,7 +8,7 @@ Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghé
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
 2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã; ảnh chỉ dùng để trang trí (tường và ván kệ, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
-3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Kết quả là lớp phủ, không phải màn riêng.
+3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Riêng thử thách có thêm một màn chọn ở giữa (mục 9.14). Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
 5. **Không phân biệt chỉ bằng màu.** Mỗi màu vật luôn đi kèm một ký hiệu.
 6. **Chữ ít, biểu tượng nhiều.** Bố cục chịu được chữ dài hơn 40% và chiều phải sang trái.
@@ -188,7 +188,7 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
-| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn; vật vừa được tính và dấu hoàn thành **(chưa làm)** |
+| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách; vật vừa được tính và dấu hoàn thành **(chưa làm)** |
 
 Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
 
@@ -204,7 +204,7 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 | `feedback.done` | xong ván, lúc vật cuối chạm chỗ | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
 | `feedback.hit` | vật chạm vật, hoặc vật chạm cọc, rổ hay nền bể | không, để không lẫn với rung bơm và nhịp ghi điểm | tiếng nhựa nhẹ khi vật chạm vật, trầm và rỗng hơn khi chạm cọc, rổ hay nền; to theo lực va, luôn nhỏ hơn tiếng ghi điểm |
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
-| `feedback.locked` | chạm vào thứ bị khóa | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
+| `feedback.locked` | chạm vào thứ bị khóa; mất một sao giữa ván thử thách | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 
 Rung bơm dừng ở khoảng 40% sức motor để nhịp ghi điểm nổi lên được. Tác giả đã duyệt trên Xiaomi 13T (24/12/2026), chưa thử trên iPhone.
 
@@ -241,15 +241,24 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
 
-Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật là việc của #67.
+Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ, không có điểm số trong lúc chơi.
+
+**Ngoại lệ: ván thử thách.** Sau bộ đếm, cách `space.md`, có thêm:
+
+- **Ba sao** 16 dp `color.ink`: đặc là còn giữ được, rỗng là đã mất. Mất sao nào thì sao đó đổi thành rỗng ngay, kèm `feedback.locked`; trình đọc màn hình tự đọc số sao còn lại, "2 trên 3 sao". Ván chơi tiếp, không popup, bơm không bị khóa.
+- **Số lần bơm** `text.label`, chữ số đều chiều rộng, sau biểu tượng ngón tay 16 dp để không lẫn với bộ đếm vật: "12 / 75". Số này đếm tới mốc 3 sao; qua mốc đó thì đếm tới giới hạn bơm nếu bể có luật đó; không còn sao nào phụ thuộc số lần bơm thì cả biểu tượng lẫn số biến mất. Trình đọc màn hình đọc "12 trên 75 lần bơm", và không tự đọc lại sau mỗi lần bơm.
+
+Người chơi cần biết mình còn giữ được sao nào thì mới chơi theo luật được, nên thử thách hiện hai thứ này trong lúc chơi; chơi tự do và bể hằng ngày thì không. Mũi tên ở ván thử thách có nhãn "Về màn chọn".
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
 Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+
+Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -271,7 +280,7 @@ Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể c�
 
 Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6) trên nền `color.surface.card`, lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
 
-Hiện có một tầng, đặt giữa phần màn hình phía trên ô banner (mục 9.7). Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
+Hiện có một tầng. Dưới hàng tên món là thẻ "Thử thách" (mục 9.14), rồi tới thẻ Pro (mục 9.12). Cả khối đặt giữa phần màn hình dưới dòng chữ đầu trang và phía trên ô banner (mục 9.7); chữ lớn trên màn nhỏ không đủ chỗ thì khối này cuộn được. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
 
 Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 72/108 dp giữa và kéo dài pixel mép ra viền. Màn khởi động là màu `color.surface.wall`, không có ảnh riêng. Ảnh và icon do `tool/make_images.dart` làm ra; nguồn và quyền dùng ở `docs/asset-licenses.md`.
 
@@ -280,7 +289,7 @@ Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 
 Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
 
 - **Chấm tiến độ:** mỗi bước một chấm 10 dp, bước đang làm 14 dp. Bước đã xong `color.success`, bước đang làm `color.action`, còn lại `color.surface.card`; viền `color.ink`.
-- **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền `color.action`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới.
+- **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền `color.action`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới. Thẻ luật của thử thách (mục 9.15) dùng cùng thẻ này.
 - **Lời khen:** xong mỗi bước trong ba bước đầu, thẻ đổi sang nền `color.success` kèm dấu tích trong 1 giây rồi mới sang bước sau.
 - **Bàn tay:** bàn tay trắng viền `color.piece.outline` diễn động tác nhấn, hoặc nhả ở bước 2, lặp lại mỗi 2,2 giây trên nút bơm mà gợi ý đang nói tới. Chỉ hiện khi người chơi chưa làm theo.
 - **Vòng hơi:** cung `color.action` quanh nút bơm đó, vơi và đầy theo hơi thật, trên nền vòng trắng; dưới 25% hơi thì chuyển `color.danger`. Bán kính 1,2 lần nút, dày 7 dp.
@@ -313,7 +322,7 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 | Không có quảng cáo | dòng lời mời đổi thành "Hiện chưa có quảng cáo. Thử lại sau."; nút bấm lại được. Không dùng thông báo ngắn (mục 9.13) |
 | Hết 3 lượt trong ngày | nút tắt, chữ "Hết lượt hôm nay" |
 
-- Có lời mời thì bảng cao thêm 112 dp. Trên màn 360 × 640, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che 20 dp dưới cùng của vỏ máy (đo trong widget test, tiếng Anh); có thẻ Pro hoặc màn cao hơn thì không che. Khi chữ lớn (đo ở cỡ 1,4 trên màn 360 × 800), bảng có lời mời được phép che hai nút bơm của vỏ máy, không che cửa sổ bể.
+- Có lời mời thì bảng cao thêm 112 dp. Trên màn 360 × 640 có thanh trạng thái 24 dp, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che 10 dp dưới cùng của vỏ máy (đo trong widget test, tiếng Anh, 27/12/2026); không có thanh trạng thái, có thẻ Pro, hoặc màn cao hơn thì không che. Khi chữ lớn (đo ở cỡ 1,4 trên màn 360 × 800), bảng có lời mời được phép che hai nút bơm của vỏ máy, không che cửa sổ bể.
 - "Còn N giờ" không tự chạy: số giờ được tính lại khi bảng vẽ lại, tức khi mở bảng, khi app trở lại foreground và khi dữ liệu đổi.
 - Khóa luôn thể hiện bằng ổ khóa cộng chữ, không chỉ bằng độ mờ.
 
@@ -344,17 +353,50 @@ Trong cài đặt, mục "Bỏ quảng cáo" mở trang này. Khi đã có Pro, 
 
 ### 9.12 Thẻ Pro trên kệ (`proCard`)
 
-Một dòng, nằm dưới hàng tên món và nút bảng màu, cách `space.md`, thẳng lề với ván kệ. Hiện khi `sessions` từ 3 trở lên và chưa có Pro. Nền `color.surface.card`, `radius.md`, `shadow.sm`, cao ít nhất `touch.min` (chữ lớn xuống dòng thì thẻ cao thêm). Bên trong: nhãn "Pro" như trong bảng chọn vỏ, chữ `text.label` "Bỏ quảng cáo, thêm vỏ máy", mũi tên `color.ink`. Không hiện giá, không có nút đóng. Chạm thì `feedback.tap` và mở trang Pro. Trình đọc màn hình đọc cả thẻ là một nút.
+Một dòng, nằm dưới thẻ "Thử thách" (mục 9.14), cách `space.md`, thẳng lề với ván kệ. Hiện khi `sessions` từ 3 trở lên và chưa có Pro. Nền `color.surface.card`, `radius.md`, `shadow.sm`, cao ít nhất `touch.min` (chữ lớn xuống dòng thì thẻ cao thêm). Bên trong: nhãn "Pro" như trong bảng chọn vỏ, chữ `text.label` "Bỏ quảng cáo, thêm vỏ máy", mũi tên `color.ink`. Không hiện giá, không có nút đóng. Chạm thì `feedback.tap` và mở trang Pro. Trình đọc màn hình đọc cả thẻ là một nút.
 
 ### 9.13 Thông báo ngắn (`notice`)
 
 SnackBar ở đáy màn hình: nền `color.ink`, chữ trắng `text.body`, hiện 4 giây, không có nút. Dùng cho mua lỗi và kết quả khôi phục mua, ở cả trang Pro lẫn cài đặt. Việc tự xảy ra khi người chơi không yêu cầu (Pro tự bật, tự tắt) thì không có thông báo.
 
+### 9.14 Thử thách trên kệ và màn chọn (`challenges`)
+
+**Thẻ trên kệ.** Cùng kiểu với `proCard` (mục 9.12), nằm ngay dưới hàng tên món và có từ lần mở app đầu tiên. Bên trong: biểu tượng sao 24 dp `color.ink`, chữ `text.label` "Thử thách", tổng số sao dạng "12 / 48", mũi tên. Trình đọc màn hình đọc cả thẻ là một nút, với số sao đọc thành "12 trên 48 sao".
+
+**Màn chọn.** Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Thử thách" `text.title`. Trang cuộn được, lề `space.lg`, không có banner. Hai nhóm theo món, cách nhau `space.xl`. Đầu nhóm là tên món `text.heading`, cuối dòng là một sao 16 dp và tổng số sao của nhóm, "8 / 24". Bên dưới là lưới 3 cột (tác giả chọn, 27/12/2026), khoảng cách `space.sm`. Mỗi món có 8 bài nên hàng cuối có 2 ô, chỗ trống ở bên phải.
+
+Mỗi ô có nền `color.surface.card`, `radius.md`, `shadow.sm`; từ trên xuống là số `text.heading`, biểu tượng của luật 24 dp, tên luật `text.caption` `color.ink.muted`, và ba sao 16 dp; số, biểu tượng và sao dùng `color.ink`. Tên luật dài thì xuống dòng, và các ô trong một hàng cao bằng nhau. Không ô nào bị khóa, không có tên riêng. Chạm thì `feedback.tap` và vào ván ngay. Trình đọc màn hình đọc cả ô là một nút: "Thử thách 3, Ném vòng, Giữ thăng bằng, 2 trên 3 sao".
+
+| Luật | Biểu tượng (`Icons`) | Tên trên ô và cho trình đọc màn hình |
+|---|---|---|
+| Đúng màu | `category` | Đúng màu |
+| Giới hạn bơm | `touch_app` | Giới hạn lần bơm |
+| Thăng bằng | `balance` | Giữ thăng bằng |
+| Vành hẹp | `close_fullscreen` | Vành hẹp |
+
+- Có tên luật vì chỉ có biểu tượng thì khó đoán (tác giả, 27/12/2026). Một từ của tên luật phải vừa ô ở màn 360 dp, khoảng 96 dp, để không bị gãy giữa chừng; `test/l10n_test.dart` kiểm điều này ở sáu ngôn ngữ, tới cỡ chữ 1,4.
+- Luật đúng màu không dùng `palette`, vì trên kệ biểu tượng đó nghĩa là vỏ máy.
+- Sao đạt và chưa đạt khác nhau bằng hình, đặc và rỗng, không bằng màu. Sao dùng `color.ink`, không dùng vàng: `color.gold.300` quá gần màu vỏ `sunny`.
+
+### 9.15 Thẻ luật (`ruleCard`)
+
+Ở đầu bể khi ván thử thách bắt đầu, cùng thẻ với thẻ gợi ý của hướng dẫn (mục 9.9): nền `color.action`, chữ trắng, không nhận chạm. Câu luật `text.heading`, dưới đó là mốc 3 sao `text.label`. Thẻ biến mất ở lần bơm đầu tiên và hiện lại khi đổ lại. Ván dở đã bơm rồi thì không có thẻ.
+
+| Luật | Câu |
+|---|---|
+| Đúng màu | "Đưa mỗi vòng vào cọc cùng màu" / "Đưa mỗi bóng vào rổ cùng màu" |
+| Giới hạn bơm | "Xong trong 115 lần bơm" |
+| Thăng bằng | "Hai cọc không lệch quá 1 vòng" |
+| Vành hẹp | "Vành hẹp: xong trong 70 lần bơm" |
+| Dòng dưới, mọi bài | "★★★ trong 75 lần bơm"; trình đọc màn hình đọc ba ngôi sao thành "3 trên 3 sao" |
+
+Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ giữa không màu, nhận mọi bóng.
+
 ## 10. Trợ năng
 
 - Chữ thường đạt tương phản 4,5:1; biểu tượng và viền đạt 3:1. Các cặp đã đo ghi ở mục 3.
 - Mọi vùng chạm tối thiểu 48 dp.
-- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên vỏ bị khóa).
+- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên vỏ bị khóa, sao đặc và sao rỗng).
 - Mọi nút có nhãn cho trình đọc màn hình, kể cả hai bơm (mục 9.2). Bộ đếm đọc thành "2 trên 3" (mục 9.4). `test/app_test.dart` kiểm nhãn và cỡ vùng chạm trên mọi màn.
 - Có chế độ giảm chuyển động (mục 7) và tắt riêng âm thanh, rung.
 - Chỉ có giao diện sáng. Chế độ tối không nằm trong bản 1.0.

@@ -3,13 +3,16 @@ import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:flame/game.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
+import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
@@ -342,6 +345,143 @@ void main() {
         expect(find.byIcon(Icons.check_circle), findsOneWidget);
         expectOneRow();
 
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final (size, scale) in [
+      (const Size(360, 640), 1.0),
+      (const Size(360, 640), 1.4),
+      (const Size(360, 800), 1.4),
+    ]) {
+      testWidgets('$locale: the challenges fit ${size.width}x${size.height} '
+          'at $scale', (tester) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1
+          // The status bar.
+          ..padding = const FakeViewPadding(top: 24);
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        store.progress = store.progress.copyWith(
+          roundsDone: mintRounds - 1,
+          sessions: proCardSessions,
+          stars: {for (final challenge in challenges) challenge.id: 3},
+        );
+        final analytics = Analytics(store, FakeAnalytics(), collect: true);
+        await tester.pumpWidget(
+          PocketWaterToysApp(
+            store: store,
+            feedback: app.Feedback(store, FakeOutput()),
+            purchases: Purchases(store, FakeBilling(), analytics),
+            ads: Ads(store, FakeAds(), analytics),
+            analytics: analytics,
+          ),
+        );
+        await tester.pump();
+        Future<void> tap(Finder finder) async {
+          await tester.ensureVisible(finder);
+          await tester.pump();
+          await tester.tap(finder);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+
+        // Only large text on a small screen makes the shelf scroll, and then
+        // its last card can still be reached.
+        final shelf = tester.state<ScrollableState>(
+          find.ancestor(
+            of: find.byType(ToyCase).first,
+            matching: find.byType(Scrollable),
+          ),
+        );
+        if (scale == 1) expect(shelf.position.maxScrollExtent, 0);
+        await tap(find.text(l10n.shelfPro));
+        await tap(find.byIcon(Icons.arrow_back));
+        await tap(find.text(l10n.challenges));
+        expect(find.text('24 / 24'), findsNWidgets(2));
+        // Three in a row.
+        double top(String number) =>
+            tester.getTopLeft(find.text(number).first).dy;
+        expect(top('3'), top('1'));
+        expect(top('4'), greaterThan(top('1')));
+        for (final rule in [
+          l10n.ruleColor,
+          l10n.rulePressLimit,
+          l10n.ruleBalance,
+          l10n.ruleNarrow,
+        ]) {
+          final name = tester.renderObject<RenderParagraph>(
+            find.text(rule, skipOffstage: false).first,
+          );
+          expect(
+            name.getMinIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(name.size.width),
+            reason: 'a word of "$rule" is broken',
+          );
+        }
+
+        // The longest text of each rule, then the fullest result card.
+        for (final id in ['rings.1', 'rings.5', 'rings.6', 'hoops.8']) {
+          final challenge = challenges.singleWhere((c) => c.id == id);
+          final [toy, number] = id.split('.');
+          await tap(find.text(number).at(Toy.values.byName(toy).index));
+          expect(find.text(ruleText(l10n, challenge)), findsOneWidget);
+          final game = tester
+              .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+              .game!;
+          game.sim
+            ..time = 1234.5
+            ..presses = challenge.goal;
+          await tester.pump();
+          expect(
+            find.text('${challenge.goal} / ${challenge.goal}'),
+            findsOneWidget,
+          );
+          // The widest numbers fit without being shrunk.
+          final most = challenge.tank.pressLimit ?? challenge.goal;
+          game.sim.presses = most;
+          await tester.pump();
+          expect(find.text('$most / $most'), findsOneWidget);
+          final bar = find.ancestor(
+            of: find.byType(ChallengeTally),
+            matching: find.byType(FittedBox),
+          );
+          expect(
+            tester
+                .getSize(
+                  find.descendant(of: bar, matching: find.byType(Row)).first,
+                )
+                .width,
+            lessThanOrEqualTo(tester.getSize(bar).width),
+          );
+          store.progress = store.progress.copyWith(roundsDone: mintRounds - 1);
+          game.done.value = true;
+          await tester.pump();
+          expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
+          final pumps = math.max(
+            PumpPanelTokens.minHeight,
+            tester.getSize(find.byType(GameWidget<TankGame>)).height *
+                PumpPanelTokens.heightFraction,
+          );
+          // As for the other modes, not measured for large text on the small
+          // screen.
+          if (scale == 1 || size.height == 800) {
+            expect(
+              tester.getBottomLeft(find.byType(ResultCard)).dy,
+              lessThan(size.height - pumps),
+              reason: id,
+            );
+          }
+          await tap(find.text(l10n.toChallenges).last);
+          expect(find.byType(ChallengesScreen), findsOneWidget);
+        }
         await tester.pumpWidget(const SizedBox());
       });
     }

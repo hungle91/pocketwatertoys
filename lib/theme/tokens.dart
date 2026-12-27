@@ -240,6 +240,21 @@ abstract final class DailyTokens {
   static const icon = 16.0;
 }
 
+/// The stars of a challenge, and the page that lists the challenges.
+abstract final class ChallengeTokens {
+  static const star = 16.0;
+  static const ruleIcon = 24.0;
+
+  /// The star and the mark of a line on the result card.
+  static const lineIcon = 20.0;
+
+  /// Next to the presses in the play bar.
+  static const pressIcon = 16.0;
+
+  /// Challenges in a row.
+  static const columns = 3;
+}
+
 abstract final class SkinSheetTokens {
   static const width = 56.0;
   static const height = 64.0;

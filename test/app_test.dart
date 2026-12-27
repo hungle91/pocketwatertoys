@@ -5,12 +5,15 @@ import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/settings.dart';
 import 'package:pocketwatertoys/app/skins.dart';
+import 'package:pocketwatertoys/app/tank_view.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
+import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
@@ -277,7 +280,13 @@ void main() {
     await tester.lifecycle(AppLifecycleState.resumed);
     await tester.tapAndWait(find.text(l10n.toShelf));
     expect(store.rounds.unfinished, isEmpty);
-    expect(find.text(Session.summary), findsOneWidget);
+    expect(find.text(Session.summary), findsNothing);
+    await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+    await tester.scrollUntilVisible(find.text(Session.summary), 100);
+    expect(
+      tester.getTopLeft(find.text(Session.summary)).dy,
+      greaterThan(tester.getBottomLeft(find.text(l10n.settingStatistics)).dy),
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -1006,6 +1015,538 @@ void main() {
       expect(done, findsOneWidget);
       expect(find.text(l10n.streak(1)), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('challenges:', () {
+    Challenge byId(String id) => challenges.singleWhere((c) => c.id == id);
+    int starsLeft(WidgetTester tester) =>
+        tester.widget<Stars>(find.byType(Stars)).count;
+
+    /// Storage of a player with these stars, closed in the round [playing].
+    void saved({
+      Map<String, int> stars = const {},
+      String? playing,
+      Map<String, Object?> unfinished = const {},
+      int sessions = 1,
+    }) => SharedPreferencesAsyncPlatform.instance =
+        InMemorySharedPreferencesAsync.withData({
+          'progress': jsonEncode({
+            'v': 1,
+            'tutorialSeen': true,
+            'sessions': sessions,
+            'stars': stars,
+          }),
+          'rounds': jsonEncode({
+            'v': 1,
+            'playing': playing,
+            'unfinished': unfinished,
+          }),
+        });
+
+    /// From the page with the challenges. The number of a tile is in both
+    /// groups, that of Ring Toss first.
+    Future<void> open(WidgetTester tester, String id) async {
+      final [toy, number] = id.split('.');
+      final tile = find.text(number).at(Toy.values.byName(toy).index);
+      await tester.ensureVisible(tile);
+      await tester.tapAndWait(tile);
+      expect(find.byType(PlayScreen), findsOneWidget);
+    }
+
+    /// One short press.
+    Future<void> press(WidgetTester tester) async {
+      tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+      await tester.pump(const Duration(milliseconds: 33));
+      tester.game.pointerUp(1);
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+
+    Future<void> finish(WidgetTester tester, {required int presses}) async {
+      tester.game.sim
+        ..time = 12.34
+        ..presses = presses;
+      tester.game.done.value = true;
+      await tester.pump();
+      expect(find.byType(ResultCard), findsOneWidget);
+    }
+
+    void put(WidgetTester tester, int piece, double x, double y) => tester
+        .game
+        .sim
+        .pieces[piece]
+        .body
+        .setTransform(Vector2(x, y), const Rot.identity());
+
+    /// The marks of the three lines of the result card.
+    List<bool> marks(WidgetTester tester) => [
+      for (final icon in tester.widgetList<Icon>(
+        find.descendant(
+          of: find.byType(ResultCard),
+          matching: find.byType(Icon),
+        ),
+      ))
+        if (icon.icon == Icons.check || icon.icon == Icons.close)
+          icon.icon == Icons.check,
+    ];
+
+    testWidgets('two taps from the shelf open each one, and Back leads over '
+        'the page with all of them', (tester) async {
+      await tester.launch();
+      await tester.tapAndWait(find.text(l10n.challenges));
+      for (final challenge in challenges) {
+        await open(tester, challenge.id);
+        expect(tester.game.config, same(challenge.tank));
+        await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+        expect(find.byType(PlayScreen), findsNothing);
+        expect(find.byType(ChallengesScreen), findsOneWidget);
+      }
+      await open(tester, 'hoops.2');
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(ChallengesScreen), findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.byType(ChallengesScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('wears the skin of its toy', (tester) async {
+      final store = await tester.launch();
+      pickSkin(store, Toy.hoops, Skin.bubblegum);
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'hoops.1');
+      expect(tester.game.skin, Skin.bubblegum);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('stars are kept, only grow, and are counted on the page and '
+        'on the shelf', (tester) async {
+      saved(stars: {'rings.2': 1, 'gone.1': 3});
+      await tester.launch();
+      expect(find.text('1 / 48'), findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.challenges));
+      expect(find.text('1 / 24'), findsOneWidget);
+      expect(find.text('0 / 24'), findsOneWidget);
+
+      final goal = byId('rings.3').goal;
+      await open(tester, 'rings.3');
+      await finish(tester, presses: goal);
+      await tester.tapAndWait(find.text(l10n.playAgain));
+      await finish(tester, presses: goal + 1);
+      await tester.tapAndWait(find.text(l10n.toChallenges).last);
+      expect(find.text('4 / 24'), findsOneWidget);
+      await open(tester, 'hoops.8');
+      await finish(tester, presses: byId('hoops.8').goal + 1);
+      await tester.tapAndWait(find.text(l10n.toChallenges).last);
+
+      final store = await tester.launch();
+      expect(store.progress.stars, {
+        'rings.2': 1,
+        'gone.1': 3,
+        'rings.3': 3,
+        'hoops.8': 2,
+      });
+      expect(find.text('6 / 48'), findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.challenges));
+      expect(find.text('4 / 24'), findsOneWidget);
+      expect(find.text('2 / 24'), findsOneWidget);
+      expect(
+        [for (final s in tester.widgetList<Stars>(find.byType(Stars))) s.count],
+        [0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+      );
+    });
+
+    for (final (id, rule) in [
+      ('rings.2', l10n.challengeColorRings),
+      ('hoops.2', l10n.challengeColorHoops),
+      ('rings.1', l10n.challengePressLimit(115)),
+      ('rings.3', l10n.challengeBalance(2)),
+      ('rings.6', l10n.challengeBalance(1)),
+      ('hoops.3', l10n.challengeNarrow(70)),
+    ]) {
+      testWidgets('$id says its rule until the first press, and a broken rule '
+          'costs two stars but not the round', (tester) async {
+        final challenge = byId(id);
+        final output = FakeOutput();
+        await tester.launch(output: output);
+        await tester.tapAndWait(find.text(l10n.challenges));
+        await open(tester, id);
+        final goal = find.text(l10n.challengeGoal('★★★', challenge.goal));
+        expect(find.text(rule), findsOneWidget);
+        expect(goal, findsOneWidget);
+        expect(find.byType(HintCard), findsOneWidget);
+        expect(find.byType(HintCard).hitTestable(), findsNothing);
+        expect(starsLeft(tester), 3);
+
+        await press(tester);
+        expect(find.text(rule), findsNothing);
+        expect(goal, findsNothing);
+        expect(find.text('1 / ${challenge.goal}'), findsOneWidget);
+        expect(starsLeft(tester), 3);
+        expect(output.sounds, isNot(contains(app.Sound.locked)));
+
+        final tank = challenge.tank;
+        switch (challenge.rule) {
+          case Rule.pressLimit || Rule.narrow:
+            tester.game.sim.presses = tank.pressLimit!;
+            await press(tester);
+          case Rule.color when tank.toy == Toy.hoops:
+            final wrong = tank.hoops.firstWhere(
+              (h) => h.color != tank.pieceColors.first,
+            );
+            put(tester, 0, wrong.x, wrong.y - 1.3);
+          case Rule.color:
+            final wrong = tank.pegs.firstWhere(
+              (p) => p.color != tank.pieceColors.first,
+            );
+            put(tester, 0, wrong.x, wrong.base + 0.5);
+          case Rule.balance:
+            final peg = tank.pegs.first;
+            for (var i = 0; i <= tank.balance!; i++) {
+              put(tester, i, peg.x, peg.base + 0.4 + 0.4 * i);
+            }
+        }
+        await tester.play(3);
+        expect(tester.game.sim.broken, isTrue);
+        expect(starsLeft(tester), 1);
+        expect(output.sounds.where((s) => s == app.Sound.locked), hasLength(1));
+        // No star depends on the presses any more.
+        expect(find.byIcon(Icons.touch_app), findsNothing);
+
+        // The round goes on: the pumps work, and nothing lies over the tank.
+        final presses = tester.game.sim.presses;
+        await press(tester);
+        expect(tester.game.sim.presses, presses + 1);
+        expect(find.byType(ResultCard), findsNothing);
+        expect(tester.game.sim.done, isFalse);
+
+        // Within the goal or not, a broken rule leaves the first star only.
+        await finish(tester, presses: tester.game.sim.presses);
+        expect(marks(tester), [true, false, false]);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.tapAndWait(find.byTooltip(l10n.startOver));
+        expect(find.text(rule), findsOneWidget);
+        expect(starsLeft(tester), 3);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('the presses count up to the goal, then to the limit', (
+      tester,
+    ) async {
+      final output = FakeOutput();
+      await tester.launch(output: output);
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'rings.4');
+      final Challenge(:goal, tank: TankConfig(pressLimit: limit!)) = byId(
+        'rings.4',
+      );
+      int locked() => output.sounds.where((s) => s == app.Sound.locked).length;
+
+      tester.game.sim.presses = goal - 1;
+      await press(tester);
+      expect(find.text('$goal / $goal'), findsOneWidget);
+      expect((starsLeft(tester), locked()), (3, 0));
+      await press(tester);
+      expect(find.text('${goal + 1} / $limit'), findsOneWidget);
+      expect((starsLeft(tester), locked()), (2, 1));
+
+      tester.game.sim.presses = limit - 1;
+      await press(tester);
+      expect(find.text('$limit / $limit'), findsOneWidget);
+      expect((starsLeft(tester), locked()), (2, 1));
+      await press(tester);
+      expect(find.textContaining('/ $limit'), findsNothing);
+      expect(find.byIcon(Icons.touch_app), findsNothing);
+      expect((starsLeft(tester), locked()), (1, 2));
+
+      // Without a limit nothing depends on the presses beyond the goal.
+      await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+      await open(tester, 'rings.5');
+      tester.game.sim.presses = byId('rings.5').goal;
+      await press(tester);
+      expect(find.byIcon(Icons.touch_app), findsNothing);
+      expect(starsLeft(tester), 2);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the result card has a line for each star and no records', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      final records = store.records;
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'rings.1');
+      final Challenge(:goal, tank: TankConfig(pressLimit: limit!)) = byId(
+        'rings.1',
+      );
+      for (final (i, (presses, stars)) in [
+        (goal, 3),
+        (goal + 1, 2),
+        (limit + 1, 1),
+      ].indexed) {
+        tester.game.sim.presses = presses - 1;
+        await press(tester);
+        await finish(tester, presses: presses);
+        expect(find.text(l10n.resultStats(12.3, presses)), findsOneWidget);
+        for (final condition in [
+          l10n.starForFinish,
+          l10n.challengePressLimit(limit),
+          l10n.starForGoal(goal),
+        ]) {
+          expect(find.text(condition), findsOneWidget);
+        }
+        expect(marks(tester), [for (var n = 0; n < 3; n++) n < stars]);
+        expect(find.text(l10n.resultBestSeconds(12.3)), findsNothing);
+        expect(find.text(l10n.newRecord), findsNothing);
+        expect(find.text(l10n.streak(1)), findsNothing);
+        expect(store.progress.roundsDone, i + 1);
+        await tester.tapAndWait(find.text(l10n.playAgain));
+      }
+      expect(store.records, same(records));
+      expect(store.records.bestSeconds, isEmpty);
+      expect(store.daily.done, isEmpty);
+      expect(store.progress.stars, {'rings.1': 3});
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a round undone after starting over keeps its lost stars, in '
+        'silence', (tester) async {
+      final output = FakeOutput();
+      await tester.launch(output: output);
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'rings.1');
+      tester.game.sim.presses = byId('rings.1').tank.pressLimit!;
+      await press(tester);
+      expect(starsLeft(tester), 1);
+
+      output.sounds.clear();
+      await tester.tapAndWait(find.byTooltip(l10n.startOver));
+      expect(starsLeft(tester), 3);
+      await tester.tapAndWait(find.byTooltip(l10n.undo));
+      expect(starsLeft(tester), 1);
+      expect(find.text(l10n.challengePressLimit(115)), findsNothing);
+      expect(output.sounds, isNot(contains(app.Sound.locked)));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('each keeps its own unfinished round, and the app opens again '
+        'in the one it was closed in', (tester) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      var store = await tester.launch();
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'rings.1');
+      tester.game.sim.presses = 3;
+      await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+      await open(tester, 'rings.4');
+      expect(tester.game.sim.presses, 0);
+      tester.game.sim.presses = byId('rings.4').tank.pressLimit!;
+      await press(tester);
+      expect(starsLeft(tester), 1);
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+      expect(store.rounds.playing, 'challenge.rings.4');
+      expect(store.rounds.unfinished.keys, [
+        'challenge.rings.1',
+        'challenge.rings.4',
+      ]);
+
+      store = await tester.launch();
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(tester.game.config, same(byId('rings.4').tank));
+      expect(tester.game.sim.presses, 116);
+      expect(starsLeft(tester), 1);
+      // Pumped already, so the rule is known.
+      expect(find.text(l10n.challengePressLimit(115)), findsNothing);
+      await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+      expect(find.byType(ChallengesScreen), findsOneWidget);
+      await open(tester, 'rings.1');
+      expect(tester.game.sim.presses, 3);
+      await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a restored round loses its next star with the first press', (
+      tester,
+    ) async {
+      final challenge = byId('rings.1');
+      final sim = TankSim(challenge.tank)..presses = challenge.goal;
+      saved(playing: challenge.key, unfinished: {challenge.key: sim.save()});
+      sim.dispose();
+      final output = FakeOutput();
+      await tester.launch(output: output);
+      expect(starsLeft(tester), 3);
+      await press(tester);
+      expect(starsLeft(tester), 2);
+      expect(output.sounds, contains(app.Sound.locked));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('closed in one that is gone, the app opens on the shelf', (
+      tester,
+    ) async {
+      saved(
+        playing: 'challenge.gone.1',
+        unfinished: {'challenge.gone.1': hoopsRound()},
+      );
+      await tester.launch();
+      expect(find.byType(PlayScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+    });
+
+    testWidgets('an interstitial comes on the way from the result card to the '
+        'page, once for each visit of the shelf', (tester) async {
+      saved();
+      var now = DateTime(2026, 12, 28, 9);
+      final sdk = FakeAds();
+      await tester.launch(sdk: sdk, clock: () => now);
+      now = now.add(const Duration(minutes: 3));
+      await tester.tapAndWait(find.text(l10n.challenges));
+      expect(find.byKey(FakeAds.banner), findsNothing);
+
+      // In the middle of a round, and again from the result card.
+      await open(tester, 'rings.1');
+      await press(tester);
+      await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+      await open(tester, 'rings.1');
+      await finish(tester, presses: 9);
+      await tester.tapAndWait(find.text(l10n.playAgain));
+      expect(sdk.shown, isEmpty);
+
+      await finish(tester, presses: 9);
+      await tester.tapAndWait(find.text(l10n.toChallenges).last);
+      expect(find.byType(ChallengesScreen), findsOneWidget);
+      expect(sdk.shown, [FullScreenAd.interstitial]);
+
+      // None is loaded away from the shelf.
+      now = now.add(const Duration(minutes: 4));
+      for (final shown in [1, 2]) {
+        await open(tester, 'hoops.1');
+        await finish(tester, presses: 9);
+        await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+        expect(sdk.shown, hasLength(shown));
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+        await tester.tapAndWait(find.text(l10n.challenges));
+        now = now.add(const Duration(minutes: 4));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('left while the last piece falls, it keeps its stars and shows '
+        'no interstitial', (tester) async {
+      saved();
+      var now = DateTime(2026, 12, 28, 9);
+      final sdk = FakeAds();
+      final store = await tester.launch(sdk: sdk, clock: () => now);
+      now = now.add(const Duration(minutes: 3));
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'rings.2');
+      final sim = tester.game.sim..presses = byId('rings.2').goal;
+      for (final piece in sim.pieces) {
+        piece.scored = piece.landed = true;
+      }
+      sim.pieces.first.landed = false;
+      await tester.tapAndWait(find.byTooltip(l10n.backToChallenges));
+      expect(store.progress.stars, {'rings.2': 3});
+      expect(store.rounds.unfinished, isEmpty);
+      expect(find.text('3 / 24'), findsOneWidget);
+      expect(sdk.loaded, contains(FullScreenAd.interstitial));
+      expect(sdk.shown, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('statistics name the challenge and its stars', (tester) async {
+      final statistics = FakeAnalytics();
+      await tester.launch(statistics: statistics);
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await open(tester, 'hoops.6');
+      await press(tester);
+      await finish(tester, presses: byId('hoops.6').goal + 1);
+      expect(statistics.lines, [
+        'round_start {toy: hoops, mode: challenge, challenge: hoops.6}',
+        'round_done {toy: hoops, mode: challenge, seconds: 12.3, pumps: 61, '
+            'challenge: hoops.6, stars: 2}',
+      ]);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('every button is big enough, and the stars are read out', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      Future<void> check() async {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      }
+
+      saved(stars: {'rings.3': 2});
+      await tester.launch();
+      await check();
+      expect(
+        tester.getSemantics(find.text(l10n.challenges)),
+        isSemantics(
+          label: '${l10n.challenges}\n${l10n.starsOf(2, 48)}',
+          isButton: true,
+          hasTapAction: true,
+        ),
+      );
+
+      await tester.tapAndWait(find.text(l10n.challenges));
+      await check();
+      final tile = find.bySemanticsLabel(
+        'Challenge 3, Ring Toss, Keep the balance, 2 of 3 stars',
+      );
+      expect(
+        tester.getSemantics(tile),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+      expect(
+        find.bySemanticsLabel('${l10n.toyRings}\n${l10n.starsOf(2, 24)}'),
+        findsOneWidget,
+      );
+
+      await tester.tapAndWait(tile);
+      await check();
+      final goal = byId('rings.3').goal;
+      expect(
+        tester.getSemantics(
+          find.bySemanticsLabel(
+            '${l10n.challengeBalance(2)}\n3 of 3 stars within $goal pumps',
+          ),
+        ),
+        isSemantics(isLiveRegion: true),
+      );
+      tester.game.sim.presses = goal - 1;
+      await press(tester);
+      expect(find.bySemanticsLabel(l10n.pressesOf(goal, goal)), findsOneWidget);
+      for (final stars in [3, 2]) {
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(l10n.starsOf(stars, 3))),
+          isSemantics(isLiveRegion: true),
+        );
+        await press(tester);
+      }
+
+      await finish(tester, presses: goal + 1);
+      await tester.pump(const Duration(seconds: 1));
+      await check();
+      for (final (condition, mark) in [
+        (l10n.starForFinish, l10n.starEarned),
+        (l10n.challengeBalance(2), l10n.starEarned),
+        (l10n.starForGoal(goal), l10n.starMissed),
+      ]) {
+        expect(find.bySemanticsLabel('$condition\n$mark'), findsOneWidget);
+      }
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
     });
   });
 

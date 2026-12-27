@@ -16,12 +16,16 @@ class SettingsScreen extends StatelessWidget {
     required this.feedback,
     required this.purchases,
     required this.ads,
+    required this.readout,
   });
 
   final Store store;
   final Feedback feedback;
   final Purchases purchases;
   final Ads ads;
+
+  /// Test numbers for the owner, at the end of the page.
+  final String readout;
 
   Widget _switch(String label, bool value, Settings Function(bool on) change) =>
       SwitchListTile(
@@ -115,6 +119,14 @@ class SettingsScreen extends StatelessWidget {
                       ads.showPrivacyOptions();
                     },
                   ),
+                Padding(
+                  padding: const EdgeInsets.all(Space.lg),
+                  child: Text(
+                    readout,
+                    textAlign: TextAlign.center,
+                    style: AppText.caption.copyWith(color: AppColors.inkMuted),
+                  ),
+                ),
               ],
             );
           },

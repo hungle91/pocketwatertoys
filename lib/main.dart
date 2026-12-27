@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/challenges.dart';
 import 'app/daily.dart';
 import 'app/pro.dart';
 import 'app/result.dart';
@@ -15,6 +16,7 @@ import 'app/settings.dart';
 import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
+import 'game/challenges.dart';
 import 'game/daily.dart';
 import 'game/tank_config.dart';
 import 'game/tank_game.dart';
@@ -224,14 +226,18 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
     super.dispose();
   }
 
-  /// The key of the round that the app was closed in, if it can go on: a daily
-  /// tank is gone with its day.
+  /// The route of the round that the app was closed in, if it can go on: a
+  /// daily tank is gone with its day, and a challenge may have left the list.
   String? get _openRound {
     final Rounds(:playing, :unfinished) = widget.store.rounds;
     final round = unfinished[playing];
-    if (round == null) return null;
+    if (playing == null || round == null) return null;
+    if (playing.startsWith('${Mode.challenge.name}.')) {
+      final challenge = challenges.where((c) => c.key == playing).firstOrNull;
+      return challenge == null ? null : challengeRoute(challenge);
+    }
     final day = round['day'];
-    return day == null || day == dayKey(widget.clock()) ? playing : null;
+    return day == null || day == dayKey(widget.clock()) ? '/$playing' : null;
   }
 
   @override
@@ -244,7 +250,16 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       :analytics,
       :clock,
     ) = widget;
-    final openRound = _openRound;
+    PlayScreen play(Toy toy, Mode mode, [Challenge? challenge]) => PlayScreen(
+      toy,
+      mode,
+      challenge: challenge,
+      store: store,
+      feedback: feedback,
+      ads: ads,
+      analytics: analytics,
+      clock: clock,
+    );
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // The delegate list generated in AppLocalizations is for
@@ -300,12 +315,10 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         ),
       ),
       // Closed in the middle of a round, the app opens on that round; before
-      // the tutorial has been seen, on the tutorial. The shelf is below it.
-      initialRoute: openRound != null
-          ? '/$openRound'
-          : store.progress.tutorialSeen
-          ? null
-          : '/tutorial',
+      // the tutorial has been seen, on the tutorial. The shelf is below it, and
+      // the page with the challenges is below one of them.
+      initialRoute:
+          _openRound ?? (store.progress.tutorialSeen ? null : '/tutorial'),
       routes: {
         '/': (_) => ShelfScreen(
           store: store,
@@ -318,6 +331,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
           feedback: feedback,
           purchases: purchases,
           ads: ads,
+          readout: Session.summary,
         ),
         '/pro': (context) => ProScreen(
           store: store,
@@ -328,15 +342,13 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
           for (final mode in Mode.values)
-            '/${mode.keyOf(toy)}': (_) => PlayScreen(
-              toy,
-              mode,
-              store: store,
-              feedback: feedback,
-              ads: ads,
-              analytics: analytics,
-              clock: clock,
-            ),
+            if (mode != Mode.challenge)
+              '/${mode.keyOf(toy)}': (_) => play(toy, mode),
+        '/challenges': (_) =>
+            ChallengesScreen(store: store, feedback: feedback),
+        for (final challenge in challenges)
+          challengeRoute(challenge): (_) =>
+              play(challenge.tank.toy, Mode.challenge, challenge),
       },
     );
   }
@@ -509,18 +521,33 @@ class _ShelfScreenState extends State<ShelfScreen> {
               ),
           ],
         ),
+        _card(
+          leading: const Icon(Icons.star, color: AppColors.ink),
+          label: l10n.challenges,
+          count: StarCount(of: challenges, stars: widget.store.progress.stars),
+          onTap: () => _open('/challenges'),
+        ),
         if (widget.store.progress.sessions >= proCardSessions &&
             !widget.store.pro)
-          _proCard(l10n),
+          _card(
+            leading: const ProBadge(),
+            label: l10n.shelfPro,
+            onTap: () => _open('/pro', arguments: ProSource.shelf),
+          ),
       ],
     );
   }
 
-  Widget _proCard(AppLocalizations l10n) => MergeSemantics(
+  Widget _card({
+    required Widget leading,
+    required String label,
+    Widget? count,
+    required VoidCallback onTap,
+  }) => MergeSemantics(
     child: Semantics(
       button: true,
       child: GestureDetector(
-        onTap: () => _open('/pro', arguments: ProSource.shelf),
+        onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: touchMin),
           margin: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
@@ -533,8 +560,9 @@ class _ShelfScreenState extends State<ShelfScreen> {
           child: Row(
             spacing: Space.sm,
             children: [
-              const ProBadge(),
-              Expanded(child: Text(l10n.shelfPro, style: AppText.label)),
+              leading,
+              Expanded(child: Text(label, style: AppText.label)),
+              ?count,
               const Icon(Icons.chevron_right, color: AppColors.ink),
             ],
           ),
@@ -545,8 +573,8 @@ class _ShelfScreenState extends State<ShelfScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // Rebuilds when the play screen above closes, to refresh the session
-    // numbers, the skins and the daily tanks.
+    // Rebuilds when the play screen above closes, to refresh the skins and the
+    // daily tanks.
     ModalRoute.isCurrentOf(context);
     final l10n = AppLocalizations.of(context);
     final wide = fitsBanner(MediaQuery.sizeOf(context).width);
@@ -600,17 +628,15 @@ class _ShelfScreenState extends State<ShelfScreen> {
                               ),
                             ),
                           ),
-                          const Spacer(),
-                          ListenableBuilder(
-                            listenable: widget.store,
-                            builder: (_, _) => _shelf(l10n),
-                          ),
-                          const Spacer(),
-                          Text(
-                            Session.summary,
-                            textAlign: TextAlign.center,
-                            style: AppText.caption.copyWith(
-                              color: AppColors.inkMuted,
+                          Expanded(
+                            child: Center(
+                              // Large text on a small screen needs more room.
+                              child: SingleChildScrollView(
+                                child: ListenableBuilder(
+                                  listenable: widget.store,
+                                  builder: (_, _) => _shelf(l10n),
+                                ),
+                              ),
                             ),
                           ),
                         ],
@@ -763,15 +789,19 @@ class PlayScreen extends StatefulWidget {
     this.toy,
     this.mode, {
     super.key,
+    this.challenge,
     required this.store,
     required this.feedback,
     required this.ads,
     required this.analytics,
     required this.clock,
-  });
+  }) : assert((mode == Mode.challenge) == (challenge != null));
 
   final Toy toy;
   final Mode mode;
+
+  /// Only in [Mode.challenge].
+  final Challenge? challenge;
   final Store store;
   final Feedback feedback;
   final Ads ads;
@@ -788,16 +818,19 @@ class _PlayScreenState extends State<PlayScreen> {
   /// Kept while this screen is open, even when it was borrowed and runs out.
   late final Skin _skin = skinOf(widget.toy, widget.store, DateTime.now());
 
-  /// The day of the daily tank, null in free play. It stays when midnight
+  Challenge? get _challenge => widget.challenge;
+
+  /// The day of the daily tank, null in the other modes. It stays when midnight
   /// passes on this screen.
   late final int? _day = widget.mode == Mode.daily
       ? dayKey(widget.clock())
       : null;
-  late final String _key = widget.mode.keyOf(widget.toy);
+  late final String _key = _challenge?.key ?? widget.mode.keyOf(widget.toy);
   late final TankGame game = TankGame(
-    switch (_day) {
-      null => TankConfig.free(widget.toy),
-      final day => dailyConfig(widget.toy, day),
+    switch ((_challenge, _day)) {
+      (final challenge?, _) => challenge.tank,
+      (_, final day?) => dailyConfig(widget.toy, day),
+      _ => TankConfig.free(widget.toy),
     },
     skin: _skin,
     saved: _saved,
@@ -805,7 +838,11 @@ class _PlayScreenState extends State<PlayScreen> {
       // Called before the pump takes the press, so none yet means that this
       // one begins the round.
       if (game.sim.presses == 0) {
-        widget.analytics.roundStarted(widget.toy.name, widget.mode.name);
+        widget.analytics.roundStarted(
+          widget.toy.name,
+          widget.mode.name,
+          challenge: _challenge?.id,
+        );
       }
       _feedback.press();
     },
@@ -833,6 +870,15 @@ class _PlayScreenState extends State<PlayScreen> {
   /// After a daily tank, the streak up to its day.
   int? _streak;
 
+  /// The stars of the round on screen: those it can still earn, or has earned
+  /// once it is done. 0 without a challenge.
+  int get _stars =>
+      _challenge?.stars(presses: game.sim.presses, broken: game.sim.broken) ??
+      0;
+
+  /// [_stars] when last looked at.
+  int _starsBefore = 0;
+
   /// The round that was started over, while that can still be undone.
   Map<String, dynamic>? _undoRound;
   Timer? _undoTimer;
@@ -847,9 +893,14 @@ class _PlayScreenState extends State<PlayScreen> {
       _keep(null);
       _finish();
     });
+    _starsBefore = _stars;
+    game.tally.addListener(() {
+      if (_stars < _starsBefore) _feedback.locked();
+      _starsBefore = _stars;
+    });
     _lifecycle = AppLifecycleListener(
       onStateChange: (state) {
-        // Not once this screen is closing: the player is back on the shelf.
+        // Not once this screen is closing: the player has left the round.
         final open = ModalRoute.of(context)?.isActive ?? false;
         if (state != AppLifecycleState.resumed && open) _leave(playing: true);
       },
@@ -858,6 +909,7 @@ class _PlayScreenState extends State<PlayScreen> {
 
   void _finish() {
     final store = widget.store;
+    final challenge = _challenge;
     final (records, result) = compareWithRecords(
       store.records,
       _key,
@@ -869,14 +921,19 @@ class _PlayScreenState extends State<PlayScreen> {
       widget.mode.name,
       seconds: result.seconds,
       pumps: result.presses,
+      challenge: challenge?.id,
+      stars: challenge == null ? null : _stars,
     );
     if (_day case final day?) {
       _finishDay(day);
-    } else {
+    } else if (challenge == null) {
       store.records = records;
     }
     store.progress = store.progress.copyWith(
       roundsDone: store.progress.roundsDone + 1,
+      stars: challenge == null
+          ? null
+          : earnStars(store.progress.stars, challenge.id, _stars),
     );
     _openedMint = store.progress.roundsDone == mintRounds;
     _result.value = result;
@@ -891,8 +948,8 @@ class _PlayScreenState extends State<PlayScreen> {
     if (!again) widget.analytics.dailyDone(toy, streak: streak);
   }
 
-  /// Stores [round] as the unfinished round of this toy and mode; null forgets
-  /// it.
+  /// Stores [round] as the unfinished round of this toy and mode, or of this
+  /// challenge; null forgets it.
   void _keep(Map<String, dynamic>? round, {bool playing = false}) {
     widget.store.rounds = widget.store.rounds.put(
       _key,
@@ -932,7 +989,10 @@ class _PlayScreenState extends State<PlayScreen> {
 
   /// Replaces the round on screen with [round], or with a new one.
   void _play(Map<String, dynamic>? round) {
+    // The stars that an undone round had lost are not lost just now.
+    _starsBefore = 0;
     game.restart(round);
+    _starsBefore = _stars;
     _result.value = null;
     _keep(round);
   }
@@ -945,7 +1005,8 @@ class _PlayScreenState extends State<PlayScreen> {
     setState(() => _undoRound = round);
   }
 
-  void _toShelf() {
+  /// To the shelf, or from a challenge to the page with all of them.
+  void _back() {
     _feedback.tap();
     Navigator.of(context).pop();
   }
@@ -964,6 +1025,7 @@ class _PlayScreenState extends State<PlayScreen> {
     final l10n = AppLocalizations.of(context);
     game.reduceMotion = reduceMotionOf(context, widget.store);
     final canUndo = _undoRound != null;
+    final challenge = _challenge;
     return Scaffold(
       backgroundColor: _skin.caseColor,
       body: SafeArea(
@@ -976,38 +1038,50 @@ class _PlayScreenState extends State<PlayScreen> {
                   child: Row(
                     children: [
                       IconButton(
-                        tooltip: l10n.backToShelf,
+                        tooltip: challenge == null
+                            ? l10n.backToShelf
+                            : l10n.backToChallenges,
                         icon: const Icon(
                           Icons.arrow_back,
                           color: AppColors.ink,
                         ),
-                        onPressed: _toShelf,
+                        onPressed: _back,
                       ),
-                      const Spacer(),
-                      if (_day != null) ...[
-                        Icon(
-                          Icons.today,
-                          size: DailyTokens.icon,
-                          color: AppColors.ink,
-                          semanticLabel: l10n.dailyTank,
-                        ),
-                        const SizedBox(width: Space.sm),
-                      ],
-                      ValueListenableBuilder(
-                        valueListenable: game.scored,
-                        builder: (_, scored, _) => Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            '$scored / ${game.sim.pieces.length}',
-                            semanticsLabel: l10n.countOf(
-                              scored,
-                              game.sim.pieces.length,
-                            ),
-                            style: AppText.heading,
+                      // Very large text shrinks to the room there is.
+                      Expanded(
+                        child: FittedBox(
+                          fit: BoxFit.scaleDown,
+                          child: Row(
+                            children: [
+                              if (_day != null) ...[
+                                Icon(
+                                  Icons.today,
+                                  size: DailyTokens.icon,
+                                  color: AppColors.ink,
+                                  semanticLabel: l10n.dailyTank,
+                                ),
+                                const SizedBox(width: Space.sm),
+                              ],
+                              ValueListenableBuilder(
+                                valueListenable: game.scored,
+                                builder: (_, scored, _) => Semantics(
+                                  liveRegion: true,
+                                  child: Text(
+                                    '$scored / ${game.sim.pieces.length}',
+                                    semanticsLabel: l10n.countOf(
+                                      scored,
+                                      game.sim.pieces.length,
+                                    ),
+                                    style: AppText.heading,
+                                  ),
+                                ),
+                              ),
+                              if (challenge != null)
+                                ChallengeTally(game, challenge),
+                            ],
                           ),
                         ),
                       ),
-                      const Spacer(),
                       IconButton(
                         tooltip: canUndo ? l10n.undo : l10n.startOver,
                         icon: Icon(
@@ -1029,7 +1103,13 @@ class _PlayScreenState extends State<PlayScreen> {
                       _leave(playing: false);
                       if (onResult) widget.ads.showInterstitial();
                     },
-                    child: TankView(game),
+                    child: Stack(
+                      alignment: Alignment.topCenter,
+                      children: [
+                        TankView(game),
+                        if (challenge != null) RuleCard(game, challenge),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -1043,9 +1123,12 @@ class _PlayScreenState extends State<PlayScreen> {
                       child: ResultCard(
                         result,
                         streak: _streak,
+                        challenge: challenge == null
+                            ? null
+                            : (challenge, _stars),
                         openedSkin: _openedMint ? Skin.mint : null,
                         onAgain: _restart,
-                        onShelf: _toShelf,
+                        onLeave: _back,
                       ),
                     ),
             ),

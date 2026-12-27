@@ -2,10 +2,12 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../game/challenges.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import 'challenges.dart';
 import 'skins.dart';
 
 /// A finished round next to the best values, which already include it.
@@ -54,17 +56,22 @@ class ResultCard extends StatelessWidget {
     this.result, {
     super.key,
     this.streak,
+    this.challenge,
     this.openedSkin,
     required this.onAgain,
-    required this.onShelf,
+    required this.onLeave,
   });
 
   final RoundResult result;
 
   /// Shown in place of the records, which a daily tank does not have.
   final int? streak;
+
+  /// Shown in place of the records, which a challenge does not have either:
+  /// the challenge and the stars of this round.
+  final (Challenge, int stars)? challenge;
   final Skin? openedSkin;
-  final VoidCallback onAgain, onShelf;
+  final VoidCallback onAgain, onLeave;
 
   static const _digits = [FontFeature.tabularFigures()];
 
@@ -95,6 +102,40 @@ class ResultCard extends StatelessWidget {
     ],
   );
 
+  /// The three stars, each with what it takes.
+  Widget _stars(AppLocalizations l10n, Challenge challenge, int stars) =>
+      Column(
+        spacing: Space.xs,
+        children: [
+          for (final (i, condition) in [
+            l10n.starForFinish,
+            ruleText(l10n, challenge),
+            l10n.starForGoal(challenge.goal),
+          ].indexed)
+            MergeSemantics(
+              child: Row(
+                spacing: Space.sm,
+                children: [
+                  Icon(
+                    i < stars ? Icons.star : Icons.star_border,
+                    size: ChallengeTokens.lineIcon,
+                    color: AppColors.ink,
+                  ),
+                  Expanded(child: Text(condition, style: AppText.label)),
+                  Icon(
+                    i < stars ? Icons.check : Icons.close,
+                    size: ChallengeTokens.lineIcon,
+                    color: i < stars ? AppColors.success : AppColors.inkMuted,
+                    semanticLabel: i < stars
+                        ? l10n.starEarned
+                        : l10n.starMissed,
+                  ),
+                ],
+              ),
+            ),
+        ],
+      );
+
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
@@ -114,6 +155,8 @@ class ResultCard extends StatelessWidget {
             textAlign: TextAlign.center,
             style: AppText.label,
           )
+        else if (challenge case (final challenge, final stars)?)
+          _stars(l10n, challenge, stars)
         else ...[
           _best(
             l10n.resultBestSeconds(result.bestSeconds),
@@ -136,7 +179,8 @@ class ResultCard extends StatelessWidget {
       ],
       playLabel: l10n.playAgain,
       onPlay: onAgain,
-      onShelf: onShelf,
+      leaveLabel: challenge == null ? null : l10n.toChallenges,
+      onLeave: onLeave,
     );
   }
 }
@@ -149,12 +193,16 @@ class DoneCard extends StatelessWidget {
     this.details = const [],
     required this.playLabel,
     required this.onPlay,
-    required this.onShelf,
+    this.leaveLabel,
+    required this.onLeave,
   });
 
   final String title, playLabel;
+
+  /// Null when leaving leads to the shelf.
+  final String? leaveLabel;
   final List<Widget> details;
-  final VoidCallback onPlay, onShelf;
+  final VoidCallback onPlay, onLeave;
 
   @override
   Widget build(BuildContext context) {
@@ -184,8 +232,10 @@ class DoneCard extends StatelessWidget {
               children: [
                 FilledButton(onPressed: onPlay, child: Text(playLabel)),
                 OutlinedButton(
-                  onPressed: onShelf,
-                  child: Text(AppLocalizations.of(context).toShelf),
+                  onPressed: onLeave,
+                  child: Text(
+                    leaveLabel ?? AppLocalizations.of(context).toShelf,
+                  ),
                 ),
               ],
             ),

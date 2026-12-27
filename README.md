@@ -29,6 +29,6 @@ A round ends when every ring is on a peg or every ball is in the net.
 
 ## Measurements built into the prototype
 
-The shelf shows the rounds finished this session and the share of gameplay frames that took at most
+The end of the settings page shows the rounds finished this session and the share of gameplay frames that took at most
 16.7 ms (build + raster). The same line is logged with the tag `H6` when you leave a toy.
 Only a release build on a real phone gives a valid number.

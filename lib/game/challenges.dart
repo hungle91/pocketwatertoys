@@ -1,5 +1,8 @@
 import 'tank_config.dart';
 
+/// What a challenge asks for. A narrow rim comes with a press limit.
+enum Rule { color, pressLimit, balance, narrow }
+
 /// A tank with a rule, and what a round on it is worth.
 class Challenge {
   const Challenge(this.id, this.tank, {required this.goal});
@@ -12,12 +15,35 @@ class Challenge {
   /// The most presses that still earn the third star.
   final int goal;
 
+  static const maxStars = 3;
+
+  /// Names its unfinished round in storage.
+  String get key => '${Mode.challenge.name}.$id';
+
+  /// The main rule of the tank.
+  Rule get rule => tank.narrow
+      ? Rule.narrow
+      : tank.balance != null
+      ? Rule.balance
+      : tank.pressLimit != null
+      ? Rule.pressLimit
+      : Rule.color;
+
   /// The stars of a finished round. During a round, those it can still earn.
   int stars({required int presses, required bool broken}) => broken
       ? 1
       : presses > goal
       ? 2
-      : 3;
+      : maxStars;
+
+  /// The most presses that keep every star the round can still earn. Null once
+  /// no star depends on the presses any more.
+  int? pressTarget({required int presses, required bool broken}) =>
+      switch (stars(presses: presses, broken: broken)) {
+        maxStars => goal,
+        2 => tank.pressLimit,
+        _ => null,
+      };
 }
 
 /// Every challenge, from easy to hard within each toy. Each tank has one

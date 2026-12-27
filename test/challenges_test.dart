@@ -57,6 +57,38 @@ void main() {
     expect(challenge.stars(presses: 1, broken: true), 1);
   });
 
+  test('the presses count up to the goal, then to the limit, if any', () {
+    const limited = Challenge(
+      'x',
+      TankConfig.rings(
+        pegs: [Peg(2.0, 2.4, 4.8)],
+        pieceColors: [0, 1, 2],
+        pressLimit: 60,
+      ),
+      goal: 40,
+    );
+    const free = Challenge('x', freeRings, goal: 40);
+    for (final (presses, most) in [(0, 40), (40, 40), (41, 60), (60, 60)]) {
+      expect(limited.pressTarget(presses: presses, broken: false), most);
+    }
+    expect(limited.pressTarget(presses: 61, broken: true), isNull);
+    expect(limited.pressTarget(presses: 1, broken: true), isNull);
+    expect(free.pressTarget(presses: 40, broken: false), 40);
+    expect(free.pressTarget(presses: 41, broken: false), isNull);
+  });
+
+  test('each names its main rule', () {
+    expect(
+      [for (final challenge in challenges) challenge.rule],
+      [
+        Rule.pressLimit, Rule.color, Rule.balance, Rule.pressLimit, //
+        Rule.color, Rule.balance, Rule.color, Rule.pressLimit,
+        Rule.pressLimit, Rule.color, Rule.narrow, Rule.pressLimit,
+        Rule.color, Rule.pressLimit, Rule.color, Rule.narrow,
+      ],
+    );
+  });
+
   // The physics repeats to the last bit on the development Mac only: a new
   // Flutter or Xcode can call for new lines, as for the hashes of trace_test.
   group('three stars can be earned on', () {

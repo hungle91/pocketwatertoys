@@ -51,19 +51,24 @@ class Analytics {
     _apply();
   }
 
-  void roundStarted(String toy, String mode) =>
-      _log('round_start', {'toy': toy, 'mode': mode});
+  /// [challenge] is the id of the challenge that the round is on.
+  void roundStarted(String toy, String mode, {String? challenge}) =>
+      _log('round_start', {'toy': toy, 'mode': mode, 'challenge': ?challenge});
 
   void roundDone(
     String toy,
     String mode, {
     required double seconds,
     required int pumps,
+    String? challenge,
+    int? stars,
   }) => _log('round_done', {
     'toy': toy,
     'mode': mode,
     'seconds': seconds,
     'pumps': pumps,
+    'challenge': ?challenge,
+    'stars': ?stars,
   });
 
   /// Once for each toy and day.
