@@ -84,7 +84,7 @@ test/result_test.dart  luật so kỷ lục
 test/streak_test.dart  luật chuỗi ngày
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
-test/symbols_test.dart  ký hiệu trên vật khi bỏ màu
+test/symbols_test.dart  ký hiệu trên vật khi bỏ màu; màu và huy hiệu của đích có màu
 test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
@@ -188,6 +188,7 @@ Luật của `valid` là số đo, không phải hình học. Người chơi gi�
 - **Giới hạn bơm** (`pressLimit`). Cờ bật lúc bắt đầu lần bơm thứ n+1. Đếm như `presses`: mỗi bơm một lần, bơm sau khi xong ván không tính. Bơm không bao giờ bị khóa.
 - **Thăng bằng** (`balance`, chỉ Ring Toss). Sau mỗi bước mô phỏng có vòng được tính, số vòng đã tính trên cọc nhiều nhất và cọc ít nhất lệch nhau quá `balance` thì cờ bật. Hai vòng được tính trong cùng một bước thì đếm cả hai rồi mới so, để kết quả không phụ thuộc thứ tự duyệt. Số vòng trên mỗi cọc được đọc từ vị trí các vòng đã tính (cọc gần nhất theo x), nên ván khôi phục tính tiếp được mà không lưu thêm gì.
 - **Thời điểm.** Đúng màu và thăng bằng dùng thời điểm "được tính" của sim, khi vật còn đang rơi, không đợi "chạm chỗ" (`Piece.landed`).
+- **Vẽ.** Đích có màu mang màu của vật và treo một huy hiệu có ký hiệu của màu đó (`design-system.md`, mục 3.3). Các luật khác chưa có gì trên màn hình; bộ đếm lượt bơm còn lại là việc của #34.
 - **Một cờ.** `broken` không ghi luật nào bị phá. Với thử thách một luật thì #34 biết lý do từ config. `TankGame` chưa phát tín hiệu `broken` ra ngoài, vì chưa có màn nào nghe.
 
 | Luật | Bể hợp lệ (`valid`) khi |
@@ -485,7 +486,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Bể hằng ngày trên màn hình | Test thuần cho chuỗi ngày (`streak_test.dart`); widget test với đồng hồ giả: vào từ kệ, dấu tích, chuỗi, `daily_done` một lần, ván qua nửa đêm, ván dở của hôm qua, ván dở riêng với chơi tự do (`app_test.dart`) | Có. Nửa đêm và múi giờ thật chưa thử (#36) |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
-| Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu (`symbols_test.dart`) | Có |
+| Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu trên vật, và của màu và huy hiệu trên đích có màu (`symbols_test.dart`) | Có |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, ba lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |

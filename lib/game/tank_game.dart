@@ -253,6 +253,9 @@ class TankGame extends FlameGame {
     }
 
     if (config.toy == Toy.rings) {
+      for (final p in config.pegs) {
+        _badge(canvas, p.color, p.x, p.base);
+      }
       for (final p in sim.pieces) {
         _ring(canvas, p, front: false);
       }
@@ -260,7 +263,7 @@ class TankGame extends FlameGame {
       for (final p in config.pegs) {
         for (final (color, inset) in [
           (AppColors.pieceOutline, 0.0),
-          (AppColors.target, 2 * _outline),
+          (_targetColor(p.color), 2 * _outline),
         ]) {
           _line
             ..color = color
@@ -365,6 +368,26 @@ class TankGame extends FlameGame {
     canvas.restore();
   }
 
+  /// White, or the piece colour that a target is for.
+  Color _targetColor(int? color) =>
+      color == null ? AppColors.target : AppColors.pieces[color];
+
+  /// The tag of a target for one colour, hung under ([x], [y]): the colour and
+  /// its symbol as a ball has them, in a white rim. Pieces pass in front of it.
+  void _badge(Canvas canvas, int? color, double x, double y) {
+    if (color == null) return;
+    final c = _pt(x, y - TankTokens.badgeDrop);
+    final r = ballR * _s;
+    canvas.drawCircle(c, r, _fill..color = AppColors.pieceOutline);
+    canvas.drawCircle(c, r - _outline, _fill..color = AppColors.target);
+    canvas.drawCircle(
+      c,
+      r - _outline - TankTokens.badgeRim * _s,
+      _fill..color = AppColors.pieces[color],
+    );
+    _symbol(canvas, color, c, TankTokens.ballSymbol * _s);
+  }
+
   /// The symbol of the piece colour [color] around [c], [r] to each side.
   void _symbol(Canvas canvas, int color, Offset c, double r) {
     _fill.color = AppColors.pieceSymbol;
@@ -428,7 +451,8 @@ class TankGame extends FlameGame {
       height: 0.3 * s,
     );
     if (!front) {
-      _halfOval(canvas, rim, 0.12 * s, AppColors.target, front: false);
+      _badge(canvas, h.color, h.x, h.y - netDepth);
+      _halfOval(canvas, rim, 0.12 * s, _targetColor(h.color), front: false);
       return;
     }
     // Net: strands from rim to a narrower bottom, with two cross bands. Only
@@ -469,7 +493,7 @@ class TankGame extends FlameGame {
       ..strokeWidth = TankTokens.strandDp
       ..color = AppColors.target;
     canvas.drawPath(silhouette, _line);
-    _halfOval(canvas, rim, 0.12 * s, AppColors.target, front: true);
+    _halfOval(canvas, rim, 0.12 * s, _targetColor(h.color), front: true);
   }
 
   void _buttons(Canvas canvas) {
