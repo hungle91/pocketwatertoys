@@ -3,9 +3,11 @@ enum Toy { rings, hoops }
 /// Where the tank of a round comes from.
 enum Mode {
   free,
-  daily;
+  daily,
+  challenge;
 
   /// Names [toy] in this mode in storage and in routes, such as `rings.free`.
+  /// A challenge goes by `Challenge.key` instead.
   String keyOf(Toy toy) => '${toy.name}.$name';
 }
 

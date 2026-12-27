@@ -1,6 +1,6 @@
 # Terms of Use - Pocket Water Toys
 
-Last updated: 26 December 2026
+Last updated: 27 December 2026
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). These terms are the agreement between you and us for using the app.
 
@@ -28,7 +28,7 @@ The app, its name, artwork and sounds belong to us. Nothing in these terms gives
 
 ## 4. The free version and ads
 
-The free version shows a banner ad on the shelf and, at times, a full-screen ad when you leave a finished round for the shelf. No ad is shown while you play.
+The free version shows a banner ad on the shelf and, at times, a full-screen ad when you leave a finished round for the shelf or for the page with the challenges. No ad is shown while you play.
 
 You can choose to watch a rewarded ad to borrow one Pro skin for 24 hours. A daily limit applies. A rewarded ad is not always available, and a loan ends after 24 hours whether or not you used the skin. Only one skin is on loan at a time: borrowing another one ends the loan before it.
 

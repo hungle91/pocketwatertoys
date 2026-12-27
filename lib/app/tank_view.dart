@@ -4,12 +4,62 @@ import 'package:flutter/widgets.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
 import '../game/tank_game.dart';
+import '../theme/tokens.dart';
 
 /// Asked for in the settings of the app, of Android or of iOS.
 bool reduceMotionOf(BuildContext context, Store store) =>
     store.settings.reduceMotion ||
     MediaQuery.disableAnimationsOf(context) ||
     MediaQuery.reduceMotionOf(context);
+
+/// Says something at the top of the tank, and is read out when it comes up.
+/// Touches go through it.
+class HintCard extends StatelessWidget {
+  const HintCard({
+    super.key,
+    required this.color,
+    required this.reduceMotion,
+    required this.child,
+  });
+
+  final Color color;
+  final bool reduceMotion;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final (duration, curve) = reduceMotion ? Motion.fast : Motion.pop;
+    return IgnorePointer(
+      child: TweenAnimationBuilder(
+        tween: Tween(begin: 0.0, end: 1.0),
+        duration: duration,
+        curve: curve,
+        builder: (_, value, card) => reduceMotion
+            ? Opacity(opacity: value, child: card)
+            : Transform.scale(scale: value, child: card),
+        child: Semantics(
+          liveRegion: true,
+          child: Container(
+            margin: const EdgeInsets.symmetric(
+              horizontal: Space.xl,
+              vertical: Space.md,
+            ),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.lg,
+              vertical: Space.sm,
+            ),
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(Radii.md),
+              boxShadow: Shadows.sm,
+            ),
+            child: child,
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 class TankView extends StatelessWidget {
   const TankView(this.game, {super.key});

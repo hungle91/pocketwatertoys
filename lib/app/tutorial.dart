@@ -114,48 +114,23 @@ class _TutorialScreenState extends State<TutorialScreen> {
       TutorialHint.counterDone => l10n.tutorialCounterDone,
       TutorialHint.aim => l10n.tutorialAim,
     };
-    final (duration, curve) = game.reduceMotion ? Motion.fast : Motion.pop;
-    return IgnorePointer(
-      child: TweenAnimationBuilder(
-        key: ValueKey(hint),
-        tween: Tween(begin: 0.0, end: 1.0),
-        duration: duration,
-        curve: curve,
-        builder: (_, value, card) => game.reduceMotion
-            ? Opacity(opacity: value, child: card)
-            : Transform.scale(scale: value, child: card),
-        child: Semantics(
-          liveRegion: true,
-          child: Container(
-            margin: const EdgeInsets.symmetric(
-              horizontal: Space.xl,
-              vertical: Space.md,
-            ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.lg,
-              vertical: Space.sm,
-            ),
-            decoration: BoxDecoration(
-              color: hint.praise ? AppColors.success : AppColors.action,
-              borderRadius: BorderRadius.circular(Radii.md),
-              boxShadow: Shadows.sm,
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              spacing: Space.sm,
-              children: [
-                if (hint.praise) const Icon(Icons.check, color: AppColors.card),
-                Flexible(
-                  child: Text(
-                    text,
-                    textAlign: TextAlign.center,
-                    style: AppText.heading.copyWith(color: AppColors.card),
-                  ),
-                ),
-              ],
+    return HintCard(
+      key: ValueKey(hint),
+      color: hint.praise ? AppColors.success : AppColors.action,
+      reduceMotion: game.reduceMotion,
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Space.sm,
+        children: [
+          if (hint.praise) const Icon(Icons.check, color: AppColors.card),
+          Flexible(
+            child: Text(
+              text,
+              textAlign: TextAlign.center,
+              style: AppText.heading.copyWith(color: AppColors.card),
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -240,7 +215,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
                     title: l10n.tutorialDone,
                     playLabel: l10n.tutorialPlay,
                     onPlay: _play,
-                    onShelf: _toShelf,
+                    onLeave: _toShelf,
                   ),
                 ),
             ],

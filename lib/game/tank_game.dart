@@ -47,6 +47,11 @@ class TankGame extends FlameGame {
   final scored = ValueNotifier(0);
   final done = ValueNotifier(false);
 
+  /// What the round is judged by: its presses, and whether it broke a rule.
+  final tally = ValueNotifier((presses: 0, broken: false));
+
+  void _publish() => tally.value = (presses: sim.presses, broken: sim.broken);
+
   final _bubbles = <_Bubble>[];
   final _spawn = [0.0, 0.0];
   final _pointers = <int, int>{}; // pointer id -> pump index, see also [_auto]
@@ -85,6 +90,7 @@ class TankGame extends FlameGame {
     }
     scored.value = sim.landed;
     done.value = sim.done;
+    _publish();
   }
 
   /// Drops the round for a new one, or for [saved] as in the constructor.
@@ -149,6 +155,7 @@ class TankGame extends FlameGame {
     _pointers[pointer] = pump;
     if (!sim.pumps[pump].held) onPress?.call();
     sim.press(pump);
+    _publish();
   }
 
   void pointerUp(int pointer) {
@@ -169,6 +176,7 @@ class TankGame extends FlameGame {
     // First, so that `dt` is not counted against what this step reports.
     onStep?.call(dt);
     sim.step(dt);
+    _publish();
     for (var i = 0; i < 2; i++) {
       if (sim.pumps[i].air == 0) pointerUp(_auto(i));
     }

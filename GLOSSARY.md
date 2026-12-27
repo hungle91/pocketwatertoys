@@ -41,11 +41,11 @@ Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm qu�
 _Avoid_: thua, thất bại, game over
 
 **Challenge** (thử thách):
-Một Tank cố định có một Rule chính và một mốc số Press (`goal` trong mã), chơi để lấy Star. Rule chính là vành hẹp thì Tank có thêm giới hạn số Press, vì vành hẹp không phá được. Mỗi Toy có một danh sách Challenge, gọi bằng số.
+Một Tank cố định có một Rule chính và một mốc số Press (`goal` trong mã), chơi để lấy Star. Rule chính là vành hẹp thì Tank có thêm giới hạn số Press, vì vành hẹp không phá được. Mỗi Toy có một danh sách Challenge, gọi bằng số. Mọi Challenge mở từ đầu.
 _Avoid_: màn, level, nhiệm vụ
 
 **Star** (sao):
-Kết quả của một Round trên một Challenge, từ 1 đến 3: xong Round; không phá Rule; không phá Rule và số Press không vượt mốc.
+Kết quả của một Round trên một Challenge, từ 1 đến 3: xong Round; không phá Rule; không phá Rule và số Press không vượt mốc. App giữ số Star cao nhất của từng Challenge, nên chơi lại không làm mất Star. Giữa Round, đây là số Star mà Round đó còn đạt được.
 _Avoid_: điểm, huy chương
 
 **Pump** (bơm):
@@ -56,7 +56,7 @@ Một lần giữ một Pump rồi nhả. "Số lần bơm" là số Press trong
 _Avoid_: pump (khi nói về số lần)
 
 **Record** (kỷ lục):
-Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
+Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác. Challenge cũng không có: app giữ số Star cao nhất thay cho Record. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
 _Avoid_: high score, điểm cao
 
 **Streak** (chuỗi ngày):

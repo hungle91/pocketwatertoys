@@ -228,7 +228,8 @@ class Progress {
     required this.sessions,
     required this.roundsDone,
     required this.borrowed,
-  });
+    required Map<String, int> stars,
+  }) : stars = Map.unmodifiable(stars);
 
   Progress._fromJson(Map<String, dynamic> json)
     : this._(
@@ -245,6 +246,7 @@ class Progress {
             ),
           ),
         },
+        stars: Map.from(json['stars'] as Map? ?? const {}),
       );
 
   final bool tutorialSeen;
@@ -253,16 +255,21 @@ class Progress {
   final int sessions, roundsDone;
   final BorrowedSkin? borrowed;
 
+  /// The most stars earned on each challenge, by its id.
+  final Map<String, int> stars;
+
   Progress copyWith({
     bool? tutorialSeen,
     int? sessions,
     int? roundsDone,
     BorrowedSkin? borrowed,
+    Map<String, int>? stars,
   }) => Progress._(
     tutorialSeen: tutorialSeen ?? this.tutorialSeen,
     sessions: sessions ?? this.sessions,
     roundsDone: roundsDone ?? this.roundsDone,
     borrowed: borrowed ?? this.borrowed,
+    stars: stars ?? this.stars,
   );
 
   Map<String, Object?> _toJson() => {
@@ -273,6 +280,7 @@ class Progress {
       null => null,
       final b => {'skin': b.skin, 'until': b.until.millisecondsSinceEpoch},
     },
+    'stars': stars,
   };
 }
 
@@ -315,7 +323,7 @@ class Records {
 
 /// The unfinished rounds, as the game hands them over, and the round that was
 /// on screen when the app last left the foreground. Keys are `<toy>.<mode>`,
-/// such as `rings.free`.
+/// such as `rings.free`, or `challenge.<id>`.
 class Rounds {
   Rounds._({
     required this.playing,

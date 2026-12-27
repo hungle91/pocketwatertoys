@@ -52,7 +52,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
   - Xong ngay khi vòng đầu tiên lên cọc, kể cả khi chưa qua hết các bước. Không bắt móc đủ 3: người chơi giả lập bấm ngẫu nhiên móc vòng đầu ở giây 39 nhưng cần 243 giây để đủ 3 (trung vị của 60 lần); người thật chưa đo.
   - Tính là đã xem khi làm xong hoặc bỏ qua. App bị tắt giữa chừng thì lần sau hiện lại từ đầu.
 - Âm thanh và rung, tắt riêng từng thứ.
-- Tự lưu ván đang dở của từng món, riêng cho chơi tự do và bể hằng ngày. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ, hoặc ván dở là bể của ngày đã qua, thì vào kệ.
+- Tự lưu ván đang dở của từng món, riêng cho chơi tự do, bể hằng ngày và từng thử thách. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ, hoặc ván dở là bể của ngày đã qua, thì vào kệ.
 - Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
 - Bổ trợ: kỷ lục cá nhân, và chuỗi ngày chơi bể hằng ngày. Chuỗi chung cho cả hai món: xong bể của một món là ngày đó được tính. Lỡ một ngày thì đếm lại từ đầu; không nhắc nhở, không có cách cứu chuỗi.
 
@@ -112,17 +112,17 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 
 | Màn | Nội dung |
 |---|---|
-| Kệ | Các món đứng trên kệ, chạm để chơi. Nút bánh răng ở góc mở cài đặt. Là màn chính; không có menu riêng |
+| Kệ | Các món đứng trên kệ, chạm để chơi. Thẻ "Thử thách" với tổng số sao nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
-| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày |
+| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
 | Vỏ máy | Mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ |
 | Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới mỗi món trên kệ mở thẳng ván, và có dấu tích khi đã xong. Chơi lại không giới hạn trong ngày |
-| Thử thách | Vào từ kệ (Phase 2) |
+| Thử thách | Mở bằng thẻ "Thử thách" trên kệ. 16 ô xếp theo món; mỗi ô có số, biểu tượng và tên của luật, và số sao cao nhất đã đạt. Không khóa ô nào. Chạm ô là vào ván, chơi tiếp ván dở nếu có. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm |
 | Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
 | Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; công tắc số liệu sử dụng, mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
 
-Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ. Hai ngoại lệ: hướng dẫn mở từ cài đặt thì Back về cài đặt; trang Pro thì Back về nơi đã mở nó (cài đặt, bảng chọn vỏ hoặc kệ).
+Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ. Ba ngoại lệ: hướng dẫn mở từ cài đặt thì Back về cài đặt; trang Pro thì Back về nơi đã mở nó (cài đặt, bảng chọn vỏ hoặc kệ); ván thử thách thì Back về màn chọn thử thách.
 
 ## 7. Lộ trình
 
@@ -153,8 +153,9 @@ Thứ tự làm Phase 2:
 2. **Đã xong mã (27/12/2026).** Ba rổ của bể Free của Water Hoops dời chỗ (#62), vì một bóng có thể kẹt giữa hai lưới và ván không xong được. Trên bể mới, người chơi giả lập xong cả 100 ván, với thời gian trung vị như bể cũ (177 giây). Làm trước bể hằng ngày (#31), vì bể Free phải qua cùng phần kiểm hợp lệ. Ván dở của bể cũ bị bỏ một lần. Tác giả chơi thử bể mới trên Xiaomi 13T và duyệt (27/12/2026); chưa thử trên iPhone.
 3. **Đã xong mã (27/12/2026).** Bộ sinh bể hằng ngày và phần kiểm hợp lệ của bể (#31). Mỗi ngày mỗi món có một bể, giống nhau trên mọi máy, đổi lúc nửa đêm theo giờ máy người dùng. Người chơi giả lập xong bể của cả 10 năm đầu (2027–2036) ở cả hai món. Lần chạy đầu tìm ra hai kiểu bể Ring Toss làm kẹt vòng (hai cọc ngang tầm cách nhau dưới 2,2; cọc ở x 1,7 hoặc 4,3), và phần kiểm hợp lệ đã chặn cả hai. Chưa có người thật chơi các bể này.
 4. **Đã xong mã (27/12/2026).** Lối vào bể hằng ngày từ kệ, dấu tích, chuỗi ngày và sự kiện `daily_done` (#32). Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator: mở bể hôm nay, app mở lại đúng ván, lớp kết quả và kệ hiện chuỗi ngày. Chưa chạy trên máy thật; thử nửa đêm và múi giờ thật là #36.
-5. **Đã xong mã (27/12/2026).** Luật của bể cho thử thách (#33), chỉ trong lõi `lib/game/`: đích có màu, giới hạn số lần bơm, thăng bằng hai cọc, vành hẹp. Ba luật đầu chỉ chấm: phá luật thì `TankSim.broken` bật, ván vẫn chơi tới xong. Bể không luật giữ nguyên: bảy ván bơm ngẫu nhiên và mười năm bể hằng ngày cho cùng mã băm, và ván dở không bị bỏ. Đích có màu được vẽ bằng màu của vật kèm huy hiệu ký hiệu. Tác giả chơi thử một bể 4 vòng 2 màu trên Xiaomi 13T và quyết định giữ đúng màu là luật chỉ chấm, vì lái được vòng vào đúng cọc. Vành hẹp có nửa vành 0,46 (miệng 0,80). Số đo cho thấy rổ hẹp ở giữa bể (x 2,8–3,2) làm kẹt bóng thứ tư, nên bể vành hẹp không được đặt rổ ở đó; với luật này người chơi giả lập xong cả 6400 ván. Chưa có màn nào mở được bể có luật (#67), và chưa người thật nào chơi giới hạn bơm, thăng bằng hay vành hẹp.
-6. **Đã xong mã (27/12/2026).** Danh sách 16 thử thách và luật tính sao (#34), chỉ trong lõi `lib/game/`. Người chơi giả lập xong mọi thử thách, và mỗi thử thách có một chuỗi bơm mẫu đạt 3 sao mà test phát lại. Các mốc bơm là số khởi đầu từ mô phỏng; tác giả chỉnh sau khi chơi ở #67, issue làm màn chọn, màn chơi và lưu sao. Chưa có người thật chơi.
+5. **Đã xong mã (27/12/2026).** Luật của bể cho thử thách (#33), chỉ trong lõi `lib/game/`: đích có màu, giới hạn số lần bơm, thăng bằng hai cọc, vành hẹp. Ba luật đầu chỉ chấm: phá luật thì `TankSim.broken` bật, ván vẫn chơi tới xong. Bể không luật giữ nguyên: bảy ván bơm ngẫu nhiên và mười năm bể hằng ngày cho cùng mã băm, và ván dở không bị bỏ. Đích có màu được vẽ bằng màu của vật kèm huy hiệu ký hiệu. Tác giả chơi thử một bể 4 vòng 2 màu trên Xiaomi 13T và quyết định giữ đúng màu là luật chỉ chấm, vì lái được vòng vào đúng cọc. Vành hẹp có nửa vành 0,46 (miệng 0,80). Số đo cho thấy rổ hẹp ở giữa bể (x 2,8–3,2) làm kẹt bóng thứ tư, nên bể vành hẹp không được đặt rổ ở đó; với luật này người chơi giả lập xong cả 6400 ván. Chưa người thật nào chơi giới hạn bơm, thăng bằng hay vành hẹp.
+6. **Đã xong mã (27/12/2026).** Danh sách 16 thử thách và luật tính sao (#34), chỉ trong lõi `lib/game/`. Người chơi giả lập xong mọi thử thách, và mỗi thử thách có một chuỗi bơm mẫu đạt 3 sao mà test phát lại. Các mốc bơm là số khởi đầu từ mô phỏng; tác giả chỉnh sau khi chơi ở #67. Chưa có người thật chơi.
+7. **Đã xong mã (27/12/2026), chờ tác giả duyệt hình và chơi thử.** Màn thử thách (#67): thẻ trên kệ, màn chọn, thẻ luật, sao và số lần bơm trên thanh, lớp kết quả ba sao, lưu sao và ván dở của từng thử thách. Rời lớp kết quả về màn chọn cũng có thể có interstitial, theo cùng luật tần suất. Dòng số đo H1/H6 chuyển từ kệ xuống cuối trang cài đặt. Đã xem bản debug trên iOS Simulator bằng tiếng Việt. Còn lại: tác giả chơi cả 16 bài trên Xiaomi 13T và chốt mốc bơm.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 

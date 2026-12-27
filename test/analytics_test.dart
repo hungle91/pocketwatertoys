@@ -42,6 +42,15 @@ void main() {
     await answer(analytics, true);
     analytics.roundStarted('rings', 'free');
     analytics.roundDone('hoops', 'daily', seconds: 42.3, pumps: 17);
+    analytics.roundStarted('rings', 'challenge', challenge: 'rings.3');
+    analytics.roundDone(
+      'rings',
+      'challenge',
+      seconds: 9.5,
+      pumps: 80,
+      challenge: 'rings.3',
+      stars: 2,
+    );
     analytics.dailyDone('rings', streak: 3);
     analytics.proViewed(ProSource.shelf);
     analytics.proPurchased(ProSource.skin);
@@ -51,6 +60,9 @@ void main() {
     expect(sdk.lines, [
       'round_start {toy: rings, mode: free}',
       'round_done {toy: hoops, mode: daily, seconds: 42.3, pumps: 17}',
+      'round_start {toy: rings, mode: challenge, challenge: rings.3}',
+      'round_done {toy: rings, mode: challenge, seconds: 9.5, pumps: 80, '
+          'challenge: rings.3, stars: 2}',
       'daily_done {toy: rings, streak: 3}',
       'pro_view {source: shelf}',
       'pro_purchase {source: skin}',

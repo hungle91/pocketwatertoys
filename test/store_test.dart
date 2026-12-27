@@ -64,6 +64,7 @@ void main() {
       sessions: 3,
       roundsDone: 10,
       borrowed: (skin: 'grape', until: until),
+      stars: {'rings.1': 3},
     );
     store.records = store.records.copyWith(
       bestSeconds: {'rings.free': 42},
@@ -84,6 +85,7 @@ void main() {
     expect(store.progress.sessions, 3);
     expect(store.progress.roundsDone, 10);
     expect(store.progress.borrowed, (skin: 'grape', until: until));
+    expect(store.progress.stars, {'rings.1': 3});
     expect(store.records.bestSeconds, {'rings.free': 42.0});
     expect(store.records.bestPresses, {'rings.free': 31, 'hoops.free': 18});
     expect(store.pro, isTrue);
@@ -106,6 +108,7 @@ void main() {
     expect(store.progress.sessions, 0);
     expect(store.progress.roundsDone, 0);
     expect(store.progress.borrowed, isNull);
+    expect(store.progress.stars, isEmpty);
     expect(store.records.bestSeconds, isEmpty);
     expect(store.records.bestPresses, isEmpty);
     expect(store.rounds.playing, isNull);
@@ -223,6 +226,7 @@ void main() {
     final store = await open({'progress': '{"v":1,"roundsDone":7}'});
     expect(store.progress.roundsDone, 7);
     expect(store.progress.tutorialSeen, isFalse);
+    expect(store.progress.stars, isEmpty);
   });
 
   for (final (name, broken) in <(String, Object)>[
@@ -232,6 +236,7 @@ void main() {
     ('a field of the wrong type', '{"v":1,"roundsDone":7,"sessions":"3"}'),
     ('a loan without an end', '{"v":1,"roundsDone":7,"borrowed":{"skin":"a"}}'),
     ('a loan that is not an object', '{"v":1,"roundsDone":7,"borrowed":3}'),
+    ('stars that are no numbers', '{"v":1,"roundsDone":7,"stars":{"a":"3"}}'),
     ('no version', '{"roundsDone":7}'),
     ('an unknown version', '{"v":2,"roundsDone":7}'),
   ]) {
