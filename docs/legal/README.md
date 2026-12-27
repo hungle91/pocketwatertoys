@@ -1,6 +1,6 @@
 # docs/legal
 
-Trạng thái (27/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026) và cho #32 (duyệt 27/12/2026); trang web đã dựng, chưa đưa lên mạng. Các câu sửa cho #67 và #35 (27/12/2026) chờ tác giả duyệt.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (27/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026), cho #32 và cho #35 (duyệt 27/12/2026); trang web đã dựng, chưa đưa lên mạng. Các câu sửa cho #67 (27/12/2026) chờ tác giả duyệt.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
 
 File này dành cho người làm dự án. Không đăng nó lên web; `website/` chỉ lấy bốn file dưới đây.
 
