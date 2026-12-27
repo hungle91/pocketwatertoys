@@ -71,7 +71,9 @@ const freeRings = TankConfig.rings(
   pegs: [Peg(2.0, 2.4, 4.8), Peg(4.1, 4.2, 6.6)],
   pieceColors: [0, 1, 2, 3, 4, 0, 1, 2, 3, 4],
 );
+// No gap beside a net is about as wide as a ball, which would wedge there, and
+// the lowest net hangs clear of the balls at the start.
 const freeHoops = TankConfig.hoops(
-  hoops: [Hoop(1.5, 4.4), Hoop(3.0, 6.6), Hoop(4.5, 5.5)],
+  hoops: [Hoop(1.2, 4.6), Hoop(3.0, 6.6), Hoop(4.8, 5.5)],
   pieceColors: [0, 1, 2, 3, 0, 1, 2, 3],
 );

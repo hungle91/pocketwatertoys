@@ -314,7 +314,8 @@ void main() {
   // piece can end up somewhere the water cannot free it from.
   for (final toy in Toy.values) {
     test('$toy: random pumping always finishes the round', () {
-      for (var seed = 0; seed < 5; seed++) {
+      // Seed 6 wedged a ball between two nets of an earlier free hoops tank.
+      for (final seed in [0, 1, 2, 3, 4, 6]) {
         final rnd = Random(seed);
         var allDone = false;
         final sim = TankSim(

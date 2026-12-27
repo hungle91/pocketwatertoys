@@ -50,9 +50,9 @@ void main() {
     (freeRings, 0, '338b0f04d5733f08'),
     (freeRings, 1, '-4afd12a6b5c68f98'),
     (freeRings, 2, '-39f24eba8a814f33'),
-    (freeHoops, 0, '2a1381994e502bdc'),
-    (freeHoops, 1, '35426422975c3b4a'),
-    (freeHoops, 2, '-c51a92e88cce6f2'),
+    (freeHoops, 0, '-7cd802f06e36aeab'),
+    (freeHoops, 1, 'b0fba5291cbe0de'),
+    (freeHoops, 2, '502651e6dabed12e'),
     (threeRings, 7, '1686dc70f98a9259'),
   ]) {
     test('${config.toy.name}, seed $seed: a round runs as it did before', () {
