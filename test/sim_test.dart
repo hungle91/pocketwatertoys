@@ -692,6 +692,77 @@ void main() {
     });
   });
 
+  group('narrow hoops:', () {
+    // Beside the middle of the tank, where no narrow hoop may be.
+    const hoop = Hoop(2.7, 6.6);
+
+    /// Whether a ball let go just above the rim, [off] to the right of its
+    /// middle, ends in the net.
+    bool goesIn(double off, {required bool narrow}) {
+      final sim = TankSim(
+        TankConfig.hoops(
+          hoops: const [Hoop(0.8, 5.0), hoop, Hoop(4.6, 5.5)],
+          pieceColors: const [0, 1, 2, 3, 0],
+          narrow: narrow,
+        ),
+      );
+      final ball = sim.pieces.first;
+      ball.body.setTransform(
+        Vector2(hoop.x + off, hoop.y + 0.4),
+        const Rot.identity(),
+      );
+      run(sim, 6);
+      final scored = ball.scored;
+      sim.dispose();
+      return scored;
+    }
+
+    test('a ball let go over the middle of a narrow hoop scores', () {
+      expect(goesIn(0, narrow: true), isTrue);
+    });
+
+    test('a ball that a wide rim takes in goes past a narrow one', () {
+      // It comes down inside the end of the wide rim, 0.52 from the middle,
+      // and outside the end of the narrow one, 0.46.
+      expect(goesIn(0.49, narrow: false), isTrue);
+      expect(goesIn(0.49, narrow: true), isFalse);
+    });
+
+    // Three hoops, the middle one as near the middle of the tank as a narrow
+    // hoop may be. A hoop by the glass with a high rim is slow: four hours,
+    // as for the daily tanks.
+    test('random pumping finishes the round on narrow tanks', () {
+      const layouts = [
+        [0.8, 2.7, 4.6],
+        [1.4, 3.3, 5.2],
+        [0.7, 2.5, 4.3],
+        [1.7, 3.5, 5.3],
+      ];
+      final stuck = <String>[];
+      for (var n = 0; n < 60; n++) {
+        final rnd = Random(n);
+        double rim(int low) => (low + rnd.nextInt(81 - low)) / 10;
+        final [left, middle, right] = layouts[n % 4];
+        final tank = TankConfig.hoops(
+          hoops: [
+            Hoop(left, rim(46)),
+            Hoop(middle, rim(60)),
+            Hoop(right, rim(46)),
+          ],
+          pieceColors: [for (var i = 0; i < 5 + rnd.nextInt(4); i++) i % 4],
+          narrow: true,
+        );
+        expect(tank.valid, isTrue, reason: 'tank $n');
+        final sim = pumpAtRandom(tank, n, limit: 4 * 3600);
+        if (!sim.done) {
+          stuck.add('tank $n scored ${sim.scored} of ${sim.pieces.length}');
+        }
+        sim.dispose();
+      }
+      expect(stuck, isEmpty);
+    });
+  });
+
   test('presses after the last piece has scored are not counted', () {
     final sim = TankSim(freeRings);
     addTearDown(sim.dispose);

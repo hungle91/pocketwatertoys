@@ -120,10 +120,11 @@ class TankSim {
         wall(_tank, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
       }
     } else {
+      final rim = config.rimHalf;
       for (final h in config.hoops) {
         final bottom = h.y - netDepth;
-        wall(_tank, h.x - hoopHalf, h.y, h.x - netBottomHalf, bottom, 0.06);
-        wall(_tank, h.x + hoopHalf, h.y, h.x + netBottomHalf, bottom, 0.06);
+        wall(_tank, h.x - rim, h.y, h.x - netBottomHalf, bottom, 0.06);
+        wall(_tank, h.x + rim, h.y, h.x + netBottomHalf, bottom, 0.06);
         wall(
           _tank,
           h.x - netBottomHalf,
@@ -351,9 +352,12 @@ class TankSim {
   int _target(Piece piece) {
     final c = piece.body.position;
     if (toy == Toy.hoops) {
+      // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1` is
+      // another double, and the rounds of trace_test must stay as they were.
+      final reach = config.narrow ? narrowHoopHalf - 0.1 : 0.42;
       return config.hoops.indexWhere(
         (h) =>
-            (c.x - h.x).abs() < 0.42 &&
+            (c.x - h.x).abs() < reach &&
             c.y < h.y - 0.15 &&
             c.y > h.y - netDepth,
       );

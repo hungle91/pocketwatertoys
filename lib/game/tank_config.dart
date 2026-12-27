@@ -16,6 +16,10 @@ const nozzleX = [0.9, 5.1];
 const ringHalf = 0.44, ringTube = 0.11, ballR = 0.25, pegR = 0.09;
 const hoopHalf = 0.52, netDepth = 1.8, netBottomHalf = 0.38;
 
+/// Half the width of a narrow rim: the smallest of 0.44, 0.46 and 0.48 at
+/// which a net still counts four balls. The net below it is as wide as ever.
+const narrowHoopHalf = 0.46;
+
 /// Floor profile, left to right. It slopes down to each nozzle so pieces
 /// always drift back over a jet.
 const floorLine = [
@@ -65,12 +69,14 @@ class TankConfig {
     this.pressLimit,
     this.balance,
   }) : toy = Toy.rings,
-       hoops = const [];
+       hoops = const [],
+       narrow = false;
 
   const TankConfig.hoops({
     required this.hoops,
     required this.pieceColors,
     this.pressLimit,
+    this.narrow = false,
   }) : toy = Toy.hoops,
        pegs = const [],
        balance = null;
@@ -97,6 +103,13 @@ class TankConfig {
   /// be this many rings apart.
   final int? balance;
 
+  /// Rule of Water Hoops: every hoop has the narrow rim. The one rule that
+  /// changes the tank and not only how a round is judged.
+  final bool narrow;
+
+  /// Half the width of the rim of every hoop.
+  double get rimHalf => narrow ? narrowHoopHalf : hoopHalf;
+
   /// Two tanks are the same tank when this is equal: a saved round keeps it.
   /// A rule is written only when the tank has it, so a tank without rules
   /// keeps the JSON it had before there were rules.
@@ -107,6 +120,7 @@ class TankConfig {
     'pieceColors': pieceColors,
     'pressLimit': ?pressLimit,
     'balance': ?balance,
+    if (narrow) 'narrow': true,
   };
 
   /// Whether a round on this tank can always be finished, and without
@@ -117,7 +131,7 @@ class TankConfig {
       (pressLimit ?? 1) >= 1 &&
       switch (toy) {
         Toy.rings => _validRings(pieceColors, pegs, balance),
-        Toy.hoops => _validHoops(pieceColors, hoops),
+        Toy.hoops => _validHoops(pieceColors, hoops, narrow),
       };
 }
 
@@ -170,7 +184,7 @@ bool _validRings(List<int> colors, List<Peg> pegs, int? balance) {
   return true;
 }
 
-bool _validHoops(List<int> colors, List<Hoop> hoops) {
+bool _validHoops(List<int> colors, List<Hoop> hoops, bool narrow) {
   final count = colors.length;
   // A net holds four balls and sometimes counts only three: one net is spare.
   if (count < 3 || count > 8 || 4 * hoops.length < count + 4) return false;
@@ -195,6 +209,9 @@ bool _validHoops(List<int> colors, List<Hoop> hoops) {
     if (y < 46 || y > 80) return false;
     // A ball too many stays on a full net that is low in the middle.
     if (x >= 23 && x <= 37 && y < 60) return false;
+    // In a narrow net the fourth ball lies in the mouth, above the line where
+    // it counts, and there the water is too weak to lift it out.
+    if (narrow && x >= 28 && x <= 32) return false;
     places.add(x);
   }
   for (final (i, x) in places.indexed) {

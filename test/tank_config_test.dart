@@ -6,8 +6,12 @@ import 'package:pocketwatertoys/game/tank_config.dart';
 TankConfig rings(List<Peg> pegs, {int count = 10}) =>
     TankConfig.rings(pegs: pegs, pieceColors: List.filled(count, 0));
 
-TankConfig hoops(List<Hoop> hoops, {int count = 8}) =>
-    TankConfig.hoops(hoops: hoops, pieceColors: List.filled(count, 0));
+TankConfig hoops(List<Hoop> hoops, {int count = 8, bool narrow = false}) =>
+    TankConfig.hoops(
+      hoops: hoops,
+      pieceColors: List.filled(count, 0),
+      narrow: narrow,
+    );
 
 void main() {
   test('the free tanks are valid', () {
@@ -50,6 +54,15 @@ void main() {
       pressLimit: 4,
     ).toJson();
     expect(hoops['pressLimit'], 4);
+    expect(hoops.containsKey('narrow'), isFalse);
+    expect(
+      TankConfig.hoops(
+        hoops: freeHoops.hoops,
+        pieceColors: freeHoops.pieceColors,
+        narrow: true,
+      ).toJson()['narrow'],
+      isTrue,
+    );
     expect(
       jsonEncode(hoops['hoops']),
       '[{"x":1.2,"y":5.0,"color":1},{"x":4.8,"y":5.5}]',
@@ -313,6 +326,37 @@ void main() {
         pieceColors: List.filled(10, 0),
         balance: 1,
       ),
+    ),
+    (
+      'a narrow hoop at 2.7 but none at 2.8',
+      hoops(const [
+        Hoop(0.8, 5.0),
+        Hoop(2.7, 6.6),
+        Hoop(4.6, 5.5),
+      ], narrow: true),
+      hoops(const [
+        Hoop(0.8, 5.0),
+        Hoop(2.8, 6.6),
+        Hoop(4.6, 5.5),
+      ], narrow: true),
+    ),
+    (
+      'a narrow hoop at 3.3 but none at 3.2',
+      hoops(const [
+        Hoop(1.4, 5.0),
+        Hoop(3.3, 6.6),
+        Hoop(5.2, 5.5),
+      ], narrow: true),
+      hoops(const [
+        Hoop(1.4, 5.0),
+        Hoop(3.2, 6.6),
+        Hoop(5.2, 5.5),
+      ], narrow: true),
+    ),
+    (
+      'a hoop in the middle only with wide rims',
+      hoops(const [left, middle, right]),
+      hoops(const [left, middle, right], narrow: true),
     ),
     (
       'a press limit of 1 or more on rings',

@@ -98,6 +98,30 @@ void main() {
     expect(await symbol(Toy.hoops, 1, angle: 1), still);
   });
 
+  test('a hoop is drawn with the rim of its tank, wide or narrow', () async {
+    const hoop = Hoop(2.7, 6.6);
+    for (final narrow in [false, true]) {
+      final game = TankGame(
+        TankConfig.hoops(
+          hoops: const [hoop],
+          pieceColors: const [0],
+          narrow: narrow,
+        ),
+        skin: Skin.sunny,
+      )..onGameResize(Vector2(360, 592));
+      addTearDown(() => game.sim.dispose());
+      // The near side of a rim [half] wide, a little before its right end.
+      Future<bool> rimAt(double half) async => (await look(
+        game,
+        hoop.x + half * 0.966,
+        hoop.y - 0.039,
+        0.02,
+      ))(AppColors.target).isNotEmpty;
+      expect(await rimAt(hoopHalf), !narrow);
+      expect(await rimAt(narrowHoopHalf), narrow);
+    }
+  });
+
   for (final toy in Toy.values) {
     test('$toy: a target for one colour shows that colour and its symbol, '
         'a target for every colour is white', () async {

@@ -174,6 +174,7 @@ Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ
 | `ball.radius` | 0,25 | |
 | `peg.radius` / `peg.height` | 0,09 / 2,4 | đủ cho 10 vòng xếp chồng |
 | `hoop.halfWidth` / `net.depth` | 0,52 / 1,8 | đủ cho 4 bóng |
+| `hoop.narrowHalfWidth` | 0,46 | vành của bể có luật "vành hẹp"; đáy lưới giữ nguyên 0,38 |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |
 | `bubble.radius` | 0,04–0,13 | |
@@ -239,6 +240,8 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 ### 9.3 Bể (`tank`)
 
 Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
+
+Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật là việc của #34.
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 

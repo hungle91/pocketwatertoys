@@ -84,7 +84,7 @@ test/result_test.dart  luật so kỷ lục
 test/streak_test.dart  luật chuỗi ngày
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
-test/symbols_test.dart  ký hiệu trên vật khi bỏ màu; màu và huy hiệu của đích có màu
+test/symbols_test.dart  ký hiệu trên vật khi bỏ màu; màu và huy hiệu của đích có màu; vành rổ vẽ theo cỡ của bể
 test/tutorial_test.dart  luật chuyển bước của hướng dẫn
 test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
 test/sounds_test.dart  file âm thanh khớp với script
@@ -138,7 +138,7 @@ lib/
 ```dart
 class TankConfig {
   const TankConfig.rings({required this.pegs, required this.pieceColors, this.pressLimit, this.balance});
-  const TankConfig.hoops({required this.hoops, required this.pieceColors, this.pressLimit});
+  const TankConfig.hoops({required this.hoops, required this.pieceColors, this.pressLimit, this.narrow = false});
   factory TankConfig.free(Toy toy); // bể của chế độ Free: freeRings, freeHoops
 
   final Toy toy;
@@ -147,6 +147,8 @@ class TankConfig {
   final List<int> pieceColors; // mỗi vật một chỉ số trong bảng màu
   final int? pressLimit;       // luật: số lần bơm được phép
   final int? balance;          // luật của Ring Toss: độ lệch được phép giữa các cọc
+  final bool narrow;           // luật của Water Hoops: mọi rổ của bể có vành hẹp
+  double get rimHalf;          // nửa bề rộng vành: hoopHalf hoặc narrowHoopHalf
   int get pieceCount => pieceColors.length;
   Map<String, Object?> toJson();
   bool get valid;              // một ván trên bể này luôn xong được mà không phá luật
@@ -154,11 +156,11 @@ class TankConfig {
 ```
 
 - Hai constructor có tên, nên không dựng được bể vừa có cọc vừa có rổ.
-- Config chỉ mang vị trí đích. Kích thước của bể, sàn, vòi, vật, thân cọc, vành và lưới là hằng chung trong cùng file; đế cọc còn viết thẳng trong sim và phần vẽ. File này không import forge2d, nên mã chỉ dùng `TankConfig` test được mà không cần `initializeForge2D()`.
+- Config chỉ mang vị trí đích. Kích thước của bể, sàn, vòi, vật, thân cọc, vành và lưới là hằng chung trong cùng file; vành có hai cỡ, `hoopHalf` 0,52 và `narrowHoopHalf` 0,46, và `narrow` chọn cỡ cho cả bể; đế cọc còn viết thẳng trong sim và phần vẽ. File này không import forge2d, nên mã chỉ dùng `TankConfig` test được mà không cần `initializeForge2D()`.
 - Màu của từng vật được ghi rõ, không suy từ số vật. Bể Free của Ring Toss có 10 vòng 5 màu, của Water Hoops có 8 bóng 4 màu.
 - `toJson()` là dấu nhận dạng của bể: hai bể là một khi JSON trùng nhau (mục 5). Trường luật chỉ được ghi khi bể có luật đó, nên bể không luật cho ra đúng JSON như trước khi có luật. Chưa có `fromJson`.
 - `valid` cho biết một ván trên bể này có luôn xong được không, và xong được mà không phá luật: không vật nào kẹt, các đích chứa hết số vật, và luật của bể giữ được về cấu trúc. Nó không xét độ khó. Nó chỉ trả đúng hoặc sai. `TankSim` và các constructor không gọi nó và không ném lỗi với bể không hợp lệ. Bộ sinh bể hằng ngày gọi nó (mục 4.3); thử thách (#34) và Tank Lab (#37) sẽ gọi nó.
-- Chưa có trong lớp **(chưa làm)**: vành hẹp cho thử thách (#33); `waterDrag` ("độ đặc") và `fromJson` cho Tank Lab.
+- Chưa có trong lớp **(chưa làm)**: `waterDrag` ("độ đặc") và `fromJson` cho Tank Lab.
 - Không tạo lớp cha, không tạo interface cho "món đồ chơi" trước khi có món thứ ba. Nhánh theo món trong `TankSim` là `if (toy == …)`.
 
 Luật của `valid` là số đo, không phải hình học. Người chơi giả lập bấm một bơm ngẫu nhiên 0,2–1,6 giây rồi nghỉ 0,2–1,7 giây; một họ bể đạt khi mọi ván xong trong 3600 giây mô phỏng. Số đo và lý do của từng luật nằm ở #31.
@@ -172,7 +174,7 @@ Luật của `valid` là số đo, không phải hình học. Người chơi gi�
 | x của đích | 1,0–5,0, trừ 1,7 và 4,3 | 0,7–0,9; 1,2–4,8; 5,1–5,3 |
 | Độ cao | đế 2,4–5,0 | vành 4,6–8,0 |
 | Hai đích | cách nhau từ 2,2; hoặc từ 1,7 khi hai đế lệch từ 1,6 | cách nhau từ 1,8 |
-| Giữa bể | – | rổ có x 2,3–3,7 thì vành từ 6,0 |
+| Giữa bể | – | rổ có x 2,3–3,7 thì vành từ 6,0. Bể vành hẹp: không rổ nào ở x 2,8–3,2 |
 
 - Hàm đổi mọi số sang phần mười mét rồi so trên số nguyên. So bằng double thì sai: `4.8 - 3.0 >= 1.8` và `6.6 - 4.2 >= 2.4` đều cho `false`, nên hai bể Free sẽ trượt luật của chính mình. Vì vậy vị trí lệch lưới 0,1 m là không hợp lệ, và thử thách, Tank Lab chỉ đặt đích theo bước 0,1 m.
 - Các ngưỡng đo với kích thước hiện tại của bể, vật và đích. Đổi một kích thước trong `tank_config.dart` thì phải đo lại.
@@ -182,11 +184,12 @@ Luật của `valid` là số đo, không phải hình học. Người chơi gi�
 
 **Luật (#33).** Luật là ràng buộc thêm trên một bể, dành cho thử thách (#34). Bể Free và bể hằng ngày không có luật.
 
-- **Luật chỉ chấm.** Vật lý và cách tính điểm giữ y như ván không luật. Khi người chơi phá luật, `TankSim.broken` bật và không tắt lại; ván vẫn chơi tiếp và vẫn tới `done`. Hậu quả của việc phá luật (mất sao, thông báo, mời chơi lại) là việc của #34. Không chọn kiểu "vật phá luật không được tính": vật đã tính thì nước không đẩy nữa, nhưng nó vẫn là vật rắn. Một vật sai màu nằm trong đích sẽ bị vật đúng màu đè lên và kẹt mãi, nên ván không xong được.
+- **Luật chỉ chấm.** Trừ vành hẹp, vật lý và cách tính điểm giữ y như ván không luật. Khi người chơi phá luật, `TankSim.broken` bật và không tắt lại; ván vẫn chơi tiếp và vẫn tới `done`. Hậu quả của việc phá luật (mất sao, thông báo, mời chơi lại) là việc của #34. Không chọn kiểu "vật phá luật không được tính": vật đã tính thì nước không đẩy nữa, nhưng nó vẫn là vật rắn. Một vật sai màu nằm trong đích sẽ bị vật đúng màu đè lên và kẹt mãi, nên ván không xong được.
 - **Trường rời, ghép được.** Mỗi luật là một trường tùy chọn và một phép kiểm; không có lớp `Rule`. Một bể được có nhiều luật.
 - **Đúng màu** (`Peg.color`, `Hoop.color`). Mỗi đích có nhiều nhất một màu, là một chỉ số trong bảng màu của vật. Đích không màu nhận mọi vật; đích có màu chỉ nhận vật cùng màu. Một bể được trộn hai loại đích, và nhiều đích được chung một màu. Cờ bật lúc một vật được tính trên đích khác màu.
 - **Giới hạn bơm** (`pressLimit`). Cờ bật lúc bắt đầu lần bơm thứ n+1. Đếm như `presses`: mỗi bơm một lần, bơm sau khi xong ván không tính. Bơm không bao giờ bị khóa.
 - **Thăng bằng** (`balance`, chỉ Ring Toss). Sau mỗi bước mô phỏng có vòng được tính, số vòng đã tính trên cọc nhiều nhất và cọc ít nhất lệch nhau quá `balance` thì cờ bật. Hai vòng được tính trong cùng một bước thì đếm cả hai rồi mới so, để kết quả không phụ thuộc thứ tự duyệt. Số vòng trên mỗi cọc được đọc từ vị trí các vòng đã tính (cọc gần nhất theo x), nên ván khôi phục tính tiếp được mà không lưu thêm gì.
+- **Vành hẹp** (`narrow`, chỉ Water Hoops). Luật duy nhất đổi bể chứ không chấm: mọi rổ của bể có vành `narrowHoopHalf` 0,46 (miệng 0,80, so với 0,92). Chỉ vành thu lại; đáy lưới giữ `netBottomHalf` 0,38 và lưới vẫn sâu 1,8. Bóng được tính khi cách tâm rổ dưới nửa vành trừ 0,10. Bể thường giữ đúng số 0,42 viết trong `TankSim`: `hoopHalf - 0.1` là một double khác, và bảy mã băm của `trace_test.dart` không được đổi. Luật này không phá được, nên không bật `broken`.
 - **Thời điểm.** Đúng màu và thăng bằng dùng thời điểm "được tính" của sim, khi vật còn đang rơi, không đợi "chạm chỗ" (`Piece.landed`).
 - **Vẽ.** Đích có màu mang màu của vật và treo một huy hiệu có ký hiệu của màu đó (`design-system.md`, mục 3.3). Các luật khác chưa có gì trên màn hình; bộ đếm lượt bơm còn lại là việc của #34.
 - **Một cờ.** `broken` không ghi luật nào bị phá. Với thử thách một luật thì #34 biết lý do từ config. `TankGame` chưa phát tín hiệu `broken` ra ngoài, vì chưa có màn nào nghe.
@@ -196,8 +199,30 @@ Luật của `valid` là số đo, không phải hình học. Người chơi gi�
 | Đúng màu | Màu nào của vật cũng có đích nhận. Water Hoops: một rổ chắc chắn tính được 3 bóng, nên số bóng mỗi màu không quá 3 × số rổ màu đó; phần dư của mọi màu phải vừa các rổ không màu, mỗi rổ 3 bóng |
 | Thăng bằng | Ít nhất 2 cọc, `balance` từ 1. Không đi cùng cọc có màu, vì màu đã định số vòng mỗi cọc |
 | Giới hạn bơm | `pressLimit` từ 1. Không xét n có đủ để xong hay không: đó là việc cân độ khó của #34 |
+| Vành hẹp | Mọi luật của Water Hoops trong bảng trên, và không rổ nào có x 2,8–3,2 |
 
 Số đo với người chơi giả lập trên ván thường, không luật nào được áp (27/12/2026, seed 0–99; chi tiết ở #33): chỉ bấm một bơm thì 95–100% số vật vào đích bên kia, nên chọn bơm lái được vật. Bấm ngẫu nhiên thì gần như không ván nào đúng màu hết (0 trên 100 với 10 vòng hoặc 8 bóng), và chỉ 2 ván 10 vòng không bao giờ lệch quá 1. Số lần bơm trung vị: 205 (10 vòng), 95 (8 bóng). Chưa người thật nào chơi bể có luật.
+
+**Số đo của vành hẹp** (27/12/2026, máy phát triển, cùng người chơi giả lập, hạn 3600 giây trừ khi ghi khác). Chưa người thật nào chơi bể vành hẹp.
+
+Chọn cỡ, trên vị trí ba rổ của bể Free, 100 seed mỗi ô. Mỗi ô ghi số ván không xong và trung vị (giây):
+
+| Nửa vành | Miệng | 8 bóng | 6 bóng | 4 bóng | Lưới tính được 4 bóng |
+|---|---|---|---|---|---|
+| 0,52 (vành thường) | 0,92 | 0; 177 | 0; 126 | 0; 85 | có |
+| 0,48 | 0,84 | 0; 187 | 0; 130 | 0; 101 | có |
+| 0,46 | 0,80 | 0; 233 | 0; 158 | 0; 106 | có |
+| 0,44 | 0,76 | 4; 300 | 1; 179 | 0; 117 | không |
+| 0,42 | 0,72 | 3; 318 | 0; 185 | 1; 123 | không |
+
+Cỡ được chọn là cỡ nhỏ nhất trong 0,44; 0,46; 0,48 mà lưới vẫn tính được 4 bóng và không ván nào kẹt: 0,46.
+
+- **Rổ hẹp ở giữa bể làm kẹt bóng.** Trên bể hợp lệ theo luật của vành thường, sinh ngẫu nhiên (hai ván mỗi bể), vành 0,46 để lại 14 ván không xong trên 2000; vành thường 0 trên 2000. Vành 0,48 cũng để lại 9 ván như vậy trên 3600, nên nới vành không giải quyết được. Mọi ván kẹt cùng một kiểu: rổ có x 2,8–3,2 đã tính 3 bóng, bóng thứ tư nằm trong miệng rổ, tâm thấp hơn vành 0,05–0,13, tức là cao hơn vạch tính điểm (thấp hơn vành 0,15), và không rời. Trong lưới hẹp các bóng xếp thẳng hơn nên bóng thứ tư nằm cao hơn; ở hai bên bể tia nước nhấc được nó ra, còn giữa bể thì nước quá yếu.
+- **Vùng kẹt là x 2,8–3,2.** Bể 3 rổ 8 bóng, 400 ván cho mỗi vị trí của rổ giữa: số ván kẹt trong miệng rổ đó là 7, 7, 4, 9, 8 ở x 2,8; 2,9; 3,0; 3,1; 3,2, và 0 ở x 2,5–2,7 và 3,3–3,5. Đo thêm 2000 ván cho mỗi vị trí 2,6; 2,7; 3,3; 3,4: không ván nào kẹt. Bể 2 rổ 4 bóng có một rổ trong vùng đó cũng kẹt (6 trên 2000 ván). Cùng họ bể với vành thường: 0 ván kẹt trên 4400.
+- **Với luật đó, mọi ván xong.** 6400 ván trên bể vành hẹp hợp lệ sinh ngẫu nhiên (bể bất kỳ; 3 rổ 8 bóng; 2 rổ 3–4 bóng), hạn 4 giờ: không ván nào không xong. Trung vị 147, 307 và 148 giây; p99 994, 1887 và 924 giây.
+- **Bể vành hẹp có ván rất chậm.** Một ván trong 6400 cần 13568 giây: bể có hai rổ áp thành với vành 8,0 và 8 bóng; vành thường xong bể đó trong 248 giây. Lưới hẹp thường chỉ tính 3 bóng, nên 8 bóng cần cả ba rổ, kể cả rổ khó vào nhất. Trên 8000 ván của họ 3 rổ 8 bóng ở mép vùng kẹt, 3 ván cần hơn 3600 giây (lâu nhất 4762). `valid` không xét độ khó; #34 nên tránh rổ áp thành có vành cao trong bể vành hẹp, hoặc dùng ít bóng hơn.
+- Vì luật này, bố cục ba rổ của bể Free (rổ giữa ở x 3,0) không hợp lệ cho bể vành hẹp. Bể vành hẹp 3 rổ có rổ giữa ở x 2,5–2,7 hoặc 3,3–3,5, nên luôn có một rổ áp thành: ví dụ x 0,8; 2,7; 4,6.
+- Chưa đo: người chơi có chủ đích; vành hẹp ghép với đúng màu (mỗi rổ được tính là 3 bóng cho từng màu, mà lưới hẹp cũng thường chỉ tính 3); ngưỡng tính điểm theo chiều ngang không có test hành vi, vì bóng trong lưới không bao giờ lệch tâm quá 0,15.
 
 ### 4.3 Bể hằng ngày
 
@@ -476,7 +501,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 44 test trong `sim_test.dart`, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt trên bể Free và bể hằng ngày, test lưu rồi dựng lại ván, test từ chối ván của bể khác, test bể có đích dời chỗ và test của từng luật (giữ luật, phá luật, cờ `broken` qua lưu và khôi phục, ván lưu từ bản chưa có luật). `trace_test.dart` giữ mã băm của bảy ván bơm ngẫu nhiên: Box2D trên máy phát triển lặp lại đúng từng bit, nên mã đổi nghĩa là vật lý đổi. Chỉ cập nhật mã trong thay đổi cố ý đổi cảm giác nước hoặc đổi một bể Free; nâng Flutter hoặc Xcode cũng có thể làm đổi mã. `game_test.dart` kiểm đích được vẽ theo `TankConfig` và `lib/game/` không import services, app hay widget |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 47 test trong `sim_test.dart`, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt trên bể Free và bể hằng ngày, test lưu rồi dựng lại ván, test từ chối ván của bể khác, test bể có đích dời chỗ test của từng luật (giữ luật, phá luật, cờ `broken` qua lưu và khôi phục, ván lưu từ bản chưa có luật) và test vành hẹp (bóng vào giữa vành thì được tính, bóng mà vành thường nhận thì trượt vành hẹp, người chơi giả lập xong 60 bể vành hẹp 3 rổ trong 4 giờ mô phỏng). `trace_test.dart` giữ mã băm của bảy ván bơm ngẫu nhiên: Box2D trên máy phát triển lặp lại đúng từng bit, nên mã đổi nghĩa là vật lý đổi. Chỉ cập nhật mã trong thay đổi cố ý đổi cảm giác nước hoặc đổi một bể Free; nâng Flutter hoặc Xcode cũng có thể làm đổi mã. `game_test.dart` kiểm đích được vẽ theo `TankConfig` và `lib/game/` không import services, app hay widget |
 | Phần kiểm hợp lệ của bể | Test thuần, không cần Box2D (`tank_config_test.dart`): mỗi luật có một bể giữ luật và một bể phá luật, hai bể chỉ khác nhau một số; hai bể Free và bể hướng dẫn hợp lệ; JSON của bể không luật giữ nguyên | Có |
 | Sinh bể hằng ngày | Test thuần, không cần Box2D (`daily_test.dart`): khóa ngày đổi lúc nửa đêm giờ máy; trên 10 năm (01/01/2027–31/12/2036) mọi bể hợp lệ và không ngày nào phải lùi về bể Free; bể nằm trong khoảng rút và dùng hết khoảng đó; một năm có ít nhất 350 bể khác nhau; mã băm của 10 năm bể và các kích thước trong `tank_config.dart`. `sim_test.dart`: người chơi bấm bơm ngẫu nhiên xong bể của 60 ngày đầu, mỗi ván có 4 giờ mô phỏng, trung vị không quá 562 giây (Ring Toss) và 265 giây (Water Hoops). Chạy tay cả 10 năm bằng `--dart-define=DAILY_DAYS=3653` khi đổi bộ sinh, `valid` hoặc hằng cảm giác nước | Có. Lần chạy 3653 ngày (27/12/2026): cả 7.306 ván xong; hai ván Ring Toss cần hơn một giờ (4476 và 5755 giây). Chưa có người thật chơi các bể này |
 | Luật quảng cáo | Test `Ads` với `FakeAds` và đồng hồ giả (`ads_test.dart`): bốn điều kiện của interstitial, phiên mới sau 30 phút, đồng hồ lùi, quảng cáo quá 1 giờ, 3 lượt mượn mỗi ngày, thứ tự đồng ý, vùng EEA, mất mạng, Pro, banner, tắt tiếng; giá trị của `adRequest()` và việc không có `AdRequest(` thứ hai. Widget test cho ô banner, ba lối rời lớp kết quả, các lối không được kích, mở app vào ván dở, mượn vỏ, mục mở lại form (`app_test.dart`) | Có. `PhoneAds` không có test tự động |
@@ -486,7 +511,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Bể hằng ngày trên màn hình | Test thuần cho chuỗi ngày (`streak_test.dart`); widget test với đồng hồ giả: vào từ kệ, dấu tích, chuỗi, `daily_done` một lần, ván qua nửa đêm, ván dở của hôm qua, ván dở riêng với chơi tự do (`app_test.dart`) | Có. Nửa đêm và múi giờ thật chưa thử (#36) |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
-| Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu trên vật, và của màu và huy hiệu trên đích có màu (`symbols_test.dart`) | Có |
+| Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu trên vật, của màu và huy hiệu trên đích có màu, và của vành rổ thường và hẹp (`symbols_test.dart`) | Có |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, ba lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |

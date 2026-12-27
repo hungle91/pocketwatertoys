@@ -33,7 +33,7 @@ Nguồn của Tank trong một Round: Free, Daily, Challenge hoặc Lab.
 _Avoid_: loại chơi
 
 **Rule** (luật):
-Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, hoặc giữ thăng bằng hai cọc. Một Tank có thể có nhiều Rule; mặc định là không có. Rule chỉ chấm Round, không chặn người chơi.
+Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng hai cọc, hoặc vành hẹp. Một Tank có thể có nhiều Rule; mặc định là không có. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
 _Avoid_: mode, biến thể
 
 **Phá luật** (break a rule):

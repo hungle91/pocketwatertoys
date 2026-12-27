@@ -444,15 +444,15 @@ class TankGame extends FlameGame {
   }
 
   void _hoop(Canvas canvas, Hoop h, {required bool front}) {
-    final s = _s;
-    final rim = Rect.fromCenter(
+    final s = _s, rim = config.rimHalf;
+    final oval = Rect.fromCenter(
       center: _pt(h.x, h.y),
-      width: 2 * hoopHalf * s,
+      width: 2 * rim * s,
       height: 0.3 * s,
     );
     if (!front) {
       _badge(canvas, h.color, h.x, h.y - netDepth);
-      _halfOval(canvas, rim, 0.12 * s, _targetColor(h.color), front: false);
+      _halfOval(canvas, oval, 0.12 * s, _targetColor(h.color), front: false);
       return;
     }
     // Net: strands from rim to a narrower bottom, with two cross bands. Only
@@ -465,13 +465,13 @@ class TankGame extends FlameGame {
     for (var i = 1; i < 6; i++) {
       final t = i / 6 * 2 - 1;
       canvas.drawLine(
-        _pt(h.x + t * hoopHalf, h.y - 0.15), // hidden by the rim
+        _pt(h.x + t * rim, h.y - 0.15), // hidden by the rim
         _pt(h.x + t * netBottomHalf, bottom),
         _line,
       );
     }
     for (final t in [0.35, 0.7]) {
-      final half = hoopHalf + (netBottomHalf - hoopHalf) * t;
+      final half = rim + (netBottomHalf - rim) * t;
       canvas.drawLine(
         _pt(h.x - half, h.y - netDepth * t),
         _pt(h.x + half, h.y - netDepth * t),
@@ -480,10 +480,10 @@ class TankGame extends FlameGame {
     }
     final silhouette = Path()
       ..addPolygon([
-        _pt(h.x - hoopHalf, h.y - 0.02),
+        _pt(h.x - rim, h.y - 0.02),
         _pt(h.x - netBottomHalf, bottom),
         _pt(h.x + netBottomHalf, bottom),
-        _pt(h.x + hoopHalf, h.y - 0.02),
+        _pt(h.x + rim, h.y - 0.02),
       ], false);
     _line
       ..strokeWidth = TankTokens.strandDp + 2 * _outline
@@ -493,7 +493,7 @@ class TankGame extends FlameGame {
       ..strokeWidth = TankTokens.strandDp
       ..color = AppColors.target;
     canvas.drawPath(silhouette, _line);
-    _halfOval(canvas, rim, 0.12 * s, _targetColor(h.color), front: true);
+    _halfOval(canvas, oval, 0.12 * s, _targetColor(h.color), front: true);
   }
 
   void _buttons(Canvas canvas) {
