@@ -63,6 +63,8 @@ class TankSim {
           when list.length == count) {
         this.time = time.toDouble();
         this.presses = presses;
+        // A round from before there were rules has no such field.
+        _broken = saved['broken'] == true;
         for (final piece in list) {
           if (piece
               case {
@@ -208,6 +210,7 @@ class TankSim {
   double swirl = 0;
   double time = 0;
   int presses = 0;
+  bool _broken = false;
   bool _clockRuns = false;
   double _sinceLanding = _landGap;
   final _sinceHit = {true: _hitGap, false: _hitGap}; // by onTank
@@ -215,6 +218,10 @@ class TankSim {
   int get scored => pieces.where((p) => p.scored).length;
   int get landed => pieces.where((p) => p.landed).length;
   bool get done => scored == pieces.length;
+
+  /// A rule of the tank was broken in this round. It stays so, and the round
+  /// goes on as any other.
+  bool get broken => _broken;
 
   /// The strongest jet that a held pump drives right now; 0 without air.
   double get push => pumps.fold(
@@ -228,7 +235,12 @@ class TankSim {
   );
 
   void press(int pump) {
-    if (!pumps[pump].held && !done) presses++;
+    if (!pumps[pump].held && !done) {
+      presses++;
+      if (config.pressLimit case final limit? when presses > limit) {
+        _broken = true;
+      }
+    }
     pumps[pump].held = true;
     _clockRuns = true;
   }
@@ -248,6 +260,7 @@ class TankSim {
     'config': config.toJson(),
     'time': time,
     'presses': presses,
+    'broken': broken,
     'pieces': [
       for (final p in pieces)
         {
@@ -334,10 +347,11 @@ class TankSim {
     }
   }
 
-  bool _inPlace(Piece piece) {
+  /// The target that [piece] is in place on, or -1.
+  int _target(Piece piece) {
     final c = piece.body.position;
     if (toy == Toy.hoops) {
-      return config.hoops.any(
+      return config.hoops.indexWhere(
         (h) =>
             (c.x - h.x).abs() < 0.42 &&
             c.y < h.y - 0.15 &&
@@ -347,10 +361,10 @@ class TankSim {
     // Flat, with the peg between the ring's two sides. A ring on the peg can
     // slide 0.24 off centre; one resting beside it is at least 0.6 away.
     final flat = math.cos(piece.body.angle).abs() > 0.85;
-    return flat &&
-        config.pegs.any(
-          (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
-        );
+    if (!flat) return -1;
+    return config.pegs.indexWhere(
+      (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
+    );
   }
 
   void _checkHits(double dt) {
@@ -390,13 +404,40 @@ class TankSim {
 
   void _checkScores(double dt) {
     final hold = toy == Toy.rings ? _ringHold : _ballHold;
+    var scoredNow = false;
     for (final piece in pieces) {
       if (piece.scored) continue;
-      piece._inPlace = _inPlace(piece) ? piece._inPlace + dt : 0;
+      final target = _target(piece);
+      piece._inPlace = target >= 0 ? piece._inPlace + dt : 0;
       if (piece._inPlace >= hold) {
-        piece.scored = true;
+        piece.scored = scoredNow = true;
+        final color = toy == Toy.rings
+            ? config.pegs[target].color
+            : config.hoops[target].color;
+        if (color != null && color != piece.color) _broken = true;
       }
     }
+    // After the loop, so two rings that score in one step are judged as one.
+    if (config.balance case final most? when scoredNow) {
+      final rings = List.filled(config.pegs.length, 0);
+      for (final piece in pieces.where((p) => p.scored)) {
+        rings[_pegOf(piece)]++;
+      }
+      if (rings.reduce(math.max) - rings.reduce(math.min) > most) {
+        _broken = true;
+      }
+    }
+  }
+
+  /// The peg a scored ring is on. Read from where the ring is, so a restored
+  /// round counts on from its scored rings.
+  int _pegOf(Piece ring) {
+    final x = ring.body.position.x;
+    var nearest = 0;
+    for (final (i, peg) in config.pegs.indexed) {
+      if ((x - peg.x).abs() < (x - config.pegs[nearest].x).abs()) nearest = i;
+    }
+    return nearest;
   }
 
   void dispose() => world.destroy();

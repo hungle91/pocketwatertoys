@@ -344,6 +344,7 @@ void main() {
           onLand: (done) => allDone = done,
         );
         expect(sim.done, isTrue, reason: 'seed $seed scored ${sim.scored}');
+        expect(sim.broken, isFalse);
         run(sim, 5);
         expect(allDone, isTrue, reason: 'seed $seed landed ${sim.landed}');
         sim.dispose();
@@ -495,6 +496,200 @@ void main() {
     expect(inHoop.body.position.y, greaterThan(hoop.y - netDepth));
     expect(inFreeHoop.scored, isFalse);
     expect(inFreeHoop.body.position.y, lessThan(hoops[0].y - netDepth));
+  });
+
+  group('rules:', () {
+    final places = {
+      Toy.rings: [for (final peg in pegs) Vector2(peg.x, peg.top - 0.4)],
+      Toy.hoops: [
+        for (final hoop in [hoops[0], hoops[2]]) Vector2(hoop.x, hoop.y - 0.4),
+      ],
+    };
+
+    /// A tank with two targets, each for the piece colour in [targets] or for
+    /// every colour.
+    TankConfig tank(Toy toy, List<int?> targets, List<int> pieces) =>
+        toy == Toy.rings
+        ? TankConfig.rings(
+            pegs: [
+              for (final (i, peg) in pegs.indexed)
+                Peg(peg.x, peg.base, peg.top, color: targets[i]),
+            ],
+            pieceColors: pieces,
+          )
+        : TankConfig.hoops(
+            hoops: [
+              for (final (i, at) in [hoops[0], hoops[2]].indexed)
+                Hoop(at.x, at.y, color: targets[i]),
+            ],
+            pieceColors: pieces,
+          );
+
+    TankConfig balanced(int rings, int balance) => TankConfig.rings(
+      pegs: pegs,
+      pieceColors: List.filled(rings, 0),
+      balance: balance,
+    );
+
+    /// Lets piece [n] go in the mouth of target [target] and waits for it.
+    void score(TankSim sim, int n, int target) {
+      final piece = sim.pieces[n];
+      piece.body.setTransform(places[sim.toy]![target], const Rot.identity());
+      run(sim, 3);
+      expect(piece.scored, isTrue, reason: 'piece $n');
+    }
+
+    for (final toy in Toy.values) {
+      test('$toy: a piece breaks the rule on a target of another colour, '
+          'and the round still ends', () {
+        var allDone = false;
+        final config = tank(toy, [0, 1], [0, 1, 0, 1]);
+        expect(config.valid, isTrue);
+        final sim = TankSim(config, onLand: (done) => allDone = done);
+        addTearDown(sim.dispose);
+        score(sim, 0, 0);
+        score(sim, 1, 1);
+        expect(sim.broken, isFalse);
+        score(sim, 2, 1);
+        expect(sim.broken, isTrue);
+
+        // A piece on its own colour does not mend it.
+        score(sim, 3, 1);
+        expect(sim.broken, isTrue);
+        expect(sim.done, isTrue);
+        expect(allDone, isTrue);
+      });
+
+      test('$toy: a target of no colour is for every piece, '
+          'also beside a coloured one', () {
+        final config = tank(toy, [0, null], [0, 1, 2]);
+        expect(config.valid, isTrue);
+        final sim = TankSim(config);
+        addTearDown(sim.dispose);
+        for (var n = 0; n < 3; n++) {
+          score(sim, n, 1);
+        }
+        expect(sim.done, isTrue);
+        expect(sim.broken, isFalse);
+
+        final other = TankSim(config);
+        addTearDown(other.dispose);
+        score(other, 1, 0);
+        expect(other.broken, isTrue);
+      });
+    }
+
+    test('the press after the last one allowed breaks the rule', () {
+      final config = TankConfig.rings(
+        pegs: pegs,
+        pieceColors: const [0, 1, 2],
+        pressLimit: 2,
+      );
+      final sim = TankSim(config);
+      addTearDown(sim.dispose);
+      sim.press(0);
+      sim.press(0); // still held: the same press
+      sim.release(0);
+      sim.press(1);
+      expect(sim.presses, 2);
+      expect(sim.broken, isFalse);
+      sim.release(1);
+      sim.press(1);
+      expect(sim.broken, isTrue);
+
+      // Once the round is done a press is not counted, so it breaks nothing.
+      final done = TankSim(config);
+      addTearDown(done.dispose);
+      done
+        ..press(0)
+        ..release(0)
+        ..press(0)
+        ..release(0);
+      for (final piece in done.pieces) {
+        piece.scored = true;
+      }
+      done.press(0);
+      expect(done.broken, isFalse);
+    });
+
+    test('pegs as far apart as the balance keep the rule, '
+        'one ring more breaks it', () {
+      final sim = TankSim(balanced(4, 2));
+      addTearDown(sim.dispose);
+      score(sim, 0, 0);
+      score(sim, 1, 0);
+      expect(sim.broken, isFalse);
+      score(sim, 2, 0);
+      expect(sim.broken, isTrue);
+
+      // Three and one: within the balance again, and still broken.
+      score(sim, 3, 1);
+      expect(sim.broken, isTrue);
+      expect(sim.done, isTrue);
+    });
+
+    test('two rings that score in one step are judged together', () {
+      // One ring is on the first peg. Judged one by one, a second ring there
+      // would break a balance of 1 before the ring on the other peg counts.
+      for (final first in [0, 1]) {
+        final sim = TankSim(balanced(3, 1));
+        addTearDown(sim.dispose);
+        score(sim, 2, 0);
+        sim.pieces[0].body.setTransform(
+          places[Toy.rings]![first],
+          const Rot.identity(),
+        );
+        sim.pieces[1].body.setTransform(
+          places[Toy.rings]![1 - first],
+          const Rot.identity(),
+        );
+        while (sim.scored == 1) {
+          sim.step(1 / 60);
+        }
+        expect(sim.scored, 3);
+        expect(sim.broken, isFalse);
+      }
+    });
+
+    test('a saved round keeps whether a rule was broken', () {
+      final sim = TankSim(tank(Toy.hoops, [0, 1], [0, 1, 0]));
+      addTearDown(sim.dispose);
+      score(sim, 0, 0);
+      final kept = restore(sim);
+      addTearDown(kept.dispose);
+      expect(kept.broken, isFalse);
+
+      score(sim, 1, 0);
+      expect(sim.broken, isTrue);
+      final broken = restore(sim);
+      addTearDown(broken.dispose);
+      expect(broken.broken, isTrue);
+    });
+
+    test('a restored round counts the balance on from its scored rings', () {
+      final sim = TankSim(balanced(4, 1));
+      addTearDown(sim.dispose);
+      score(sim, 0, 0);
+      final copy = restore(sim);
+      addTearDown(copy.dispose);
+      // One and two. Without the ring from before, none and two.
+      score(copy, 1, 1);
+      score(copy, 2, 1);
+      expect(copy.broken, isFalse);
+      score(copy, 3, 1);
+      expect(copy.broken, isTrue);
+    });
+
+    test('a round saved before there were rules is still taken', () {
+      final sim = midRound(Toy.hoops);
+      addTearDown(sim.dispose);
+      final old = jsonDecode(jsonEncode(sim.save())) as Map<String, dynamic>;
+      expect(old.remove('broken'), isFalse);
+      final copy = TankSim(freeHoops, saved: old);
+      addTearDown(copy.dispose);
+      expect(copy.scored, sim.scored);
+      expect(copy.broken, isFalse);
+    });
   });
 
   test('presses after the last piece has scored are not counted', () {

@@ -33,8 +33,12 @@ Nguồn của Tank trong một Round: Free, Daily, Challenge hoặc Lab.
 _Avoid_: loại chơi
 
 **Rule** (luật):
-Ràng buộc thêm trên một Tank, như đúng màu hoặc giới hạn số Press. Mặc định là không có.
+Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, hoặc giữ thăng bằng hai cọc. Một Tank có thể có nhiều Rule; mặc định là không có. Rule chỉ chấm Round, không chặn người chơi.
 _Avoid_: mode, biến thể
+
+**Phá luật** (break a rule):
+Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để hai cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
+_Avoid_: thua, thất bại, game over
 
 **Pump** (bơm):
 Một trong hai nút bơm, trái hoặc phải.

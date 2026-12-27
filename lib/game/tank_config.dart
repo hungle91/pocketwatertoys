@@ -27,30 +27,53 @@ const floorLine = [
 ];
 
 class Peg {
-  const Peg(this.x, this.base, this.top);
+  const Peg(this.x, this.base, this.top, {this.color});
   final double x, base, top;
 
-  Map<String, Object?> toJson() => {'x': x, 'base': base, 'top': top};
+  /// The only piece colour this peg is for; null is for every piece.
+  final int? color;
+
+  Map<String, Object?> toJson() => {
+    'x': x,
+    'base': base,
+    'top': top,
+    'color': ?color,
+  };
 }
 
 /// A rim centred at (x, y) with a net hanging below it.
 class Hoop {
-  const Hoop(this.x, this.y);
+  const Hoop(this.x, this.y, {this.color});
   final double x, y;
 
-  Map<String, Object?> toJson() => {'x': x, 'y': y};
+  /// The only piece colour this hoop is for; null is for every piece.
+  final int? color;
+
+  Map<String, Object?> toJson() => {'x': x, 'y': y, 'color': ?color};
 }
 
-/// One tank: a toy, where its targets are and the colour of each piece. The
-/// sizes of the targets and of the tank are the constants above.
+/// One tank: a toy, where its targets are, the colour of each piece and the
+/// rules of a round on it. The sizes of the targets and of the tank are the
+/// constants above.
+///
+/// A rule only judges: a round that breaks one goes on as any other, and
+/// `TankSim.broken` says so. A tank can have several rules, or none.
 class TankConfig {
-  const TankConfig.rings({required this.pegs, required this.pieceColors})
-    : toy = Toy.rings,
-      hoops = const [];
+  const TankConfig.rings({
+    required this.pegs,
+    required this.pieceColors,
+    this.pressLimit,
+    this.balance,
+  }) : toy = Toy.rings,
+       hoops = const [];
 
-  const TankConfig.hoops({required this.hoops, required this.pieceColors})
-    : toy = Toy.hoops,
-      pegs = const [];
+  const TankConfig.hoops({
+    required this.hoops,
+    required this.pieceColors,
+    this.pressLimit,
+  }) : toy = Toy.hoops,
+       pegs = const [],
+       balance = null;
 
   /// The tank of free play.
   factory TankConfig.free(Toy toy) => switch (toy) {
@@ -67,21 +90,35 @@ class TankConfig {
 
   int get pieceCount => pieceColors.length;
 
+  /// Rule: the round may have this many presses.
+  final int? pressLimit;
+
+  /// Rule of Ring Toss: the pegs with the most and the fewest scored rings may
+  /// be this many rings apart.
+  final int? balance;
+
   /// Two tanks are the same tank when this is equal: a saved round keeps it.
+  /// A rule is written only when the tank has it, so a tank without rules
+  /// keeps the JSON it had before there were rules.
   Map<String, Object?> toJson() => {
     'toy': toy.name,
     'pegs': [for (final peg in pegs) peg.toJson()],
     'hoops': [for (final hoop in hoops) hoop.toJson()],
     'pieceColors': pieceColors,
+    'pressLimit': ?pressLimit,
+    'balance': ?balance,
   };
 
-  /// Whether a round on this tank can always be finished: no piece can wedge
-  /// and the targets hold every piece. The limits were measured with a player
-  /// who pumps at random.
-  bool get valid => switch (toy) {
-    Toy.rings => _validRings(pieceCount, pegs),
-    Toy.hoops => _validHoops(pieceCount, hoops),
-  };
+  /// Whether a round on this tank can always be finished, and without
+  /// breaking a rule: no piece can wedge, the targets hold every piece, and
+  /// the rules leave a way. It does not say how hard that is. The limits were
+  /// measured with a player who pumps at random.
+  bool get valid =>
+      (pressLimit ?? 1) >= 1 &&
+      switch (toy) {
+        Toy.rings => _validRings(pieceColors, pegs, balance),
+        Toy.hoops => _validHoops(pieceColors, hoops),
+      };
 }
 
 /// [metres] in tenths of a metre, or null off the 0.1 m grid. The rules count
@@ -92,8 +129,20 @@ int? _tenths(double metres) {
   return (metres * 10 - tenths).abs() < 1e-6 ? tenths : null;
 }
 
-bool _validRings(int count, List<Peg> pegs) {
+bool _validRings(List<int> colors, List<Peg> pegs, int? balance) {
+  final count = colors.length;
   if (count < 3 || count > 10 || pegs.isEmpty) return false;
+  // Each ring has a peg that is for its colour.
+  if (!colors.every(
+    (color) => pegs.any((peg) => (peg.color ?? color) == color),
+  )) {
+    return false;
+  }
+  // The colours of the pegs already say how many rings each one gets.
+  if (balance != null &&
+      (balance < 1 || pegs.length < 2 || pegs.any((p) => p.color != null))) {
+    return false;
+  }
   final places = <(int, int)>[];
   for (final peg in pegs) {
     final x = _tenths(peg.x), base = _tenths(peg.base), top = _tenths(peg.top);
@@ -121,9 +170,19 @@ bool _validRings(int count, List<Peg> pegs) {
   return true;
 }
 
-bool _validHoops(int count, List<Hoop> hoops) {
+bool _validHoops(List<int> colors, List<Hoop> hoops) {
+  final count = colors.length;
   // A net holds four balls and sometimes counts only three: one net is spare.
   if (count < 3 || count > 8 || 4 * hoops.length < count + 4) return false;
+  // So a net is good for three balls. Those of a colour that the nets for it
+  // cannot take go to the nets for every colour.
+  var room = 3 * hoops.where((hoop) => hoop.color == null).length;
+  for (final color in colors.toSet()) {
+    final balls = colors.where((c) => c == color).length;
+    final own = 3 * hoops.where((hoop) => hoop.color == color).length;
+    if (balls > own) room -= balls - own;
+  }
+  if (room < 0) return false;
   final places = <int>[];
   for (final hoop in hoops) {
     final x = _tenths(hoop.x), y = _tenths(hoop.y);
