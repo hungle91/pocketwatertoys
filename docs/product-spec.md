@@ -1,6 +1,6 @@
 # Pocket Water Toys — Product Spec
 
-Cập nhật: 26/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
+Cập nhật: 27/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
 Kiến trúc nằm ở `system-design.md`. Giao diện và token nằm ở `design-system.md`.
 
 Tài liệu này rút từ báo cáo nghiên cứu `APK_FEATURE_ANALYSIS.md` (phân tích 3 APK đối thủ và thị trường, 24/12/2026). Báo cáo đó nằm ngoài thư mục project và không được cập nhật nữa; khi hai bên khác nhau thì theo tài liệu này.
@@ -142,6 +142,7 @@ Thứ tự làm Phase 2:
 
 1. **Đã xong mã (26/12/2026).** `TankConfig` thay `Toy` trong lõi vật lý, và lõi chuyển vào `lib/game/` (#30). Làm trước lần thử cuối của Phase 1 (#29) vì không đổi vật lý: bảy ván bơm ngẫu nhiên cho cùng mã băm trước và sau trên máy phát triển. Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator; chưa chạy trên máy thật.
 2. **Đã xong mã (27/12/2026).** Ba rổ của bể Free của Water Hoops dời chỗ (#62), vì một bóng có thể kẹt giữa hai lưới và ván không xong được. Trên bể mới, người chơi giả lập xong cả 100 ván, với thời gian trung vị như bể cũ (177 giây). Làm trước bể hằng ngày (#31), vì bể Free phải qua cùng phần kiểm hợp lệ. Ván dở của bể cũ bị bỏ một lần. Tác giả chơi thử bể mới trên Xiaomi 13T và duyệt (27/12/2026); chưa thử trên iPhone.
+3. **Đã xong mã (27/12/2026).** Bộ sinh bể hằng ngày và phần kiểm hợp lệ của bể (#31). Mỗi ngày mỗi món có một bể, giống nhau trên mọi máy, đổi lúc nửa đêm theo giờ máy người dùng. Người chơi giả lập xong bể của cả 10 năm đầu (2027–2036) ở cả hai món. Lần chạy đầu tìm ra hai kiểu bể Ring Toss làm kẹt vòng (hai cọc ngang tầm cách nhau dưới 2,2; cọc ở x 1,7 hoặc 4,3), và phần kiểm hợp lệ đã chặn cả hai. Chưa có người thật chơi các bể này, và chưa có màn nào mở chúng (#32).
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
