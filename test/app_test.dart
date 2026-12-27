@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flame/game.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
+import 'package:pocketwatertoys/app/share.dart';
 import 'package:pocketwatertoys/app/settings.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tank_view.dart';
@@ -78,6 +80,7 @@ extension on WidgetTester {
     FakeBilling? billing,
     FakeAds? sdk,
     FakeAnalytics? statistics,
+    ShareImage? share,
     DateTime Function() clock = DateTime.now,
     Size size = const Size(360, 640),
   }) async {
@@ -102,6 +105,7 @@ extension on WidgetTester {
         purchases: Purchases(store, billing ?? FakeBilling(), analytics),
         ads: Ads(store, sdk ?? FakeAds(), analytics, clock: clock),
         analytics: analytics,
+        share: share ?? (_, _) async => fail('shared without a tap'),
         clock: clock,
       ),
     );
@@ -1547,6 +1551,183 @@ void main() {
       }
       await tester.pumpWidget(const SizedBox());
       semantics.dispose();
+    });
+  });
+
+  group('sharing a result:', () {
+    final button = find.byTooltip(l10n.shareResult);
+    late List<(Uint8List, Rect)> shared;
+    Future<void> share(Uint8List png, Rect origin) async =>
+        shared.add((png, origin));
+    setUp(() => shared = []);
+
+    /// The picture is made outside the clock of the test.
+    Future<void> waitFor(WidgetTester tester, bool Function() done) async {
+      for (var i = 0; !done(); i++) {
+        expect(i, lessThan(200), reason: 'waiting for the picture');
+        await tester.runAsync(
+          () => Future<void>.delayed(const Duration(milliseconds: 10)),
+        );
+        await tester.pump();
+      }
+    }
+
+    Future<void> finish(WidgetTester tester) async {
+      tester.game.done.value = true;
+      await tester.play(1);
+      expect(find.byType(ResultCard), findsOneWidget);
+    }
+
+    for (final (mode, open) in [
+      (
+        'free',
+        (WidgetTester t) => t.tapAndWait(find.byIcon(Icons.trip_origin)),
+      ),
+      ('daily', (WidgetTester t) => t.tapAndWait(find.text(l10n.today).first)),
+      (
+        'challenge',
+        (WidgetTester t) async {
+          await t.tapAndWait(find.text(l10n.challenges));
+          await t.tapAndWait(find.text('1').first);
+        },
+      ),
+    ]) {
+      testWidgets('a picture of the toy in its skin goes to the phone from '
+          '$mode', (tester) async {
+        final statistics = FakeAnalytics();
+        final store = await tester.launch(share: share, statistics: statistics);
+        store.settings = store.settings.copyWith(
+          skins: {Toy.rings.name: Skin.bubblegum.name},
+        );
+        await open(tester);
+        expect(button, findsNothing);
+        await finish(tester);
+        final place = tester.getRect(
+          find.widgetWithIcon(IconButton, Icons.share),
+        );
+        await tester.tap(button);
+        await waitFor(tester, () => shared.isNotEmpty);
+
+        final (png, origin) = shared.single;
+        expect(origin, place);
+        expect(statistics.lines.last, 'share {toy: rings, mode: $mode}');
+        final (size, corner, middle, underlined) = (await tester.runAsync(
+          () async {
+            final image = await decodeImageFromList(png);
+            final bytes = (await image.toByteData())!;
+            Color at(int x, int y) {
+              final i = (y * image.width + x) * 4;
+              return Color.fromARGB(
+                bytes.getUint8(i + 3),
+                bytes.getUint8(i),
+                bytes.getUint8(i + 1),
+                bytes.getUint8(i + 2),
+              );
+            }
+
+            // How Flutter marks text that has no style of the app.
+            const marked = Color(0xFFFFFF00);
+            return (
+              (image.width, image.height),
+              at(5, 5),
+              at(540, 800),
+              [
+                for (var y = 0; y < image.height; y += 2)
+                  if (at(540, y) == marked) y,
+              ],
+            );
+          },
+        ))!;
+        expect(size, (1080, 1920));
+        expect(corner, Skin.bubblegum.caseColor);
+        expect(middle, isNot(Skin.bubblegum.caseColor), reason: 'the tank');
+        expect(underlined, isEmpty);
+        expect(find.byType(ResultCard), findsOneWidget);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('a second tap waits for the first sheet', (tester) async {
+      final sheet = Completer<void>();
+      await tester.launch(
+        share: (png, origin) {
+          shared.add((png, origin));
+          return sheet.future;
+        },
+      );
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await finish(tester);
+      await tester.tap(button);
+      await tester.tap(button);
+      await waitFor(tester, () => shared.isNotEmpty);
+      await tester.tap(button);
+      await tester.play(0.5);
+      expect(shared, hasLength(1));
+
+      sheet.complete();
+      await tester.pump();
+      await tester.tap(button);
+      await waitFor(tester, () => shared.length == 2);
+      expect(find.text(l10n.shareFailed), findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a phone that cannot share says so, and can be asked again', (
+      tester,
+    ) async {
+      var asked = 0;
+      await tester.launch(
+        share: (_, _) async {
+          asked++;
+          throw StateError('no share sheet');
+        },
+      );
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await finish(tester);
+      await tester.tap(button);
+      await waitFor(tester, () => asked == 1);
+      await tester.pump();
+      expect(find.text(l10n.shareFailed), findsOneWidget);
+      await tester.tap(button);
+      await waitFor(tester, () => asked == 2);
+      await tester.play(1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    for (final (way, out) in [
+      ('left', l10n.toShelf),
+      ('playing again', l10n.playAgain),
+    ]) {
+      testWidgets('$way before the picture is ready, nothing is shared', (
+        tester,
+      ) async {
+        await tester.launch(share: share);
+        await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+        await finish(tester);
+        await tester.tap(button);
+        await tester.tap(find.text(out));
+        // On the way to the shelf the screen is still there by then.
+        for (var i = 0; i < 10; i++) {
+          await tester.runAsync(
+            () => Future<void>.delayed(const Duration(milliseconds: 30)),
+          );
+          await tester.pump(const Duration(milliseconds: 1));
+        }
+        expect(find.byType(PlayScreen), findsOneWidget);
+        await tester.play(1);
+        expect(shared, isEmpty);
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+
+    testWidgets('the tutorial has no picture', (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.empty();
+      await tester.launch(share: share);
+      await tester.landRing();
+      expect(find.text(l10n.tutorialDone), findsOneWidget);
+      expect(button, findsNothing);
+      await tester.pumpWidget(const SizedBox());
     });
   });
 

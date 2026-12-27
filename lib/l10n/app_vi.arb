@@ -89,5 +89,8 @@
   "starForFinish": "Xong ván",
   "starForGoal": "Giữ luật, trong {goal} lần bơm",
   "starEarned": "Đạt",
-  "starMissed": "Chưa đạt"
+  "starMissed": "Chưa đạt",
+  "shareResult": "Chia sẻ",
+  "shareFailed": "Không chia sẻ được. Thử lại sau.",
+  "challengeNumber": "Thử thách {number}"
 }

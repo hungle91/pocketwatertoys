@@ -89,5 +89,8 @@
   "starForFinish": "Selesaikan ronde",
   "starForGoal": "Patuhi aturan, dalam {goal} kali pompa",
   "starEarned": "Didapat",
-  "starMissed": "Belum didapat"
+  "starMissed": "Belum didapat",
+  "shareResult": "Bagikan",
+  "shareFailed": "Tidak bisa membagikan. Coba lagi nanti.",
+  "challengeNumber": "Tantangan {number}"
 }

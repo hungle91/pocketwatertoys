@@ -448,5 +448,22 @@
   "starMissed": "Not earned",
   "@starMissed": {
     "description": "What a screen reader says for the cross after the condition of a star."
+  },
+  "shareResult": "Share",
+  "@shareResult": {
+    "description": "Name of the icon button on the result card that shares a picture of the round."
+  },
+  "shareFailed": "Could not share. Try again later.",
+  "@shareFailed": {
+    "description": "Short message: the picture could not be made, or the phone could not open its share sheet."
+  },
+  "challengeNumber": "Challenge {number}",
+  "@challengeNumber": {
+    "description": "On the shared picture: which challenge the round was on.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
   }
 }

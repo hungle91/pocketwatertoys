@@ -55,6 +55,7 @@ void main() {
     analytics.proViewed(ProSource.shelf);
     analytics.proPurchased(ProSource.skin);
     analytics.adShown('rewarded');
+    analytics.shared('hoops', 'daily');
     await pumpEventQueue();
     expect(sdk.consent, isTrue);
     expect(sdk.lines, [
@@ -67,6 +68,7 @@ void main() {
       'pro_view {source: shelf}',
       'pro_purchase {source: skin}',
       'ad_shown {type: rewarded}',
+      'share {toy: hoops, mode: daily}',
     ]);
   });
 

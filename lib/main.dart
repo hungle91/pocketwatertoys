@@ -13,6 +13,7 @@ import 'app/daily.dart';
 import 'app/pro.dart';
 import 'app/result.dart';
 import 'app/settings.dart';
+import 'app/share.dart';
 import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
@@ -28,6 +29,7 @@ import 'services/phone_ads.dart';
 import 'services/phone_analytics.dart';
 import 'services/phone_billing.dart';
 import 'services/phone_output.dart';
+import 'services/phone_share.dart';
 import 'services/purchases.dart';
 import 'services/store.dart';
 import 'theme/skins.dart';
@@ -93,6 +95,7 @@ Future<void> main() async {
       purchases: Purchases(store, PhoneBilling(), analytics),
       ads: Ads(store, PhoneAds(), analytics),
       analytics: analytics,
+      share: sharePng,
     ),
   );
 }
@@ -181,6 +184,7 @@ class PocketWaterToysApp extends StatefulWidget {
     required this.purchases,
     required this.ads,
     required this.analytics,
+    required this.share,
     this.clock = DateTime.now,
   });
 
@@ -189,6 +193,7 @@ class PocketWaterToysApp extends StatefulWidget {
   final Purchases purchases;
   final Ads ads;
   final Analytics analytics;
+  final ShareImage share;
 
   /// Tells the day of the daily tank.
   final DateTime Function() clock;
@@ -248,6 +253,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       :purchases,
       :ads,
       :analytics,
+      :share,
       :clock,
     ) = widget;
     PlayScreen play(Toy toy, Mode mode, [Challenge? challenge]) => PlayScreen(
@@ -258,6 +264,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       feedback: feedback,
       ads: ads,
       analytics: analytics,
+      share: share,
       clock: clock,
     );
     return MaterialApp(
@@ -794,6 +801,7 @@ class PlayScreen extends StatefulWidget {
     required this.feedback,
     required this.ads,
     required this.analytics,
+    required this.share,
     required this.clock,
   }) : assert((mode == Mode.challenge) == (challenge != null));
 
@@ -806,6 +814,7 @@ class PlayScreen extends StatefulWidget {
   final Feedback feedback;
   final Ads ads;
   final Analytics analytics;
+  final ShareImage share;
   final DateTime Function() clock;
 
   @override
@@ -875,6 +884,12 @@ class _PlayScreenState extends State<PlayScreen> {
   int get _stars =>
       _challenge?.stars(presses: game.sim.presses, broken: game.sim.broken) ??
       0;
+
+  /// The challenge with [_stars], null in the other modes.
+  (Challenge, int)? get _earned => switch (_challenge) {
+    final challenge? => (challenge, _stars),
+    null => null,
+  };
 
   /// [_stars] when last looked at.
   int _starsBefore = 0;
@@ -1005,6 +1020,45 @@ class _PlayScreenState extends State<PlayScreen> {
     setState(() => _undoRound = round);
   }
 
+  /// From the tap until the share sheet has closed.
+  bool _sharing = false;
+
+  Future<void> _share(RoundResult result, Rect origin) async {
+    if (_sharing) return;
+    _sharing = true;
+    _feedback.tap();
+    widget.analytics.shared(widget.toy.name, widget.mode.name);
+    try {
+      final png = await drawShareImage(
+        context,
+        game,
+        shareLines(
+          AppLocalizations.of(context),
+          MaterialLocalizations.of(context),
+          widget.toy,
+          result,
+          day: _day,
+          streak: _streak,
+          challenge: _earned,
+        ),
+      );
+      // The player may have left or started over meanwhile.
+      if (!mounted ||
+          !(ModalRoute.of(context)?.isActive ?? false) ||
+          _result.value != result) {
+        return;
+      }
+      await widget.share(png, origin);
+    } catch (e) {
+      debugPrint('The result was not shared: $e');
+      if (mounted) {
+        showNotice(context, AppLocalizations.of(context).shareFailed);
+      }
+    } finally {
+      _sharing = false;
+    }
+  }
+
   /// To the shelf, or from a challenge to the page with all of them.
   void _back() {
     _feedback.tap();
@@ -1123,10 +1177,9 @@ class _PlayScreenState extends State<PlayScreen> {
                       child: ResultCard(
                         result,
                         streak: _streak,
-                        challenge: challenge == null
-                            ? null
-                            : (challenge, _stars),
+                        challenge: _earned,
                         openedSkin: _openedMint ? Skin.mint : null,
+                        onShare: (origin) => _share(result, origin),
                         onAgain: _restart,
                         onLeave: _back,
                       ),

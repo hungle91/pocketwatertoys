@@ -288,6 +288,13 @@ abstract final class PlayBarTokens {
   static const undoFor = Duration(seconds: 5);
 }
 
+/// The picture of a finished round. It is laid out in dp, so that it uses the
+/// text styles above, and drawn [scale] times as large.
+abstract final class SharePictureTokens {
+  static const width = 360.0, height = 640.0;
+  static const scale = 3.0;
+}
+
 abstract final class PumpPanelTokens {
   static const minHeight = 130.0;
   static const heightFraction = 0.2;

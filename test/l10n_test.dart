@@ -127,6 +127,7 @@ void main() {
             purchases: Purchases(store, billing, analytics),
             ads: ads,
             analytics: analytics,
+            share: (_, _) async {},
             clock: () => now,
           ),
         );
@@ -382,6 +383,7 @@ void main() {
             purchases: Purchases(store, FakeBilling(), analytics),
             ads: Ads(store, FakeAds(), analytics),
             analytics: analytics,
+            share: (_, _) async {},
           ),
         );
         await tester.pump();
@@ -500,6 +502,7 @@ void main() {
         purchases: Purchases(store, FakeBilling(), analytics),
         ads: Ads(store, FakeAds(), analytics),
         analytics: analytics,
+        share: (_, _) async {},
       ),
     );
     await tester.pump();

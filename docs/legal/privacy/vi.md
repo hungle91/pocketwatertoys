@@ -8,7 +8,7 @@ Liên hệ về quyền riêng tư: support@xocami.com
 
 ## Tóm tắt
 
-- Không có tài khoản. App không bao giờ hỏi tên, email, tuổi, ảnh, danh bạ hay vị trí chính xác của bạn.
+- Không có tài khoản. App không bao giờ hỏi tên, email, tuổi, danh bạ hay vị trí chính xác của bạn, và không xem được ảnh của bạn.
 - Cài đặt, tiến độ và kỷ lục nằm trên máy của bạn và trong bản sao lưu của chính máy đó.
 - Bản miễn phí có quảng cáo của Google AdMob. Quảng cáo không bao giờ được cá nhân hóa, và app không dùng mã định danh quảng cáo của máy.
 - App gửi số liệu sử dụng tới Google Analytics for Firebase. Bạn tắt được trong Cài đặt.
@@ -28,6 +28,8 @@ App chỉ lưu những thứ sau trên máy của bạn:
 
 Chúng tôi không có máy chủ, nên không thấy được dữ liệu này.
 
+Khi bạn bấm Chia sẻ ở một ván đã xong, app tạo một ảnh kết quả: món đồ chơi, thời gian và số lần bơm của bạn, và bạn có phá kỷ lục không; với bể hằng ngày thì có ngày của bể và chuỗi ngày của bạn; với thử thách thì có số bài, luật và số sao của bạn. App đưa ảnh cho bảng chia sẻ của điện thoại, và ảnh chỉ tới nơi bạn chọn gửi. Chúng tôi không nhận được ảnh. Một bản sao nằm trong file tạm của app cho tới khi hệ thống dọn đi.
+
 Điện thoại của bạn có thể chép dữ liệu này vào bản sao lưu của nó. Android có thể sao lưu lên tài khoản Google của bạn. iOS đưa dữ liệu vào bản sao lưu của máy, trên iCloud hoặc trên máy tính. Các bản sao lưu đó thuộc tài khoản Google hoặc Apple của bạn và do bạn quản lý ở đó. Chúng tôi không truy cập được.
 
 ## Những gì được gửi cho công ty khác
@@ -35,7 +37,7 @@ Chúng tôi không có máy chủ, nên không thấy được dữ liệu này.
 | Dữ liệu | Bên nhận | Để làm gì | Giữ bao lâu |
 |---|---|---|---|
 | **Quảng cáo.** Địa chỉ IP, từ đó có thể ước lượng vị trí chung như thành phố. Mã định danh của máy không phải là mã định danh quảng cáo, ví dụ app set ID trên Android. Thông tin về máy và app như đời máy, phiên bản hệ điều hành, ngôn ngữ, phiên bản app. Cách bạn tương tác với quảng cáo. Dữ liệu chẩn đoán của thành phần quảng cáo trong app. | Google (AdMob), và các công ty quảng cáo mà Google hợp tác để đưa quảng cáo tới bạn | Để hiện quảng cáo, giới hạn số lần bạn thấy cùng một quảng cáo, đo hiệu quả quảng cáo bằng số liệu tổng, và chống gian lận | Do Google quyết định; xem các đường dẫn bên dưới |
-| **Số liệu sử dụng.** Một ID ngẫu nhiên tạo ra cho lần cài app này. Vị trí gần đúng (nước, vùng, thành phố) suy ra từ địa chỉ IP; bản thân địa chỉ IP không được lưu. Thông tin về máy và app. Sự kiện trong trò chơi: bạn bắt đầu và chơi xong món nào, chế độ nào, ván mất bao lâu và cần bao nhiêu lần bơm, bạn bắt đầu và chơi xong thử thách nào và ván đó được mấy sao, bạn chơi xong bể hằng ngày của món nào và chuỗi ngày dài bao nhiêu, trang Pro được mở lúc nào và từ đâu, khi nào một lần mua hoàn tất, khi nào một quảng cáo được hiện. Các sự kiện chuẩn mà Firebase tự ghi, như lần mở đầu tiên, bắt đầu phiên và việc gọi một quảng cáo. Trên Android, app được cài bằng cách nào, theo thông tin từ Google Play. | Google (Google Analytics for Firebase), xử lý dữ liệu thay cho chúng tôi | Để biết món nào được chơi, ván khó tới đâu, và trò chơi có đáng phát triển tiếp không | Dữ liệu gắn với ID ngẫu nhiên: 2 tháng. Số liệu tổng không gắn với ID nào được giữ lâu hơn |
+| **Số liệu sử dụng.** Một ID ngẫu nhiên tạo ra cho lần cài app này. Vị trí gần đúng (nước, vùng, thành phố) suy ra từ địa chỉ IP; bản thân địa chỉ IP không được lưu. Thông tin về máy và app. Sự kiện trong trò chơi: bạn bắt đầu và chơi xong món nào, chế độ nào, ván mất bao lâu và cần bao nhiêu lần bơm, bạn bắt đầu và chơi xong thử thách nào và ván đó được mấy sao, bạn chơi xong bể hằng ngày của món nào và chuỗi ngày dài bao nhiêu, trang Pro được mở lúc nào và từ đâu, khi nào một lần mua hoàn tất, khi nào một quảng cáo được hiện, và khi nào bạn bấm Chia sẻ ở một kết quả, kèm món và chế độ nhưng không kèm nơi bạn gửi ảnh. Các sự kiện chuẩn mà Firebase tự ghi, như lần mở đầu tiên, bắt đầu phiên và việc gọi một quảng cáo. Trên Android, app được cài bằng cách nào, theo thông tin từ Google Play. | Google (Google Analytics for Firebase), xử lý dữ liệu thay cho chúng tôi | Để biết món nào được chơi, ván khó tới đâu, và trò chơi có đáng phát triển tiếp không | Dữ liệu gắn với ID ngẫu nhiên: 2 tháng. Số liệu tổng không gắn với ID nào được giữ lâu hơn |
 | **Mua hàng.** Khi bạn mua hoặc khôi phục Pro, cửa hàng báo cho app biết lần mua hợp lệ. Thành phần thanh toán của Google Play trong app có thể gửi dữ liệu chẩn đoán về hoạt động của chính nó cho Google. | Apple (App Store) hoặc Google (Google Play) xử lý thanh toán. Chúng tôi nhận bản ghi đơn hàng như mã đơn, ngày và trạng thái, không có thông tin thanh toán | Để mở Pro, và trả lời câu hỏi về hỗ trợ và hoàn tiền | Do cửa hàng quyết định |
 
 App không dùng mã định danh quảng cáo trên Android lẫn iOS, không xin quyền theo dõi bạn qua các app khác, và không gửi tín hiệu cá nhân hóa quảng cáo. Số liệu không chứa tên, email hay bất cứ thứ gì bạn gõ.
@@ -63,7 +65,7 @@ Bạn vẫn có thể viết cho chúng tôi nếu có câu hỏi hay khiếu n�
 
 ## Quyền app sử dụng
 
-App dùng kết nối internet và xem máy có đang nối mạng không (cho quảng cáo, mua hàng và số liệu), dịch vụ thanh toán của Google Play trên Android (để mua Pro), và bộ rung. Trên Android, thành phần số liệu còn xin đọc từ Google Play thông tin app được cài bằng cách nào, và thành phần quảng cáo của Google khai hai quyền hệ thống cho việc chạy nền của chính nó: giữ máy thức trong chốc lát, và chạy dịch vụ nền trước (foreground service). App không xin vị trí, máy ảnh, micro, danh bạ hay ảnh của bạn. Trò chơi chạy được khi không có mạng.
+App dùng kết nối internet và xem máy có đang nối mạng không (cho quảng cáo, mua hàng và số liệu), dịch vụ thanh toán của Google Play trên Android (để mua Pro), và bộ rung. Trên Android, thành phần số liệu còn xin đọc từ Google Play thông tin app được cài bằng cách nào, và thành phần quảng cáo của Google khai hai quyền hệ thống cho việc chạy nền của chính nó: giữ máy thức trong chốc lát, và chạy dịch vụ nền trước (foreground service). Trên iOS, nếu bạn chọn lưu ảnh kết quả, iOS hỏi trước xem app có được thêm vào thư viện ảnh của bạn không; app chỉ thêm được ảnh đó và không xem được ảnh của bạn. App không xin vị trí, máy ảnh, micro hay danh bạ. Trò chơi chạy được khi không có mạng.
 
 ## Trẻ em
 

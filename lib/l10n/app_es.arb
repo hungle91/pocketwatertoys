@@ -89,5 +89,8 @@
   "starForFinish": "Termina la ronda",
   "starForGoal": "Cumple la regla en {goal} bombeos o menos",
   "starEarned": "Conseguida",
-  "starMissed": "No conseguida"
+  "starMissed": "No conseguida",
+  "shareResult": "Compartir",
+  "shareFailed": "No se pudo compartir. Inténtalo más tarde.",
+  "challengeNumber": "Desafío {number}"
 }

@@ -83,6 +83,10 @@ class Analytics {
   /// [type] is `interstitial` or `rewarded`.
   void adShown(String type) => _log('ad_shown', {'type': type});
 
+  /// The player asked for the share sheet. What they did with it is not known.
+  void shared(String toy, String mode) =>
+      _log('share', {'toy': toy, 'mode': mode});
+
   void _onStore() {
     final on = _store.settings.statistics;
     if (on == _switchedOn) return;

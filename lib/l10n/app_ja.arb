@@ -89,5 +89,8 @@
   "starForFinish": "クリアする",
   "starForGoal": "ルールを守ってポンプ{goal}回以内",
   "starEarned": "達成",
-  "starMissed": "未達成"
+  "starMissed": "未達成",
+  "shareResult": "共有",
+  "shareFailed": "共有できませんでした。あとでもう一度お試しください。",
+  "challengeNumber": "チャレンジ{number}"
 }

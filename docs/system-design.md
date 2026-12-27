@@ -32,7 +32,7 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
    Forge2D (Box2D v3)      plugin: shared_preferences, google_mobile_ads,
                            in_app_purchase, firebase_core, firebase_analytics,
                            flutter_soloud,
-                           audio_session, vibration
+                           audio_session, vibration, share_plus
 ```
 
 Quy tắc phụ thuộc: `app` gọi `game`, `services`, `theme`. `game` không gọi `services` và không import Flutter widget. `services` không biết gì về `game`, và chỉ dùng token của `theme`.
@@ -52,6 +52,7 @@ lib/app/             settings.dart: màn cài đặt, cuối trang là số đo 
                      skins.dart: luật dùng, mượn và trả vỏ; bảng chọn vỏ
                      daily.dart: luật chuỗi ngày
                      challenges.dart: màn chọn thử thách; thẻ luật, sao và số lần bơm của màn chơi; luật giữ sao cao nhất
+                     share.dart: ảnh chia sẻ kết quả: các dòng chữ và phần vẽ
                      tutorial.dart: màn hướng dẫn và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
                      tank_view.dart: bể, phần nhận chạm, nhãn hai bơm và thẻ ở đầu bể (`HintCard`), dùng chung cho màn chơi và hướng dẫn
@@ -69,6 +70,7 @@ lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, vá
                      phone_ads.dart: AdMob và UMP thật (plugin), hàm `adRequest()`
                      analytics.dart: luật đo lường (`Analytics`) và interface `AnalyticsSdk`
                      phone_analytics.dart: Firebase Analytics thật (plugin)
+                     phone_share.dart: bảng chia sẻ của máy (plugin)
 lib/theme/           token giao diện, bộ màu vỏ
 lib/l10n/            file .arb, 6 ngôn ngữ; mã sinh ra nằm cùng chỗ và không commit
 assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
@@ -83,8 +85,9 @@ test/challenges_test.dart  danh sách thử thách, luật tính sao, mốc đan
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào, bể hằng ngày, thử thách, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào, bể hằng ngày, thử thách, chia sẻ kết quả, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
 test/result_test.dart  luật so kỷ lục
+test/share_test.dart  chữ trên ảnh chia sẻ ở ba chế độ
 test/streak_test.dart  luật chuỗi ngày
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
@@ -316,6 +319,18 @@ const challenges = [...];
 
 Người chơi "cẩn thận" bấm ngẫu nhiên tới khi có vật được tính, bỏ đoạn nào phá luật rồi thử lại từ cùng chỗ, và đi tiếp từ đoạn tốn ít lần bơm nhất cho mỗi vật trong 4 đoạn đạt. Lệnh tìm chuỗi bơm mẫu dùng cùng cách này, và bỏ thêm đoạn nào vượt `goal`. Số đo ngày 27/12/2026 trên máy phát triển: người chơi ngẫu nhiên xong cả 60 ván ở mỗi bể (hạn 3600 giây), với trung vị 156–220 lần bơm ở Ring Toss và 70–83 ở Water Hoops; người chơi "cẩn thận" cần trung vị 31–55 và 22–39. Hai bể `hoops.5` và `hoops.7` làm người chơi "cẩn thận" bị cụt 2 và 1 trong 5 lần. Bảng đầy đủ nằm ở #34.
 
+### 4.8 Ảnh chia sẻ kết quả
+
+Nút chia sẻ trên lớp kết quả tạo một ảnh PNG 1080 × 1920 rồi mở bảng chia sẻ của hệ thống. Có ở chơi tự do, bể hằng ngày và thử thách; hướng dẫn không có. Hình và chữ trên ảnh: `design-system.md` mục 9.16.
+
+- **Vẽ riêng, không chụp màn hình.** `drawShareImage` (`lib/app/share.dart`) ghi vào một `PictureRecorder`: các dòng chữ, rồi gọi `TankGame.render` để vẽ món đồ như đang thấy, phóng cho vừa chỗ. Màn chơi không có quảng cáo và hàm chỉ vẽ những thứ trên, nên ảnh không thể có quảng cáo. Phần vẽ chạy xong trước lần `await` đầu tiên, nên rời màn chơi trong lúc nén ảnh không làm hỏng gì; rời hoặc chơi lại rồi thì bảng chia sẻ không mở.
+- **Plugin `share_plus`.** Flutter không có sẵn cách mở bảng chia sẻ với một file, và app không viết mã native khi đã có plugin (mục 1). Plugin tự ghi file tạm, có sẵn `FileProvider` cho Android và không thêm quyền nào. `lib/services/phone_share.dart` là file duy nhất import nó. Ở đây không có luật nào để giữ trong service, nên app chỉ nhận một hàm (`ShareImage`), và test đưa hàm giả.
+- **Chỉ gửi ảnh, không kèm chữ.** README của `share_plus` cảnh báo một số app không nhận đúng khi gửi ảnh cùng chữ. Địa chỉ trang web được in lên ảnh.
+- **Lưu ảnh trên iOS.** Mục "Lưu hình ảnh" của bảng chia sẻ cần `NSPhotoLibraryAddUsageDescription`. Câu giải thích có sáu bản trong `ios/Runner/<ngôn ngữ>.lproj/InfoPlist.strings`. Quyền này chỉ cho thêm ảnh, không cho xem ảnh. Người chơi từ chối quyền, hoặc iOS lưu lỗi, thì app không biết: `share_plus` 13.3.1 trả về cùng kết quả như khi đóng bảng.
+- **iPad.** Bảng chia sẻ neo vào nút vừa chạm (`sharePositionOrigin`).
+- Từ lúc chạm tới lúc bảng đóng, chạm lần nữa không có tác dụng.
+- Interstitial khi rời lớp kết quả vẫn theo mục 6.1, dù người chơi vừa chia sẻ hay không.
+
 ## 5. Trạng thái và lưu trữ
 
 Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
@@ -468,6 +483,7 @@ Plugin `firebase_analytics`, cùng `firebase_core` để gọi `initializeApp()`
 - `pro_view`: không gửi khi máy đã có Pro.
 - `pro_purchase`: chỉ lần mua thực hiện trong app, một lần. Đang chờ duyệt thì `source` được lưu trong khóa `pro`, để gửi khi Pro bật, kể cả ở lần mở sau. Khôi phục không gửi. Google Play còn báo được lần mua đang chờ, nên câu trả lời "không sở hữu" thì xóa `source`. Giới hạn đã biết: Ask to Buy bị từ chối trên iOS thì `source` còn lưu, lần khôi phục sau đó bị tính là mua.
 - `ad_shown`: interstitial và rewarded. Banner đã có số liệu trong AdMob; AdMob cũng tự ghi `ad_query`, `ad_impression` vào Firebase.
+- `share`: chạm nút chia sẻ, kể cả khi sau đó người chơi đóng bảng chia sẻ. Không đo được ảnh gửi tới đâu hay mang về bao nhiêu lượt cài.
 - `daily_done`: lần đầu xong bể của một món trong ngày, sau `round_done`. Chơi lại bể đó không gửi nữa. `streak` tính tới ngày của bể.
 
 | Sự kiện | Tham số | Trả lời |
@@ -478,6 +494,7 @@ Plugin `firebase_analytics`, cùng `firebase_core` để gọi `initializeApp()`
 | `pro_view` | source (skin, settings, shelf) | phễu mua |
 | `pro_purchase` | source | H4: tỷ lệ mua Pro |
 | `ad_shown` | type | tần suất quảng cáo thực tế |
+| `share` | toy, mode | có ai dùng ảnh kết quả không, và từ chế độ nào |
 
 Ở thử thách, `mode` là `challenge`, `challenge` là `id` (`rings.1`) và `stars` là số sao của chính ván đó, không phải số cao nhất đã lưu. Muốn thấy hai tham số này trong báo cáo Firebase thì tác giả phải khai chúng là custom dimension trong Firebase Console.
 
@@ -528,6 +545,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Máy không đọc được kho lưu | Ghi log, dùng mặc định và không ghi gì trong lần mở app đó, để không đè lên dữ liệu còn tốt |
 | Âm thanh hoặc rung lỗi | Ghi log, app chạy tiếp không có phần đó |
 | Máy không ghi được | Ghi log, giữ giá trị trong bộ nhớ, app chạy tiếp |
+| Không tạo được ảnh kết quả hoặc không mở được bảng chia sẻ | Ghi log, thông báo ngắn "Không chia sẻ được. Thử lại sau." Người chơi tự đóng bảng thì không hiện gì |
 | Vật bị kẹt | Nút "đổ lại" luôn có ở thanh trên |
 | App vào nền giữa ván | Lưu ván của món đang chơi ngay khi app rời foreground; mở lại thì tiếp tục đúng chỗ, kể cả khi app đã bị tắt. Bơm được nhả; đồng hồ chỉ chạy tiếp từ lần bơm đầu tiên, cả khi vào lại ván từ kệ. Flame tự dừng vòng lặp khi app bị che. Không lưu định kỳ: app crash thì quay về bản lưu gần nhất |
 | Bấm nhầm đổ lại | Giữ trạng thái ván cũ 5 giây để hoàn tác, không hỏi xác nhận. Ván cũ chỉ nằm trong bộ nhớ: về kệ hoặc app bị tắt trong lúc đó thì mất. Hoàn tác xong, nước lặng và đồng hồ chờ lần bơm đầu tiên. Ván đã xong hoặc chưa bơm lần nào thì không có hoàn tác |
@@ -549,11 +567,12 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Bể hằng ngày trên màn hình | Test thuần cho chuỗi ngày (`streak_test.dart`); widget test với đồng hồ giả: vào từ kệ, dấu tích, chuỗi, `daily_done` một lần, ván qua nửa đêm, ván dở của hôm qua, ván dở riêng với chơi tự do (`app_test.dart`) | Có. Nửa đêm và múi giờ thật chưa thử (#36) |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
 | Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu trên vật, của màu và huy hiệu trên đích có màu, và của vành rổ thường và hẹp (`symbols_test.dart`) | Có |
+| Ảnh chia sẻ | Test thuần cho chữ trên ảnh (`share_test.dart`); widget test với hàm chia sẻ giả: ảnh đúng cỡ và đúng màu vỏ ở ba chế độ, vị trí nút, sự kiện `share`, chạm hai lần, lỗi, chữ mang kiểu của app, rời màn hoặc chơi lại trước khi ảnh xong, hướng dẫn không có nút (`app_test.dart`). Bảng chia sẻ thật: thủ công | Có. Đã thử bản debug 27/12/2026. iPhone 17e Simulator (iOS 27.3), tiếng Anh, chơi tự do và một thử thách: bảng chia sẻ mở, "Lưu hình ảnh" hỏi quyền rồi ảnh nằm trong Photos. Emulator Android 17, tiếng Việt, cả ba chế độ: bảng chia sẻ mở với ảnh xem trước, đóng bảng thì về lại lớp kết quả và chia sẻ lại được. Chưa thử: iPad, máy thật, gửi ảnh tới một app khác, từ chối quyền ảnh |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
 | Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, ba lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |
 | Pro trên iOS Simulator | Thủ công, chạy app từ Xcode với `ios/Runner/Pro.storekit` (cửa hàng thử cục bộ, một sản phẩm `pro_lifetime`, đã gắn vào scheme Runner): mua, hủy, chờ duyệt, hoàn tiền, khôi phục. Hoàn tiền và duyệt nằm ở Debug ▸ StoreKit ▸ Manage Transactions… của Xcode. Chờ duyệt cần Ask to Buy: thêm `"_askToBuyEnabled": true` vào `settings` của file rồi chạy lại, và không commit dòng đó. Khôi phục mở hộp đăng nhập giả lập của Xcode; bấm Cancel ở đó thì app báo chưa kết nối được cửa hàng. `flutter run` không nạp file này và bản release không dùng nó | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3, Xcode 27.3): cả năm tình huống đúng, và Pro còn bật sau khi chạy lại app |
-| Luật đo lường | Test `Analytics` với `FakeAnalytics` (`analytics_test.dart`): đồng ý, công tắc, bản debug, SDK lỗi, sáu sự kiện. Đường UMP → `Analytics` và `ad_shown` ở `ads_test.dart`, `pro_purchase` ở `purchases_test.dart`, sự kiện từ màn hình ở `app_test.dart` | Có. `PhoneAnalytics` và phần đọc đồng ý trong `PhoneAds` không có test tự động |
+| Luật đo lường | Test `Analytics` với `FakeAnalytics` (`analytics_test.dart`): đồng ý, công tắc, bản debug, SDK lỗi, bảy sự kiện. Đường UMP → `Analytics` và `ad_shown` ở `ads_test.dart`, `pro_purchase` ở `purchases_test.dart`, sự kiện từ màn hình ở `app_test.dart` | Có. `PhoneAnalytics` và phần đọc đồng ý trong `PhoneAds` không có test tự động |
 | Đo lường trên máy ảo | Thủ công, bản debug với `--dart-define=ANALYTICS=true --dart-define=UMP_DEBUG_EEA=true`, đọc log Firebase. iOS: mở app bằng `xcrun simctl launch` với `-FIRDebugEnabled`, đọc `log stream --level debug`. Android: `adb shell setprop log.tag.FA VERBOSE` và `log.tag.FA-SVC VERBOSE`, đọc `logcat` (sự kiện ở `FA-SVC`) | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator và emulator Android 17: từ chối thì tắt (`2222`), đồng ý thì bật (`1111`) và ba mục quảng cáo vẫn bị từ chối, `round_start` và `pro_view` được ghi, tắt công tắc thì tắt thu thập và `reset`. Chưa thử: DebugView trên console, bản release, máy thật, `round_done`, `pro_purchase`, `ad_shown`, vùng không cần đồng ý |
 | Mua thật, quảng cáo thật, đồng ý thật | Thủ công trên máy thật với tài khoản thử của hai cửa hàng và ad unit thật | Chưa làm (#29) |
 | Hiệu năng H6 | Thủ công, bản release, đọc số ở cuối trang cài đặt | Xiaomi 13T đạt; chưa đo máy khác |

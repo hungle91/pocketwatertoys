@@ -34,6 +34,20 @@ String ruleText(AppLocalizations l10n, Challenge challenge) {
   };
 }
 
+/// The name of [rule], and its icon.
+(String, IconData) ruleName(AppLocalizations l10n, Rule rule) => switch (rule) {
+  Rule.color => (l10n.ruleColor, Icons.category),
+  Rule.pressLimit => (l10n.rulePressLimit, Icons.touch_app),
+  Rule.balance => (l10n.ruleBalance, Icons.balance),
+  Rule.narrow => (l10n.ruleNarrow, Icons.close_fullscreen),
+};
+
+/// The challenges of [toy] in order. The first one is number 1.
+List<Challenge> challengesOf(Toy toy) => [
+  for (final challenge in challenges)
+    if (challenge.tank.toy == toy) challenge,
+];
+
 /// The stars of one challenge, told apart by their shape.
 class Stars extends StatelessWidget {
   const Stars(this.count, {super.key});
@@ -184,12 +198,7 @@ class ChallengesScreen extends StatelessWidget {
     String toy,
   ) {
     final l10n = AppLocalizations.of(context);
-    final (rule, icon) = switch (challenge.rule) {
-      Rule.color => (l10n.ruleColor, Icons.category),
-      Rule.pressLimit => (l10n.rulePressLimit, Icons.touch_app),
-      Rule.balance => (l10n.ruleBalance, Icons.balance),
-      Rule.narrow => (l10n.ruleNarrow, Icons.close_fullscreen),
-    };
+    final (rule, icon) = ruleName(l10n, challenge.rule);
     final stars = store.progress.stars[challenge.id] ?? 0;
     return Semantics(
       button: true,
@@ -240,10 +249,7 @@ class ChallengesScreen extends StatelessWidget {
   }
 
   Widget _group(BuildContext context, Toy toy, String name) {
-    final ofToy = [
-      for (final challenge in challenges)
-        if (challenge.tank.toy == toy) challenge,
-    ];
+    final ofToy = challengesOf(toy);
     const columns = ChallengeTokens.columns;
     return Column(
       spacing: Space.sm,

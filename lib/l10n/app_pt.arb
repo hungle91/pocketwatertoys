@@ -89,5 +89,8 @@
   "starForFinish": "Termine a rodada",
   "starForGoal": "Siga a regra em até {goal} bombeadas",
   "starEarned": "Conquistada",
-  "starMissed": "Não conquistada"
+  "starMissed": "Não conquistada",
+  "shareResult": "Compartilhar",
+  "shareFailed": "Não foi possível compartilhar. Tente mais tarde.",
+  "challengeNumber": "Desafio {number}"
 }

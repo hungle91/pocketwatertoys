@@ -256,7 +256,7 @@ Người chơi cần biết mình còn giữ được sao nào thì mới chơi 
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Góc trên phía cuối dòng chữ là nút chia sẻ: biểu tượng `share` 24 dp `color.ink`, vùng chạm `touch.min`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
 
@@ -391,6 +391,19 @@ Mỗi ô có nền `color.surface.card`, `radius.md`, `shadow.sm`; từ trên xu
 | Dòng dưới, mọi bài | "★★★ trong 75 lần bơm"; trình đọc màn hình đọc ba ngôi sao thành "3 trên 3 sao" |
 
 Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ giữa không màu, nhận mọi bóng.
+
+### 9.16 Ảnh chia sẻ (`sharePicture`)
+
+Ảnh dọc 1080 × 1920, bố cục trên khung 360 × 640 dp rồi phóng 3 lần, nên dùng chung các kiểu chữ của mục 4. Nền là `skin.case` của vỏ đang dùng. Chữ nằm giữa, `color.ink`, theo ngôn ngữ của người chơi; cỡ chữ không theo cài đặt của máy. Lề hai bên `space.lg`, chữ dài thì xuống dòng và món đồ thu nhỏ lại. Từ trên xuống:
+
+| Dòng | Kiểu | Chơi tự do | Bể hằng ngày | Thử thách |
+|---|---|---|---|---|
+| Tên app | `text.display` | "Pocket Water Toys" | như bên | như bên |
+| Tên món | `text.heading` | "Ném vòng", thêm "· Kỷ lục mới" nếu ván phá một kỷ lục | "Ném vòng · 27/12/2026" | "Ném vòng · Thử thách 3" |
+| Dòng thêm | `text.label` | không có | "Chuỗi 5 ngày" | "Giữ thăng bằng · ★★☆" |
+| Kết quả | `text.body` | "42,3 giây · 31 lần bơm" | như bên | như bên |
+
+Dưới chữ là món đồ như trên màn hình (bể và hai nút bơm), to nhất có thể. Dòng cuối là `pocketwatertoys.xocami.com`, `text.label`. Ngày viết đủ theo cách của ngôn ngữ, không viết "Hôm nay", vì ảnh còn được xem vào ngày khác. Sao là số sao của chính ván đó.
 
 ## 10. Trợ năng
 

@@ -58,6 +58,7 @@ class ResultCard extends StatelessWidget {
     this.streak,
     this.challenge,
     this.openedSkin,
+    required this.onShare,
     required this.onAgain,
     required this.onLeave,
   });
@@ -71,6 +72,9 @@ class ResultCard extends StatelessWidget {
   /// the challenge and the stars of this round.
   final (Challenge, int stars)? challenge;
   final Skin? openedSkin;
+
+  /// Called with the place of the button on the screen.
+  final ValueChanged<Rect> onShare;
   final VoidCallback onAgain, onLeave;
 
   static const _digits = [FontFeature.tabularFigures()];
@@ -141,6 +145,16 @@ class ResultCard extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return DoneCard(
       title: l10n.resultTitle,
+      corner: Builder(
+        builder: (context) => IconButton(
+          tooltip: l10n.shareResult,
+          icon: const Icon(Icons.share, color: AppColors.ink),
+          onPressed: () {
+            final box = context.findRenderObject()! as RenderBox;
+            onShare(box.localToGlobal(Offset.zero) & box.size);
+          },
+        ),
+      ),
       details: [
         const SizedBox(height: Space.xs),
         Text(
@@ -190,6 +204,7 @@ class DoneCard extends StatelessWidget {
   const DoneCard({
     super.key,
     required this.title,
+    this.corner,
     this.details = const [],
     required this.playLabel,
     required this.onPlay,
@@ -198,6 +213,9 @@ class DoneCard extends StatelessWidget {
   });
 
   final String title, playLabel;
+
+  /// A button of [touchMin], beside the title.
+  final Widget? corner;
 
   /// Null when leaving leads to the shelf.
   final String? leaveLabel;
@@ -214,31 +232,56 @@ class DoneCard extends StatelessWidget {
       builder: (_, opacity, card) => Opacity(opacity: opacity, child: card),
       child: Container(
         margin: const EdgeInsets.symmetric(horizontal: Space.lg),
-        padding: const EdgeInsets.all(Space.xl),
         decoration: BoxDecoration(
           color: AppColors.card,
           borderRadius: BorderRadius.circular(Radii.lg),
           boxShadow: Shadows.md,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
+        child: Stack(
+          alignment: Alignment.topCenter,
           children: [
-            Text(title, textAlign: TextAlign.center, style: AppText.title),
-            ...details,
-            const SizedBox(height: Space.lg),
-            Wrap(
-              alignment: WrapAlignment.center,
-              spacing: Space.md,
-              children: [
-                FilledButton(onPressed: onPlay, child: Text(playLabel)),
-                OutlinedButton(
-                  onPressed: onLeave,
-                  child: Text(
-                    leaveLabel ?? AppLocalizations.of(context).toShelf,
+            Padding(
+              padding: const EdgeInsets.all(Space.xl),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    // On both sides, so that the title stays in the middle.
+                    padding: EdgeInsets.symmetric(
+                      horizontal: corner == null
+                          ? 0
+                          : Space.sm + touchMin - Space.xl,
+                    ),
+                    child: Text(
+                      title,
+                      textAlign: TextAlign.center,
+                      style: AppText.title,
+                    ),
                   ),
-                ),
-              ],
+                  ...details,
+                  const SizedBox(height: Space.lg),
+                  Wrap(
+                    alignment: WrapAlignment.center,
+                    spacing: Space.md,
+                    children: [
+                      FilledButton(onPressed: onPlay, child: Text(playLabel)),
+                      OutlinedButton(
+                        onPressed: onLeave,
+                        child: Text(
+                          leaveLabel ?? AppLocalizations.of(context).toShelf,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
             ),
+            if (corner case final corner?)
+              PositionedDirectional(
+                top: Space.sm,
+                end: Space.sm,
+                child: corner,
+              ),
           ],
         ),
       ),
