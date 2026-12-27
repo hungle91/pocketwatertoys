@@ -8,14 +8,17 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/daily.dart';
 import 'app/pro.dart';
 import 'app/result.dart';
 import 'app/settings.dart';
 import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
+import 'game/daily.dart';
 import 'game/tank_config.dart';
 import 'game/tank_game.dart';
+import 'game/tank_sim.dart';
 import 'l10n/app_localizations.dart';
 import 'services/ads.dart';
 import 'services/analytics.dart';
@@ -177,6 +180,7 @@ class PocketWaterToysApp extends StatefulWidget {
     required this.purchases,
     required this.ads,
     required this.analytics,
+    this.clock = DateTime.now,
   });
 
   final Store store;
@@ -184,6 +188,9 @@ class PocketWaterToysApp extends StatefulWidget {
   final Purchases purchases;
   final Ads ads;
   final Analytics analytics;
+
+  /// Tells the day of the daily tank.
+  final DateTime Function() clock;
 
   @override
   State<PocketWaterToysApp> createState() => _PocketWaterToysAppState();
@@ -218,11 +225,33 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
     super.dispose();
   }
 
+  /// The key of the round that the app was closed in, if it can go on: a daily
+  /// tank is gone with its day.
+  String? get _openRound {
+    final Rounds(:playing, :unfinished) = widget.store.rounds;
+    final round = unfinished[playing];
+    if (round == null) return null;
+    final today = dayKey(widget.clock());
+    for (final toy in Toy.values) {
+      if (playing == Mode.daily.keyOf(toy) &&
+          !TankSim.isRoundOf(dailyConfig(toy, today), round)) {
+        return null;
+      }
+    }
+    return playing;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final PocketWaterToysApp(:store, :feedback, :purchases, :ads, :analytics) =
-        widget;
-    final rounds = store.rounds;
+    final PocketWaterToysApp(
+      :store,
+      :feedback,
+      :purchases,
+      :ads,
+      :analytics,
+      :clock,
+    ) = widget;
+    final openRound = _openRound;
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // The delegate list generated in AppLocalizations is for
@@ -279,13 +308,18 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       ),
       // Closed in the middle of a round, the app opens on that round; before
       // the tutorial has been seen, on the tutorial. The shelf is below it.
-      initialRoute: rounds.byToy.containsKey(rounds.playing)
-          ? '/${rounds.playing}'
+      initialRoute: openRound != null
+          ? '/$openRound'
           : store.progress.tutorialSeen
           ? null
           : '/tutorial',
       routes: {
-        '/': (_) => ShelfScreen(store: store, feedback: feedback, ads: ads),
+        '/': (_) => ShelfScreen(
+          store: store,
+          feedback: feedback,
+          ads: ads,
+          clock: clock,
+        ),
         '/settings': (_) => SettingsScreen(
           store: store,
           feedback: feedback,
@@ -300,13 +334,16 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         ),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values)
-          '/${toy.name}': (_) => PlayScreen(
-            toy,
-            store: store,
-            feedback: feedback,
-            ads: ads,
-            analytics: analytics,
-          ),
+          for (final mode in Mode.values)
+            '/${mode.keyOf(toy)}': (_) => PlayScreen(
+              toy,
+              mode,
+              store: store,
+              feedback: feedback,
+              ads: ads,
+              analytics: analytics,
+              clock: clock,
+            ),
       },
     );
   }
@@ -318,11 +355,13 @@ class ShelfScreen extends StatefulWidget {
     required this.store,
     required this.feedback,
     required this.ads,
+    required this.clock,
   });
 
   final Store store;
   final Feedback feedback;
   final Ads ads;
+  final DateTime Function() clock;
 
   @override
   State<ShelfScreen> createState() => _ShelfScreenState();
@@ -334,7 +373,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
   @override
   void initState() {
     super.initState();
-    // A borrowed skin may have run out in the meantime.
+    // A borrowed skin may have run out in the meantime, or the day be over.
     _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
   }
 
@@ -361,6 +400,39 @@ class _ShelfScreenState extends State<ShelfScreen> {
     );
   }
 
+  Widget _dailyButton(AppLocalizations l10n, Toy toy, String name) {
+    final done = widget.store.daily.has(toy.name, dayKey(widget.clock()));
+    return OutlinedButton(
+      style: OutlinedButton.styleFrom(
+        backgroundColor: AppColors.card,
+        padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+        // Named, so that a test does not measure the wide test font.
+        textStyle: TextTheme.of(context).labelLarge!.merge(AppText.label),
+      ),
+      onPressed: () => _open('/${Mode.daily.keyOf(toy)}'),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        spacing: Space.xs,
+        children: [
+          Icon(
+            done ? Icons.check_circle : Icons.today,
+            size: DailyTokens.icon,
+            color: done ? AppColors.success : null,
+          ),
+          Flexible(
+            child: Text(
+              l10n.today,
+              textAlign: TextAlign.center,
+              semanticsLabel: done
+                  ? l10n.dailyTankDone(name)
+                  : l10n.dailyTankOf(name),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   Widget _shelf(AppLocalizations l10n) {
     final now = DateTime.now();
     final toys = [
@@ -373,11 +445,19 @@ class _ShelfScreenState extends State<ShelfScreen> {
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             for (final (toy, name, icon) in toys)
-              ToyCase(
-                label: name,
-                skin: skinOf(toy, widget.store, now),
-                icon: icon,
-                onTap: () => _open('/${toy.name}'),
+              Flexible(
+                child: SizedBox(
+                  width: ToyCaseTokens.cell,
+                  child: Center(
+                    heightFactor: 1,
+                    child: ToyCase(
+                      label: name,
+                      skin: skinOf(toy, widget.store, now),
+                      icon: icon,
+                      onTap: () => _open('/${Mode.free.keyOf(toy)}'),
+                    ),
+                  ),
+                ),
               ),
           ],
         ),
@@ -401,24 +481,37 @@ class _ShelfScreenState extends State<ShelfScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final (toy, name, _) in toys)
-              SizedBox(
-                width: ToyCaseTokens.width,
-                child: Column(
-                  children: [
-                    // Read out with the case.
-                    ExcludeSemantics(
-                      child: Text(
-                        name,
-                        textAlign: TextAlign.center,
-                        style: AppText.label,
+              Flexible(
+                child: SizedBox(
+                  width: ToyCaseTokens.cell,
+                  child: Column(
+                    children: [
+                      // Read out with the case.
+                      ExcludeSemantics(
+                        child: Text(
+                          name,
+                          textAlign: TextAlign.center,
+                          style: AppText.label,
+                        ),
                       ),
-                    ),
-                    IconButton(
-                      tooltip: l10n.skinTitle(name),
-                      icon: const Icon(Icons.palette, color: AppColors.ink),
-                      onPressed: () => _openSkins(toy, name),
-                    ),
-                  ],
+                      const SizedBox(height: Space.xs),
+                      // Large text leaves no room for both in one row.
+                      Wrap(
+                        alignment: WrapAlignment.center,
+                        children: [
+                          _dailyButton(l10n, toy, name),
+                          IconButton(
+                            tooltip: l10n.skinTitle(name),
+                            icon: const Icon(
+                              Icons.palette,
+                              color: AppColors.ink,
+                            ),
+                            onPressed: () => _openSkins(toy, name),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
                 ),
               ),
           ],
@@ -460,7 +553,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
   @override
   Widget build(BuildContext context) {
     // Rebuilds when the play screen above closes, to refresh the session
-    // numbers and the skins.
+    // numbers, the skins and the daily tanks.
     ModalRoute.isCurrentOf(context);
     final l10n = AppLocalizations.of(context);
     final wide = fitsBanner(MediaQuery.sizeOf(context).width);
@@ -498,11 +591,20 @@ class _ShelfScreenState extends State<ShelfScreen> {
                               ),
                             ),
                           ),
-                          Text(
-                            l10n.shelfSubtitle,
-                            textAlign: TextAlign.center,
-                            style: AppText.body.copyWith(
-                              color: AppColors.inkMuted,
+                          ListenableBuilder(
+                            listenable: widget.store,
+                            builder: (_, _) => Text(
+                              switch (streakOn(
+                                dayKey(widget.clock()),
+                                widget.store.daily.done,
+                              )) {
+                                0 => l10n.shelfSubtitle,
+                                final streak => l10n.streak(streak),
+                              },
+                              textAlign: TextAlign.center,
+                              style: AppText.body.copyWith(
+                                color: AppColors.inkMuted,
+                              ),
                             ),
                           ),
                           const Spacer(),
@@ -665,19 +767,23 @@ class _ToyCaseState extends State<ToyCase> {
 
 class PlayScreen extends StatefulWidget {
   const PlayScreen(
-    this.toy, {
+    this.toy,
+    this.mode, {
     super.key,
     required this.store,
     required this.feedback,
     required this.ads,
     required this.analytics,
+    required this.clock,
   });
 
   final Toy toy;
+  final Mode mode;
   final Store store;
   final Feedback feedback;
   final Ads ads;
   final Analytics analytics;
+  final DateTime Function() clock;
 
   @override
   State<PlayScreen> createState() => _PlayScreenState();
@@ -688,14 +794,23 @@ class _PlayScreenState extends State<PlayScreen> {
 
   /// Kept while this screen is open, even when it was borrowed and runs out.
   late final Skin _skin = skinOf(widget.toy, widget.store, DateTime.now());
+
+  /// The day of the daily tank. It stays when midnight passes on this screen.
+  late final int _day = dayKey(widget.clock());
+  late final String _key = widget.mode.keyOf(widget.toy);
   late final TankGame game = TankGame(
-    TankConfig.free(widget.toy),
+    switch (widget.mode) {
+      Mode.free => TankConfig.free(widget.toy),
+      Mode.daily => dailyConfig(widget.toy, _day),
+    },
     skin: _skin,
-    saved: widget.store.rounds.byToy[widget.toy.name],
+    saved: widget.store.rounds.unfinished[_key],
     onPress: () {
       // Called before the pump takes the press, so none yet means that this
       // one begins the round.
-      if (game.sim.presses == 0) widget.analytics.roundStarted(widget.toy.name);
+      if (game.sim.presses == 0) {
+        widget.analytics.roundStarted(widget.toy.name, widget.mode.name);
+      }
       _feedback.press();
     },
     onEmpty: _feedback.pumpEmpty,
@@ -710,6 +825,9 @@ class _PlayScreenState extends State<PlayScreen> {
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
   bool _openedMint = false;
+
+  /// After a daily tank, the streak up to its day.
+  int? _streak;
 
   /// The round that was started over, while that can still be undone.
   Map<String, dynamic>? _undoRound;
@@ -738,16 +856,22 @@ class _PlayScreenState extends State<PlayScreen> {
     final store = widget.store;
     final (records, result) = compareWithRecords(
       store.records,
-      '${widget.toy.name}.free',
+      _key,
       seconds: game.sim.time,
       presses: game.sim.presses,
     );
-    store.records = records;
     widget.analytics.roundDone(
       widget.toy.name,
+      widget.mode.name,
       seconds: result.seconds,
       pumps: result.presses,
     );
+    switch (widget.mode) {
+      case Mode.free:
+        store.records = records;
+      case Mode.daily:
+        _finishDay();
+    }
     store.progress = store.progress.copyWith(
       roundsDone: store.progress.roundsDone + 1,
     );
@@ -755,13 +879,22 @@ class _PlayScreenState extends State<PlayScreen> {
     _result.value = result;
   }
 
-  /// Stores [round] as this toy's unfinished round; null forgets it.
-  void _keep(Map<String, dynamic>? round, {bool playing = false}) {
+  void _finishDay() {
+    final store = widget.store;
     final toy = widget.toy.name;
+    final again = store.daily.has(toy, _day);
+    if (!again) store.daily = store.daily.finish(toy, _day);
+    final streak = _streak = streakOn(_day, store.daily.done);
+    if (!again) widget.analytics.dailyDone(toy, streak: streak);
+  }
+
+  /// Stores [round] as the unfinished round of this toy and mode; null forgets
+  /// it.
+  void _keep(Map<String, dynamic>? round, {bool playing = false}) {
     widget.store.rounds = widget.store.rounds.put(
-      toy,
+      _key,
       round,
-      playing: playing ? toy : null,
+      playing: playing ? _key : null,
     );
   }
 
@@ -848,6 +981,15 @@ class _PlayScreenState extends State<PlayScreen> {
                         onPressed: _toShelf,
                       ),
                       const Spacer(),
+                      if (widget.mode == Mode.daily) ...[
+                        Icon(
+                          Icons.today,
+                          size: DailyTokens.icon,
+                          color: AppColors.ink,
+                          semanticLabel: l10n.dailyTank,
+                        ),
+                        const SizedBox(width: Space.sm),
+                      ],
                       ValueListenableBuilder(
                         valueListenable: game.scored,
                         builder: (_, scored, _) => Semantics(
@@ -897,6 +1039,7 @@ class _PlayScreenState extends State<PlayScreen> {
                       alignment: const Alignment(0, -0.2),
                       child: ResultCard(
                         result,
+                        streak: _streak,
                         openedSkin: _openedMint ? Skin.mint : null,
                         onAgain: _restart,
                         onShelf: _toShelf,

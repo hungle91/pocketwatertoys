@@ -225,12 +225,19 @@ abstract final class ShelfTokens {
 }
 
 abstract final class ToyCaseTokens {
+  /// The most a toy takes of the shelf, with its buttons below the board.
+  static const cell = 152.0;
   static const width = 128.0;
   static const height = 176.0;
   static const icon = 46.0;
   static const iconOutline = 2.5;
   static const button = 22.0;
   static const pressedScale = 0.96;
+}
+
+/// What marks the daily tank on the shelf and in the play bar.
+abstract final class DailyTokens {
+  static const icon = 16.0;
 }
 
 abstract final class SkinSheetTokens {

@@ -11,6 +11,7 @@ import 'package:pocketwatertoys/app/settings.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
+import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
@@ -61,14 +62,14 @@ void closedIn(Map<String, Object?> round) =>
           'progress': seen,
           'rounds': jsonEncode({
             'v': 1,
-            'playing': 'hoops',
-            'byToy': {'hoops': round},
+            'playing': 'hoops.free',
+            'unfinished': {'hoops.free': round},
           }),
         });
 
 extension on WidgetTester {
-  /// Starts the app as a new process would, on what is in storage. The ad
-  /// rules read the time from [clock].
+  /// Starts the app as a new process would, on what is in storage. The day and
+  /// the ad rules read the time from [clock].
   Future<Store> launch({
     FakeOutput? output,
     FakeBilling? billing,
@@ -98,6 +99,7 @@ extension on WidgetTester {
         purchases: Purchases(store, billing ?? FakeBilling(), analytics),
         ads: Ads(store, sdk ?? FakeAds(), analytics, clock: clock),
         analytics: analytics,
+        clock: clock,
       ),
     );
     await pump();
@@ -188,7 +190,7 @@ void main() {
     expect(find.byType(PlayScreen), findsNothing);
     expect(find.text(l10n.shelfSubtitle), findsOneWidget);
     expect(store.rounds.playing, isNull);
-    expect(store.rounds.byToy['hoops']!['presses'], 2);
+    expect(store.rounds.unfinished['hoops.free']!['presses'], 2);
 
     // Closed on the shelf, it opens on the shelf, and the toy keeps its round.
     store = await tester.launch();
@@ -221,7 +223,7 @@ void main() {
     );
     final store = await tester.launch();
     await tester.tapAndWait(find.byIcon(Icons.trip_origin));
-    expect(store.rounds.byToy, isEmpty);
+    expect(store.rounds.unfinished, isEmpty);
 
     final game = tester.game;
     game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
@@ -235,8 +237,8 @@ void main() {
     ]) {
       await tester.lifecycle(state);
       expect(game.sim.pumps[0].held, isFalse);
-      expect(store.rounds.playing, 'rings');
-      expect(store.rounds.byToy['rings']!['presses'], 1);
+      expect(store.rounds.playing, 'rings.free');
+      expect(store.rounds.unfinished['rings.free']!['presses'], 1);
     }
     final time = game.sim.time;
 
@@ -257,24 +259,24 @@ void main() {
     await tester.tapAndWait(find.byIcon(Icons.trip_origin));
     await tester.lifecycle(AppLifecycleState.inactive);
     await tester.lifecycle(AppLifecycleState.resumed);
-    expect(store.rounds.byToy, contains('rings'));
+    expect(store.rounds.unfinished, contains('rings.free'));
 
     await tester.tap(find.byTooltip(l10n.startOver));
-    expect(store.rounds.byToy, isEmpty);
+    expect(store.rounds.unfinished, isEmpty);
     expect(store.rounds.playing, isNull);
 
     await tester.lifecycle(AppLifecycleState.inactive);
     await tester.lifecycle(AppLifecycleState.resumed);
-    expect(store.rounds.byToy, contains('rings'));
+    expect(store.rounds.unfinished, contains('rings.free'));
     tester.game.done.value = true;
     await tester.pump();
-    expect(store.rounds.byToy, isEmpty);
+    expect(store.rounds.unfinished, isEmpty);
 
     // Nothing is stored for a finished round, and the shelf counts it.
     await tester.lifecycle(AppLifecycleState.inactive);
     await tester.lifecycle(AppLifecycleState.resumed);
     await tester.tapAndWait(find.text(l10n.toShelf));
-    expect(store.rounds.byToy, isEmpty);
+    expect(store.rounds.unfinished, isEmpty);
     expect(find.text(Session.summary), findsOneWidget);
     await tester.pumpWidget(const SizedBox());
   });
@@ -305,7 +307,7 @@ void main() {
       expect(piece['angle'], closeTo(was['angle'], 1e-5));
       expect(piece['scored'], was['scored']);
     }
-    expect(store.rounds.byToy['hoops']!['presses'], 3);
+    expect(store.rounds.unfinished['hoops.free']!['presses'], 3);
 
     // The clock waits for a press, and the button starts over again.
     await tester.pump(const Duration(seconds: 6));
@@ -341,7 +343,7 @@ void main() {
     final store = await tester.launch();
     await tester.tapAndWait(find.byTooltip(l10n.startOver));
     await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
-    expect(store.rounds.byToy['hoops']!['presses'], 0);
+    expect(store.rounds.unfinished['hoops.free']!['presses'], 0);
 
     await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
     expect(find.text('0 / 8'), findsOneWidget);
@@ -490,7 +492,7 @@ void main() {
       await tester.tapAndWait(find.byTooltip(button));
       expect(find.text(l10n.resultTitle), findsNothing);
       expect(find.byTooltip(l10n.undo), findsNothing);
-      expect(store.rounds.byToy, isEmpty);
+      expect(store.rounds.unfinished, isEmpty);
       expect(Session.rounds, rounds + 1);
       expect(store.progress.roundsDone, 1);
       expect(store.records.bestSeconds, contains('rings.free'));
@@ -694,6 +696,25 @@ void main() {
     await tester.play(1);
     expect(find.byType(ResultCard), findsOneWidget);
     await check();
+    await tester.tapAndWait(find.text(l10n.toShelf));
+
+    await tester.tapAndWait(find.text(l10n.today).first);
+    await check();
+    expect(find.bySemanticsLabel(l10n.dailyTank), findsOneWidget);
+    tester.game.done.value = true;
+    await tester.play(1);
+    await check();
+    await tester.tapAndWait(find.text(l10n.toShelf));
+    await check();
+    for (final label in [
+      l10n.dailyTankDone(l10n.toyRings),
+      l10n.dailyTankOf(l10n.toyHoops),
+    ]) {
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(label)),
+        isSemantics(isButton: true, hasTapAction: true),
+      );
+    }
 
     await tester.pumpWidget(const SizedBox());
     semantics.dispose();
@@ -768,6 +789,198 @@ void main() {
     semantics.dispose();
   });
 
+  group('the daily tank', () {
+    late DateTime now;
+    DateTime clock() => now;
+    setUp(() => now = DateTime(2027, 1, 10, 20));
+
+    final done = find.byIcon(Icons.check_circle);
+    Finder today(Toy toy) => find.text(l10n.today).at(toy.index);
+    String json(TankConfig tank) => jsonEncode(tank.toJson());
+
+    Future<void> finish(WidgetTester tester) async {
+      tester.game.sim
+        ..time = 12.34
+        ..presses = 9;
+      tester.game.done.value = true;
+      await tester.pump();
+    }
+
+    testWidgets('opens from the shelf with one tap, for each toy', (
+      tester,
+    ) async {
+      await tester.launch(clock: clock);
+      for (final toy in Toy.values) {
+        await tester.tapAndWait(today(toy));
+        expect(json(tester.game.config), json(dailyConfig(toy, 20270110)));
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('is ticked once finished, and keeps the streak instead of '
+        'records', (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'progress': seen,
+            'daily': jsonEncode({
+              'v': 1,
+              'done': {
+                'hoops': [20270108, 20270109],
+              },
+            }),
+          });
+      final statistics = FakeAnalytics();
+      var store = await tester.launch(clock: clock, statistics: statistics);
+      expect(find.text(l10n.streak(2)), findsOneWidget);
+      expect(find.text(l10n.shelfSubtitle), findsNothing);
+      expect(done, findsNothing);
+
+      await tester.tapAndWait(today(Toy.rings));
+      await finish(tester);
+      expect(find.text(l10n.resultStats(12.3, 9)), findsOneWidget);
+      expect(find.text(l10n.streak(3)), findsOneWidget);
+      expect(find.text(l10n.resultBestSeconds(12.3)), findsNothing);
+      expect(find.text(l10n.resultBestPresses(9)), findsNothing);
+      expect(store.records.bestSeconds, isEmpty);
+      expect(store.records.bestPresses, isEmpty);
+      expect(store.progress.roundsDone, 1);
+
+      // Again on the same day: the streak stays, and the day is not sent again.
+      await tester.tapAndWait(find.text(l10n.playAgain));
+      expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20270110)));
+      await finish(tester);
+      expect(find.text(l10n.streak(3)), findsOneWidget);
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(done, findsOneWidget);
+      expect(find.text(l10n.streak(3)), findsOneWidget);
+
+      await tester.tapAndWait(today(Toy.hoops));
+      await finish(tester);
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(done, findsNWidgets(2));
+      expect(statistics.lines, [
+        'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9}',
+        'daily_done {toy: rings, streak: 3}',
+        'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9}',
+        'round_done {toy: hoops, mode: daily, seconds: 12.3, pumps: 9}',
+        'daily_done {toy: hoops, streak: 3}',
+      ]);
+
+      store = await tester.launch(clock: clock);
+      expect(done, findsNWidgets(2));
+      expect(store.daily.has('rings', 20270110), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('finished after midnight counts for its own day', (
+      tester,
+    ) async {
+      now = DateTime(2027, 1, 10, 23, 50);
+      final statistics = FakeAnalytics();
+      final store = await tester.launch(clock: clock, statistics: statistics);
+      await tester.tapAndWait(today(Toy.hoops));
+      now = DateTime(2027, 1, 11, 0, 5);
+      await tester.tapAndWait(find.byTooltip(l10n.startOver));
+      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270110)));
+      await finish(tester);
+      expect(find.text(l10n.streak(1)), findsOneWidget);
+      expect(statistics.lines, contains('daily_done {toy: hoops, streak: 1}'));
+      expect(store.daily.done, {
+        'hoops': {20270110},
+      });
+
+      // The shelf is on the new day: a new tank, and the streak still stands.
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(done, findsNothing);
+      expect(find.text(l10n.streak(1)), findsOneWidget);
+      await tester.tapAndWait(today(Toy.hoops));
+      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270111)));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('gives way to the next day while the app was away', (
+      tester,
+    ) async {
+      final store = await tester.launch(clock: clock);
+      store.daily = store.daily.finish('rings', 20270110);
+      await tester.pump();
+      expect(done, findsOneWidget);
+      for (final (day, streak) in [(11, l10n.streak(1)), (12, null)]) {
+        await tester.lifecycle(AppLifecycleState.inactive);
+        now = DateTime(2027, 1, day, 8);
+        await tester.lifecycle(AppLifecycleState.resumed);
+        expect(done, findsNothing);
+        expect(find.text(streak ?? l10n.shelfSubtitle), findsOneWidget);
+      }
+    });
+
+    testWidgets('closed in its round, the app opens on it that day only', (
+      tester,
+    ) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await tester.launch(clock: clock);
+      await tester.tapAndWait(today(Toy.rings));
+      tester.game.sim.presses = 4;
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+
+      await tester.launch(clock: clock);
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(tester.game.sim.presses, 4);
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+
+      now = DateTime(2027, 1, 11, 8);
+      await tester.launch(clock: clock);
+      expect(find.byType(PlayScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.tapAndWait(today(Toy.rings));
+      expect(tester.game.sim.presses, 0);
+      expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20270111)));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('and free play each keep their unfinished round', (
+      tester,
+    ) async {
+      final store = await tester.launch(clock: clock);
+      final free = find.byIcon(Icons.trip_origin);
+      for (final (way, presses) in [(free, 3), (today(Toy.rings), 5)]) {
+        await tester.tapAndWait(way);
+        tester.game.sim.presses = presses;
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      }
+      expect(store.rounds.unfinished.keys, ['rings.free', 'rings.daily']);
+      for (final (way, presses) in [(free, 3), (today(Toy.rings), 5)]) {
+        await tester.tapAndWait(way);
+        expect(tester.game.sim.presses, presses);
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('left while the last piece falls, is ticked on the shelf', (
+      tester,
+    ) async {
+      await tester.launch(clock: clock);
+      await tester.tapAndWait(today(Toy.rings));
+      final sim = tester.game.sim;
+      for (final piece in sim.pieces) {
+        piece.scored = piece.landed = true;
+      }
+      sim.pieces.first.landed = false;
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(done, findsOneWidget);
+      expect(find.text(l10n.streak(1)), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   group('the tutorial', () {
     setUp(() {
       SharedPreferencesAsyncPlatform.instance =
@@ -804,7 +1017,7 @@ void main() {
         expect(store.progress.tutorialSeen, isTrue);
         expect(store.progress.roundsDone, 0);
         expect(store.records.bestSeconds, isEmpty);
-        expect(store.rounds.byToy, isEmpty);
+        expect(store.rounds.unfinished, isEmpty);
         expect(Session.rounds, rounds);
         await tester.pumpWidget(const SizedBox());
       });
@@ -893,7 +1106,7 @@ void main() {
             'progress': seen,
             'rounds': jsonEncode({
               'v': 1,
-              'byToy': {'rings': round},
+              'unfinished': {'rings.free': round},
             }),
           });
       final store = await tester.launch();
@@ -913,7 +1126,7 @@ void main() {
       await tester.landRing();
       await tester.tapAndWait(find.text(l10n.toShelf));
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
-      expect(store.rounds.byToy['rings'], round);
+      expect(store.rounds.unfinished['rings.free'], round);
 
       await replay();
       await tester.landRing();
@@ -939,7 +1152,7 @@ void main() {
       expect(tester.game.sim.pumps[0].held, isTrue);
       await tester.lifecycle(AppLifecycleState.inactive);
       expect(tester.game.sim.pumps[0].held, isFalse);
-      expect(store.rounds.byToy, isEmpty);
+      expect(store.rounds.unfinished, isEmpty);
 
       // Back in the app without a restart, it goes on where it was.
       await tester.lifecycle(AppLifecycleState.resumed);
@@ -962,8 +1175,8 @@ void main() {
           InMemorySharedPreferencesAsync.withData({
             'rounds': jsonEncode({
               'v': 1,
-              'playing': 'hoops',
-              'byToy': {'hoops': hoopsRound()},
+              'playing': 'hoops.free',
+              'unfinished': {'hoops.free': hoopsRound()},
             }),
           });
       await tester.launch();
@@ -1652,8 +1865,8 @@ void main() {
           if (round != null)
             'rounds': jsonEncode({
               'v': 1,
-              'playing': 'hoops',
-              'byToy': {'hoops': round},
+              'playing': 'hoops.free',
+              'unfinished': {'hoops.free': round},
             }),
         });
 

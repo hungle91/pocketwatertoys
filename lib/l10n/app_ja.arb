@@ -64,5 +64,10 @@
   "adUnavailable": "いまは広告がありません。あとでもう一度お試しください。",
   "skinHoursLeft": "あと{hours}時間",
   "settingPrivacy": "プライバシーの選択",
-  "settingStatistics": "利用状況の統計"
+  "settingStatistics": "利用状況の統計",
+  "today": "今日",
+  "dailyTank": "今日の水槽",
+  "dailyTankOf": "今日の水槽、{toy}",
+  "dailyTankDone": "今日の水槽、{toy}、クリア済み",
+  "streak": "{days}日連続"
 }

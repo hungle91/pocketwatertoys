@@ -64,5 +64,10 @@
   "adUnavailable": "Belum ada iklan. Coba lagi nanti.",
   "skinHoursLeft": "{hours} jam lagi",
   "settingPrivacy": "Pilihan privasi",
-  "settingStatistics": "Statistik penggunaan"
+  "settingStatistics": "Statistik penggunaan",
+  "today": "Hari ini",
+  "dailyTank": "Tangki hari ini",
+  "dailyTankOf": "Tangki hari ini, {toy}",
+  "dailyTankDone": "Tangki hari ini, {toy}, selesai",
+  "streak": "{days} hari berturut-turut"
 }

@@ -31,7 +31,7 @@ void main() {
 
   test('nothing is sent before UMP has answered', () async {
     final analytics = launch();
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     await pumpEventQueue();
     expect(sdk.enabled, isFalse);
     expect(sdk.events, isEmpty);
@@ -40,8 +40,8 @@ void main() {
   test('with consent the six events go out as designed', () async {
     final analytics = launch();
     await answer(analytics, true);
-    analytics.roundStarted('rings');
-    analytics.roundDone('hoops', seconds: 42.3, pumps: 17);
+    analytics.roundStarted('rings', 'free');
+    analytics.roundDone('hoops', 'daily', seconds: 42.3, pumps: 17);
     analytics.dailyDone('rings', streak: 3);
     analytics.proViewed(ProSource.shelf);
     analytics.proPurchased(ProSource.skin);
@@ -50,7 +50,7 @@ void main() {
     expect(sdk.consent, isTrue);
     expect(sdk.lines, [
       'round_start {toy: rings, mode: free}',
-      'round_done {toy: hoops, mode: free, seconds: 42.3, pumps: 17}',
+      'round_done {toy: hoops, mode: daily, seconds: 42.3, pumps: 17}',
       'daily_done {toy: rings, streak: 3}',
       'pro_view {source: shelf}',
       'pro_purchase {source: skin}',
@@ -62,7 +62,7 @@ void main() {
     final analytics = launch();
     await answer(analytics, true);
     await answer(analytics, false);
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     await pumpEventQueue();
     expect(sdk.consent, isFalse);
     expect(sdk.events, isEmpty);
@@ -73,14 +73,14 @@ void main() {
     await answer(analytics, true);
     statistics(false);
     store.settings = store.settings.copyWith(sound: false);
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     await pumpEventQueue();
     expect(sdk.enabled, isFalse);
     expect(sdk.events, isEmpty);
     expect(sdk.resets, 1);
 
     statistics(true);
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     await pumpEventQueue();
     expect(sdk.names, ['round_start']);
     expect(sdk.resets, 1);
@@ -100,7 +100,7 @@ void main() {
 
   test('until UMP answers, the launch before decides', () async {
     sdk.enabled = true;
-    launch().roundDone('rings', seconds: 1, pumps: 1);
+    launch().roundDone('rings', 'free', seconds: 1, pumps: 1);
     await pumpEventQueue();
     expect(sdk.names, ['round_done']);
   });
@@ -109,7 +109,7 @@ void main() {
     sdk.enabled = true;
     final analytics = launch(collect: false);
     await answer(analytics, true);
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     await pumpEventQueue();
     expect(sdk.enabled, isFalse);
     expect(sdk.events, isEmpty);
@@ -119,12 +119,12 @@ void main() {
     sdk.fail = true;
     final analytics = launch();
     await answer(analytics, true);
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     statistics(false);
     await pumpEventQueue();
     sdk.fail = false;
     statistics(true);
-    analytics.roundStarted('rings');
+    analytics.roundStarted('rings', 'free');
     await pumpEventQueue();
     expect(sdk.names, ['round_start']);
   });

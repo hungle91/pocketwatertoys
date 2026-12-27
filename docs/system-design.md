@@ -50,6 +50,7 @@ lib/app/             settings.dart: màn cài đặt
                      pro.dart: trang Pro, thông báo ngắn, nút khôi phục mua dùng chung với cài đặt
                      result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
                      skins.dart: luật dùng, mượn và trả vỏ; bảng chọn vỏ
+                     daily.dart: luật chuỗi ngày
                      tutorial.dart: màn hướng dẫn, thẻ gợi ý và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
                      tank_view.dart: bể, phần nhận chạm và nhãn hai bơm, dùng chung cho màn chơi và hướng dẫn
@@ -57,7 +58,7 @@ lib/game/            tank_config.dart: `TankConfig` mô tả một bể; kích t
                      tank_sim.dart: vật lý và mô hình nước
                      tank_game.dart: vẽ và chạm
                      daily.dart: khóa ngày theo giờ máy và bể hằng ngày của từng món
-lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, Pro, bộ đếm quảng cáo
+lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, các ngày đã xong, Pro, bộ đếm quảng cáo
                      feedback.dart: các tín hiệu rung và tiếng
                      phone_output.dart: loa và motor thật (plugin)
                      purchases.dart: luật Pro (`Purchases`) và interface `Billing`
@@ -67,7 +68,7 @@ lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, vá
                      analytics.dart: luật đo lường (`Analytics`) và interface `AnalyticsSdk`
                      phone_analytics.dart: Firebase Analytics thật (plugin)
 lib/theme/           token giao diện, bộ màu vỏ
-lib/l10n/            file .arb và mã sinh ra, 6 ngôn ngữ
+lib/l10n/            file .arb, 6 ngôn ngữ; mã sinh ra nằm cùng chỗ và không commit
 assets/sounds/       bảy file WAV do tool/make_sounds.dart tạo
 tool/make_sounds.dart  tổng hợp âm thanh
 test/sim_test.dart   luật vật lý; người chơi bấm bơm ngẫu nhiên trên bể Free và bể hằng ngày
@@ -78,8 +79,9 @@ test/daily_test.dart  khóa ngày; bể hằng ngày của 10 năm: hợp lệ, 
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và ba lối vào, bể hằng ngày, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
 test/result_test.dart  luật so kỷ lục
+test/streak_test.dart  luật chuỗi ngày
 test/skins_test.dart  luật mở, mượn và trả vỏ
 test/pump_test.dart  viền nút bơm ở mọi vỏ
 test/symbols_test.dart  ký hiệu trên vật khi bỏ màu
@@ -102,7 +104,7 @@ website/             trang giới thiệu, chính sách riêng tư và điều k
 ```
 lib/
   main.dart                 khởi động, tạo services, MaterialApp
-  app/                      mỗi màn một file: shelf, play, result, settings, pro, daily, challenges, tank_lab
+  app/                      mỗi màn một file: shelf, play, result, settings, pro, challenges, tank_lab; daily là luật chuỗi ngày
   game/
     tank_config.dart        dữ liệu mô tả một bể
     tank_sim.dart           vật lý và nước
@@ -178,7 +180,7 @@ Luật của `valid` là số đo, không phải hình học. Người chơi gi�
 
 ### 4.3 Bể hằng ngày
 
-`lib/game/daily.dart` sinh bể của từng ngày. Màn bể hằng ngày, khóa `daily` và chuỗi ngày **(chưa làm, #32)**.
+`lib/game/daily.dart` sinh bể của từng ngày. Nút "Hôm nay" trên kệ mở `PlayScreen(toy, Mode.daily)`; không có màn riêng.
 
 ```dart
 int dayKey(DateTime time);                 // yyyymmdd theo giờ máy
@@ -203,6 +205,9 @@ TankConfig? drawDaily(Toy toy, int day);   // null khi 100 lượt rút đều k
 - **Đóng băng.** Sau 1.0, bể của một ngày không được đổi: hai bản app phải cho cùng bể, và kho bể đã qua (#38) gọi lại hàm này. Đổi bộ sinh, `valid` hoặc một kích thước trong `tank_config.dart` đều làm đổi bể, nên `test/daily_test.dart` giữ mã băm của 10 năm bể cùng các kích thước đó. Trước 1.0 thì cập nhật mã tự do. Chưa có cơ chế phiên bản; sau 1.0 muốn đổi thì rẽ nhánh theo ngày.
 - Vật lý không cần cho kết quả giống nhau giữa các máy. Chỉ bố cục bể là giống nhau.
 - Người dùng đổi ngày trên máy sẽ chơi được bể khác. Chấp nhận, vì không có phần thưởng nào đáng để gian lận.
+- **Ngày của ván.** `PlayScreen` chốt ngày lúc mở và giữ bể đó tới khi về kệ, kể cả khi đổ lại hoặc chơi lại sau nửa đêm. Ván xong được tính cho ngày của bể, không phải ngày lúc xong. Kệ tính lại ngày khi quay về và khi app trở lại foreground; không hẹn giờ, nên kệ để mở qua nửa đêm còn dấu tích cũ tới lúc đó, nhưng chạm vào thì vẫn mở bể của ngày mới.
+- **Chuỗi ngày.** `streakOn(day, done)` trong `lib/app/daily.dart` đếm các ngày liền nhau tới `day` có ít nhất một món xong bể. `day` chưa xong thì đếm tới hôm trước; ngày sau `day` bị bỏ qua. Lớp kết quả đếm tới ngày của bể, kệ đếm tới hôm nay. Chỉnh giờ máy hoặc bay qua đường đổi ngày có thể làm đứt hay kéo dài chuỗi; chấp nhận.
+- Đồng hồ vào app qua tham số `clock` của `PocketWaterToysApp`, để test đổi ngày.
 - Số đo (27/12/2026, máy phát triển): người chơi giả lập xong bể của cả 3653 ngày ở cả hai món, mỗi ván có 4 giờ mô phỏng. Ring Toss: trung vị 348 giây, p90 629, p99 1047; hai ván cần hơn một giờ (4476 và 5755 giây), đều là bể 3 cọc có vòng cuối đứng nghiêng cạnh cọc giữa, nơi nước yếu. Water Hoops: trung vị 136 giây, p90 259, p99 417, lâu nhất 858. Lần chạy đầu, khi hai cọc còn được cách nhau 2,0 và đứng ở x bất kỳ, có 2 ván Ring Toss kẹt hẳn; số đo nằm ở #31. Chưa có người thật chơi các bể này.
 
 ### 4.4 Vòng lặp và ngân sách hiệu năng
@@ -237,7 +242,7 @@ Vòng đầu tiên chạm chỗ trên cọc thì hướng dẫn xong, ở bất 
 
 Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
 
-Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `rounds`, `pro` và `ads`; khóa `daily` **(chưa làm)**.
+Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPreferences` là API cũ, sắp bị ngừng). Mỗi khóa là một chuỗi JSON có trường `v` để đổi cấu trúc về sau. Đã có `settings`, `progress` (trừ sao thử thách), `records`, `daily`, `rounds`, `pro` và `ads`.
 
 `Store` chỉ đọc và ghi. Luật so kỷ lục, mở vỏ hay đếm phiên nằm ở nơi dùng. Món, chế độ và vỏ được lưu bằng tên dạng chuỗi (`rings`, `free`, `mint`), nên đổi tên giá trị trong `Toy` hoặc `Skin` làm mất dữ liệu cũ. Tên vỏ lạ thì bị bỏ qua, như một vỏ không còn dùng được. Ván dở là Map do `TankSim.save()` trả về, gồm cả config của bể (`TankConfig.toJson()`); `Store` giữ nguyên, chỉ `TankSim` hiểu nội dung. `TankSim` chỉ nhận ván dở khi config trong ván trùng với config được yêu cầu, so bằng chuỗi JSON; nó không bao giờ dựng bể từ dữ liệu đã lưu. Ván dở không khớp (bể khác, không có config, sai kiểu, sai số vật, vật nằm ngoài bể) thì bị bỏ và món đó mở ván mới. Vì vậy đổi một bể Free, hoặc thêm trường vào `toJson()`, làm ván dở của bể cũ bị bỏ một lần.
 
@@ -245,9 +250,9 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 |---|---|---|
 | `settings` | âm thanh, rung, giảm chuyển động; công tắc số liệu sử dụng; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món | đổi cài đặt hoặc đổi skin |
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đang mượn và hạn mượn (UTC), sao thử thách | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
-| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
-| `daily` | các ngày đã hoàn thành, theo món | xong bể hằng ngày |
-| `rounds` | `byToy`: ván đang dở theo tên món, gồm config của bể, vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm. `playing`: món đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván của món đó, hoàn tác đổ lại thì ghi lại |
+| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Bể hằng ngày không có kỷ lục. Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
+| `daily` | `done`: các ngày đã xong (`yyyymmdd`), theo món. Khoảng 3 KB cho mỗi món mỗi năm. Chuỗi ngày được tính lại từ đây, không lưu riêng | lần đầu xong bể của một món trong ngày |
+| `rounds` | `unfinished`: ván đang dở theo món và chế độ (`rings.free`, `rings.daily`), gồm config của bể, vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm. `playing`: khóa của ván đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván đó, hoàn tác đổ lại thì ghi lại |
 | `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. `pendingSource`: lối vào trang Pro của lần mua đang chờ duyệt (mục 7). Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3); khi một lần mua chờ duyệt và khi nó xong |
 | `ads` | `lastFullScreen`: thời điểm quảng cáo toàn màn hình gần nhất, interstitial hoặc rewarded (UTC). `day`: ngày của hai bộ đếm, dạng `yyyymmdd` theo giờ máy. `interstitials`: số interstitial đã hiện trong ngày. `loans`: số lượt mượn đã nhận trong ngày. Chỉ `Ads` ghi | khi một quảng cáo toàn màn hình lên màn hình, khi nó đóng, khi nhận thưởng |
 
@@ -257,7 +262,7 @@ Vỏ của một món (`skinOf` trong `lib/app/skins.dart`) là vỏ trong `skin
 
 Phiên: `Sessions` trong `lib/main.dart` tăng `progress.sessions`. Phiên 1 là lần mở app đầu tiên, kể cả khi app vào thẳng hướng dẫn. App quay lại sau ít nhất 30 phút rời foreground thì cộng một phiên. Mốc rời foreground chỉ nằm trong bộ nhớ, nên app bị tắt thì lần mở sau luôn là phiên mới. Luật dùng đồng hồ máy và nhận thời điểm làm tham số; chỉnh đồng hồ làm đếm lệch, chấp nhận như vỏ mượn. Thẻ Pro trên kệ và luật interstitial (mục 6.1) đọc số này. `Sessions` báo cho `Ads` mỗi lần mở phiên (`onStart`), để tính 3 phút từ đầu phiên.
 
-Mở app: `rounds.playing` có giá trị và món đó có ván dở thì vào thẳng màn chơi; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Còn lại thì vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi món, nên JSON hỏng làm mất ván dở của cả hai món.
+Mở app: `rounds.playing` có giá trị và khóa đó có ván dở thì vào thẳng màn chơi, trừ ván dở trên bể hằng ngày của ngày khác (`TankSim.isRoundOf` so với bể hôm nay); nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Còn lại thì vào kệ. Chạm một món có ván dở trên kệ thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi ván, nên JSON hỏng làm mất mọi ván dở.
 
 ## 6. Kiếm tiền (Phase 1 và 3)
 
@@ -384,7 +389,7 @@ Plugin `firebase_analytics`, cùng `firebase_core` để gọi `initializeApp()`
 - `pro_view`: không gửi khi máy đã có Pro.
 - `pro_purchase`: chỉ lần mua thực hiện trong app, một lần. Đang chờ duyệt thì `source` được lưu trong khóa `pro`, để gửi khi Pro bật, kể cả ở lần mở sau. Khôi phục không gửi. Google Play còn báo được lần mua đang chờ, nên câu trả lời "không sở hữu" thì xóa `source`. Giới hạn đã biết: Ask to Buy bị từ chối trên iOS thì `source` còn lưu, lần khôi phục sau đó bị tính là mua.
 - `ad_shown`: interstitial và rewarded. Banner đã có số liệu trong AdMob; AdMob cũng tự ghi `ad_query`, `ad_impression` vào Firebase.
-- `daily_done`: khai báo sẵn, Phase 2 mới gọi.
+- `daily_done`: lần đầu xong bể của một món trong ngày, sau `round_done`. Chơi lại bể đó không gửi nữa. `streak` tính tới ngày của bể.
 
 | Sự kiện | Tham số | Trả lời |
 |---|---|---|
@@ -421,7 +426,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 `gen-l10n` có sẵn trong Flutter, file `.arb`. Sáu ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja. Không có chuỗi nào viết cứng trong widget. Bố cục phải chịu được chữ dài hơn 40% và chiều phải sang trái. `test/l10n_test.dart` kiểm bộ khóa, chuỗi viết cứng và tràn chữ ở cả sáu ngôn ngữ; chiều phải sang trái chưa có test.
 
-- File nằm ở `lib/l10n/`, bản gốc là `app_en.arb`. Thêm hoặc đổi chuỗi thì sửa cả sáu file, rồi chạy `flutter gen-l10n`. Mã sinh ra được commit cùng.
+- File nằm ở `lib/l10n/`, bản gốc là `app_en.arb`. Thêm hoặc đổi chuỗi thì sửa cả sáu file, rồi chạy `flutter gen-l10n`. Mã sinh ra nằm trong `.gitignore`.
 - `app_pt.arb` chứa tiếng Bồ Đào Nha của Brazil. `gen-l10n` bắt buộc có file `pt` gốc nên không tách `pt_BR`; máy đặt tiếng Bồ Đào Nha vùng khác cũng dùng bản này.
 - Ngôn ngữ theo hệ thống. Ngôn ngữ không hỗ trợ thì dùng tiếng Anh.
 - Dùng `GlobalMaterialLocalizations` của `material_ui`, không dùng `AppLocalizations.localizationsDelegates` (danh sách đó dành cho `package:flutter/material.dart`).
@@ -455,9 +460,10 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Sinh bể hằng ngày | Test thuần, không cần Box2D (`daily_test.dart`): khóa ngày đổi lúc nửa đêm giờ máy; trên 10 năm (01/01/2027–31/12/2036) mọi bể hợp lệ và không ngày nào phải lùi về bể Free; bể nằm trong khoảng rút và dùng hết khoảng đó; một năm có ít nhất 350 bể khác nhau; mã băm của 10 năm bể và các kích thước trong `tank_config.dart`. `sim_test.dart`: người chơi bấm bơm ngẫu nhiên xong bể của 60 ngày đầu, mỗi ván có 4 giờ mô phỏng, trung vị không quá 562 giây (Ring Toss) và 265 giây (Water Hoops). Chạy tay cả 10 năm bằng `--dart-define=DAILY_DAYS=3653` khi đổi bộ sinh, `valid` hoặc hằng cảm giác nước | Có. Lần chạy 3653 ngày (27/12/2026): cả 7.306 ván xong; hai ván Ring Toss cần hơn một giờ (4476 và 5755 giây). Chưa có người thật chơi các bể này |
 | Luật quảng cáo | Test `Ads` với `FakeAds` và đồng hồ giả (`ads_test.dart`): bốn điều kiện của interstitial, phiên mới sau 30 phút, đồng hồ lùi, quảng cáo quá 1 giờ, 3 lượt mượn mỗi ngày, thứ tự đồng ý, vùng EEA, mất mạng, Pro, banner, tắt tiếng; giá trị của `adRequest()` và việc không có `AdRequest(` thứ hai. Widget test cho ô banner, ba lối rời lớp kết quả, các lối không được kích, mở app vào ván dở, mượn vỏ, mục mở lại form (`app_test.dart`) | Có. `PhoneAds` không có test tự động |
 | Quảng cáo và đồng ý trên máy ảo | Thủ công, bản debug với ad unit thử của Google. Để tới lớp kết quả nhanh, ghi một ván gần xong vào bộ nhớ của app rồi mở lại. Vùng EEA: build với `--dart-define=UMP_DEBUG_EEA=true` | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3) và emulator Android 17: banner ở kệ, interstitial khi rời lớp kết quả (nút "Về kệ" trên iOS, Back hệ thống trên Android), mượn vỏ, bộ đếm `ads` và khóa `gad_rdp`. Riêng iOS: form EEA, từ chối rồi quảng cáo vẫn tải, mở lại form từ cài đặt, máy có Pro thì không có ô và không có yêu cầu quảng cáo. Riêng Android: quảng cáo vẫn tải sau khi gỡ bốn quyền, chế độ máy bay thì ô để trống và app chạy tiếp. Trước khi kệ hiện, app không gửi byte nào ra mạng trên Android (đọc bộ đếm theo UID) và không mở kết nối HTTP nào trên iOS. Chưa kiểm: xem "Chưa kiểm" bên dưới |
-| Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `rounds`, `pro` |
+| Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress`, `records`, `daily`, `rounds`, `pro`, `ads` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
+| Bể hằng ngày trên màn hình | Test thuần cho chuỗi ngày (`streak_test.dart`); widget test với đồng hồ giả: vào từ kệ, dấu tích, chuỗi, `daily_done` một lần, ván qua nửa đêm, ván dở của hôm qua, ván dở riêng với chơi tự do (`app_test.dart`) | Có. Nửa đêm và múi giờ thật chưa thử (#36) |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
 | Trợ năng | `meetsGuideline` trên mọi màn, nhãn và thao tác của hai bơm, bộ đếm, cờ giảm chuyển động của Android và iOS (`app_test.dart`); đọc điểm ảnh của ký hiệu (`symbols_test.dart`) | Có |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |

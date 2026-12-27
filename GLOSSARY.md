@@ -44,8 +44,12 @@ Một lần giữ một Pump rồi nhả. "Số lần bơm" là số Press trong
 _Avoid_: pump (khi nói về số lần)
 
 **Record** (kỷ lục):
-Kết quả tốt nhất của một Toy trong một Mode. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
+Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
 _Avoid_: high score, điểm cao
+
+**Streak** (chuỗi ngày):
+Số ngày liền nhau mà người chơi xong Tank Daily của ít nhất một Toy. Chung cho cả app. Hôm nay chưa chơi thì Streak tính tới hôm qua vẫn còn.
+_Avoid_: combo, chuỗi thắng
 
 **Tutorial** (hướng dẫn):
 Phần tập bơm với 3 Piece trên Ring Toss ở lần mở app đầu tiên, mở lại được từ cài đặt. Xong khi Piece đầu tiên vào Target. Không phải là một Round.

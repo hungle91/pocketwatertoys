@@ -275,5 +275,40 @@
   "settingStatistics": "Usage statistics",
   "@settingStatistics": {
     "description": "Settings switch for sending usage statistics. The privacy policy names it, so keep both the same."
+  },
+  "today": "Today",
+  "@today": {
+    "description": "On the button below a toy on the shelf that opens the tank of the day. Keep it very short."
+  },
+  "dailyTank": "Today's tank",
+  "@dailyTank": {
+    "description": "What a screen reader says for the calendar icon next to the count while the tank of the day is played. Every day has a new tank."
+  },
+  "dailyTankOf": "Today's tank, {toy}",
+  "@dailyTankOf": {
+    "description": "What a screen reader says for the button that opens the tank of the day.",
+    "placeholders": {
+      "toy": {
+        "type": "String"
+      }
+    }
+  },
+  "dailyTankDone": "Today's tank, {toy}, done",
+  "@dailyTankDone": {
+    "description": "The same button once the tank of the day is finished.",
+    "placeholders": {
+      "toy": {
+        "type": "String"
+      }
+    }
+  },
+  "streak": "{days}-day streak",
+  "@streak": {
+    "description": "How many days in a row the player finished a tank of the day. On the shelf and on the result card.",
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
   }
 }

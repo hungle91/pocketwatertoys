@@ -64,5 +64,10 @@
   "adUnavailable": "Hiện chưa có quảng cáo. Thử lại sau.",
   "skinHoursLeft": "Còn {hours} giờ",
   "settingPrivacy": "Lựa chọn quyền riêng tư",
-  "settingStatistics": "Số liệu sử dụng"
+  "settingStatistics": "Số liệu sử dụng",
+  "today": "Hôm nay",
+  "dailyTank": "Bể hôm nay",
+  "dailyTankOf": "Bể hôm nay, {toy}",
+  "dailyTankDone": "Bể hôm nay, {toy}, đã xong",
+  "streak": "Chuỗi {days} ngày"
 }
