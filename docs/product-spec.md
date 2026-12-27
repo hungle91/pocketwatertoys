@@ -52,9 +52,9 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
   - Xong ngay khi vòng đầu tiên lên cọc, kể cả khi chưa qua hết các bước. Không bắt móc đủ 3: người chơi giả lập bấm ngẫu nhiên móc vòng đầu ở giây 39 nhưng cần 243 giây để đủ 3 (trung vị của 60 lần); người thật chưa đo.
   - Tính là đã xem khi làm xong hoặc bỏ qua. App bị tắt giữa chừng thì lần sau hiện lại từ đầu.
 - Âm thanh và rung, tắt riêng từng thứ.
-- Tự lưu ván đang dở của từng món. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ thì vào kệ.
+- Tự lưu ván đang dở của từng món, riêng cho chơi tự do và bể hằng ngày. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ, hoặc ván dở là bể của ngày đã qua, thì vào kệ.
 - Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
-- Bổ trợ: kỷ lục cá nhân.
+- Bổ trợ: kỷ lục cá nhân, và chuỗi ngày chơi bể hằng ngày. Chuỗi chung cho cả hai món: xong bể của một món là ngày đó được tính. Lỡ một ngày thì đếm lại từ đầu; không nhắc nhở, không có cách cứu chuỗi.
 
 ### 4.3 Miễn phí và Pro
 
@@ -106,9 +106,10 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 |---|---|
 | Kệ | Các món đứng trên kệ, chạm để chơi. Nút bánh răng ở góc mở cài đặt. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
-| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ. Kỷ lục không hiện ở chỗ nào khác |
+| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày |
 | Vỏ máy | Mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ |
-| Bể hằng ngày, thử thách | Vào từ kệ (Phase 2) |
+| Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới mỗi món trên kệ mở thẳng ván, và có dấu tích khi đã xong. Chơi lại không giới hạn trong ngày |
+| Thử thách | Vào từ kệ (Phase 2) |
 | Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
 | Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; công tắc số liệu sử dụng, mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
@@ -142,7 +143,8 @@ Thứ tự làm Phase 2:
 
 1. **Đã xong mã (26/12/2026).** `TankConfig` thay `Toy` trong lõi vật lý, và lõi chuyển vào `lib/game/` (#30). Làm trước lần thử cuối của Phase 1 (#29) vì không đổi vật lý: bảy ván bơm ngẫu nhiên cho cùng mã băm trước và sau trên máy phát triển. Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator; chưa chạy trên máy thật.
 2. **Đã xong mã (27/12/2026).** Ba rổ của bể Free của Water Hoops dời chỗ (#62), vì một bóng có thể kẹt giữa hai lưới và ván không xong được. Trên bể mới, người chơi giả lập xong cả 100 ván, với thời gian trung vị như bể cũ (177 giây). Làm trước bể hằng ngày (#31), vì bể Free phải qua cùng phần kiểm hợp lệ. Ván dở của bể cũ bị bỏ một lần. Tác giả chơi thử bể mới trên Xiaomi 13T và duyệt (27/12/2026); chưa thử trên iPhone.
-3. **Đã xong mã (27/12/2026).** Bộ sinh bể hằng ngày và phần kiểm hợp lệ của bể (#31). Mỗi ngày mỗi món có một bể, giống nhau trên mọi máy, đổi lúc nửa đêm theo giờ máy người dùng. Người chơi giả lập xong bể của cả 10 năm đầu (2027–2036) ở cả hai món. Lần chạy đầu tìm ra hai kiểu bể Ring Toss làm kẹt vòng (hai cọc ngang tầm cách nhau dưới 2,2; cọc ở x 1,7 hoặc 4,3), và phần kiểm hợp lệ đã chặn cả hai. Chưa có người thật chơi các bể này, và chưa có màn nào mở chúng (#32).
+3. **Đã xong mã (27/12/2026).** Bộ sinh bể hằng ngày và phần kiểm hợp lệ của bể (#31). Mỗi ngày mỗi món có một bể, giống nhau trên mọi máy, đổi lúc nửa đêm theo giờ máy người dùng. Người chơi giả lập xong bể của cả 10 năm đầu (2027–2036) ở cả hai món. Lần chạy đầu tìm ra hai kiểu bể Ring Toss làm kẹt vòng (hai cọc ngang tầm cách nhau dưới 2,2; cọc ở x 1,7 hoặc 4,3), và phần kiểm hợp lệ đã chặn cả hai. Chưa có người thật chơi các bể này.
+4. **Đã xong mã (27/12/2026).** Lối vào bể hằng ngày từ kệ, dấu tích, chuỗi ngày và sự kiện `daily_done` (#32). Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator: mở bể hôm nay, app mở lại đúng ván, lớp kết quả và kệ hiện chuỗi ngày. Chưa chạy trên máy thật; thử nửa đêm và múi giờ thật là #36.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 

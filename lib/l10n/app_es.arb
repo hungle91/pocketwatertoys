@@ -64,5 +64,10 @@
   "adUnavailable": "Ahora no hay anuncios. Inténtalo más tarde.",
   "skinHoursLeft": "{hours, plural, one{Queda {hours} h} other{Quedan {hours} h}}",
   "settingPrivacy": "Opciones de privacidad",
-  "settingStatistics": "Estadísticas de uso"
+  "settingStatistics": "Estadísticas de uso",
+  "today": "Hoy",
+  "dailyTank": "Tanque de hoy",
+  "dailyTankOf": "Tanque de hoy, {toy}",
+  "dailyTankDone": "Tanque de hoy, {toy}, completado",
+  "streak": "{days, plural, one{Racha de {days} día} other{Racha de {days} días}}"
 }

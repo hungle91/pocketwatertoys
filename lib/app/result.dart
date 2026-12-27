@@ -8,7 +8,7 @@ import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'skins.dart';
 
-/// A finished round next to the records, which already include it.
+/// A finished round next to the best values, which already include it.
 typedef RoundResult = ({
   double seconds,
   int presses,
@@ -53,12 +53,16 @@ class ResultCard extends StatelessWidget {
   const ResultCard(
     this.result, {
     super.key,
+    this.streak,
     this.openedSkin,
     required this.onAgain,
     required this.onShelf,
   });
 
   final RoundResult result;
+
+  /// Shown in place of the records, which a daily tank does not have.
+  final int? streak;
   final Skin? openedSkin;
   final VoidCallback onAgain, onShelf;
 
@@ -104,15 +108,23 @@ class ResultCard extends StatelessWidget {
           style: AppText.body.copyWith(fontFeatures: _digits),
         ),
         const SizedBox(height: Space.sm),
-        _best(
-          l10n.resultBestSeconds(result.bestSeconds),
-          result.newBestSeconds ? l10n.newRecord : null,
-        ),
-        const SizedBox(height: Space.xs),
-        _best(
-          l10n.resultBestPresses(result.bestPresses),
-          result.newBestPresses ? l10n.newRecord : null,
-        ),
+        if (streak case final streak?)
+          Text(
+            l10n.streak(streak),
+            textAlign: TextAlign.center,
+            style: AppText.label,
+          )
+        else ...[
+          _best(
+            l10n.resultBestSeconds(result.bestSeconds),
+            result.newBestSeconds ? l10n.newRecord : null,
+          ),
+          const SizedBox(height: Space.xs),
+          _best(
+            l10n.resultBestPresses(result.bestPresses),
+            result.newBestPresses ? l10n.newRecord : null,
+          ),
+        ],
         if (openedSkin case final skin?) ...[
           const SizedBox(height: Space.sm),
           Text(

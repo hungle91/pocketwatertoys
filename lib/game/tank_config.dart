@@ -1,5 +1,14 @@
 enum Toy { rings, hoops }
 
+/// Where the tank of a round comes from.
+enum Mode {
+  free,
+  daily;
+
+  /// Names [toy] in this mode in storage and in routes, such as `rings.free`.
+  String keyOf(Toy toy) => '${toy.name}.$name';
+}
+
 // World units are metres, y points up, origin is the tank's bottom-left corner.
 // The limits in [TankConfig.valid] were measured with these sizes.
 const tankW = 6.0, tankH = 9.0;

@@ -1,6 +1,6 @@
 # docs/legal
 
-Trạng thái (26/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (27/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026) và cho #32 (duyệt 27/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
 
 File này dành cho người làm dự án. Không đăng nó lên web; `website/` chỉ lấy bốn file dưới đây.
 
@@ -11,14 +11,14 @@ File này dành cho người làm dự án. Không đăng nó lên web; `website
 
 Bản tiếng Anh là bản gốc. Sửa một bản thì sửa bản kia trong cùng thay đổi, đổi ngày ở đầu trang, rồi chạy `node website/tools/build.mjs` và commit file sinh ra.
 
-Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Cả ba đã có trong mã: app hỏi App Store hoặc Google Play về giá và quyền sở hữu Pro (#27), quảng cáo AdMob cùng form đồng ý của UMP (#26), và số liệu sử dụng (#28). Ảnh chia sẻ (#35) và các tính năng sau đó tự cập nhật tài liệu khi vào mã.
+Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Cả ba đã có trong mã: app hỏi App Store hoặc Google Play về giá và quyền sở hữu Pro (#27), quảng cáo AdMob cùng form đồng ý của UMP (#26), và số liệu sử dụng (#28). Bể hằng ngày của Phase 2 (#32) cũng đã có trong chính sách. Ảnh chia sẻ (#35) và các tính năng sau đó tự cập nhật tài liệu khi vào mã.
 
 ## Địa chỉ
 
 - Chính sách riêng tư: `https://pocketwatertoys.xocami.com/privacy/`
 - Điều khoản sử dụng: `https://pocketwatertoys.xocami.com/terms/`
 
-Thêm `?language=vi` để mở bản tiếng Việt. Ngày đang ghi trong bốn file là 26/12/2026; đưa lên mạng vào ngày khác thì sửa lại. Chỗ nào cần tác giả điền thì viết `[[OWNER: ...]]`: script build dừng khi còn chỗ trống như vậy.
+Thêm `?language=vi` để mở bản tiếng Việt. Ngày đang ghi là 27/12/2026 trong chính sách riêng tư và 26/12/2026 trong điều khoản; đưa lên mạng vào ngày khác thì sửa lại. Chỗ nào cần tác giả điền thì viết `[[OWNER: ...]]`: script build dừng khi còn chỗ trống như vậy.
 
 ## Điều tài liệu khẳng định và nơi bảo đảm nó đúng
 
@@ -26,7 +26,7 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 
 | Khẳng định | Bảo đảm bởi |
 |---|---|
-| Dữ liệu lưu trên máy: cài đặt, tiến độ, kỷ lục, ván dở, Pro (kèm lối vào trang Pro trong lúc một lần mua chờ duyệt), bộ đếm quảng cáo (mốc quảng cáo toàn màn hình gần nhất, số quảng cáo toàn màn hình và số lượt mượn trong ngày) | `docs/system-design.md` mục 5, `test/store_test.dart` |
+| Dữ liệu lưu trên máy: cài đặt, tiến độ, kỷ lục, các ngày đã xong bể hằng ngày, ván dở, Pro (kèm lối vào trang Pro trong lúc một lần mua chờ duyệt), bộ đếm quảng cáo (mốc quảng cáo toàn màn hình gần nhất, số quảng cáo toàn màn hình và số lượt mượn trong ngày) | `docs/system-design.md` mục 5, `test/store_test.dart` |
 | Dữ liệu có thể vào bản sao lưu của Google hoặc iCloud | App giữ cấu hình sao lưu mặc định (ghi chú từ #14) |
 | Quảng cáo không cá nhân hóa, không xin ATT | ADR 0001. `adRequest()` trong `lib/services/phone_ads.dart` là nơi duy nhất tạo yêu cầu quảng cáo và luôn gắn `nonPersonalizedAds` (`test/ads_test.dart`). `Info.plist` không có `NSUserTrackingUsageDescription` |
 | Không dùng mã định danh quảng cáo trên Android | Manifest gỡ quyền `AD_ID` và ba quyền `ACCESS_ADSERVICES_*`; manifest đã gộp của bản release không còn bốn quyền này (đọc 26/12/2026) |
@@ -36,7 +36,7 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 | Dữ liệu gắn ID giữ 2 tháng | Tác giả đặt thời hạn giữ 2 tháng trong Firebase (#25) |
 | Không bán, không chia sẻ dữ liệu; bật restricted data processing | `adRequest()` gửi `rdp=1` trong mọi yêu cầu quảng cáo (`test/ads_test.dart`), và mã native ghi khóa `gad_rdp` lúc mở app; `docs/system-design.md` mục 6.2 |
 | Google xử lý số liệu theo điều khoản xử lý dữ liệu | Tác giả chấp nhận điều khoản xử lý dữ liệu của Google khi tạo dự án Firebase (#25) |
-| Các sự kiện trong trò chơi: năm trong sáu sự kiện của bảng; `daily_done` vào chính sách khi Phase 2 gọi nó (#32) | `docs/system-design.md` mục 7, `test/app_test.dart` |
+| Các sự kiện trong trò chơi: đủ sáu sự kiện của bảng | `docs/system-design.md` mục 7, `test/app_test.dart` |
 | Dùng internet, trạng thái mạng, thanh toán của Google Play và rung; trên Android thành phần quảng cáo khai thêm quyền giữ máy thức và chạy foreground service | Manifest đã gộp của bản release, đọc ngày 26/12/2026 sau #26: `VIBRATE` (gói `vibration`), `com.android.vending.BILLING` (thư viện Play Billing), `INTERNET` và `ACCESS_NETWORK_STATE`, cùng `WAKE_LOCK` và `FOREGROUND_SERVICE` đi theo SDK quảng cáo (`play-services-measurement-sdk-api` 20.1.2 và `androidx.work:work-runtime` 2.7.0). Sau #28 thêm `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` của Firebase Analytics (đọc từ APK release, 26/12/2026). Ngoài ra chỉ có quyền nội bộ `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` của `androidx.core`. Không có quyền vị trí |
 | Banner chỉ ở kệ; quảng cáo toàn màn hình chỉ khi rời một ván đã xong để về kệ; không có quảng cáo trong lúc chơi; mượn vỏ 24 giờ, có giới hạn mỗi ngày, lượt mượn mới thay lượt trước | `docs/system-design.md` mục 6.1, `test/ads_test.dart`, `test/app_test.dart` |
 | Pro mua một lần, không chuyển giữa Android và iOS, hoàn tiền thì tắt | `docs/system-design.md` mục 6.3, `test/purchases_test.dart`. Trên Android, câu "hoàn tiền thì Pro tắt" chỉ đúng khi lệnh hoàn tiền kèm thu hồi quyền; hoàn tiền mà không thu hồi thì Pro vẫn bật, có lợi cho người mua. Chưa chạy với cửa hàng thật (#29) |

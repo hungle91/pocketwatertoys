@@ -51,18 +51,22 @@ class Analytics {
     _apply();
   }
 
-  void roundStarted(String toy) =>
-      _log('round_start', {'toy': toy, 'mode': 'free'});
+  void roundStarted(String toy, String mode) =>
+      _log('round_start', {'toy': toy, 'mode': mode});
 
-  void roundDone(String toy, {required double seconds, required int pumps}) =>
-      _log('round_done', {
-        'toy': toy,
-        'mode': 'free',
-        'seconds': seconds,
-        'pumps': pumps,
-      });
+  void roundDone(
+    String toy,
+    String mode, {
+    required double seconds,
+    required int pumps,
+  }) => _log('round_done', {
+    'toy': toy,
+    'mode': mode,
+    'seconds': seconds,
+    'pumps': pumps,
+  });
 
-  /// Not called before the daily tank exists.
+  /// Once for each toy and day.
   void dailyDone(String toy, {required int streak}) =>
       _log('daily_done', {'toy': toy, 'streak': streak});
 

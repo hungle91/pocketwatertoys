@@ -1,6 +1,6 @@
 # Pocket Water Toys — Design System và Token
 
-Cập nhật: 26/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
+Cập nhật: 27/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
 
 Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghép ở `lib/theme/skins.dart`. Tài liệu này giải thích; giá trị lấy theo mã.
 
@@ -237,11 +237,11 @@ Thứ tự vẽ từ sau ra trước: nước → sàn và vòi → nửa sau c�
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Không có đồng hồ, không có điểm số trong lúc chơi.
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, thêm một dòng `text.label` "Đã mở vỏ Bạc hà"; nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -259,7 +259,11 @@ Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. L�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Hiện có một tầng, đặt giữa phần màn hình phía trên ô banner (mục 9.7). Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
+Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Mỗi món chiếm một cột rộng tới 152 dp. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng.
+
+Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6) trên nền `color.surface.card`, lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
+
+Hiện có một tầng, đặt giữa phần màn hình phía trên ô banner (mục 9.7). Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
 
 Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 72/108 dp giữa và kéo dài pixel mép ra viền. Màn khởi động là màu `color.surface.wall`, không có ảnh riêng. Ảnh và icon do `tool/make_images.dart` làm ra; nguồn và quyền dùng ở `docs/asset-licenses.md`.
 

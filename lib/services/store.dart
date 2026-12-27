@@ -10,6 +10,7 @@ const _recordsKey = 'records';
 const _roundsKey = 'rounds';
 const _proKey = 'pro';
 const _adsKey = 'ads';
+const _dailyKey = 'daily';
 
 /// Everything the app remembers between launches.
 class Store extends ChangeNotifier {
@@ -27,6 +28,7 @@ class Store extends ChangeNotifier {
     _pro = pro.$1;
     _proSource = pro.$2;
     _ads = _read(saved, _adsKey, AdCounts._fromJson);
+    _daily = _read(saved, _dailyKey, Daily._fromJson);
   }
 
   static Future<Store> load() async {
@@ -42,6 +44,7 @@ class Store extends ChangeNotifier {
             _roundsKey,
             _proKey,
             _adsKey,
+            _dailyKey,
           },
         ),
       );
@@ -85,6 +88,14 @@ class Store extends ChangeNotifier {
   set rounds(Rounds value) {
     _rounds = value;
     _write(_roundsKey, value._toJson());
+    notifyListeners();
+  }
+
+  late Daily _daily;
+  Daily get daily => _daily;
+  set daily(Daily value) {
+    _daily = value;
+    _write(_dailyKey, value._toJson());
     notifyListeners();
   }
 
@@ -302,38 +313,70 @@ class Records {
   };
 }
 
-/// The unfinished round of each toy, as the game hands it over, and the toy
-/// that was on screen when the app last left the foreground.
+/// The unfinished rounds, as the game hands them over, and the round that was
+/// on screen when the app last left the foreground. Keys are `<toy>.<mode>`,
+/// such as `rings.free`.
 class Rounds {
   Rounds._({
     required this.playing,
-    required Map<String, Map<String, dynamic>> byToy,
-  }) : byToy = Map.unmodifiable(byToy);
+    required Map<String, Map<String, dynamic>> unfinished,
+  }) : unfinished = Map.unmodifiable(unfinished);
 
   Rounds._fromJson(Map<String, dynamic> json)
     : this._(
         playing: json['playing'] as String?,
-        byToy: Map.from(json['byToy'] as Map? ?? const {}),
+        unfinished: Map.from(json['unfinished'] as Map? ?? const {}),
       );
 
   final String? playing;
 
-  /// Round by toy name. A toy without an entry starts a new round.
-  final Map<String, Map<String, dynamic>> byToy;
+  /// A key without an entry starts a new round.
+  final Map<String, Map<String, dynamic>> unfinished;
 
-  /// Stores [round] for [toy], or forgets the toy's round when it is null.
+  /// Stores [round] under [key], or forgets the round there when it is null.
   /// [playing] replaces the old value.
-  Rounds put(String toy, Map<String, dynamic>? round, {String? playing}) =>
+  Rounds put(String key, Map<String, dynamic>? round, {String? playing}) =>
       Rounds._(
         playing: playing,
-        byToy: {
-          for (final e in byToy.entries)
-            if (e.key != toy) e.key: e.value,
-          toy: ?round,
+        unfinished: {
+          for (final e in unfinished.entries)
+            if (e.key != key) e.key: e.value,
+          key: ?round,
         },
       );
 
-  Map<String, Object?> _toJson() => {'playing': playing, 'byToy': byToy};
+  Map<String, Object?> _toJson() => {
+    'playing': playing,
+    'unfinished': unfinished,
+  };
+}
+
+/// The days whose daily tank was finished.
+class Daily {
+  Daily._(Map<String, Set<int>> done) : done = Map.unmodifiable(done);
+
+  Daily._fromJson(Map<String, dynamic> json)
+    : this._({
+        for (final MapEntry(:key, :value)
+            in (json['done'] as Map<String, dynamic>? ?? const {}).entries)
+          key: Set<int>.from(value as List),
+      });
+
+  /// Days as `yyyymmdd`, by toy name.
+  final Map<String, Set<int>> done;
+
+  bool has(String toy, int day) => done[toy]?.contains(day) ?? false;
+
+  Daily finish(String toy, int day) => Daily._({
+    ...done,
+    toy: {...?done[toy], day},
+  });
+
+  Map<String, Object?> _toJson() => {
+    'done': {
+      for (final MapEntry(:key, :value) in done.entries) key: [...value],
+    },
+  };
 }
 
 /// What the ad rules count.

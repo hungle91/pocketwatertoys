@@ -79,7 +79,7 @@ void main() {
 
   // An overflow anywhere fails the test. Text 1.4 times as large is also 1.4
   // times as long, which covers the 40% growth the layout has to survive.
-  for (final locale in AppLocalizations.supportedLocales) {
+  for (final (i, locale) in AppLocalizations.supportedLocales.indexed) {
     for (final (size, scale) in [
       (const Size(360, 640), 1.0),
       (const Size(360, 800), 1.4),
@@ -96,6 +96,8 @@ void main() {
         addTearDown(tester.view.reset);
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
+        // The tests share a store: each has a day of its own, with no streak.
+        final now = DateTime(2027, 1 + i, scale > 1 ? 20 : 10);
 
         // Easy records and the round that opens mint, so that the result card
         // is at its fullest; a late session, so that the shelf offers Pro.
@@ -122,6 +124,7 @@ void main() {
             purchases: Purchases(store, billing, analytics),
             ads: ads,
             analytics: analytics,
+            clock: () => now,
           ),
         );
         await tester.pump();
@@ -143,6 +146,16 @@ void main() {
             ? -(Space.md + ToyCaseTokens.button + Space.sm)
             : 0.0;
         double row(String label) => tester.getCenter(find.text(label)).dy;
+        // At the normal text size the two buttons of a toy share a row.
+        void expectOneRow() {
+          if (scale > 1) return;
+          expect(
+            tester.getCenter(find.text(l10n.today).first).dy,
+            tester.getCenter(find.byIcon(Icons.palette).first).dy,
+          );
+        }
+
+        expectOneRow();
         Future<void> close() async {
           await tester.tapAt(const Offset(180, 1));
           await tester.pump();
@@ -313,6 +326,21 @@ void main() {
         );
         expect(find.text(l10n.playAgain), findsOneWidget);
         expect(find.byTooltip(l10n.startOver), findsOneWidget);
+
+        await tap(find.text(l10n.toShelf));
+        await tap(find.text(l10n.today).first);
+        tester
+                .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+                .game!
+                .done
+                .value =
+            true;
+        await tester.pump();
+        expect(find.text(l10n.streak(1)), findsOneWidget);
+        await tap(find.text(l10n.toShelf));
+        expect(find.text(l10n.streak(1)), findsOneWidget);
+        expect(find.byIcon(Icons.check_circle), findsOneWidget);
+        expectOneRow();
 
         await tester.pumpWidget(const SizedBox());
       });

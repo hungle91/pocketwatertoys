@@ -1,6 +1,6 @@
 # Chính sách riêng tư - Pocket Water Toys
 
-Cập nhật lần cuối: 26/12/2026
+Cập nhật lần cuối: 27/12/2026
 
 Pocket Water Toys ("app") là trò chơi của Xocami, một nhà phát triển cá nhân tại Việt Nam ("chúng tôi"). Chính sách này cho biết app lưu gì trên máy của bạn, gửi gì cho công ty khác, và bạn có thể làm gì với những dữ liệu đó.
 
@@ -20,7 +20,8 @@ App chỉ lưu những thứ sau trên máy của bạn:
 
 - cài đặt: âm thanh, rung, giảm chuyển động, công tắc số liệu sử dụng, và vỏ máy đã chọn cho từng món;
 - tiến độ: đã xem hướng dẫn hay chưa, số phiên và số ván đã chơi, vỏ máy đang mượn cùng thời điểm hết hạn mượn;
-- kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món và từng chế độ;
+- kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món;
+- bể hằng ngày: những ngày bạn đã chơi xong, theo từng món;
 - ván đang chơi dở, để bạn chơi tiếp;
 - bạn đã có Pro hay chưa, theo thông tin từ cửa hàng, và, trong lúc một lần mua chờ duyệt, nơi bạn đã mở trang Pro;
 - thời điểm quảng cáo toàn màn hình gần nhất, cùng số quảng cáo toàn màn hình đã hiện và số lượt mượn vỏ máy trong ngày.
@@ -34,7 +35,7 @@ Chúng tôi không có máy chủ, nên không thấy được dữ liệu này.
 | Dữ liệu | Bên nhận | Để làm gì | Giữ bao lâu |
 |---|---|---|---|
 | **Quảng cáo.** Địa chỉ IP, từ đó có thể ước lượng vị trí chung như thành phố. Mã định danh của máy không phải là mã định danh quảng cáo, ví dụ app set ID trên Android. Thông tin về máy và app như đời máy, phiên bản hệ điều hành, ngôn ngữ, phiên bản app. Cách bạn tương tác với quảng cáo. Dữ liệu chẩn đoán của thành phần quảng cáo trong app. | Google (AdMob), và các công ty quảng cáo mà Google hợp tác để đưa quảng cáo tới bạn | Để hiện quảng cáo, giới hạn số lần bạn thấy cùng một quảng cáo, đo hiệu quả quảng cáo bằng số liệu tổng, và chống gian lận | Do Google quyết định; xem các đường dẫn bên dưới |
-| **Số liệu sử dụng.** Một ID ngẫu nhiên tạo ra cho lần cài app này. Vị trí gần đúng (nước, vùng, thành phố) suy ra từ địa chỉ IP; bản thân địa chỉ IP không được lưu. Thông tin về máy và app. Sự kiện trong trò chơi: bạn bắt đầu và chơi xong món nào, chế độ nào, ván mất bao lâu và cần bao nhiêu lần bơm, trang Pro được mở lúc nào và từ đâu, khi nào một lần mua hoàn tất, khi nào một quảng cáo được hiện. Các sự kiện chuẩn mà Firebase tự ghi, như lần mở đầu tiên, bắt đầu phiên và việc gọi một quảng cáo. Trên Android, app được cài bằng cách nào, theo thông tin từ Google Play. | Google (Google Analytics for Firebase), xử lý dữ liệu thay cho chúng tôi | Để biết món nào được chơi, ván khó tới đâu, và trò chơi có đáng phát triển tiếp không | Dữ liệu gắn với ID ngẫu nhiên: 2 tháng. Số liệu tổng không gắn với ID nào được giữ lâu hơn |
+| **Số liệu sử dụng.** Một ID ngẫu nhiên tạo ra cho lần cài app này. Vị trí gần đúng (nước, vùng, thành phố) suy ra từ địa chỉ IP; bản thân địa chỉ IP không được lưu. Thông tin về máy và app. Sự kiện trong trò chơi: bạn bắt đầu và chơi xong món nào, chế độ nào, ván mất bao lâu và cần bao nhiêu lần bơm, bạn chơi xong bể hằng ngày của món nào và chuỗi ngày dài bao nhiêu, trang Pro được mở lúc nào và từ đâu, khi nào một lần mua hoàn tất, khi nào một quảng cáo được hiện. Các sự kiện chuẩn mà Firebase tự ghi, như lần mở đầu tiên, bắt đầu phiên và việc gọi một quảng cáo. Trên Android, app được cài bằng cách nào, theo thông tin từ Google Play. | Google (Google Analytics for Firebase), xử lý dữ liệu thay cho chúng tôi | Để biết món nào được chơi, ván khó tới đâu, và trò chơi có đáng phát triển tiếp không | Dữ liệu gắn với ID ngẫu nhiên: 2 tháng. Số liệu tổng không gắn với ID nào được giữ lâu hơn |
 | **Mua hàng.** Khi bạn mua hoặc khôi phục Pro, cửa hàng báo cho app biết lần mua hợp lệ. Thành phần thanh toán của Google Play trong app có thể gửi dữ liệu chẩn đoán về hoạt động của chính nó cho Google. | Apple (App Store) hoặc Google (Google Play) xử lý thanh toán. Chúng tôi nhận bản ghi đơn hàng như mã đơn, ngày và trạng thái, không có thông tin thanh toán | Để mở Pro, và trả lời câu hỏi về hỗ trợ và hoàn tiền | Do cửa hàng quyết định |
 
 App không dùng mã định danh quảng cáo trên Android lẫn iOS, không xin quyền theo dõi bạn qua các app khác, và không gửi tín hiệu cá nhân hóa quảng cáo. Số liệu không chứa tên, email hay bất cứ thứ gì bạn gõ.

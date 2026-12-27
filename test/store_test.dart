@@ -109,7 +109,7 @@ void main() {
     expect(store.records.bestSeconds, isEmpty);
     expect(store.records.bestPresses, isEmpty);
     expect(store.rounds.playing, isNull);
-    expect(store.rounds.byToy, isEmpty);
+    expect(store.rounds.unfinished, isEmpty);
     expect(store.pro, isFalse);
     expect(store.ads.lastFullScreen, isNull);
     expect(store.ads.interstitials, 0);
@@ -148,38 +148,74 @@ void main() {
     expect(store.settings.sound, isFalse);
   });
 
-  test('each toy keeps its unfinished round over a restart', () async {
+  test(
+    'each toy keeps an unfinished round in each mode over a restart',
+    () async {
+      var store = await open();
+      final rings = {
+        'time': 12.5,
+        'pieces': [
+          {'x': 1.5, 'scored': true},
+        ],
+      };
+      store.rounds = store.rounds.put(
+        'rings.free',
+        rings,
+        playing: 'rings.free',
+      );
+      store.rounds = store.rounds.put('rings.daily', {
+        'presses': 3,
+      }, playing: 'rings.daily');
+
+      store = await reopen();
+      expect(store.rounds.playing, 'rings.daily');
+      expect(store.rounds.unfinished, {
+        'rings.free': rings,
+        'rings.daily': {'presses': 3},
+      });
+
+      store.rounds = store.rounds.put('rings.daily', null);
+      store = await reopen();
+      expect(store.rounds.playing, isNull);
+      expect(store.rounds.unfinished, {'rings.free': rings});
+      expect(() => store.rounds.unfinished.clear(), throwsUnsupportedError);
+    },
+  );
+
+  test('the finished days survive a restart, each once', () async {
     var store = await open();
-    final rings = {
-      'time': 12.5,
-      'pieces': [
-        {'x': 1.5, 'scored': true},
-      ],
-    };
-    store.rounds = store.rounds.put('rings', rings, playing: 'rings');
-    store.rounds = store.rounds.put('hoops', {'presses': 3}, playing: 'hoops');
+    expect(store.daily.done, isEmpty);
+    store.daily = store.daily.finish('rings', 20270109);
+    store.daily = store.daily.finish('rings', 20270110);
+    store.daily = store.daily.finish('hoops', 20270110);
+    store.daily = store.daily.finish('hoops', 20270110);
 
     store = await reopen();
-    expect(store.rounds.playing, 'hoops');
-    expect(store.rounds.byToy, {
-      'rings': rings,
-      'hoops': {'presses': 3},
+    expect(store.daily.done, {
+      'rings': {20270109, 20270110},
+      'hoops': {20270110},
     });
+    expect(store.daily.has('rings', 20270109), isTrue);
+    expect(store.daily.has('hoops', 20270109), isFalse);
+  });
 
-    store.rounds = store.rounds.put('hoops', null);
-    store = await reopen();
-    expect(store.rounds.playing, isNull);
-    expect(store.rounds.byToy, {'rings': rings});
-    expect(() => store.rounds.byToy.clear(), throwsUnsupportedError);
+  test('finished days of the wrong type are reset, and the rest is '
+      'kept', () async {
+    final store = await open({
+      'settings': '{"v":1,"sound":false}',
+      'daily': '{"v":1,"done":{"rings":[20270109,"20270110"]}}',
+    });
+    expect(store.daily.done, isEmpty);
+    expect(store.settings.sound, isFalse);
   });
 
   test('a round that is not an object resets the rounds', () async {
     final store = await open({
       'settings': '{"v":1,"sound":false}',
-      'rounds': '{"v":1,"playing":"rings","byToy":{"rings":7}}',
+      'rounds': '{"v":1,"playing":"rings.free","unfinished":{"rings.free":7}}',
     });
     expect(store.rounds.playing, isNull);
-    expect(store.rounds.byToy, isEmpty);
+    expect(store.rounds.unfinished, isEmpty);
     expect(store.settings.sound, isFalse);
   });
 

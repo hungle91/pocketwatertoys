@@ -90,9 +90,10 @@ class _TutorialScreenState extends State<TutorialScreen> {
   void _play() {
     _feedback.tap();
     _leave();
-    Navigator.of(
-      context,
-    ).pushNamedAndRemoveUntil('/${Toy.rings.name}', (route) => route.isFirst);
+    Navigator.of(context).pushNamedAndRemoveUntil(
+      '/${Mode.free.keyOf(Toy.rings)}',
+      (route) => route.isFirst,
+    );
   }
 
   @override
