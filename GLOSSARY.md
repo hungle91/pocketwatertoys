@@ -40,6 +40,14 @@ _Avoid_: mode, biến thể
 Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để hai cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
 _Avoid_: thua, thất bại, game over
 
+**Challenge** (thử thách):
+Một Tank cố định có một Rule chính và một mốc số Press (`goal` trong mã), chơi để lấy Star. Rule chính là vành hẹp thì Tank có thêm giới hạn số Press, vì vành hẹp không phá được. Mỗi Toy có một danh sách Challenge, gọi bằng số.
+_Avoid_: màn, level, nhiệm vụ
+
+**Star** (sao):
+Kết quả của một Round trên một Challenge, từ 1 đến 3: xong Round; không phá Rule; không phá Rule và số Press không vượt mốc.
+_Avoid_: điểm, huy chương
+
 **Pump** (bơm):
 Một trong hai nút bơm, trái hoặc phải.
 

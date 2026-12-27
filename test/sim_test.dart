@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
+import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
@@ -351,6 +352,20 @@ void main() {
       }
     });
   }
+
+  test('random pumping finishes every challenge', () {
+    final stuck = <String>[];
+    for (final Challenge(:id, :tank) in challenges) {
+      for (var seed = 0; seed < 5; seed++) {
+        final sim = pumpAtRandom(tank, seed);
+        if (!sim.done) {
+          stuck.add('$id, seed $seed: scored ${sim.scored}');
+        }
+        sim.dispose();
+      }
+    }
+    expect(stuck, isEmpty);
+  });
 
   // The same player on the tank of each day from 1 January 2027. Free play
   // takes it 375 s on rings and 177 s on hoops, in the middle of 100 rounds; a
