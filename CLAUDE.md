@@ -23,6 +23,7 @@ dart run tool/make_sounds.dart                            # after editing it; co
 flutter test tool/make_images.dart                        # after changing art/ (macOS); commit assets/images and the icons
 flutter test                                              # compiles Box2D and SoLoud for the host; one run at a time
 flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a peg does not score"
+flutter test test/sim_test.dart --plain-name "daily tanks" --dart-define=DAILY_DAYS=3653   # ten years of daily tanks, about 7 minutes; after changing the daily draw, TankConfig.valid or a feel constant
 flutter build ios --simulator --debug
 flutter build apk --debug
 flutter run --release                                     # real phone only; the only valid H6 number
@@ -31,7 +32,8 @@ node website/tools/build.mjs                              # after editing docs/l
 
 ## Architecture (current prototype)
 
-- `lib/game/tank_config.dart`: `TankConfig` is one tank: its toy, where the targets are and the colour of each piece. `TankConfig.free(toy)` is the tank of free play. The sizes of the tank and of its targets (floor, nozzles, rim, net) are top-level there and shared with the renderer, so change them in one place. It imports no forge2d, so code that only needs a `TankConfig` is tested without `initializeForge2D()`.
+- `lib/game/tank_config.dart`: `TankConfig` is one tank: its toy, where the targets are and the colour of each piece. `TankConfig.free(toy)` is the tank of free play. The sizes of the tank and of its targets (floor, nozzles, rim, net) are top-level there and shared with the renderer, so change them in one place. It imports no forge2d, so code that only needs a `TankConfig` is tested without `initializeForge2D()`. `TankConfig.valid` says whether a round on a tank can always be finished; its limits are measurements, counted in tenths of a metre (`docs/system-design.md` section 4.2).
+- `lib/game/daily.dart`: `dayKey` is the day on the player's own clock, and `dailyConfig(toy, day)` is the tank of that day, the same on every phone. It draws with its own xorshift32 and keeps a draw only if it is `valid`. No screen opens a daily tank yet (#32).
 - `lib/game/tank_sim.dart`: `TankSim` owns the Box2D world, pumps, water field and scoring of one `TankConfig`. World units are metres with y up. `save()` keeps the tank's JSON in the round, and a saved round is taken back only on a tank with equal JSON: the sim never builds a tank from stored data.
 - `lib/game/tank_game.dart`: `TankGame` (Flame) owns a `TankSim`, draws it (`_pt` flips y into screen space), maps pointers to pumps, publishes `scored` and `done`, and reports presses, empty pumps, hits, landings and frames through callbacks. A piece scores while it still falls; the count, the sound and the result wait until it lands. Restart disposes the sim and creates a new one; so does restoring a saved round (`TankSim.save()` and the `saved` argument). Undoing a restart restores such a round, which the play screen keeps in memory for 5 seconds.
 - `lib/app/settings.dart`: the settings page, opened by the gear on the shelf.
@@ -85,6 +87,7 @@ Settled; raise a concern once, then follow them.
 - The Flutter 3.50 template imports widgets from `package:material_ui/material_ui.dart`; keep using it.
 - Water is a velocity field computed in `TankSim.water()`, not particles. Feel constants sit at the top of `lib/game/tank_sim.dart` and were tuned from simulation traces only.
 - `test/trace_test.dart` holds the hashes of seven rounds of random pumping. Box2D repeats bit for bit on this Mac, so a changed hash means the physics changed. A change that does not mean to alter the feel leaves the hashes as they are; a new Flutter or Xcode can change them too.
+- `test/daily_test.dart` holds one hash for each toy of ten years of daily tanks and of the sizes in `tank_config.dart`. Before 1.0, replace it when the draw, `TankConfig.valid` or a size changes on purpose. From 1.0 on a day keeps its tank for good, so a change starts on a day and the days before it keep their hash.
 - Touch uses raw pointers (`Listener`) so both pumps can be held and a sliding thumb keeps its hold.
 - Frame statistics from an emulator or simulator are dominated by the emulated GPU. Only a release build on a real phone answers H6.
 
@@ -100,6 +103,8 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 - Ads against real ad units, on a real phone, or in a release build. `Ads` is tested with a fake SDK; `PhoneAds` has no automated test. By hand, with Google's test ad units in debug builds (2026-12-26): on the iOS Simulator and an Android emulator the banner, the interstitial after a result card and the loan for a rewarded ad worked, and `gad_rdp` and the `ads` counts were stored; on iOS also the consent form with `--dart-define=UMP_DEBUG_EEA=true`, ads after "Do not consent", the form again from the settings, and no ad request with Pro; on Android also ads without the four removed permissions and a launch in airplane mode. Before the shelf the app sent nothing on Android and opened no HTTP connection on iOS. Not tried: whether the app's sound still plays after an ad with sound, the consent form on Android, no network on iOS, a real "no fill", the 10-second limits in `PhoneAds`. These wait for #29 and #41.
 
 - Analytics in a release build, on a real phone, or in DebugView. `Analytics` is tested with a fake SDK; `PhoneAnalytics` and `PhoneAds.statisticsAllowed` have no automated test. By hand, in debug builds with a forced EEA (2026-12-26), the Firebase logs on the iOS Simulator and an Android emulator showed collection off after a refusal, on after consent with the ad consents still denied, `round_start` and `pro_view` logged, and collection off and reset after the switch. `round_done`, `pro_purchase` and `ad_shown` were not seen in a log. These wait for #29.
+
+- The daily tanks with a person. A player who pumps at random finished the tank of every day from 2027 to 2036 for both toys (2026-12-27), with four hours for a round: two Ring Toss rounds took more than one. Nobody has played one, and no screen opens them yet (#32).
 
 ## Agent skills
 
