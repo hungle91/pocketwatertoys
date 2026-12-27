@@ -98,6 +98,14 @@ Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một
 | Kết quả | Thời gian và số lần bơm, chỉ hiện sau ván | Như Ring Toss |
 | Biến thể cho thử thách | Đúng màu, giới hạn lần bơm, giữ thăng bằng hai cọc | Đúng màu, giới hạn lần bơm, vành hẹp |
 
+Có 16 thử thách, mỗi món 8, mở hết từ đầu và xếp từ dễ đến khó. Mỗi thử thách có một luật chính (vành hẹp đi kèm giới hạn lần bơm) và ba sao cộng dồn:
+
+| Sao | Điều kiện |
+|---|---|
+| 1 | Xong ván, kể cả khi đã phá luật |
+| 2 | Xong mà không phá luật |
+| 3 | Không phá luật và số lần bơm không vượt mốc của thử thách |
+
 Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 
 ## 6. Màn hình
@@ -145,7 +153,8 @@ Thứ tự làm Phase 2:
 2. **Đã xong mã (27/12/2026).** Ba rổ của bể Free của Water Hoops dời chỗ (#62), vì một bóng có thể kẹt giữa hai lưới và ván không xong được. Trên bể mới, người chơi giả lập xong cả 100 ván, với thời gian trung vị như bể cũ (177 giây). Làm trước bể hằng ngày (#31), vì bể Free phải qua cùng phần kiểm hợp lệ. Ván dở của bể cũ bị bỏ một lần. Tác giả chơi thử bể mới trên Xiaomi 13T và duyệt (27/12/2026); chưa thử trên iPhone.
 3. **Đã xong mã (27/12/2026).** Bộ sinh bể hằng ngày và phần kiểm hợp lệ của bể (#31). Mỗi ngày mỗi món có một bể, giống nhau trên mọi máy, đổi lúc nửa đêm theo giờ máy người dùng. Người chơi giả lập xong bể của cả 10 năm đầu (2027–2036) ở cả hai món. Lần chạy đầu tìm ra hai kiểu bể Ring Toss làm kẹt vòng (hai cọc ngang tầm cách nhau dưới 2,2; cọc ở x 1,7 hoặc 4,3), và phần kiểm hợp lệ đã chặn cả hai. Chưa có người thật chơi các bể này.
 4. **Đã xong mã (27/12/2026).** Lối vào bể hằng ngày từ kệ, dấu tích, chuỗi ngày và sự kiện `daily_done` (#32). Ván dở lưu từ bản trước bị bỏ một lần. Đã chạy bản debug trên iOS Simulator: mở bể hôm nay, app mở lại đúng ván, lớp kết quả và kệ hiện chuỗi ngày. Chưa chạy trên máy thật; thử nửa đêm và múi giờ thật là #36.
-5. **Đã xong mã (27/12/2026).** Luật của bể cho thử thách (#33), chỉ trong lõi `lib/game/`: đích có màu, giới hạn số lần bơm, thăng bằng hai cọc, vành hẹp. Ba luật đầu chỉ chấm: phá luật thì `TankSim.broken` bật, ván vẫn chơi tới xong. Bể không luật giữ nguyên: bảy ván bơm ngẫu nhiên và mười năm bể hằng ngày cho cùng mã băm, và ván dở không bị bỏ. Đích có màu được vẽ bằng màu của vật kèm huy hiệu ký hiệu. Tác giả chơi thử một bể 4 vòng 2 màu trên Xiaomi 13T và quyết định giữ đúng màu là luật chỉ chấm, vì lái được vòng vào đúng cọc. Vành hẹp có nửa vành 0,46 (miệng 0,80). Số đo cho thấy rổ hẹp ở giữa bể (x 2,8–3,2) làm kẹt bóng thứ tư, nên bể vành hẹp không được đặt rổ ở đó; với luật này người chơi giả lập xong cả 6400 ván. Chưa có màn nào mở được bể có luật (#34), và chưa người thật nào chơi giới hạn bơm, thăng bằng hay vành hẹp.
+5. **Đã xong mã (27/12/2026).** Luật của bể cho thử thách (#33), chỉ trong lõi `lib/game/`: đích có màu, giới hạn số lần bơm, thăng bằng hai cọc, vành hẹp. Ba luật đầu chỉ chấm: phá luật thì `TankSim.broken` bật, ván vẫn chơi tới xong. Bể không luật giữ nguyên: bảy ván bơm ngẫu nhiên và mười năm bể hằng ngày cho cùng mã băm, và ván dở không bị bỏ. Đích có màu được vẽ bằng màu của vật kèm huy hiệu ký hiệu. Tác giả chơi thử một bể 4 vòng 2 màu trên Xiaomi 13T và quyết định giữ đúng màu là luật chỉ chấm, vì lái được vòng vào đúng cọc. Vành hẹp có nửa vành 0,46 (miệng 0,80). Số đo cho thấy rổ hẹp ở giữa bể (x 2,8–3,2) làm kẹt bóng thứ tư, nên bể vành hẹp không được đặt rổ ở đó; với luật này người chơi giả lập xong cả 6400 ván. Chưa có màn nào mở được bể có luật (#67), và chưa người thật nào chơi giới hạn bơm, thăng bằng hay vành hẹp.
+6. **Đã xong mã (27/12/2026).** Danh sách 16 thử thách và luật tính sao (#34), chỉ trong lõi `lib/game/`. Người chơi giả lập xong mọi thử thách, và mỗi thử thách có một chuỗi bơm mẫu đạt 3 sao mà test phát lại. Các mốc bơm là số khởi đầu từ mô phỏng; tác giả chỉnh sau khi chơi ở #67, issue làm màn chọn, màn chơi và lưu sao. Chưa có người thật chơi.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
