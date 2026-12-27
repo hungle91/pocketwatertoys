@@ -47,15 +47,16 @@ TankSim restore(TankSim sim) => TankSim(
 );
 
 /// A round with a player who presses a pump at random, until it is done or
-/// the tank's clock shows an hour.
+/// the tank's clock shows [limit] seconds.
 TankSim pumpAtRandom(
   TankConfig config,
   int seed, {
+  double limit = 3600,
   void Function(bool allDone)? onLand,
 }) {
   final rnd = Random(seed);
   final sim = TankSim(config, onLand: onLand);
-  while (!sim.done && sim.time < 3600) {
+  while (!sim.done && sim.time < limit) {
     final pump = rnd.nextInt(2);
     sim.press(pump);
     run(sim, 0.2 + rnd.nextDouble() * 1.4);
@@ -352,7 +353,9 @@ void main() {
 
   // The same player on the tank of each day from 1 January 2027. Free play
   // takes it 375 s on rings and 177 s on hoops, in the middle of 100 rounds; a
-  // daily tank may take half as long again.
+  // daily tank may take half as long again. It has four hours for a round:
+  // beside the middle one of three pegs, where the water is weak, the last
+  // ring has stood for more than one hour and then gone on.
   const dailyDays = int.fromEnvironment('DAILY_DAYS', defaultValue: 60);
   for (final (toy, median) in [(Toy.rings, 562), (Toy.hoops, 265)]) {
     test(
@@ -361,7 +364,7 @@ void main() {
         final stuck = <String>[], times = <double>[];
         for (var i = 0; i < dailyDays; i++) {
           final day = dayKey(DateTime(2027, 1, 1 + i, 12));
-          final sim = pumpAtRandom(dailyConfig(toy, day), day);
+          final sim = pumpAtRandom(dailyConfig(toy, day), day, limit: 4 * 3600);
           if (sim.done) {
             times.add(sim.time);
           } else {

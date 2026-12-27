@@ -83,7 +83,7 @@ void main() {
     for (final (x, y) in floorLine) ...[x, y],
   ].join(' ');
   for (final (toy, hash) in [
-    (Toy.rings, '573e68469c54fec3'),
+    (Toy.rings, '-3a1a122c2e42604c'),
     (Toy.hoops, '3a59217383cac3dc'),
   ]) {
     test('$toy: every day has the tank it had before', () {
@@ -157,18 +157,18 @@ void main() {
       }
     }
     expect(counts, range(6, 10));
-    expect(lefts, range(13, 27));
-    expect(rights, range(33, 47));
-    expect(gaps, range(20, 34));
+    expect(lefts, range(13, 25)..remove(17));
+    expect(rights, range(35, 47)..remove(43));
+    expect(gaps, range(22, 34));
     expect(leftBases, range(26, 50));
     expect(rightBases, range(26, 50));
     expect(lows, range(26, 34));
     expect(highs, range(42, 50));
     expect(threePegs / days.length, inInclusiveRange(0.30, 0.37));
     expect(highFirsts / threePegs, inInclusiveRange(0.45, 0.55));
-    // One pair in eight has its right peg at 4.7. A draw of the left peg and
-    // then of the right one puts it there on 22% of the days.
+    // One pair in six has its right peg at 4.7. A draw of the left peg and
+    // then of the right one puts it there on 27% of the days.
     final twoPegs = days.length - threePegs;
-    expect(rightmosts / twoPegs, inInclusiveRange(0.09, 0.16));
+    expect(rightmosts / twoPegs, inInclusiveRange(0.13, 0.20));
   });
 }

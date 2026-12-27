@@ -92,6 +92,9 @@ bool _validRings(int count, List<Peg> pegs) {
     // Lower, a peg is in the pile of rings at the start. Higher or nearer the
     // glass, no ring gets over it or one wedges beside it.
     if (x < 10 || x > 50 || base < 24 || base > 50) return false;
+    // There the base of a peg is a ring's width from the glass, and a ring
+    // lies wedged between the two.
+    if (x == 17 || x == 43) return false;
     // A peg 0.8 tall holds two rings and each 0.2 more holds one more: a ring
     // too many may never leave a full peg. No taller peg was measured.
     final height = top - base;
@@ -100,9 +103,10 @@ bool _validRings(int count, List<Peg> pegs) {
   }
   for (final (i, (x, base)) in places.indexed) {
     for (final (otherX, otherBase) in places.skip(i + 1)) {
-      // A ring wedges between two pegs that are close at about one height.
+      // On two pegs that are close at about one height, the piles of rings
+      // are a shelf narrower than a ring, and a ring lies on it for good.
       final apart = (x - otherX).abs(), step = (base - otherBase).abs();
-      if (apart < 17 || apart < 20 && step < 16) return false;
+      if (apart < 17 || apart < 22 && step < 16) return false;
     }
   }
   return true;

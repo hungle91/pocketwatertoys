@@ -76,6 +76,26 @@ void main() {
       rings(const [Peg(5.1, 3.0, 5.4)]),
     ),
     (
+      'a peg at 1.6 but none at 1.7',
+      rings(const [Peg(1.6, 3.0, 5.4)]),
+      rings(const [Peg(1.7, 3.0, 5.4)]),
+    ),
+    (
+      'a peg at 1.8 but none at 1.7',
+      rings(const [Peg(1.8, 3.0, 5.4)]),
+      rings(const [Peg(1.7, 3.0, 5.4)]),
+    ),
+    (
+      'a peg at 4.2 but none at 4.3',
+      rings(const [Peg(4.2, 3.0, 5.4)]),
+      rings(const [Peg(4.3, 3.0, 5.4)]),
+    ),
+    (
+      'a peg at 4.4 but none at 4.3',
+      rings(const [Peg(4.4, 3.0, 5.4)]),
+      rings(const [Peg(4.3, 3.0, 5.4)]),
+    ),
+    (
       'no peg base below 2.4',
       rings(const [Peg(3.0, 2.4, 4.8)]),
       rings(const [Peg(3.0, 2.3, 4.7)]),
@@ -86,9 +106,9 @@ void main() {
       rings(const [Peg(3.0, 5.1, 7.5)]),
     ),
     (
-      'level pegs 2.0 apart',
-      rings(const [Peg(1.3, 3.0, 5.4), Peg(3.3, 3.0, 5.4)]),
-      rings(const [Peg(1.3, 3.0, 5.4), Peg(3.2, 3.0, 5.4)]),
+      'level pegs 2.2 apart',
+      rings(const [Peg(1.3, 3.0, 5.4), Peg(3.5, 3.0, 5.4)]),
+      rings(const [Peg(1.3, 3.0, 5.4), Peg(3.4, 3.0, 5.4)]),
     ),
     (
       'pegs 1.7 apart only with bases 1.6 apart',

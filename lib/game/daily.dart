@@ -56,13 +56,13 @@ TankConfig Function() _rings(_Xorshift random) {
         peg(47, highFirst ? high() : low()),
       ];
     } else {
-      // One of the 120 pairs of places from 1.3 to 4.7 that are at least 2.0
+      // One of the 91 pairs of places from 1.3 to 4.7 that are at least 2.2
       // apart, each as likely as any other: the left peg is [left] steps in
       // from 1.3, and what is left of the number is the right peg's steps in
       // from 4.7.
-      var right = random.next() % 120, left = 0;
-      while (right >= 15 - left) {
-        right -= 15 - left;
+      var right = random.next() % 91, left = 0;
+      while (right >= 13 - left) {
+        right -= 13 - left;
         left++;
       }
       pegs = [
