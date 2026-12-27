@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
+import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
 
@@ -44,6 +45,25 @@ TankSim restore(TankSim sim) => TankSim(
   sim.config,
   saved: jsonDecode(jsonEncode(sim.save())) as Map<String, dynamic>,
 );
+
+/// A round with a player who presses a pump at random, until it is done or
+/// the tank's clock shows an hour.
+TankSim pumpAtRandom(
+  TankConfig config,
+  int seed, {
+  void Function(bool allDone)? onLand,
+}) {
+  final rnd = Random(seed);
+  final sim = TankSim(config, onLand: onLand);
+  while (!sim.done && sim.time < 3600) {
+    final pump = rnd.nextInt(2);
+    sim.press(pump);
+    run(sim, 0.2 + rnd.nextDouble() * 1.4);
+    sim.release(pump);
+    run(sim, 0.2 + rnd.nextDouble() * 1.5);
+  }
+  return sim;
+}
 
 void main() {
   setUpAll(initializeForge2D);
@@ -316,25 +336,45 @@ void main() {
     test('$toy: random pumping always finishes the round', () {
       // Seed 6 wedged a ball between two nets of an earlier free hoops tank.
       for (final seed in [0, 1, 2, 3, 4, 6]) {
-        final rnd = Random(seed);
         var allDone = false;
-        final sim = TankSim(
+        final sim = pumpAtRandom(
           TankConfig.free(toy),
+          seed,
           onLand: (done) => allDone = done,
         );
-        while (!sim.done && sim.time < 3600) {
-          final pump = rnd.nextInt(2);
-          sim.press(pump);
-          run(sim, 0.2 + rnd.nextDouble() * 1.4);
-          sim.release(pump);
-          run(sim, 0.2 + rnd.nextDouble() * 1.5);
-        }
         expect(sim.done, isTrue, reason: 'seed $seed scored ${sim.scored}');
         run(sim, 5);
         expect(allDone, isTrue, reason: 'seed $seed landed ${sim.landed}');
         sim.dispose();
       }
     });
+  }
+
+  // The same player on the tank of each day from 1 January 2027. Free play
+  // takes it 375 s on rings and 177 s on hoops, in the middle of 100 rounds; a
+  // daily tank may take half as long again.
+  const dailyDays = int.fromEnvironment('DAILY_DAYS', defaultValue: 60);
+  for (final (toy, median) in [(Toy.rings, 562), (Toy.hoops, 265)]) {
+    test(
+      '$toy: random pumping finishes the daily tanks, about as fast as free',
+      () {
+        final stuck = <String>[], times = <double>[];
+        for (var i = 0; i < dailyDays; i++) {
+          final day = dayKey(DateTime(2027, 1, 1 + i, 12));
+          final sim = pumpAtRandom(dailyConfig(toy, day), day);
+          if (sim.done) {
+            times.add(sim.time);
+          } else {
+            stuck.add('$day scored ${sim.scored} of ${sim.pieces.length}');
+          }
+          sim.dispose();
+        }
+        expect(stuck, isEmpty);
+        times.sort();
+        expect(times[times.length ~/ 2], lessThanOrEqualTo(median));
+      },
+      timeout: const Timeout(Duration(seconds: 30 + dailyDays)),
+    );
   }
 
   for (final toy in Toy.values) {
