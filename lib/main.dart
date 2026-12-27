@@ -927,7 +927,7 @@ class _PlayScreenState extends State<PlayScreen> {
     final store = widget.store;
     final challenge = _challenge;
     final hadMint = mintMilestone.isReached(store);
-    final had = [...Backdrop.values.where((b) => isOpen(b, store))];
+    final had = [...Backdrop.values.where((b) => isBackdropOpen(b, store))];
     final (records, result) = compareWithRecords(
       store.records,
       _key,
@@ -956,7 +956,8 @@ class _PlayScreenState extends State<PlayScreen> {
     _openedSkin = !hadMint && mintMilestone.isReached(store) ? Skin.mint : null;
     _openedBackdrops = [
       for (final backdrop in Backdrop.values)
-        if (!had.contains(backdrop) && isOpen(backdrop, store)) backdrop,
+        if (!had.contains(backdrop) && isBackdropOpen(backdrop, store))
+          backdrop,
     ];
     _result.value = result;
   }

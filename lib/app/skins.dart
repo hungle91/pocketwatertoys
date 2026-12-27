@@ -149,6 +149,9 @@ class _SkinSheetState extends State<_SkinSheet> {
   /// closes.
   Skin? _wanted;
 
+  /// The tab that is open: the backdrops, or the skins.
+  bool _showBackdrops = false;
+
   /// The ad of a loan loads or plays; the last one asked for was not there.
   bool _watching = false, _noAd = false;
 
@@ -166,9 +169,6 @@ class _SkinSheetState extends State<_SkinSheet> {
   }
 
   bool _canWear(Skin skin, DateTime now) => canWear(skin, widget.store, now);
-
-  /// The tab that is open: the backdrops, or the skins.
-  bool _backdrops = false;
 
   void _pick(Skin skin) {
     if (_canWear(skin, DateTime.now())) {
@@ -352,10 +352,10 @@ class _SkinSheetState extends State<_SkinSheet> {
                         label: Text(l10n.tabBackdrops),
                       ),
                     ],
-                    selected: {_backdrops},
+                    selected: {_showBackdrops},
                     onSelectionChanged: (selected) {
                       widget.feedback.tap();
-                      setState(() => _backdrops = selected.single);
+                      setState(() => _showBackdrops = selected.single);
                     },
                   ),
                 ),
@@ -363,7 +363,7 @@ class _SkinSheetState extends State<_SkinSheet> {
             ),
             ListenableBuilder(
               listenable: widget.store,
-              builder: (_, _) => _backdrops
+              builder: (_, _) => _showBackdrops
                   ? BackdropChoices(
                       widget.toy,
                       store: widget.store,

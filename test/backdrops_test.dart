@@ -24,43 +24,45 @@ void main() {
 
   test('only the water is open at first, with Pro too', () {
     store.pro = true;
-    expect(Backdrop.values.where((b) => isOpen(b, store)), [Backdrop.water]);
+    expect(Backdrop.values.where((b) => isBackdropOpen(b, store)), [
+      Backdrop.water,
+    ]);
   });
 
   test('the reef opens with the third finished round', () {
     store.progress = store.progress.copyWith(roundsDone: 2);
-    expect(isOpen(Backdrop.reef, store), isFalse);
-    expect(milestones[Backdrop.reef]!.left(store, 20270110), 1);
+    expect(isBackdropOpen(Backdrop.reef, store), isFalse);
+    expect(backdropMilestones[Backdrop.reef]!.left(store, 20270110), 1);
     store.progress = store.progress.copyWith(roundsDone: 3);
-    expect(isOpen(Backdrop.reef, store), isTrue);
+    expect(isBackdropOpen(Backdrop.reef, store), isTrue);
   });
 
   test('the pond opens with 16 stars over all challenges', () {
     final stars = {for (var i = 1; i <= 4; i++) 'rings.$i': 3, 'hoops.1': 3};
     store.progress = store.progress.copyWith(stars: stars);
-    expect(isOpen(Backdrop.pond, store), isFalse);
-    expect(milestones[Backdrop.pond]!.left(store, 20270110), 1);
+    expect(isBackdropOpen(Backdrop.pond, store), isFalse);
+    expect(backdropMilestones[Backdrop.pond]!.left(store, 20270110), 1);
 
     // Stars of a challenge that is not in the list do not count.
     store.progress = store.progress.copyWith(stars: {...stars, 'gone.1': 3});
-    expect(isOpen(Backdrop.pond, store), isFalse);
+    expect(isBackdropOpen(Backdrop.pond, store), isFalse);
 
     store.progress = store.progress.copyWith(stars: {...stars, 'hoops.2': 1});
-    expect(isOpen(Backdrop.pond, store), isTrue);
+    expect(isBackdropOpen(Backdrop.pond, store), isTrue);
   });
 
   test('the sunset opens with a streak of 5 days, and stays open', () {
     finishDays([20270130, 20270131, 20270201]);
     finishDays([20270202], toy: Toy.hoops);
-    expect(isOpen(Backdrop.sunset, store), isFalse);
-    expect(milestones[Backdrop.sunset]!.left(store, 20270202), 1);
+    expect(isBackdropOpen(Backdrop.sunset, store), isFalse);
+    expect(backdropMilestones[Backdrop.sunset]!.left(store, 20270202), 1);
     // The streak is over, so all five days are ahead again.
-    expect(milestones[Backdrop.sunset]!.left(store, 20270210), 5);
+    expect(backdropMilestones[Backdrop.sunset]!.left(store, 20270210), 5);
 
     finishDays([20270203]);
-    expect(isOpen(Backdrop.sunset, store), isTrue);
+    expect(isBackdropOpen(Backdrop.sunset, store), isTrue);
     finishDays([20270301]);
-    expect(isOpen(Backdrop.sunset, store), isTrue);
+    expect(isBackdropOpen(Backdrop.sunset, store), isTrue);
   });
 
   test('the longest streak is found among others, over both toys', () {

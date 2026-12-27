@@ -13,7 +13,7 @@ Rủi ro: ảnh không chắc độc quyền, nên icon có thể khó đăng k�
 
 ## Hai nền bể tạo bằng FLUX 3
 
-`art/tank-pond.png` và `art/tank-sunset.png` (#56) tạo ngày 27/12/2026 bằng [FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein), chạy trên máy phát triển qua `mflux`, seed 3, 8 bước. Mô tả viết theo phong cách của `tank-reef.png`. Độ sáng của ảnh sau đó được ánh xạ sang một dải ba màu, để viền vật đạt tương phản và bọt khí trắng vẫn thấy được.
+`art/tank-pond.png` và `art/tank-sunset.png` (#56) tạo ngày 27/12/2026 bằng [FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein), chạy trên máy phát triển qua `mflux`, seed 3, 8 bước: một bản nháp nhỏ, rồi vẽ lại từ bản nháp đó ở 1280 × 1920. Mô tả viết theo phong cách của `tank-reef.png`. Độ sáng của ảnh sau đó được ánh xạ sang một dải ba màu, để viền vật đạt tương phản và bọt khí trắng vẫn thấy được.
 
 | Nguồn | Điều liên quan |
 |---|---|

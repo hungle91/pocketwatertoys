@@ -10,20 +10,20 @@ import 'milestones.dart';
 import 'sheet_choice.dart';
 
 /// What opens each backdrop. The water is always open.
-const milestones = {
+const backdropMilestones = {
   Backdrop.reef: Milestone(MilestoneKind.rounds, 3),
   Backdrop.pond: Milestone(MilestoneKind.stars, 16),
   Backdrop.sunset: Milestone(MilestoneKind.streak, 5),
 };
 
-bool isOpen(Backdrop backdrop, Store store) =>
-    milestones[backdrop]?.isReached(store) ?? true;
+bool isBackdropOpen(Backdrop backdrop, Store store) =>
+    backdropMilestones[backdrop]?.isReached(store) ?? true;
 
 /// The backdrop picked for [toy], or the water.
 Backdrop backdropOf(Toy toy, Store store) {
   final name = store.settings.backdrops[toy.name];
   final backdrop = Backdrop.values.asNameMap()[name];
-  return backdrop != null && isOpen(backdrop, store)
+  return backdrop != null && isBackdropOpen(backdrop, store)
       ? backdrop
       : Backdrop.water;
 }
@@ -78,7 +78,7 @@ class BackdropChoices extends StatelessWidget {
   final int day;
 
   void _pick(Backdrop backdrop) {
-    if (isOpen(backdrop, store)) {
+    if (isBackdropOpen(backdrop, store)) {
       feedback.tap();
       pickBackdrop(store, toy, backdrop);
     } else {
@@ -98,7 +98,7 @@ class BackdropChoices extends StatelessWidget {
             child: SheetChoice(
               name: backdropName(l10n, backdrop),
               selected: backdrop == picked,
-              locked: !isOpen(backdrop, store),
+              locked: !isBackdropOpen(backdrop, store),
               onTap: () => _pick(backdrop),
               picture: (mark) => Container(
                 width: SkinSheetTokens.width,
@@ -111,7 +111,7 @@ class BackdropChoices extends StatelessWidget {
                   child: mark,
                 ),
               ),
-              note: switch (milestones[backdrop]) {
+              note: switch (backdropMilestones[backdrop]) {
                 final milestone? when !milestone.isReached(store) => ChoiceNote(
                   milestone.leftText(l10n, store, day),
                 ),

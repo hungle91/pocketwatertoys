@@ -137,7 +137,7 @@ Nền thay cho dải màu nước, phủ kín bể và nằm sau mọi thứ kh�
 |---|---|---|---|---|
 | Tên | Nước | Rạn san hô | Hồ sen | Hoàng hôn |
 | Hình | dải màu nước | `art/tank-reef.png`: tia sáng, rong và san hô | `art/tank-pond.png`: tia sáng, lá và hoa sen | `art/tank-sunset.png`: mặt trời mờ, vỏ sò và sao biển |
-| Viền vật, thấp nhất | 5,8 | 5,2 | 5,1 | 5,5 |
+| Viền vật, thấp nhất | 5,8 | 5,2 | 5,1 | 5,6 |
 | Cách có | mặc định của cả hai món | 3 ván xong | 16 sao | chuỗi 5 ngày |
 
 Nền mới phải đạt: viền `color.piece.outline` ≥ 5 với **mọi điểm** của ảnh (`test/game_test.dart` đo trên file ảnh), và tác giả duyệt bằng mắt. Vì viền vật màu nâu tối nên nền luôn phải sáng; nền tối kiểu biển đêm không dùng được. Chỗ sáng nhất cũng không được gần trắng, để còn thấy bọt khí và sợi lưới màu trắng: trắng trên chỗ sáng nhất đạt khoảng 1,1 như ở mặt nước, và trên phần lớn ảnh từ 1,3. Màu vật có thể dưới 3 trên nền, như trên nước ở đáy bể, vì đã có viền và ký hiệu (mục 3.3).

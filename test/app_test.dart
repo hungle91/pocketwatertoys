@@ -157,6 +157,14 @@ extension on WidgetTester {
     }
   }
 
+  /// Loads the picture of [backdrop], which takes real time.
+  Future<void> loadPicture(Backdrop backdrop) => runAsync(
+    () => precacheImage(
+      AssetImage(backdrop.asset!),
+      element(find.byType(ToyCase).first),
+    ),
+  );
+
   /// Puts a ring on a peg and waits for it to land.
   Future<void> landRing() async {
     game.sim.pieces.first.body.setTransform(
@@ -1648,6 +1656,33 @@ void main() {
       });
     }
 
+    testWidgets('the picture has the backdrop of the toy', (tester) async {
+      final store = await tester.launch(share: share);
+      store
+        ..progress = store.progress.copyWith(
+          stars: {for (final challenge in challenges) challenge.id: 1},
+        )
+        ..settings = store.settings.copyWith(backdrops: {'rings': 'pond'});
+      await tester.loadPicture(Backdrop.pond);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await finish(tester);
+      await tester.tap(button);
+      await waitFor(tester, () => shared.isNotEmpty);
+      final (red, green, blue) = (await tester.runAsync(() async {
+        final image = await decodeImageFromList(shared.single.$1);
+        final bytes = (await image.toByteData())!;
+        final i = (800 * image.width + 540) * 4;
+        return (
+          bytes.getUint8(i),
+          bytes.getUint8(i + 1),
+          bytes.getUint8(i + 2),
+        );
+      }))!;
+      expect(green, greaterThan(red));
+      expect(green, greaterThan(blue), reason: 'plain water is blue');
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a second tap waits for the first sheet', (tester) async {
       final sheet = Completer<void>();
       await tester.launch(
@@ -1978,8 +2013,8 @@ void main() {
       await tester.tapAndWait(find.text(l10n.tabBackdrops));
     }
 
-    testWidgets('one picked is on the shelf at once, in the tank and on the '
-        'picture of a round, and is kept', (tester) async {
+    testWidgets('one picked is on the shelf at once and in the tank, and is '
+        'kept', (tester) async {
       var store = await tester.launch(size: size);
       store.progress = store.progress.copyWith(roundsDone: 3);
       await openTab(tester, l10n.toyRings);
@@ -1990,12 +2025,7 @@ void main() {
       store = await tester.launch(size: size);
       expect(store.settings.backdrops, {'rings': 'reef'});
       expect(shown(tester, Toy.rings), Backdrop.reef);
-      await tester.runAsync(
-        () => precacheImage(
-          AssetImage(Backdrop.reef.asset!),
-          tester.element(find.byType(ToyCase).first),
-        ),
-      );
+      await tester.loadPicture(Backdrop.reef);
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       final game = tester.game;
       expect(game.backdrop, isNotNull);
@@ -2006,6 +2036,13 @@ void main() {
 
       await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
       expect(tester.game.backdrop, isNull);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      // The tutorial is played on the rings.
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      await tester.tapAndWait(find.text(l10n.settingTutorial));
+      expect(tester.game, isA<TutorialGame>());
+      expect(tester.game.backdrop, isNotNull);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2029,6 +2066,17 @@ void main() {
       expect(find.text(l10n.starsLeft(13)), findsOneWidget);
       expect(find.text(l10n.daysLeft(4)), findsOneWidget);
       expect(find.byIcon(Icons.lock), findsNWidgets(3));
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(
+        find.bySemanticsLabel(
+          '${l10n.skinLocked}\n${l10n.backdropSunset}\n${l10n.daysLeft(4)}',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
       for (final name in [
         l10n.backdropReef,
         l10n.backdropPond,
