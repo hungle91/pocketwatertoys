@@ -1,6 +1,6 @@
 # docs/legal
 
-Trạng thái (27/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026) và cho #32 (duyệt 27/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (27/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026) và hai câu thêm cho #32 (duyệt 27/12/2026). Câu về kỷ lục bỏ chữ "từng chế độ" (27/12/2026), vì bể hằng ngày không có kỷ lục: chờ tác giả duyệt; trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
 
 File này dành cho người làm dự án. Không đăng nó lên web; `website/` chỉ lấy bốn file dưới đây.
 

@@ -20,7 +20,7 @@ The app stores these on your device only:
 
 - your settings: sound, vibration, reduced motion, the usage statistics switch, and the skin chosen for each toy;
 - your progress: whether you have seen the tutorial, how many sessions and rounds you have played, and a borrowed skin with the time its loan ends;
-- your records: best time and fewest pumps for each toy and mode;
+- your records: best time and fewest pumps for each toy;
 - daily tanks: the days you have finished, for each toy;
 - a round you have not finished, so you can continue it;
 - whether you own Pro, as reported by the store, and, while a purchase waits for approval, where you opened the Pro page from;

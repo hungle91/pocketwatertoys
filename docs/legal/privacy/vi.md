@@ -20,7 +20,7 @@ App chỉ lưu những thứ sau trên máy của bạn:
 
 - cài đặt: âm thanh, rung, giảm chuyển động, công tắc số liệu sử dụng, và vỏ máy đã chọn cho từng món;
 - tiến độ: đã xem hướng dẫn hay chưa, số phiên và số ván đã chơi, vỏ máy đang mượn cùng thời điểm hết hạn mượn;
-- kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món và từng chế độ;
+- kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món;
 - bể hằng ngày: những ngày bạn đã chơi xong, theo từng món;
 - ván đang chơi dở, để bạn chơi tiếp;
 - bạn đã có Pro hay chưa, theo thông tin từ cửa hàng, và, trong lúc một lần mua chờ duyệt, nơi bạn đã mở trang Pro;

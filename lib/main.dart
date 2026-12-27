@@ -18,7 +18,6 @@ import 'app/tutorial.dart';
 import 'game/daily.dart';
 import 'game/tank_config.dart';
 import 'game/tank_game.dart';
-import 'game/tank_sim.dart';
 import 'l10n/app_localizations.dart';
 import 'services/ads.dart';
 import 'services/analytics.dart';
@@ -231,14 +230,8 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
     final Rounds(:playing, :unfinished) = widget.store.rounds;
     final round = unfinished[playing];
     if (round == null) return null;
-    final today = dayKey(widget.clock());
-    for (final toy in Toy.values) {
-      if (playing == Mode.daily.keyOf(toy) &&
-          !TankSim.isRoundOf(dailyConfig(toy, today), round)) {
-        return null;
-      }
-    }
-    return playing;
+    final day = round['day'];
+    return day == null || day == dayKey(widget.clock()) ? playing : null;
   }
 
   @override
@@ -795,16 +788,19 @@ class _PlayScreenState extends State<PlayScreen> {
   /// Kept while this screen is open, even when it was borrowed and runs out.
   late final Skin _skin = skinOf(widget.toy, widget.store, DateTime.now());
 
-  /// The day of the daily tank. It stays when midnight passes on this screen.
-  late final int _day = dayKey(widget.clock());
+  /// The day of the daily tank, null in free play. It stays when midnight
+  /// passes on this screen.
+  late final int? _day = widget.mode == Mode.daily
+      ? dayKey(widget.clock())
+      : null;
   late final String _key = widget.mode.keyOf(widget.toy);
   late final TankGame game = TankGame(
-    switch (widget.mode) {
-      Mode.free => TankConfig.free(widget.toy),
-      Mode.daily => dailyConfig(widget.toy, _day),
+    switch (_day) {
+      null => TankConfig.free(widget.toy),
+      final day => dailyConfig(widget.toy, day),
     },
     skin: _skin,
-    saved: widget.store.rounds.unfinished[_key],
+    saved: _saved,
     onPress: () {
       // Called before the pump takes the press, so none yet means that this
       // one begins the round.
@@ -822,6 +818,14 @@ class _PlayScreenState extends State<PlayScreen> {
       push: game.sim.push,
     ),
   );
+
+  /// The unfinished round, unless it was played on another day: two days can
+  /// have the same tank.
+  Map<String, dynamic>? get _saved {
+    final round = widget.store.rounds.unfinished[_key];
+    return round?['day'] == _day ? round : null;
+  }
+
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
   bool _openedMint = false;
@@ -866,11 +870,10 @@ class _PlayScreenState extends State<PlayScreen> {
       seconds: result.seconds,
       pumps: result.presses,
     );
-    switch (widget.mode) {
-      case Mode.free:
-        store.records = records;
-      case Mode.daily:
-        _finishDay();
+    if (_day case final day?) {
+      _finishDay(day);
+    } else {
+      store.records = records;
     }
     store.progress = store.progress.copyWith(
       roundsDone: store.progress.roundsDone + 1,
@@ -879,12 +882,12 @@ class _PlayScreenState extends State<PlayScreen> {
     _result.value = result;
   }
 
-  void _finishDay() {
+  void _finishDay(int day) {
     final store = widget.store;
     final toy = widget.toy.name;
-    final again = store.daily.has(toy, _day);
-    if (!again) store.daily = store.daily.finish(toy, _day);
-    final streak = _streak = streakOn(_day, store.daily.done);
+    final again = store.daily.has(toy, day);
+    if (!again) store.daily = store.daily.finish(toy, day);
+    final streak = _streak = streakOn(day, store.daily.done);
     if (!again) widget.analytics.dailyDone(toy, streak: streak);
   }
 
@@ -893,7 +896,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void _keep(Map<String, dynamic>? round, {bool playing = false}) {
     widget.store.rounds = widget.store.rounds.put(
       _key,
-      round,
+      round == null ? null : {...round, 'day': ?_day},
       playing: playing ? _key : null,
     );
   }
@@ -981,7 +984,7 @@ class _PlayScreenState extends State<PlayScreen> {
                         onPressed: _toShelf,
                       ),
                       const Spacer(),
-                      if (widget.mode == Mode.daily) ...[
+                      if (_day != null) ...[
                         Icon(
                           Icons.today,
                           size: DailyTokens.icon,

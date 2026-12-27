@@ -8,7 +8,7 @@ import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'skins.dart';
 
-/// A finished round next to the records, which already include it.
+/// A finished round next to the best values, which already include it.
 typedef RoundResult = ({
   double seconds,
   int presses,

@@ -837,6 +837,9 @@ void main() {
       expect(done, findsNothing);
 
       await tester.tapAndWait(today(Toy.rings));
+      tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+      await tester.pump(const Duration(milliseconds: 33));
+      tester.game.pointerUp(1);
       await finish(tester);
       expect(find.text(l10n.resultStats(12.3, 9)), findsOneWidget);
       expect(find.text(l10n.streak(3)), findsOneWidget);
@@ -860,6 +863,7 @@ void main() {
       await tester.tapAndWait(find.text(l10n.toShelf));
       expect(done, findsNWidgets(2));
       expect(statistics.lines, [
+        'round_start {toy: rings, mode: daily}',
         'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9}',
         'daily_done {toy: rings, streak: 3}',
         'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9}',
@@ -942,6 +946,30 @@ void main() {
       await tester.tapAndWait(today(Toy.rings));
       expect(tester.game.sim.presses, 0);
       expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20270111)));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('of another day does not bring back an old round, even on the '
+        'same tank', (tester) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      now = DateTime(2027, 6, 3, 8);
+      await tester.launch(clock: clock);
+      await tester.tapAndWait(today(Toy.rings));
+      final tank = json(tester.game.config);
+      tester.game.sim.presses = 4;
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+
+      now = DateTime(2027, 6, 5, 8);
+      await tester.launch(clock: clock);
+      expect(find.byType(PlayScreen), findsNothing);
+      await tester.tapAndWait(today(Toy.rings));
+      expect(json(tester.game.config), tank);
+      expect(tester.game.sim.presses, 0);
       await tester.pumpWidget(const SizedBox());
     });
 

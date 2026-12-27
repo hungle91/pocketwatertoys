@@ -51,7 +51,7 @@ class TankSim {
     final count = config.pieceCount;
     final placed = <({Vector2 at, double angle, bool scored})>[];
     if (saved != null) {
-      if (!isRoundOf(config, saved)) {
+      if (jsonEncode(saved['config']) != jsonEncode(config.toJson())) {
         throw const FormatException('not a round of this tank');
       }
       if (saved
@@ -180,10 +180,6 @@ class TankSim {
       );
     }
   }
-
-  /// Whether [saved], from [save], was played on the tank [config].
-  static bool isRoundOf(TankConfig config, Map<String, dynamic> saved) =>
-      jsonEncode(saved['config']) == jsonEncode(config.toJson());
 
   final TankConfig config;
   Toy get toy => config.toy;
