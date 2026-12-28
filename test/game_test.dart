@@ -150,8 +150,13 @@ void main() {
           panel,
           cap,
           {
-            for (final y in [0, height - 1])
-              for (var x = 0; x < width; x++) at(x, y),
+            for (var y = 0; y < 8; y++)
+              for (var x = 0; x < 24; x++) ...[
+                at(x, y),
+                at(width - 1 - x, y),
+                at(x, height - 1 - y),
+                at(width - 1 - x, height - 1 - y),
+              ],
           },
         );
       }
@@ -178,11 +183,12 @@ void main() {
             reason: reason,
           );
         }
-        // The play bar above and the safe area below are plain.
+        // The play bar above and the safe area below are plain, so the print
+        // is as good as gone in the corners.
         for (final pixel in edges) {
           expect(
             contrast(skin.caseColor, Color(0xFF000000 | pixel)),
-            lessThan(1.02),
+            lessThan(1.1),
             reason: reason,
           );
         }

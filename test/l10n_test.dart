@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
+import 'package:pocketwatertoys/app/decors.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
@@ -22,6 +23,7 @@ import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
+import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -219,6 +221,17 @@ void main() {
         expect(find.text(l10n.starsLeft(32)), findsOneWidget);
         expect(find.text(l10n.daysLeft(10)), findsOneWidget);
         expect(clear(0), greaterThanOrEqualTo(0));
+        // A name may take two lines, but no word of it breaks.
+        for (final decor in Decor.values) {
+          final name = tester.renderObject<RenderParagraph>(
+            find.text(decorName(l10n, decor)),
+          );
+          expect(
+            name.getMinIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(name.constraints.maxWidth),
+            reason: name.text.toPlainText(),
+          );
+        }
         // The three tabs have their names on one line, in full.
         for (final tab in [l10n.tabSkins, l10n.tabBackdrops, l10n.tabDecors]) {
           final name = tester.renderObject<RenderParagraph>(find.text(tab));

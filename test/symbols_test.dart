@@ -227,17 +227,23 @@ void main() {
               5.0,
             ),
         ]) {
-          final game = TankGame(config, skin: Skin.sunny, decor: decor)
-            ..onGameResize(Vector2(360, 592));
-          addTearDown(() => game.sim.dispose());
-          final seen = await look(game, x, y, 0.16);
+          Future<Set<(int, int)> Function(Color)> draw(Decor decor) {
+            final game = TankGame(config, skin: Skin.sunny, decor: decor)
+              ..onGameResize(Vector2(360, 592));
+            addTearDown(() => game.sim.dispose());
+            return look(game, x, y, 0.16);
+          }
+
+          final plain = await draw(Decor.plain), seen = await draw(decor);
           final reason = '${decor.name}, ${config.toy.name}, $color';
           final (fill, other) = color == null
               ? (AppColors.target, AppColors.pieces[own])
               : (AppColors.pieces[own], AppColors.target);
-          expect(seen(fill), isNotEmpty, reason: reason);
+          // The peg and the rim have both colours without a decor too.
+          for (final of in [fill, AppColors.pieceOutline]) {
+            expect(seen(of).difference(plain(of)), isNotEmpty, reason: reason);
+          }
           expect(seen(other), isEmpty, reason: reason);
-          expect(seen(AppColors.pieceOutline), isNotEmpty, reason: reason);
         }
       }
     }

@@ -132,8 +132,7 @@ class TankGame extends FlameGame {
       Canvas(recorder),
       size.toSize(),
       skin,
-      fadeTop: DecorTokens.fade,
-      fadeBottom: DecorTokens.fade,
+      fade: DecorTokens.fade,
       cover: _tank,
     );
     _case?.dispose();
@@ -325,8 +324,8 @@ class TankGame extends FlameGame {
         }
         _top(
           canvas,
-          _pt(p.x, p.top + TankTokens.pegTopLift),
-          TankTokens.pegTop,
+          _pt(p.x, p.top + TankTokens.pegDecorLift),
+          TankTokens.pegDecorTop,
           p.color,
         );
       }
@@ -447,12 +446,19 @@ class TankGame extends FlameGame {
       case Decor.dots:
         for (final gap in [-1.5, -0.5, 0.5, 1.5]) {
           final at = middle + gap * step;
-          part(at - 0.11, at + 0.11);
+          part(at - TankTokens.ringDecorGap, at + TankTokens.ringDecorGap);
         }
       case Decor.stars:
         // Along the outer edge.
-        _line.strokeWidth = 0.3 * band;
-        canvas.drawArc(oval.inflate(0.35 * band), start, math.pi, false, _line);
+        const edge = TankTokens.ringDecorEdge;
+        _line.strokeWidth = edge * band;
+        canvas.drawArc(
+          oval.inflate((1 - edge) / 2 * band),
+          start,
+          math.pi,
+          false,
+          _line,
+        );
       case Decor.candy:
         part(0, middle - 1.5 * step);
         part(middle + 1.5 * step, math.pi);
@@ -470,12 +476,13 @@ class TankGame extends FlameGame {
       case Decor.plain:
         break;
       case Decor.dots:
+        const rim = TankTokens.ballDecorRim;
         _line
-          ..strokeWidth = 0.24 * r
+          ..strokeWidth = rim * r
           ..color = color;
-        canvas.drawCircle(c, 0.88 * r, _line);
+        canvas.drawCircle(c, (1 - rim / 2) * r, _line);
       case Decor.stars:
-        const half = 0.93;
+        const half = TankTokens.ballDecorCap;
         for (final pole in [math.pi / 2, -math.pi / 2]) {
           canvas.drawArc(box, turn + pole - half, 2 * half, false, _fill);
         }
@@ -638,7 +645,7 @@ class TankGame extends FlameGame {
     canvas.drawPath(silhouette, _line);
     _halfOval(canvas, oval, 0.12 * s, _targetColor(h.color), front: true);
     for (final x in [h.x - rim, h.x + rim]) {
-      _top(canvas, _pt(x, h.y), TankTokens.rimTop, h.color);
+      _top(canvas, _pt(x, h.y), TankTokens.rimDecorTop, h.color);
     }
   }
 

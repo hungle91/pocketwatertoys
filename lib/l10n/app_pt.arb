@@ -21,7 +21,7 @@
   "tabDecors": "Enfeites",
   "decorPlain": "Liso",
   "decorDots": "Bolinhas",
-  "decorStars": "Noite estrelada",
+  "decorStars": "Estrelas",
   "decorCandy": "Bala listrada",
   "decorOpened": "Novo enfeite: {decor}",
   "starsLeft": "{stars, plural, one{Falta {stars} estrela} other{Faltam {stars} estrelas}}",

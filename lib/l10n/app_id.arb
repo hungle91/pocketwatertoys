@@ -21,7 +21,7 @@
   "tabDecors": "Hiasan",
   "decorPlain": "Polos",
   "decorDots": "Polkadot",
-  "decorStars": "Malam berbintang",
+  "decorStars": "Bintang",
   "decorCandy": "Permen garis",
   "decorOpened": "Hiasan baru: {decor}",
   "starsLeft": "{stars, plural, other{{stars} bintang lagi}}",

@@ -884,9 +884,7 @@ class _PlayScreenState extends State<PlayScreen> {
 
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
-  Skin? _openedSkin;
-  List<Backdrop> _openedBackdrops = const [];
-  List<Decor> _openedDecors = const [];
+  Set<Enum> _opened = const {};
 
   /// After a daily tank, the streak up to its day.
   int? _streak;
@@ -937,9 +935,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void _finish() {
     final store = widget.store;
     final challenge = _challenge;
-    final hadMint = mintMilestone.isReached(store);
-    final had = [...Backdrop.values.where((b) => isBackdropOpen(b, store))];
-    final hadDecors = [...Decor.values.where((d) => isDecorOpen(d, store))];
+    final had = openLooks(store);
     final (records, result) = compareWithRecords(
       store.records,
       _key,
@@ -965,16 +961,7 @@ class _PlayScreenState extends State<PlayScreen> {
           ? null
           : earnStars(store.progress.stars, challenge.id, _stars),
     );
-    _openedSkin = !hadMint && mintMilestone.isReached(store) ? Skin.mint : null;
-    _openedBackdrops = [
-      for (final backdrop in Backdrop.values)
-        if (!had.contains(backdrop) && isBackdropOpen(backdrop, store))
-          backdrop,
-    ];
-    _openedDecors = [
-      for (final decor in Decor.values)
-        if (!hadDecors.contains(decor) && isDecorOpen(decor, store)) decor,
-    ];
+    _opened = openLooks(store).difference(had);
     _result.value = result;
   }
 
@@ -1202,9 +1189,7 @@ class _PlayScreenState extends State<PlayScreen> {
                         result,
                         streak: _streak,
                         challenge: _earned,
-                        openedSkin: _openedSkin,
-                        openedBackdrops: _openedBackdrops,
-                        openedDecors: _openedDecors,
+                        opened: _opened,
                         onShare: (origin) => _share(result, origin),
                         onAgain: _restart,
                         onLeave: _back,

@@ -113,8 +113,7 @@ Future<Uint8List> drawShareImage(
     Size(width, toy.height * fit),
     game.skin,
     scale: fit,
-    fadeTop: DecorTokens.fade * fit,
-    fadeBottom: DecorTokens.fade * fit,
+    fade: DecorTokens.fade * fit,
   );
   canvas
     ..translate(room.center.dx - toy.width * fit / 2, 0)

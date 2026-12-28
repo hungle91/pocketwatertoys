@@ -10,8 +10,8 @@ import '../theme/decors.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'backdrops.dart';
-import 'decors.dart';
 import 'challenges.dart';
+import 'decors.dart';
 import 'skins.dart';
 
 /// A finished round next to the best values, which already include it.
@@ -55,15 +55,27 @@ typedef RoundResult = ({
   );
 }
 
+/// The skin, the backdrops and the decors that milestones have opened.
+Set<Enum> openLooks(Store store) => {
+  if (mintMilestone.isReached(store)) Skin.mint,
+  ...Backdrop.values.where((backdrop) => isBackdropOpen(backdrop, store)),
+  ...Decor.values.where((decor) => isDecorOpen(decor, store)),
+};
+
+String _openedText(AppLocalizations l10n, Enum look) => switch (look) {
+  Skin() => l10n.skinOpened(skinName(l10n, look)),
+  Backdrop() => l10n.backdropOpened(backdropName(l10n, look)),
+  Decor() => l10n.decorOpened(decorName(l10n, look)),
+  _ => throw ArgumentError.value(look),
+};
+
 class ResultCard extends StatelessWidget {
   const ResultCard(
     this.result, {
     super.key,
     this.streak,
     this.challenge,
-    this.openedSkin,
-    this.openedBackdrops = const [],
-    this.openedDecors = const [],
+    this.opened = const {},
     required this.onShare,
     required this.onAgain,
     required this.onLeave,
@@ -77,9 +89,9 @@ class ResultCard extends StatelessWidget {
   /// Shown in place of the records, which a challenge does not have either:
   /// the challenge and the stars of this round.
   final (Challenge, int stars)? challenge;
-  final Skin? openedSkin;
-  final List<Backdrop> openedBackdrops;
-  final List<Decor> openedDecors;
+
+  /// What this round has opened, of [openLooks].
+  final Set<Enum> opened;
 
   /// Called with the place of the button on the screen.
   final ValueChanged<Rect> onShare;
@@ -190,16 +202,13 @@ class ResultCard extends StatelessWidget {
             result.newBestPresses ? l10n.newRecord : null,
           ),
         ],
-        for (final opened in [
-          if (openedSkin case final skin?)
-            l10n.skinOpened(skinName(l10n, skin)),
-          for (final backdrop in openedBackdrops)
-            l10n.backdropOpened(backdropName(l10n, backdrop)),
-          for (final decor in openedDecors)
-            l10n.decorOpened(decorName(l10n, decor)),
-        ]) ...[
+        for (final look in opened) ...[
           const SizedBox(height: Space.sm),
-          Text(opened, textAlign: TextAlign.center, style: AppText.label),
+          Text(
+            _openedText(l10n, look),
+            textAlign: TextAlign.center,
+            style: AppText.label,
+          ),
         ],
       ],
       playLabel: l10n.playAgain,

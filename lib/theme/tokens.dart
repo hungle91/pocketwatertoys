@@ -353,8 +353,16 @@ abstract final class TankTokens {
 
   /// The shape of a decor on top of a peg and at both ends of a rim: half its
   /// size, and how far the one on a peg sits above its end.
-  static const pegTop = 0.17, pegTopLift = 0.05;
-  static const rimTop = 0.12;
+  static const pegDecorTop = 0.17, pegDecorLift = 0.05;
+  static const rimDecorTop = 0.12;
+
+  /// The dark bands of a decor on a ring: half the angle of one between two
+  /// symbols, and the share of the coloured band that one along its edge takes.
+  static const ringDecorGap = 0.11, ringDecorEdge = 0.3;
+
+  /// Those on a ball: the share of the radius that a dark rim takes, and half
+  /// the angle of a cap.
+  static const ballDecorRim = 0.24, ballDecorCap = 0.93;
 
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;

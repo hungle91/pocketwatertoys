@@ -14,15 +14,14 @@ enum Decor {
 
   /// Prints on a case of [skin] that fills [size]. The print is lighter than the
   /// plastic, so that ink and rims stay as readable as without it. It fades out
-  /// at the top and the bottom over the given lengths, and leaves out what lies
-  /// under [cover].
+  /// over [fade] at the top and at the bottom. Dots and stars that lie under
+  /// [cover] are left out.
   void paintCase(
     Canvas canvas,
     Size size,
     Skin skin, {
     double scale = 1,
-    double fadeTop = 0,
-    double fadeBottom = 0,
+    double fade = 0,
     Rect cover = Rect.zero,
   }) {
     if (this == plain) return;
@@ -44,10 +43,8 @@ enum Decor {
     );
     canvas.restore();
     for (final (from, to) in [
-      (0.0, fadeTop),
-      (size.height, size.height - fadeBottom),
+      if (fade > 0) ...[(0.0, fade), (size.height, size.height - fade)],
     ]) {
-      if (from == to) continue;
       canvas.drawRect(
         Rect.fromPoints(Offset(0, from), Offset(size.width, to)),
         Paint()
