@@ -6,9 +6,11 @@ import '../game/challenges.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
 import '../theme/backdrops.dart';
+import '../theme/decors.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'backdrops.dart';
+import 'decors.dart';
 import 'challenges.dart';
 import 'skins.dart';
 
@@ -61,6 +63,7 @@ class ResultCard extends StatelessWidget {
     this.challenge,
     this.openedSkin,
     this.openedBackdrops = const [],
+    this.openedDecors = const [],
     required this.onShare,
     required this.onAgain,
     required this.onLeave,
@@ -76,6 +79,7 @@ class ResultCard extends StatelessWidget {
   final (Challenge, int stars)? challenge;
   final Skin? openedSkin;
   final List<Backdrop> openedBackdrops;
+  final List<Decor> openedDecors;
 
   /// Called with the place of the button on the screen.
   final ValueChanged<Rect> onShare;
@@ -191,6 +195,8 @@ class ResultCard extends StatelessWidget {
             l10n.skinOpened(skinName(l10n, skin)),
           for (final backdrop in openedBackdrops)
             l10n.backdropOpened(backdropName(l10n, backdrop)),
+          for (final decor in openedDecors)
+            l10n.decorOpened(decorName(l10n, decor)),
         ]) ...[
           const SizedBox(height: Space.sm),
           Text(opened, textAlign: TextAlign.center, style: AppText.label),

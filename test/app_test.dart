@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flame/game.dart';
@@ -11,6 +12,7 @@ import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/share.dart';
 import 'package:pocketwatertoys/app/settings.dart';
+import 'package:pocketwatertoys/app/skin_case.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tank_view.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
@@ -28,6 +30,7 @@ import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/theme/backdrops.dart';
+import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -1683,6 +1686,40 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('the print of the decor goes from side to side behind the toy, '
+        'and not behind the text', (tester) async {
+      final store = await tester.launch(share: share);
+      store
+        ..progress = store.progress.copyWith(roundsDone: 25)
+        ..settings = store.settings.copyWith(decors: {'rings': 'dots'});
+      await tester.pump();
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await finish(tester);
+      await tester.tap(button);
+      await waitFor(tester, () => shared.isNotEmpty);
+      final printed = (await tester.runAsync(() async {
+        final image = await decodeImageFromList(shared.single.$1);
+        final bytes = (await image.toByteData())!;
+        final plain = Skin.sunny.caseColor.toARGB32() << 8 & 0xFFFFFFFF | 0xFF;
+        // The rows with something on them in the outermost 20 of 360 dp.
+        return [
+          for (final from in [0, image.width - 60])
+            {
+              for (var y = 0; y < image.height; y++)
+                for (var x = from; x < from + 60; x++)
+                  if (bytes.getUint32((y * image.width + x) * 4) != plain) y,
+            },
+        ];
+      }))!;
+      for (final rows in printed) {
+        expect(rows, isNotEmpty);
+        // Below the lines at the top and above the address at the bottom.
+        expect(rows.reduce(math.min), greaterThan(3 * 110));
+        expect(rows.reduce(math.max), lessThan(1920 - 3 * 34));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('a second tap waits for the first sheet', (tester) async {
       final sheet = Completer<void>();
       await tester.launch(
@@ -2132,6 +2169,127 @@ void main() {
         findsOneWidget,
       );
       await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('decors:', () {
+    const size = Size(400, 720);
+
+    Decor shown(WidgetTester tester, Toy toy) => tester
+        .widgetList<ToyCase>(find.byType(ToyCase))
+        .elementAt(toy.index)
+        .decor;
+
+    Future<void> openTab(WidgetTester tester, String toy) async {
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(toy)));
+      await tester.tapAndWait(find.text(l10n.tabDecors));
+    }
+
+    testWidgets('one picked is on the shelf at once and in the tank, and is '
+        'kept', (tester) async {
+      var store = await tester.launch(size: size);
+      store
+        ..progress = store.progress.copyWith(roundsDone: 25)
+        ..settings = store.settings.copyWith(skins: {'rings': 'mint'});
+      await openTab(tester, l10n.toyRings);
+      // Each one is shown on the skin that the toy wears.
+      List<(Skin, Decor)> cases() => [
+        for (final SkinCase(:skin, :decor) in tester.widgetList<SkinCase>(
+          find.byType(SkinCase),
+        ))
+          (skin, decor),
+      ];
+      expect(cases(), [for (final d in Decor.values) (Skin.mint, d)]);
+      await tester.tapAndWait(find.text(l10n.decorDots));
+      expect(shown(tester, Toy.rings), Decor.dots);
+      expect(shown(tester, Toy.hoops), Decor.plain);
+      // The skins stay plain, so that their colours can be compared.
+      await tester.tapAndWait(find.text(l10n.tabSkins));
+      expect(cases(), [for (final skin in Skin.values) (skin, Decor.plain)]);
+
+      store = await tester.launch(size: size);
+      expect(store.settings.decors, {'rings': 'dots'});
+      expect(shown(tester, Toy.rings), Decor.dots);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(tester.game.decor, Decor.dots);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+      expect(tester.game.decor, Decor.plain);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      // The tutorial is played on the rings.
+      await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
+      await tester.tapAndWait(find.text(l10n.settingTutorial));
+      expect(tester.game, isA<TutorialGame>());
+      expect(tester.game.decor, Decor.dots);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('locked ones say what is missing and are not put on, with Pro '
+        'too', (tester) async {
+      final output = FakeOutput();
+      final store = await tester.launch(
+        output: output,
+        size: size,
+        clock: () => DateTime(2027, 1, 10, 12),
+      );
+      store
+        ..pro = true
+        ..progress = store.progress.copyWith(
+          roundsDone: 5,
+          stars: {'rings.1': 3},
+        )
+        ..daily = store.daily.finish('rings', 20270109);
+      await openTab(tester, l10n.toyRings);
+      expect(find.text(l10n.roundsLeft(20)), findsOneWidget);
+      expect(find.text(l10n.starsLeft(29)), findsOneWidget);
+      expect(find.text(l10n.daysLeft(9)), findsOneWidget);
+      expect(find.byIcon(Icons.lock), findsNWidgets(3));
+      final semantics = tester.ensureSemantics();
+      await tester.pump();
+      await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+      await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      expect(
+        find.bySemanticsLabel(
+          '${l10n.skinLocked}\n${l10n.decorCandy}\n${l10n.daysLeft(9)}',
+        ),
+        findsOneWidget,
+      );
+      semantics.dispose();
+      for (final name in [l10n.decorDots, l10n.decorStars, l10n.decorCandy]) {
+        output.beats.clear();
+        await tester.tapAndWait(find.text(name));
+        expect(output.beats, [
+          [(20, 90), (20, 90)],
+        ]);
+      }
+      expect(shown(tester, Toy.rings), Decor.plain);
+      expect(store.settings.decors, isEmpty);
+    });
+
+    testWidgets('the round that opens one says so, and only that one', (
+      tester,
+    ) async {
+      final store = await tester.launch(size: size);
+      store.progress = store.progress.copyWith(roundsDone: 23);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      for (final (round, says) in [
+        (24, findsNothing),
+        (25, findsOneWidget),
+        (26, findsNothing),
+      ]) {
+        tester.game.done.value = true;
+        await tester.pump();
+        expect(
+          find.text(l10n.decorOpened(l10n.decorDots)),
+          says,
+          reason: 'round $round',
+        );
+        await tester.tapAndWait(find.text(l10n.playAgain));
+      }
+      // It is not put on by itself.
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(shown(tester, Toy.rings), Decor.plain);
     });
   });
 

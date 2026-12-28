@@ -4,6 +4,7 @@ import 'dart:ui';
 import 'package:flame/game.dart';
 import 'package:flutter/foundation.dart';
 
+import '../theme/decors.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'tank_config.dart';
@@ -22,6 +23,7 @@ class TankGame extends FlameGame {
   TankGame(
     this.config, {
     required this.skin,
+    this.decor = Decor.plain,
     Map<String, dynamic>? saved,
     this.onPress,
     this.onEmpty,
@@ -34,6 +36,9 @@ class TankGame extends FlameGame {
 
   final TankConfig config;
   final Skin skin;
+
+  /// Only looks: the sim does not know it.
+  final Decor decor;
   late TankSim sim;
 
   final void Function()? onPress, onEmpty;
@@ -60,6 +65,7 @@ class TankGame extends FlameGame {
   // Layout, recomputed on resize. _s is pixels per metre.
   var _tank = Rect.zero;
   var _s = 1.0;
+  Picture? _case;
   final _water = Paint();
   final _picture = Paint()..filterQuality = FilterQuality.medium;
   final _fill = Paint();
@@ -120,6 +126,18 @@ class TankGame extends FlameGame {
       AppColors.water,
       AppColors.waterStops,
     );
+    // Recorded once: it stays the same from frame to frame.
+    final recorder = PictureRecorder();
+    decor.paintCase(
+      Canvas(recorder),
+      size.toSize(),
+      skin,
+      fadeTop: DecorTokens.fade,
+      fadeBottom: DecorTokens.fade,
+      cover: _tank,
+    );
+    _case?.dispose();
+    _case = recorder.endRecording();
   }
 
   /// Where the tank is in a game of [size]. The pumps have all the room below.
@@ -235,6 +253,13 @@ class TankGame extends FlameGame {
   @override
   void render(Canvas canvas) {
     super.render(canvas);
+    canvas.drawPicture(_case!);
+    renderToy(canvas);
+  }
+
+  /// [render] without the print on the case, for a picture that has the case to
+  /// itself.
+  void renderToy(Canvas canvas) {
     final s = _s;
     final glass = RRect.fromRectAndRadius(
       _tank,
@@ -298,6 +323,12 @@ class TankGame extends FlameGame {
           _line.strokeWidth = 2 * pegR * s - inset;
           canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
         }
+        _top(
+          canvas,
+          _pt(p.x, p.top + TankTokens.pegTopLift),
+          TankTokens.pegTop,
+          p.color,
+        );
       }
       for (final p in sim.pieces) {
         _ring(canvas, p, front: true);
@@ -315,6 +346,7 @@ class TankGame extends FlameGame {
           ballR * s - _outline,
           _fill..color = AppColors.pieces[p.color],
         );
+        _decorateBall(canvas, p, o, ballR * s - _outline);
         // Upright however the ball turns: a turned one gets lost in the net.
         _symbol(canvas, p.color, o, TankTokens.ballSymbol * s);
         canvas.drawCircle(
@@ -373,6 +405,7 @@ class TankGame extends FlameGame {
       AppColors.pieces[piece.color],
       front: front,
     );
+    _decorateRing(canvas, piece, oval, front: front);
     if (front) {
       final size = (ringTube * s - _outline) * TankTokens.ringSymbolSize;
       const n = TankTokens.ringSymbols;
@@ -387,6 +420,90 @@ class TankGame extends FlameGame {
         canvas.restore();
       }
     }
+    canvas.restore();
+  }
+
+  /// Darkens parts of a half ring. Only bands: a shape in the narrow gap between
+  /// two symbols would read as one more symbol.
+  void _decorateRing(
+    Canvas canvas,
+    Piece piece,
+    Rect oval, {
+    required bool front,
+  }) {
+    if (decor == Decor.plain) return;
+    final band = 2 * (ringTube * _s - _outline);
+    final start = front ? 0.0 : math.pi;
+    const middle = math.pi / 2, step = TankTokens.ringSymbolAngle;
+    _line
+      ..strokeCap = StrokeCap.butt
+      ..strokeWidth = band
+      ..color = _decorColor(_side(AppColors.pieces[piece.color], front: front));
+    void part(double from, double to) =>
+        canvas.drawArc(oval, start + from, to - from, false, _line);
+    switch (decor) {
+      case Decor.plain:
+        break;
+      case Decor.dots:
+        for (final gap in [-1.5, -0.5, 0.5, 1.5]) {
+          final at = middle + gap * step;
+          part(at - 0.11, at + 0.11);
+        }
+      case Decor.stars:
+        // Along the outer edge.
+        _line.strokeWidth = 0.3 * band;
+        canvas.drawArc(oval.inflate(0.35 * band), start, math.pi, false, _line);
+      case Decor.candy:
+        part(0, middle - 1.5 * step);
+        part(middle + 1.5 * step, math.pi);
+    }
+  }
+
+  /// Darkens parts of a ball with the radius [r], which turn with it.
+  void _decorateBall(Canvas canvas, Piece piece, Offset c, double r) {
+    if (decor == Decor.plain) return;
+    final color = _decorColor(AppColors.pieces[piece.color]);
+    final box = Rect.fromCircle(center: c, radius: r);
+    final turn = -piece.body.angle;
+    _fill.color = color;
+    switch (decor) {
+      case Decor.plain:
+        break;
+      case Decor.dots:
+        _line
+          ..strokeWidth = 0.24 * r
+          ..color = color;
+        canvas.drawCircle(c, 0.88 * r, _line);
+      case Decor.stars:
+        const half = 0.93;
+        for (final pole in [math.pi / 2, -math.pi / 2]) {
+          canvas.drawArc(box, turn + pole - half, 2 * half, false, _fill);
+        }
+      case Decor.candy:
+        for (var i = 0; i < 3; i++) {
+          final from = turn + i * 2 * math.pi / 3;
+          canvas.drawArc(box, from, math.pi / 3, true, _fill);
+        }
+    }
+  }
+
+  Color _decorColor(Color piece) =>
+      Color.lerp(piece, AppColors.shade, DecorTokens.pieceDark)!;
+
+  /// The shape of the decor on a target for the piece colour [color], [r]
+  /// metres to each side of [c].
+  void _top(Canvas canvas, Offset c, double r, int? color) {
+    final shape = decor.top;
+    if (shape == null) return;
+    final scale = r * _s;
+    canvas.save();
+    canvas.translate(c.dx, c.dy);
+    canvas.scale(scale);
+    _line
+      ..strokeWidth = 2 * _outline / scale
+      ..color = AppColors.pieceOutline;
+    canvas.drawPath(shape, _line);
+    canvas.drawPath(shape, _fill..color = _targetColor(color));
     canvas.restore();
   }
 
@@ -461,9 +578,13 @@ class TankGame extends FlameGame {
     canvas.drawArc(oval, start, math.pi, false, _line);
     _line
       ..strokeWidth = width - 2 * _outline
-      ..color = front ? color : Color.lerp(color, AppColors.shade, 0.22)!;
+      ..color = _side(color, front: front);
     canvas.drawArc(oval, start, math.pi, false, _line);
   }
+
+  /// The far half of a ring or a rim is darker than the near one.
+  Color _side(Color color, {required bool front}) =>
+      front ? color : Color.lerp(color, AppColors.shade, 0.22)!;
 
   void _hoop(Canvas canvas, Hoop h, {required bool front}) {
     final s = _s, rim = config.rimHalf;
@@ -516,6 +637,9 @@ class TankGame extends FlameGame {
       ..color = AppColors.target;
     canvas.drawPath(silhouette, _line);
     _halfOval(canvas, oval, 0.12 * s, _targetColor(h.color), front: true);
+    for (final x in [h.x - rim, h.x + rim]) {
+      _top(canvas, _pt(x, h.y), TankTokens.rimTop, h.color);
+    }
   }
 
   void _buttons(Canvas canvas) {
@@ -540,6 +664,7 @@ class TankGame extends FlameGame {
         _fill..color = skin.buttonRim,
       );
       canvas.drawCircle(cap, capRadius, _fill..color = skin.button);
+      decor.paintButton(canvas, cap, capRadius, skin);
       canvas.drawCircle(
         cap + Offset(-r * 0.3, -r * 0.32),
         r * 0.2,
@@ -550,6 +675,7 @@ class TankGame extends FlameGame {
 
   @override
   void onRemove() {
+    _case?.dispose();
     sim.dispose();
     super.onRemove();
   }

@@ -91,6 +91,27 @@ abstract final class SkinTokens {
   static const loan = Duration(hours: 24);
 }
 
+/// The prints of the decors in `decors.dart`. Lengths are dp on the play screen.
+abstract final class DecorTokens {
+  /// How much white a print has over the case and over a pump. Never less than
+  /// the plastic itself: a darker print makes ink hard to read.
+  static const caseLight = 0.38, buttonLight = 0.34;
+
+  /// How much black it has over a piece, whose symbol is white.
+  static const pieceDark = 0.24;
+
+  static const dot = 4.2, dotStep = 26.0, firstDot = Offset(6, 8);
+  static const star = 8.0, starStep = 38.0, firstStar = Offset(8, 12);
+  static const stripe = 15.0;
+
+  /// Where the print fades into plain plastic: below the play bar, above the
+  /// safe area, and above and below the toy of a shared picture.
+  static const fade = 40.0;
+
+  /// The prints on the toys of the shelf and of the sheet are smaller.
+  static const shelfScale = 0.55, sheetScale = 0.42;
+}
+
 abstract final class SessionTokens {
   /// Out of the foreground for this long, the app comes back in a new session.
   static const away = Duration(minutes: 30);
@@ -329,6 +350,12 @@ abstract final class TankTokens {
   /// width of its white rim.
   static const badgeDrop = 0.38;
   static const badgeRim = 0.03;
+
+  /// The shape of a decor on top of a peg and at both ends of a rim: half its
+  /// size, and how far the one on a peg sits above its end.
+  static const pegTop = 0.17, pegTopLift = 0.05;
+  static const rimTop = 0.12;
+
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;
   static const frameDp = 5.0;

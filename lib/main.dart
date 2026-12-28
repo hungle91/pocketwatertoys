@@ -11,10 +11,12 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 import 'app/backdrops.dart';
 import 'app/challenges.dart';
 import 'app/daily.dart';
+import 'app/decors.dart';
 import 'app/pro.dart';
 import 'app/result.dart';
 import 'app/settings.dart';
 import 'app/share.dart';
+import 'app/skin_case.dart';
 import 'app/skins.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
@@ -34,6 +36,7 @@ import 'services/phone_share.dart';
 import 'services/purchases.dart';
 import 'services/store.dart';
 import 'theme/backdrops.dart';
+import 'theme/decors.dart';
 import 'theme/skins.dart';
 import 'theme/tokens.dart';
 
@@ -469,6 +472,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                       label: name,
                       skin: skinOf(toy, widget.store, now),
                       backdrop: backdropOf(toy, widget.store),
+                      decor: decorOf(toy, widget.store),
                       icon: icon,
                       onTap: () => _open('/${Mode.free.keyOf(toy)}'),
                     ),
@@ -709,6 +713,7 @@ class ToyCase extends StatefulWidget {
     required this.label,
     required this.skin,
     required this.backdrop,
+    required this.decor,
     required this.icon,
     required this.onTap,
   });
@@ -716,6 +721,7 @@ class ToyCase extends StatefulWidget {
   final String label;
   final Skin skin;
   final Backdrop backdrop;
+  final Decor decor;
   final IconData icon;
   final VoidCallback onTap;
 
@@ -744,15 +750,14 @@ class _ToyCaseState extends State<ToyCase> {
           alignment: Alignment.bottomCenter,
           duration: duration,
           curve: curve,
-          child: Container(
-            width: ToyCaseTokens.width,
-            height: ToyCaseTokens.height,
-            padding: const EdgeInsets.all(Space.md),
-            decoration: BoxDecoration(
-              color: widget.skin.caseColor,
-              borderRadius: BorderRadius.circular(Radii.lg),
-              boxShadow: _pressed ? null : Shadows.sm,
-            ),
+          child: CasePlastic(
+            skin: widget.skin,
+            decor: widget.decor,
+            printScale: DecorTokens.shelfScale,
+            size: const Size(ToyCaseTokens.width, ToyCaseTokens.height),
+            padding: Space.md,
+            radius: Radii.lg,
+            shadow: _pressed ? null : Shadows.sm,
             child: Column(
               children: [
                 Expanded(
@@ -779,7 +784,11 @@ class _ToyCaseState extends State<ToyCase> {
                   ),
                 ),
                 const SizedBox(height: Space.sm),
-                SkinButtons(widget.skin, size: ToyCaseTokens.button),
+                SkinButtons(
+                  widget.skin,
+                  decor: widget.decor,
+                  size: ToyCaseTokens.button,
+                ),
               ],
             ),
           ),
@@ -842,6 +851,7 @@ class _PlayScreenState extends State<PlayScreen> {
       _ => TankConfig.free(widget.toy),
     },
     skin: _skin,
+    decor: decorOf(widget.toy, widget.store),
     saved: _saved,
     onPress: () {
       // Called before the pump takes the press, so none yet means that this
@@ -876,6 +886,7 @@ class _PlayScreenState extends State<PlayScreen> {
   final _result = ValueNotifier<RoundResult?>(null);
   Skin? _openedSkin;
   List<Backdrop> _openedBackdrops = const [];
+  List<Decor> _openedDecors = const [];
 
   /// After a daily tank, the streak up to its day.
   int? _streak;
@@ -928,6 +939,7 @@ class _PlayScreenState extends State<PlayScreen> {
     final challenge = _challenge;
     final hadMint = mintMilestone.isReached(store);
     final had = [...Backdrop.values.where((b) => isBackdropOpen(b, store))];
+    final hadDecors = [...Decor.values.where((d) => isDecorOpen(d, store))];
     final (records, result) = compareWithRecords(
       store.records,
       _key,
@@ -958,6 +970,10 @@ class _PlayScreenState extends State<PlayScreen> {
       for (final backdrop in Backdrop.values)
         if (!had.contains(backdrop) && isBackdropOpen(backdrop, store))
           backdrop,
+    ];
+    _openedDecors = [
+      for (final decor in Decor.values)
+        if (!hadDecors.contains(decor) && isDecorOpen(decor, store)) decor,
     ];
     _result.value = result;
   }
@@ -1188,6 +1204,7 @@ class _PlayScreenState extends State<PlayScreen> {
                         challenge: _earned,
                         openedSkin: _openedSkin,
                         openedBackdrops: _openedBackdrops,
+                        openedDecors: _openedDecors,
                         onShare: (origin) => _share(result, origin),
                         onAgain: _restart,
                         onLeave: _back,

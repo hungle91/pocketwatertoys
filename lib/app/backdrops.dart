@@ -61,8 +61,7 @@ BoxDecoration backdropWindow(Backdrop backdrop) => BoxDecoration(
   },
 );
 
-/// The backdrops on the sheet of [toy]. Locked ones say what is missing on
-/// [day].
+/// The backdrops on the sheet of [toy].
 class BackdropChoices extends StatelessWidget {
   const BackdropChoices(
     this.toy, {
@@ -77,49 +76,23 @@ class BackdropChoices extends StatelessWidget {
   final Feedback feedback;
   final int day;
 
-  void _pick(Backdrop backdrop) {
-    if (isBackdropOpen(backdrop, store)) {
-      feedback.tap();
-      pickBackdrop(store, toy, backdrop);
-    } else {
-      feedback.locked();
-    }
-  }
-
   @override
-  Widget build(BuildContext context) {
-    final l10n = AppLocalizations.of(context);
-    final picked = backdropOf(toy, store);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        for (final backdrop in Backdrop.values)
-          Expanded(
-            child: SheetChoice(
-              name: backdropName(l10n, backdrop),
-              selected: backdrop == picked,
-              locked: !isBackdropOpen(backdrop, store),
-              onTap: () => _pick(backdrop),
-              picture: (mark) => Container(
-                width: SkinSheetTokens.width,
-                height: SkinSheetTokens.height,
-                padding: const EdgeInsets.all(Space.sm),
-                decoration: backdropWindow(backdrop),
-                alignment: Alignment.topCenter,
-                child: SizedBox.square(
-                  dimension: SkinSheetTokens.mark,
-                  child: mark,
-                ),
-              ),
-              note: switch (backdropMilestones[backdrop]) {
-                final milestone? when !milestone.isReached(store) => ChoiceNote(
-                  milestone.leftText(l10n, store, day),
-                ),
-                _ => null,
-              },
-            ),
-          ),
-      ],
-    );
-  }
+  Widget build(BuildContext context) => MilestoneChoices(
+    values: Backdrop.values,
+    milestones: backdropMilestones,
+    picked: backdropOf(toy, store),
+    nameOf: (backdrop) => backdropName(AppLocalizations.of(context), backdrop),
+    pictureOf: (backdrop, mark) => Container(
+      width: SkinSheetTokens.width,
+      height: SkinSheetTokens.height,
+      padding: const EdgeInsets.all(Space.sm),
+      decoration: backdropWindow(backdrop),
+      alignment: Alignment.topCenter,
+      child: SizedBox.square(dimension: SkinSheetTokens.mark, child: mark),
+    ),
+    onPick: (backdrop) => pickBackdrop(store, toy, backdrop),
+    store: store,
+    feedback: feedback,
+    day: day,
+  );
 }

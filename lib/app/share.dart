@@ -106,10 +106,20 @@ Future<Uint8List> drawShareImage(
   final toy = game.size.toSize();
   final room = Rect.fromLTRB(0, top + Space.sm, width, bottom - Space.sm);
   final fit = math.min(room.width / toy.width, room.height / toy.height);
+  canvas.translate(0, room.top);
+  // From side to side: the print of the toy alone would end in hard edges.
+  game.decor.paintCase(
+    canvas,
+    Size(width, toy.height * fit),
+    game.skin,
+    scale: fit,
+    fadeTop: DecorTokens.fade * fit,
+    fadeBottom: DecorTokens.fade * fit,
+  );
   canvas
-    ..translate(room.center.dx - toy.width * fit / 2, room.top)
+    ..translate(room.center.dx - toy.width * fit / 2, 0)
     ..scale(fit);
-  game.render(canvas);
+  game.renderToy(canvas);
 
   final picture = recorder.endRecording();
   final image = await picture.toImage(

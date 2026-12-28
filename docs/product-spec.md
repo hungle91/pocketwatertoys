@@ -65,6 +65,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 | Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ |
 | 2 vỏ máy mặc định, 1 vỏ mở sau 10 ván xong, tính chung hai món | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
 | 4 nền bể: nước trơn có sẵn, ba nền mở theo mốc (3 ván xong, 16 sao, chuỗi 5 ngày) | Không có nền riêng, và Pro không mở sớm nền nào |
+| 4 bộ trang trí cho vỏ, nút bơm, vật và đích: bộ trơn có sẵn, ba bộ mở theo mốc (25 ván xong, 32 sao, chuỗi 10 ngày). Ghép được với mọi vỏ | Không có bộ riêng, và Pro không mở sớm bộ nào |
 | Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo, dùng được cho cả hai món. Hết hạn giữa ván thì giữ vỏ tới khi về kệ, rồi trả lại vỏ trước đó | |
 
 Pro được giới thiệu ở ba chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba. Không dùng popup chặn màn hình.
@@ -116,7 +117,7 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 | Kệ | Các món đứng trên kệ, chạm để chơi. Thẻ "Thử thách" với tổng số sao nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
 | Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
-| Vỏ máy và nền bể | Một bảng với hai thẻ "Vỏ" và "Nền", mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ. Mỗi món chọn riêng |
+| Vỏ máy, nền bể và trang trí | Một bảng với ba thẻ "Vỏ", "Nền" và "Trang trí", mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ. Mỗi món chọn riêng |
 | Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới mỗi món trên kệ mở thẳng ván, và có dấu tích khi đã xong. Chơi lại không giới hạn trong ngày |
 | Thử thách | Mở bằng thẻ "Thử thách" trên kệ. 16 ô xếp theo món; mỗi ô có số, biểu tượng và tên của luật, và số sao cao nhất đã đạt. Không khóa ô nào. Chạm ô là vào ván, chơi tiếp ván dở nếu có. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm |
 | Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
@@ -133,7 +134,7 @@ Mọi phase làm xong trước khi phát hành, nên điều kiện chuyển pha
 |---|---|---|
 | **0. Kiểm chứng** | Prototype: bơm nước, 3 vòng, 1 rổ với 3 bóng, hình kệ | **Đã có prototype**, chạy trên emulator Android. Còn lại: xem bảng dưới |
 | **1. MVP nội bộ** | Đủ 10 vòng và 8 bóng với 3 rổ; kệ và vỏ máy; hướng dẫn; âm thanh, rung; cài đặt; tự lưu; token giao diện; 6 ngôn ngữ; quảng cáo có giới hạn và form đồng ý; mua Pro và khôi phục; đo sự kiện; kỷ lục; chạy trên cả hai nền tảng | Chơi hết ván ở cả hai món, không lỗi chặn, trên ít nhất một iPhone và một máy Android thật |
-| **2. Giữ chân** | Bể hằng ngày theo giờ máy người dùng, 12–20 thử thách, ảnh chia sẻ kết quả, nền bể mở theo mốc | Bể hằng ngày đúng ở nhiều múi giờ; mọi thử thách hoàn thành được |
+| **2. Giữ chân** | Bể hằng ngày theo giờ máy người dùng, 12–20 thử thách, ảnh chia sẻ kết quả, nền bể và bộ trang trí mở theo mốc | Bể hằng ngày đúng ở nhiều múi giờ; mọi thử thách hoàn thành được |
 | **3. Kiếm tiền** | Tank Lab, kho bể đã qua, thêm vỏ Pro, giá theo từng nước | Mua, khôi phục, hoàn tiền và form đồng ý chạy đúng trên cả hai store |
 | **4. Mở rộng** | Món 3 và 4 (câu cá, thả xu) nếu H2 đạt; thêm ngôn ngữ | Bản ứng viên phát hành ổn định |
 | **Phát hành 1.0** | Mục 9 | Cả hai store duyệt |
@@ -158,7 +159,8 @@ Thứ tự làm Phase 2:
 6. **Đã xong mã (27/12/2026).** Danh sách 16 thử thách và luật tính sao (#34), chỉ trong lõi `lib/game/`. Người chơi giả lập xong mọi thử thách, và mỗi thử thách có một chuỗi bơm mẫu đạt 3 sao mà test phát lại. Các mốc bơm là số khởi đầu từ mô phỏng; tác giả chỉnh sau khi chơi ở #67. Chưa có người thật chơi.
 7. **Đã xong mã (27/12/2026), chờ tác giả duyệt hình và chơi thử.** Màn thử thách (#67): thẻ trên kệ, màn chọn, thẻ luật, sao và số lần bơm trên thanh, lớp kết quả ba sao, lưu sao và ván dở của từng thử thách. Rời lớp kết quả về màn chọn cũng có thể có interstitial, theo cùng luật tần suất. Dòng số đo H1/H6 chuyển từ kệ xuống cuối trang cài đặt. Đã xem bản debug trên iOS Simulator bằng tiếng Việt. Còn lại: tác giả chơi cả 16 bài trên Xiaomi 13T và chốt mốc bơm.
 8. **Đã xong (27/12/2026).** Ảnh chia sẻ kết quả (#35): nút trên lớp kết quả ở cả ba chế độ, ảnh dọc 1080 × 1920, sự kiện `share`. Đã thử bản debug trên iOS Simulator (cả "Lưu hình ảnh") và emulator Android. Tác giả duyệt ảnh mẫu của cả ba chế độ và chia sẻ được ảnh từ bản release trên Xiaomi 13T. iPhone thật được thử ở #36.
-9. **Đã xong (28/12/2026).** Tác giả đã duyệt ba ảnh nền và báo H6 đạt với bản release trên Xiaomi 13T. Nền bể (#56): bốn nền, ba nền mở theo mốc, chọn riêng từng món trong bảng chọn vỏ. Cách mở khóa theo mốc (`lib/app/milestones.dart`) dùng chung với vỏ `mint`, và #57 sẽ dùng lại. Đã xem bản debug trên iOS Simulator bằng tiếng Việt. iPhone thật được đo ở #36.
+9. **Đã xong (28/12/2026).** Tác giả đã duyệt ba ảnh nền và báo H6 đạt với bản release trên Xiaomi 13T. Nền bể (#56): bốn nền, ba nền mở theo mốc, chọn riêng từng món trong bảng chọn vỏ. Cách mở khóa theo mốc (`lib/app/milestones.dart`) dùng chung với vỏ `mint` và bộ trang trí (#57). Đã xem bản debug trên iOS Simulator bằng tiếng Việt. iPhone thật được đo ở #36.
+10. **Đã xong mã (28/12/2026), chờ tác giả duyệt trên máy thật và đo H6.** Bộ trang trí cho vỏ, nút bơm, vật và đích (#57): bốn bộ, ba bộ mở theo mốc, chọn riêng từng món ở thẻ thứ ba của bảng chọn, ghép được với mọi vỏ. Vẽ bằng mã, không thêm ảnh. Vật lý không đổi: mã băm của bảy ván bơm ngẫu nhiên giữ nguyên. Đã xem bản debug trên iOS Simulator bằng tiếng Việt.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 

@@ -8,6 +8,7 @@ import 'package:forge2d/forge2d.dart' show initializeForge2D;
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/theme/backdrops.dart';
+import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 
@@ -107,6 +108,85 @@ void main() {
         greaterThanOrEqualTo(least),
         reason: asset,
       );
+    }
+  });
+
+  test('a decor is seen on the case and the pumps of every skin, and keeps '
+      'ink and rims readable', () async {
+    // docs/design-system.md, section 3.4.
+    const leastInk = 4.5, leastRim = 3.0;
+    const width = 360, height = 592;
+    double contrast(Color a, Color b) {
+      final (x, y) = (a.computeLuminance() + 0.05, b.computeLuminance() + 0.05);
+      return math.max(x / y, y / x);
+    }
+
+    for (final skin in Skin.values) {
+      Future<(Set<int> panel, List<int> cap, Set<int> edges)> draw(
+        Decor decor,
+      ) async {
+        final game = TankGame(freeRings, skin: skin, decor: decor)
+          ..onGameResize(Vector2(width * 1.0, height * 1.0));
+        addTearDown(() => game.sim.dispose());
+        final recorder = PictureRecorder();
+        game.render(Canvas(recorder)..drawColor(skin.caseColor, BlendMode.src));
+        final image = await recorder.endRecording().toImage(width, height);
+        addTearDown(image.dispose);
+        final pixels = (await image.toByteData())!;
+        int at(int x, int y) => pixels.getUint32((y * width + x) * 4) >> 8;
+        final below = game.toCanvas(0, 0).dy + TankTokens.frameDp + 1;
+        final panel = <int>{}, cap = <int>[];
+        for (var y = below.ceil(); y < height; y++) {
+          for (var x = 0; x < width; x++) {
+            final away = [
+              for (final pump in [0, 1])
+                (game.pumpCenter(pump) - Offset(x + 0.5, y + 0.5)).distance,
+            ].reduce(math.min);
+            if (away > game.pumpRadius * 1.15) panel.add(at(x, y));
+            if (away < game.pumpRadius * 0.8) cap.add(at(x, y));
+          }
+        }
+        return (
+          panel,
+          cap,
+          {
+            for (final y in [0, height - 1])
+              for (var x = 0; x < width; x++) at(x, y),
+          },
+        );
+      }
+
+      final (plain, plainCap, _) = await draw(Decor.plain);
+      expect(plain, {skin.caseColor.toARGB32() & 0xFFFFFF});
+      for (final decor in Decor.values) {
+        final reason = '${skin.name}, ${decor.name}';
+        final (panel, cap, edges) = await draw(decor);
+        if (decor != Decor.plain) {
+          expect(panel.length, greaterThan(1), reason: reason);
+          expect(cap, isNot(plainCap), reason: reason);
+        }
+        for (final pixel in panel) {
+          final color = Color(0xFF000000 | pixel);
+          expect(
+            contrast(AppColors.ink, color),
+            greaterThanOrEqualTo(leastInk),
+            reason: reason,
+          );
+          expect(
+            contrast(skin.buttonRim, color),
+            greaterThanOrEqualTo(leastRim),
+            reason: reason,
+          );
+        }
+        // The play bar above and the safe area below are plain.
+        for (final pixel in edges) {
+          expect(
+            contrast(skin.caseColor, Color(0xFF000000 | pixel)),
+            lessThan(1.02),
+            reason: reason,
+          );
+        }
+      }
     }
   });
 

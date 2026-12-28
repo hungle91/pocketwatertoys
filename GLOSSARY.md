@@ -83,8 +83,12 @@ _Avoid_: premium, bản đầy đủ, VIP
 Hình phía sau nước của một Toy. Người chơi chọn riêng cho từng Toy; Backdrop đã mở dùng được cho mọi Toy. Không đổi Tank, Rule hay Record. Mặc định là nước trơn.
 _Avoid_: background, hình nền, phông
 
+**Decor** (bộ trang trí):
+Hoa văn trên vỏ, nút bơm và Piece, cùng một hình trên Target của một Toy, mở và chọn cả bộ. Người chơi chọn riêng cho từng Toy; Decor đã mở dùng được cho mọi Toy và ghép được với mọi Skin. Không đổi Tank, Rule hay Record. Mặc định là bộ trơn.
+_Avoid_: hoa văn (chỉ là một phần của bộ), pattern, theme, phụ kiện
+
 **Milestone** (mốc mở khóa):
-Điều kiện mở một Backdrop hoặc một Skin mãi mãi: số Round đã xong, tổng Star, hoặc Streak dài nhất từng đạt. Khác với mốc số Press của một Challenge.
+Điều kiện mở một Backdrop, một Decor hoặc một Skin mãi mãi: số Round đã xong, tổng Star, hoặc Streak dài nhất từng đạt. Khác với mốc số Press của một Challenge.
 _Avoid_: thành tựu, achievement, cấp độ
 
 **Skin** (vỏ máy):

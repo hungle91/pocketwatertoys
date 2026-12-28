@@ -7,9 +7,9 @@
   "shelfSubtitle": "Pick up a toy",
   "toyRings": "Ring Toss",
   "toyHoops": "Water Hoops",
-  "changeLook": "Skin and backdrop for {toy}",
+  "changeLook": "Skin, backdrop and decor for {toy}",
   "@changeLook": {
-    "description": "Name of the button that opens the sheet with the skins and the backdrops of a toy. A skin is the look of the plastic case and its buttons, a backdrop the picture behind its water.",
+    "description": "Name of the button that opens the sheet with the skins, the backdrops and the decors of a toy. A skin is the colour of the plastic case and its buttons, a backdrop the picture behind its water, a decor the prints on the case and the buttons.",
     "placeholders": {
       "toy": {
         "type": "String"
@@ -25,11 +25,11 @@
   "skinGrape": "Grape",
   "skinLocked": "Locked",
   "@skinLocked": {
-    "description": "What a screen reader says for the padlock on a skin or a backdrop."
+    "description": "What a screen reader says for the padlock on a skin, a backdrop or a decor."
   },
   "roundsLeft": "{rounds, plural, one{{rounds} round to go} other{{rounds} rounds to go}}",
   "@roundsLeft": {
-    "description": "Below a locked skin or backdrop: how many more rounds open it. Keep it short.",
+    "description": "Below a locked skin, backdrop or decor: how many more rounds open it. Keep it short.",
     "placeholders": {
       "rounds": {
         "type": "int"
@@ -38,7 +38,7 @@
   },
   "tabSkins": "Skin",
   "@tabSkins": {
-    "description": "The tab with the skins of a toy, next to tabBackdrops, on a sheet titled with the name of the toy. Keep it to one short word."
+    "description": "The tab with the skins of a toy, next to tabBackdrops and tabDecors, on a sheet titled with the name of the toy. Keep it to one short word."
   },
   "tabBackdrops": "Backdrop",
   "@tabBackdrops": {
@@ -60,9 +60,29 @@
       }
     }
   },
+  "tabDecors": "Decor",
+  "@tabDecors": {
+    "description": "The tab with the decors of a toy: prints on its case and pumps, such as polka dots, and a shape on top of its pegs. Keep it to one short word."
+  },
+  "decorPlain": "Plain",
+  "@decorPlain": {
+    "description": "Name of the decor that prints nothing. Keep the names of the decors short."
+  },
+  "decorDots": "Polka dots",
+  "decorStars": "Starry night",
+  "decorCandy": "Candy stripe",
+  "decorOpened": "New decor: {decor}",
+  "@decorOpened": {
+    "description": "On the result card, when the round has opened a decor.",
+    "placeholders": {
+      "decor": {
+        "type": "String"
+      }
+    }
+  },
   "starsLeft": "{stars, plural, one{{stars} star to go} other{{stars} stars to go}}",
   "@starsLeft": {
-    "description": "Below a locked backdrop: how many more stars, earned on challenges, open it. Keep it short.",
+    "description": "Below a locked backdrop or decor: how many more stars, earned on challenges, open it. Keep it short.",
     "placeholders": {
       "stars": {
         "type": "int"
@@ -71,7 +91,7 @@
   },
   "daysLeft": "{days, plural, one{{days} day in a row to go} other{{days} days in a row to go}}",
   "@daysLeft": {
-    "description": "Below a locked backdrop: on how many more days in a row the daily tank has to be finished to open it. Keep it short.",
+    "description": "Below a locked backdrop or decor: on how many more days in a row the daily tank has to be finished to open it. Keep it short.",
     "placeholders": {
       "days": {
         "type": "int"

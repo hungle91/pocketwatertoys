@@ -1,9 +1,74 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
+import '../services/feedback.dart';
+import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'milestones.dart';
 
-/// A skin or a backdrop on the sheet of a toy: a small picture of it, its
+/// The looks of one kind that milestones open, in a row on the sheet of a toy.
+/// Locked ones say what is missing on [day].
+class MilestoneChoices<T> extends StatelessWidget {
+  const MilestoneChoices({
+    super.key,
+    required this.values,
+    required this.milestones,
+    required this.picked,
+    required this.nameOf,
+    required this.pictureOf,
+    required this.onPick,
+    required this.store,
+    required this.feedback,
+    required this.day,
+  });
+
+  final List<T> values;
+
+  /// What opens each of [values]. One without a milestone is always open.
+  final Map<T, Milestone> milestones;
+  final T picked;
+  final String Function(T value) nameOf;
+  final Widget Function(T value, Widget? mark) pictureOf;
+  final ValueChanged<T> onPick;
+  final Store store;
+  final Feedback feedback;
+  final int day;
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        for (final value in values)
+          Expanded(
+            child: switch (milestones[value]) {
+              final milestone? when !milestone.isReached(store) => _choice(
+                value,
+                missing: milestone.leftText(l10n, store, day),
+              ),
+              _ => _choice(value),
+            },
+          ),
+      ],
+    );
+  }
+
+  Widget _choice(T value, {String? missing}) => SheetChoice(
+    name: nameOf(value),
+    selected: value == picked,
+    locked: missing != null,
+    onTap: () {
+      if (missing != null) return feedback.locked();
+      feedback.tap();
+      onPick(value);
+    },
+    picture: (mark) => pictureOf(value, mark),
+    note: missing == null ? null : ChoiceNote(missing),
+  );
+}
+
+/// A skin, a backdrop or a decor on the sheet of a toy: a small picture of it, its
 /// [name], and below that what is still missing, or nothing.
 class SheetChoice extends StatelessWidget {
   const SheetChoice({

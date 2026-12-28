@@ -10,8 +10,10 @@ import '../game/tank_config.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'backdrops.dart';
+import 'decors.dart';
 import 'milestones.dart';
 import 'sheet_choice.dart';
+import 'skin_case.dart';
 
 const _defaults = {Toy.rings: Skin.sunny, Toy.hoops: Skin.bubblegum};
 
@@ -85,9 +87,9 @@ String skinName(AppLocalizations l10n, Skin skin) => switch (skin) {
   Skin.grape => l10n.skinGrape,
 };
 
-/// Lets the player change the skin and the backdrop of [toy], called [toyName]
-/// on the shelf. The shelf stays in view, because the toy on it changes at once.
-/// [clock] tells the day of a streak.
+/// Lets the player change the skin, the backdrop and the decor of [toy], called
+/// [toyName] on the shelf. The shelf stays in view, because the toy on it
+/// changes at once. [clock] tells the day of a streak.
 Future<void> showSkinSheet(
   BuildContext context,
   Toy toy,
@@ -121,6 +123,8 @@ Future<void> showSkinSheet(
   );
 }
 
+enum _Tab { skins, backdrops, decors }
+
 class _SkinSheet extends StatefulWidget {
   const _SkinSheet(
     this.toy,
@@ -149,8 +153,7 @@ class _SkinSheetState extends State<_SkinSheet> {
   /// closes.
   Skin? _wanted;
 
-  /// The tab that is open: the backdrops, or the skins.
-  bool _showBackdrops = false;
+  _Tab _tab = _Tab.skins;
 
   /// The ad of a loan loads or plays; the last one asked for was not there.
   bool _watching = false, _noAd = false;
@@ -254,7 +257,7 @@ class _SkinSheetState extends State<_SkinSheet> {
           ],
         ),
         if (wanted != null && !_canWear(wanted, now)) ...[
-          const SizedBox(height: Space.md),
+          const SizedBox(height: Space.sm),
           Semantics(
             liveRegion: true,
             // In place of the offer, so that the sheet does not grow.
@@ -270,7 +273,7 @@ class _SkinSheetState extends State<_SkinSheet> {
           Wrap(
             alignment: WrapAlignment.center,
             spacing: Space.sm,
-            runSpacing: Space.sm,
+            runSpacing: Space.xs,
             children: [
               FilledButton(
                 style: offerButton,
@@ -309,100 +312,80 @@ class _SkinSheetState extends State<_SkinSheet> {
       child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(
           Space.lg,
-          Space.xs,
+          Space.sm,
           Space.lg,
-          Space.lg,
+          Space.md,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            // The tabs bring space of their own above and below.
-            Row(
-              spacing: Space.sm,
-              children: [
-                // Large text shrinks to one line, so that the sheet stays low.
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: AlignmentDirectional.centerStart,
-                    child: Text(widget.toyName, style: AppText.heading),
+            // Large text shrinks to one line, so that the sheet stays low.
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(widget.toyName, style: AppText.heading),
+              ),
+            ),
+            // The tabs bring space of their own above and below. They have the
+            // full width, and larger text would still not fit.
+            MediaQuery.withClampedTextScaling(
+              maxScaleFactor: SkinSheetTokens.tabTextScale,
+              child: SegmentedButton(
+                expandedInsets: EdgeInsets.zero,
+                // Its mark would leave no room for three names.
+                showSelectedIcon: false,
+                style: SegmentedButton.styleFrom(
+                  foregroundColor: AppColors.ink,
+                  selectedForegroundColor: AppColors.onAction,
+                  selectedBackgroundColor: AppColors.action,
+                  side: const BorderSide(
+                    color: AppColors.action,
+                    width: ButtonTokens.border,
                   ),
+                  // Named, so that a test does not measure the wide test font.
+                  textStyle: TextTheme.of(context).labelLarge!
+                      .merge(AppText.label),
                 ),
-                // Larger text would leave no room for the name.
-                MediaQuery.withClampedTextScaling(
-                  maxScaleFactor: SkinSheetTokens.tabTextScale,
-                  child: SegmentedButton(
-                    style: SegmentedButton.styleFrom(
-                      foregroundColor: AppColors.ink,
-                      selectedForegroundColor: AppColors.onAction,
-                      selectedBackgroundColor: AppColors.action,
-                      side: const BorderSide(
-                        color: AppColors.action,
-                        width: ButtonTokens.border,
-                      ),
-                      // Named, so that a test does not measure the wide test
-                      // font.
-                      textStyle: TextTheme.of(context).labelLarge!
-                          .merge(AppText.label),
-                    ),
-                    segments: [
-                      ButtonSegment(value: false, label: Text(l10n.tabSkins)),
-                      ButtonSegment(
-                        value: true,
-                        label: Text(l10n.tabBackdrops),
-                      ),
-                    ],
-                    selected: {_showBackdrops},
-                    onSelectionChanged: (selected) {
-                      widget.feedback.tap();
-                      setState(() => _showBackdrops = selected.single);
-                    },
-                  ),
-                ),
-              ],
+                segments: [
+                  for (final (tab, name) in [
+                    (_Tab.skins, l10n.tabSkins),
+                    (_Tab.backdrops, l10n.tabBackdrops),
+                    (_Tab.decors, l10n.tabDecors),
+                  ])
+                    ButtonSegment(value: tab, label: Text(name)),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (selected) {
+                  widget.feedback.tap();
+                  setState(() => _tab = selected.single);
+                },
+              ),
             ),
             ListenableBuilder(
               listenable: widget.store,
-              builder: (_, _) => _showBackdrops
-                  ? BackdropChoices(
-                      widget.toy,
-                      store: widget.store,
-                      feedback: widget.feedback,
-                      day: dayKey(widget.clock()),
-                    )
-                  : _choices(l10n),
+              builder: (_, _) => switch (_tab) {
+                _Tab.skins => _choices(l10n),
+                _Tab.backdrops => BackdropChoices(
+                  widget.toy,
+                  store: widget.store,
+                  feedback: widget.feedback,
+                  day: dayKey(widget.clock()),
+                ),
+                _Tab.decors => DecorChoices(
+                  widget.toy,
+                  skin: skinOf(widget.toy, widget.store, DateTime.now()),
+                  store: widget.store,
+                  feedback: widget.feedback,
+                  day: dayKey(widget.clock()),
+                ),
+              },
             ),
           ],
         ),
       ),
     );
   }
-}
-
-/// A small toy case in [skin], with room for a [mark] above its buttons.
-class SkinCase extends StatelessWidget {
-  const SkinCase(this.skin, {super.key, this.mark});
-
-  final Skin skin;
-  final Widget? mark;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: SkinSheetTokens.width,
-    height: SkinSheetTokens.height,
-    padding: const EdgeInsets.all(Space.sm),
-    decoration: BoxDecoration(
-      color: skin.caseColor,
-      borderRadius: BorderRadius.circular(Radii.md),
-    ),
-    child: Column(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
-      children: [
-        SizedBox.square(dimension: SkinSheetTokens.mark, child: mark),
-        SkinButtons(skin, size: SkinSheetTokens.button),
-      ],
-    ),
-  );
 }
 
 class ProBadge extends StatelessWidget {
@@ -416,29 +399,5 @@ class ProBadge extends StatelessWidget {
       borderRadius: BorderRadius.circular(Radii.full),
     ),
     child: Text(AppLocalizations.of(context).pro, style: AppText.caption),
-  );
-}
-
-class SkinButtons extends StatelessWidget {
-  const SkinButtons(this.skin, {super.key, required this.size});
-
-  final Skin skin;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) => Row(
-    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-    children: [
-      for (var i = 0; i < 2; i++)
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            color: skin.button,
-            shape: BoxShape.circle,
-            border: Border.all(color: skin.buttonRim, width: size / 8),
-          ),
-        ),
-    ],
   );
 }

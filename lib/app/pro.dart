@@ -7,6 +7,7 @@ import '../services/purchases.dart';
 import '../services/store.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import 'skin_case.dart';
 import 'skins.dart';
 
 /// A short message at the bottom of the screen.

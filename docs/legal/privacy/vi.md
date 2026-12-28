@@ -1,6 +1,6 @@
 # Chính sách riêng tư - Pocket Water Toys
 
-Cập nhật lần cuối: 27/12/2026
+Cập nhật lần cuối: 28/12/2026
 
 Pocket Water Toys ("app") là trò chơi của Xocami, một nhà phát triển cá nhân tại Việt Nam ("chúng tôi"). Chính sách này cho biết app lưu gì trên máy của bạn, gửi gì cho công ty khác, và bạn có thể làm gì với những dữ liệu đó.
 
@@ -18,7 +18,7 @@ Liên hệ về quyền riêng tư: support@xocami.com
 
 App chỉ lưu những thứ sau trên máy của bạn:
 
-- cài đặt: âm thanh, rung, giảm chuyển động, công tắc số liệu sử dụng, vỏ máy và nền bể đã chọn cho từng món;
+- cài đặt: âm thanh, rung, giảm chuyển động, công tắc số liệu sử dụng, vỏ máy, nền bể và bộ trang trí đã chọn cho từng món;
 - tiến độ: đã xem hướng dẫn hay chưa, số phiên và số ván đã chơi, số sao cao nhất bạn đạt ở từng thử thách, vỏ máy đang mượn cùng thời điểm hết hạn mượn;
 - kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món;
 - bể hằng ngày: những ngày bạn đã chơi xong, theo từng món;

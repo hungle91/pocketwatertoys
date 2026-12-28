@@ -1,3 +1,4 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flame/game.dart' show Vector2;
@@ -5,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart' show Rot, initializeForge2D;
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
+import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 
@@ -42,24 +44,43 @@ Future<Set<(int, int)> Function(Color)> look(
   };
 }
 
+/// How bright [game] draws each pixel in a square of 1.2 metres around a point
+/// of its tank.
+Future<List<double>> brightness(TankGame game, double x, double y) async {
+  final area = Rect.fromCenter(
+    center: game.toCanvas(x, y),
+    width: 1.2 * game.metre,
+    height: 1.2 * game.metre,
+  );
+  final width = (area.width * _zoom).ceil();
+  final recorder = PictureRecorder();
+  game.render(
+    Canvas(recorder)
+      ..scale(_zoom.toDouble())
+      ..translate(-area.left, -area.top),
+  );
+  final image = await recorder.endRecording().toImage(width, width);
+  final pixels = (await image.toByteData())!;
+  image.dispose();
+  return [
+    for (var i = 0; i < width * width; i++)
+      Color(0xFF000000 | pixels.getUint32(i * 4) >> 8).computeLuminance(),
+  ];
+}
+
 void main() {
   setUpAll(initializeForge2D);
 
-  /// The white pixels of the piece with [color], turned by [angle] and alone in
-  /// open water. Nothing else there is white, so this is what is left to tell
-  /// it by once the colours are gone.
-  Future<Set<(int, int)>> symbol(
-    Toy toy,
-    int color, {
-    double angle = 0,
-    double side = 1.2,
-  }) async {
+  /// A game with the piece of [color], turned by [angle], alone in open water
+  /// at (3, 1.6).
+  TankGame alone(Toy toy, int color, {double angle = 0, Decor? decor}) {
     final colors = [for (var i = 0; i < AppColors.pieces.length; i++) i];
     final game = TankGame(
       toy == Toy.rings
           ? TankConfig.rings(pegs: freeRings.pegs, pieceColors: colors)
           : TankConfig.hoops(hoops: freeHoops.hoops, pieceColors: colors),
       skin: Skin.sunny,
+      decor: decor ?? Decor.plain,
     )..onGameResize(Vector2(360, 592));
     addTearDown(() => game.sim.dispose());
     for (final p in game.sim.pieces) {
@@ -69,13 +90,74 @@ void main() {
         .firstWhere((p) => p.color == color)
         .body
         .setTransform(Vector2(3, 1.6), Rot.fromAngle(angle));
-    return (await look(game, 3, 1.6, side))(AppColors.pieceSymbol);
+    return game;
   }
 
+  /// The white pixels of the piece with [color]. Nothing else there is white, so
+  /// this is what is left to tell it by once the colours are gone.
+  Future<Set<(int, int)>> symbol(
+    Toy toy,
+    int color, {
+    double angle = 0,
+    double side = 1.2,
+    Decor? decor,
+  }) async => (await look(
+    alone(toy, color, angle: angle, decor: decor),
+    3,
+    1.6,
+    side,
+  ))(AppColors.pieceSymbol);
+
   for (final toy in Toy.values) {
-    test('$toy: pieces can be told apart without their colours', () async {
+    test('$toy: a decor only darkens a piece, around its symbol', () async {
+      for (var color = 0; color < AppColors.pieces.length; color++) {
+        final own = AppColors.pieces[color].computeLuminance();
+        for (final angle in [0.0, 0.8]) {
+          final plain = await brightness(
+            alone(toy, color, angle: angle),
+            3,
+            1.6,
+          );
+          final white = await symbol(toy, color, angle: angle);
+          for (final decor in Decor.values.skip(1)) {
+            final reason = '${decor.name}, colour ${color + 1}, $angle';
+            final decorated = await brightness(
+              alone(toy, color, angle: angle, decor: decor),
+              3,
+              1.6,
+            );
+            var darker = 0;
+            for (final (i, light) in decorated.indexed) {
+              // Where a print meets the outline, the two may blend to more than
+              // the outline had, but never to more than the plain piece.
+              expect(
+                light,
+                lessThan(math.max(plain[i], own) + 0.01),
+                reason: reason,
+              );
+              if (light < plain[i] - 0.01) darker++;
+            }
+            expect(darker, greaterThan(50), reason: reason);
+            expect(
+              await symbol(toy, color, angle: angle, decor: decor),
+              white,
+              reason: reason,
+            );
+          }
+        }
+      }
+    });
+  }
+
+  for (final (toy, decor) in [
+    for (final toy in Toy.values)
+      for (final decor in Decor.values) (toy, decor),
+  ]) {
+    test('$toy, ${decor.name}: pieces can be told apart without their '
+        'colours', () async {
       final symbols = [
-        for (var i = 0; i < AppColors.pieces.length; i++) await symbol(toy, i),
+        for (var i = 0; i < AppColors.pieces.length; i++)
+          await symbol(toy, i, decor: decor),
       ];
       for (final (i, a) in symbols.indexed) {
         expect(a, isNotEmpty, reason: 'piece ${i + 1}');
@@ -119,6 +201,45 @@ void main() {
       ))(AppColors.target).isNotEmpty;
       expect(await rimAt(hoopHalf), !narrow);
       expect(await rimAt(narrowHoopHalf), narrow);
+    }
+  });
+
+  test('a decor tops a target in the colour of that target', () async {
+    const own = 2;
+    for (final decor in Decor.values.skip(1)) {
+      for (final color in [null, own]) {
+        for (final (config, x, y) in [
+          (
+            TankConfig.rings(
+              pegs: [Peg(3, 3, 5.4, color: color)],
+              pieceColors: const [0],
+            ),
+            3 + 0.13,
+            5.4 + 0.05,
+          ),
+          for (final side in [-1, 1])
+            (
+              TankConfig.hoops(
+                hoops: [Hoop(3, 5, color: color)],
+                pieceColors: const [0],
+              ),
+              3 + side * (hoopHalf + 0.09),
+              5.0,
+            ),
+        ]) {
+          final game = TankGame(config, skin: Skin.sunny, decor: decor)
+            ..onGameResize(Vector2(360, 592));
+          addTearDown(() => game.sim.dispose());
+          final seen = await look(game, x, y, 0.16);
+          final reason = '${decor.name}, ${config.toy.name}, $color';
+          final (fill, other) = color == null
+              ? (AppColors.target, AppColors.pieces[own])
+              : (AppColors.pieces[own], AppColors.target);
+          expect(seen(fill), isNotEmpty, reason: reason);
+          expect(seen(other), isEmpty, reason: reason);
+          expect(seen(AppColors.pieceOutline), isNotEmpty, reason: reason);
+        }
+      }
     }
   });
 

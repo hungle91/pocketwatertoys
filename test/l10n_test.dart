@@ -209,6 +209,25 @@ void main() {
         expect(find.text(l10n.starsLeft(16)), findsOneWidget);
         expect(find.text(l10n.daysLeft(5)), findsOneWidget);
         expect(clear(0), greaterThanOrEqualTo(0));
+
+        await tap(find.text(l10n.tabDecors));
+        expect(find.text(l10n.decorPlain), findsOneWidget);
+        expect(
+          find.text(l10n.roundsLeft(25 - store.progress.roundsDone)),
+          findsOneWidget,
+        );
+        expect(find.text(l10n.starsLeft(32)), findsOneWidget);
+        expect(find.text(l10n.daysLeft(10)), findsOneWidget);
+        expect(clear(0), greaterThanOrEqualTo(0));
+        // The three tabs have their names on one line, in full.
+        for (final tab in [l10n.tabSkins, l10n.tabBackdrops, l10n.tabDecors]) {
+          final name = tester.renderObject<RenderParagraph>(find.text(tab));
+          expect(
+            name.size.width,
+            greaterThanOrEqualTo(name.getMaxIntrinsicWidth(double.infinity)),
+            reason: tab,
+          );
+        }
         await close();
 
         // The Pro page: without a network, with a price, then waiting for
@@ -437,7 +456,13 @@ void main() {
         }
 
         // The longest text of each rule, then the fullest result card.
-        for (final id in ['rings.1', 'rings.5', 'rings.6', 'hoops.8']) {
+        for (final (id, decors) in [
+          ('rings.1', false),
+          ('rings.5', false),
+          ('rings.6', false),
+          ('hoops.8', false),
+          ('rings.6', true),
+        ]) {
           final challenge = challenges.singleWhere((c) => c.id == id);
           final [toy, number] = id.split('.');
           await tap(find.text(number).at(Toy.values.byName(toy).index));
@@ -471,20 +496,27 @@ void main() {
             lessThanOrEqualTo(tester.getSize(bar).width),
           );
           store.progress = store.progress.copyWith(
-            roundsDone: mintMilestone.count - 1,
-            // One star short of the pond.
+            roundsDone: (decors ? 25 : mintMilestone.count) - 1,
+            // One star short of the pond, or two of the starry night.
             stars: {
-              for (final other in challenges.where((c) => c.id != id).take(5))
+              for (final other
+                  in challenges.where((c) => c.id != id).take(decors ? 10 : 5))
                 other.id: 3,
             },
           );
           game.done.value = true;
           await tester.pump();
-          expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
-          expect(
-            find.text(l10n.backdropOpened(l10n.backdropPond)),
-            findsOneWidget,
-          );
+          for (final opened in [
+            if (decors) ...[
+              l10n.decorOpened(l10n.decorDots),
+              l10n.decorOpened(l10n.decorStars),
+            ] else ...[
+              l10n.skinOpened(l10n.skinMint),
+              l10n.backdropOpened(l10n.backdropPond),
+            ],
+          ]) {
+            expect(find.text(opened), findsOneWidget);
+          }
           final pumps = math.max(
             PumpPanelTokens.minHeight,
             tester.getSize(find.byType(GameWidget<TankGame>)).height *

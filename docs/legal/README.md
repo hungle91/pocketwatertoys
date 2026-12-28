@@ -1,6 +1,6 @@
 # docs/legal
 
-Trạng thái (27/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026), cho #32, #35, #56 và #67 (duyệt 27/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (28/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026), cho #32, #35, #56 và #67 (duyệt 27/12/2026), cho #57 (duyệt 28/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
 
 File này dành cho người làm dự án. Không đăng nó lên web; `website/` chỉ lấy bốn file dưới đây.
 
@@ -18,7 +18,7 @@ Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27)
 - Chính sách riêng tư: `https://pocketwatertoys.xocami.com/privacy/`
 - Điều khoản sử dụng: `https://pocketwatertoys.xocami.com/terms/`
 
-Thêm `?language=vi` để mở bản tiếng Việt. Ngày đang ghi là 27/12/2026 trong cả chính sách riêng tư và điều khoản; đưa lên mạng vào ngày khác thì sửa lại. Chỗ nào cần tác giả điền thì viết `[[OWNER: ...]]`: script build dừng khi còn chỗ trống như vậy.
+Thêm `?language=vi` để mở bản tiếng Việt. Ngày đang ghi là 28/12/2026 trong chính sách riêng tư và 27/12/2026 trong điều khoản; đưa lên mạng vào ngày khác thì sửa lại. Chỗ nào cần tác giả điền thì viết `[[OWNER: ...]]`: script build dừng khi còn chỗ trống như vậy.
 
 ## Điều tài liệu khẳng định và nơi bảo đảm nó đúng
 

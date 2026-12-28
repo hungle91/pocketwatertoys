@@ -93,6 +93,7 @@ class Lesson {
 class TutorialGame extends TankGame {
   TutorialGame({
     required super.skin,
+    super.decor,
     required this.onHint,
     super.onPress,
     super.onEmpty,

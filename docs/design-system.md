@@ -1,6 +1,6 @@
 # Pocket Water Toys — Design System và Token
 
-Cập nhật: 27/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
+Cập nhật: 28/12/2026. Áp dụng từ Phase 1. Mục 11 liệt kê những chỗ mã còn lệch.
 
 Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghép ở `lib/theme/skins.dart`. Tài liệu này giải thích; giá trị lấy theo mã.
 
@@ -108,6 +108,8 @@ Cọc, vành rổ và lưới dùng `color.target` màu trắng, không dùng m�
 
 Màu không đủ cho người mù màu, nên đích có màu treo thêm một **huy hiệu**: hình tròn cỡ quả bóng, tâm nằm dưới đế cọc hoặc dưới đáy lưới một khoảng `badge.drop`. Từ ngoài vào: viền `color.piece.outline`, vành trắng rộng `badge.rim`, nền màu của vật, và ký hiệu của màu đó với cùng cỡ như trên bóng. Vành trắng và việc không có vệt bóng nhựa giúp huy hiệu không bị nhìn nhầm thành một quả bóng nằm dưới rổ. Huy hiệu chỉ để nhìn: không va chạm, và vật trôi qua thì che nó.
 
+**Trang trí trên vật và đích** (bộ trang trí, mục 3.6). Trên vật chỉ có mảng màu **sẫm hơn** màu vật (pha 24% đen), nằm dưới ký hiệu, nên ký hiệu trắng không bao giờ kém rõ đi. Không dùng họa tiết: khe giữa hai ký hiệu trên vòng chỉ rộng 6–8 dp, và một chấm hay ngôi sao ở đó sẽ bị đọc thành ký hiệu thứ tư. Mảng trên bóng xoay theo bóng. Chóp cọc và hai đầu vành rổ có một hình nhỏ, mang màu của đích và viền `color.piece.outline`; hình đó không được giống sáu ký hiệu ở trên, vì sẽ gợi ý rằng đích chỉ nhận một loại vật. Đế cọc, lưới và huy hiệu không trang trí. `test/symbols_test.dart` kiểm các điều này với mọi bộ, trừ việc hình trên đích không giống ký hiệu: phần đó duyệt bằng mắt.
+
 Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
 
 ### 3.4 Vỏ máy (skin)
@@ -144,6 +146,24 @@ Nền mới phải đạt: viền `color.piece.outline` ≥ 5 với **mọi đi�
 
 Phong cách: mảng phẳng không viền, một tông màu, các lớp gần nhau về độ sáng, nửa trên gần như trống, chi tiết nằm ở một phần ba dưới. Ảnh tỉ lệ 2:3, bằng bể 6 × 9.
 
+### 3.6 Bộ trang trí (decor)
+
+Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, và một hình trên đích. Mọi bộ ghép được với mọi vỏ, vì màu hoa văn tính từ màu vỏ. Tất cả vẽ bằng mã (`lib/theme/decors.dart`, phần trên vật và đích ở `TankGame`), không dùng ảnh.
+
+| | `plain` | `dots` | `stars` | `candy` |
+|---|---|---|---|---|
+| Tên | Trơn | Chấm bi | Sao đêm | Kẹo sọc |
+| Vỏ | – | chấm tròn so le | sao năm cánh, xen sao bốn cánh nhỏ | sọc chéo |
+| Nút bơm | – | tám chấm quanh một chấm | một ngôi sao | xoáy kẹo |
+| Chóp cọc, đầu vành rổ | – | bông hoa | trăng khuyết | trái tim |
+| Vòng | – | mảng sẫm giữa các ký hiệu | dải sẫm dọc mép ngoài | hai đầu sẫm |
+| Bóng | – | viền sẫm | hai chỏm sẫm | múi bóng biển |
+| Cách có | mặc định của cả hai món | 25 ván xong | 32 sao | chuỗi 10 ngày |
+
+Hoa văn trên vỏ và nút luôn **sáng hơn** nền của nó: pha 38% trắng trên vỏ, 34% trên nút. Nhờ vậy mực trên vỏ và viền nút so với vỏ chỉ tăng ở mọi vỏ, kể cả vỏ thêm sau này; pha đen 8% đã làm hỏng `bubblegum` (mực 4,15; viền 2,72) và `grape` (4,31; 2,73). `test/game_test.dart` đo từng điểm ảnh của bảng bơm với mọi vỏ và mọi bộ.
+
+Trên màn chơi, hoa văn nằm quanh bể và ở bảng bơm, mờ dần trong 40 dp ở mép trên và mép dưới, vì thanh trên và vùng an toàn dưới đáy màn hình là nhựa trơn. Chữ vì vậy không nằm trên hoa văn. Bộ mới phải giữ các luật ở trên và được tác giả duyệt bằng mắt.
+
 ## 4. Chữ
 
 | Token | Cỡ / dòng | Độ đậm | Dùng cho |
@@ -179,7 +199,7 @@ Phong cách: mảng phẳng không viền, một tông màu, các lớp gần nh
 
 ## 6. Kích thước trong bể
 
-Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật, huy hiệu của đích) nằm ở `TankTokens`.
+Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật, huy hiệu và hình trang trí của đích) nằm ở `TankTokens`.
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|
@@ -192,6 +212,7 @@ Phong cách: mảng phẳng không viền, một tông màu, các lớp gần nh
 | `hoop.narrowHalfWidth` | 0,46 | vành của bể có luật "vành hẹp"; đáy lưới giữ nguyên 0,38 |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |
+| `peg.decorTop` / `rim.decorTop` | 0,17 / 0,12 | nửa cỡ hình trang trí trên chóp cọc và ở đầu vành rổ; chỉ để nhìn, không va chạm |
 | `bubble.radius` | 0,04–0,13 | |
 
 Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất 20% chiều cao và không dưới 130 dp.
@@ -232,10 +253,10 @@ Không có nhạc nền. Máy ở chế độ im lặng thì tắt tiếng, rung
 | Thuộc tính | Chơi được | Đang nhấn |
 |---|---|---|
 | Kích thước | 128 × 176 | thu còn 96% |
-| Nền | `skin.case` | như chơi được |
+| Nền | `skin.case` với hoa văn của bộ đang chọn (mục 3.6), cỡ 0,55 lần màn chơi | như chơi được |
 | Bo góc / bóng | `radius.lg` / `shadow.sm` | bóng tắt |
 | Cửa sổ bể | phần dưới của nền bể đang chọn (mục 3.5), dưới ảnh là dải màu nước; `radius.md`, biểu tượng `color.target` 46, viền `color.piece.outline` 2,5 dp | – |
-| Hai nút bơm | `skin.button` 22, viền `skin.button.rim` | – |
+| Hai nút bơm | `skin.button` 22 với hoa văn của bộ, viền `skin.button.rim` | – |
 | Chạm | mở món | – |
 
 Tên món và nút bảng màu nằm dưới ván kệ (mục 9.8). Trình đọc màn hình đọc tên món ở vỏ máy.
@@ -244,7 +265,7 @@ Tên món và nút bảng màu nằm dưới ván kệ (mục 9.8). Trình đọ
 
 | Thuộc tính | Nghỉ, đầy hơi | Đang giữ | Hết hơi, chưa nhả | Đang hồi |
 |---|---|---|---|---|
-| Mặt nút | `skin.button`, nhô lên | lún hết | lún hết | nhô dần theo lượng hơi |
+| Mặt nút | `skin.button` với hoa văn của bộ (mục 3.6), nhô lên | lún hết | lún hết | nhô dần theo lượng hơi |
 | Bán kính | nhỏ hơn giữa 36% chiều cao bảng và 17% chiều rộng màn hình | 90% | 90% | 90–96% theo lượng hơi |
 | Viền | `skin.button.rim`, bao kín mặt nút | như nghỉ | như nghỉ | như nghỉ |
 | Điểm sáng | trắng 45% | trắng 15% | trắng 15% | 15–45% |
@@ -254,7 +275,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ.
 
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 
@@ -291,7 +312,7 @@ Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. L�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Mỗi món chiếm một cột rộng tới 152 dp. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ và nền (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng.
+Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Hai món mỗi tầng trên điện thoại. Mỗi món chiếm một cột rộng tới 152 dp. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ, nền và trang trí (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng.
 
 Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6) trên nền `color.surface.card`, lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
 
@@ -301,7 +322,7 @@ Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 
 
 ### 9.9 Hướng dẫn (`tutorial`)
 
-Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ và nền đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
+Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ, nền và bộ trang trí đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
 
 - **Chấm tiến độ:** mỗi bước một chấm 10 dp, bước đang làm 14 dp. Bước đã xong `color.success`, bước đang làm `color.action`, còn lại `color.surface.card`; viền `color.ink`.
 - **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền `color.action`, `radius.md`, `shadow.sm`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới. Thẻ luật của thử thách (mục 9.15) dùng cùng thẻ này.
@@ -313,9 +334,9 @@ Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ và nền �
 - **Giảm chuyển động:** bàn tay, mũi tên, chuỗi chấm và viền sáng đứng yên. Vòng hơi vẫn chạy vì báo trạng thái thật.
 - **Xong:** tiếng và rung `feedback.score`, rồi một thẻ cùng kiểu với `resultCard` nhưng không có số liệu, gồm nút chính "Chơi luôn" và nút phụ "Về kệ".
 
-### 9.10 Bảng chọn vỏ và nền (`skinSheet`)
+### 9.10 Bảng chọn vỏ, nền và trang trí (`skinSheet`)
 
-Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Dòng đầu là tên món `text.heading`, và ở cuối dòng là hai thẻ "Vỏ" và "Nền" (`SegmentedButton`, viền `color.action`; thẻ đang mở có nền `color.action`, chữ trắng và dấu tích; chữ lớn tối đa 1,4 lần). Tên món dài hoặc chữ lớn thì tên thu nhỏ cho vừa một dòng, để bảng không cao thêm. Bảng luôn mở ở thẻ "Vỏ". Trong thẻ đó là một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`.
+Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Dòng đầu là tên món `text.heading`; dòng dưới là ba thẻ "Vỏ", "Nền" và "Trang trí", rộng bằng bảng (`SegmentedButton`, viền `color.action`; thẻ đang mở có nền `color.action` và chữ trắng; chữ lớn tối đa 1,4 lần). Thẻ không có dấu tích: có nó thì ba tên không vừa màn 360 dp ở mọi ngôn ngữ, và nền đậm đã khác nền trắng về độ sáng, không chỉ về màu. Tên món dài hoặc chữ lớn thì tên thu nhỏ cho vừa một dòng, để bảng không cao thêm. Bảng luôn mở ở thẻ "Vỏ". Trong thẻ đó là một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`. Vỏ ở thẻ này và ở trang Pro luôn trơn, để so màu cho dễ.
 
 | Trạng thái | Thể hiện |
 |---|---|
@@ -332,6 +353,8 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 
 **Thẻ "Nền".** Một hàng bốn nền; mỗi nền là một cửa sổ bể 56 × 64, `radius.md`, hiện phần dưới của ảnh, bên dưới là tên nền. Viền, dấu tích và ổ khóa như vỏ. Dưới nền bị khóa là phần còn thiếu, `text.caption`: "Còn 2 ván", "Còn 5 sao", "Còn 3 ngày liền". Chạm nền đã mở thì đổi và lưu ngay, cửa sổ bể trên kệ đổi theo; chạm nền bị khóa thì chỉ có `feedback.locked`.
 
+**Thẻ "Trang trí".** Một hàng bốn bộ; mỗi bộ là một vỏ máy thu nhỏ như ở thẻ "Vỏ", mang màu vỏ món đang mặc và hoa văn của bộ (cỡ 0,42 lần màn chơi), bên dưới là tên bộ. Viền, dấu tích, ổ khóa, chữ còn thiếu và cách chạm như thẻ "Nền"; vỏ và nút của món trên kệ đổi theo ngay.
+
 | Trạng thái nút mượn | Thể hiện |
 |---|---|
 | Sẵn sàng | biểu tượng video và "Mượn 24 giờ" |
@@ -339,7 +362,7 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 | Không có quảng cáo | dòng lời mời đổi thành "Hiện chưa có quảng cáo. Thử lại sau."; nút bấm lại được. Không dùng thông báo ngắn (mục 9.13) |
 | Hết 3 lượt trong ngày | nút tắt, chữ "Hết lượt hôm nay" |
 
-- Có lời mời thì bảng cao thêm 112 dp. Trên màn 360 × 640 có thanh trạng thái 24 dp, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che 10 dp dưới cùng của vỏ máy (đo trong widget test, tiếng Anh, 27/12/2026); không có thanh trạng thái, có thẻ Pro, hoặc màn cao hơn thì không che. Khi chữ lớn (đo ở cỡ 1,4 trên màn 360 × 800), bảng có lời mời được phép che hai nút bơm của vỏ máy, không che cửa sổ bể.
+- Có lời mời thì bảng cao thêm 108 dp. Trên màn 360 × 640, khi kệ chưa có thẻ Pro (hai phiên đầu), bảng che phần dưới cùng của vỏ máy: 30 dp khi có thanh trạng thái 24 dp, 18 dp khi không có (đo trong widget test, tiếng Anh, 28/12/2026). Phần bị che nằm trong hàng hai nút bơm, không tới cửa sổ bể. Có thẻ Pro hoặc màn cao hơn thì không che. Khi chữ lớn (đo ở cỡ 1,4 trên màn 360 × 800), bảng có lời mời được phép che hai nút bơm của vỏ máy, không che cửa sổ bể. Thẻ "Trang trí" và thẻ "Nền" không có lời mời nên không che vỏ máy.
 - "Còn N giờ" không tự chạy: số giờ được tính lại khi bảng vẽ lại, tức khi mở bảng, khi app trở lại foreground và khi dữ liệu đổi.
 - Khóa luôn thể hiện bằng ổ khóa cộng chữ, không chỉ bằng độ mờ.
 
@@ -420,7 +443,7 @@ Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ g
 | Dòng thêm | `text.label` | không có | "Chuỗi 5 ngày" | "Giữ thăng bằng · ★★☆" |
 | Kết quả | `text.body` | "42,3 giây · 31 lần bơm" | như bên | như bên |
 
-Dưới chữ là món đồ như trên màn hình (bể và hai nút bơm), to nhất có thể. Dòng cuối là `pocketwatertoys.xocami.com`, `text.label`. Ngày viết đủ theo cách của ngôn ngữ, không viết "Hôm nay", vì ảnh còn được xem vào ngày khác. Sao là số sao của chính ván đó.
+Dưới chữ là món đồ như trên màn hình (bể và hai nút bơm), to nhất có thể. Hoa văn của bộ trang trí (mục 3.6) phủ hết bề ngang ảnh phía sau món đồ và mờ dần ở trên và dưới; phần chữ giữ màu trơn. Dòng cuối là `pocketwatertoys.xocami.com`, `text.label`. Ngày viết đủ theo cách của ngôn ngữ, không viết "Hôm nay", vì ảnh còn được xem vào ngày khác. Sao là số sao của chính ván đó.
 
 ## 10. Trợ năng
 

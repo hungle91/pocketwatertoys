@@ -6,6 +6,7 @@ import '../services/store.dart';
 import '../game/tank_config.dart';
 import '../theme/tokens.dart';
 import 'backdrops.dart';
+import 'decors.dart';
 import 'result.dart';
 import 'skins.dart';
 import 'tank_view.dart';
@@ -31,6 +32,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
   late final Feedback _feedback = widget.feedback;
   late final TutorialGame game = TutorialGame(
     skin: skinOf(Toy.rings, widget.store, DateTime.now()),
+    decor: decorOf(Toy.rings, widget.store),
     onHint: () => setState(() {}),
     onPress: _feedback.press,
     onEmpty: _feedback.pumpEmpty,
