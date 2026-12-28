@@ -1,6 +1,8 @@
 # Nguồn ảnh và quyền dùng
 
-Đọc ngày 26/12/2026, riêng FLUX đọc ngày 27/12/2026. Ảnh gốc ở `art/`. `tank-pond.png` và `tank-sunset.png` tạo bằng FLUX 3 trên máy phát triển (mục dưới); các ảnh khác tạo bằng [Asset House](https://assethouse.cloud) với model Nano Banana 3. `tool/make_images.dart` làm ra bản app đóng gói.
+Đọc ngày 26/12/2026, riêng FLUX đọc ngày 27/12/2026. Ảnh gốc ở `art/`. `tank-pond.png` và `tank-sunset.png` tạo bằng FLUX 3 trên máy phát triển (mục dưới); các ảnh khác trước đó tạo bằng [Asset House](https://assethouse.cloud) với model Nano Banana 3. `tool/make_images.dart` làm ra bản app đóng gói.
+
+**Từ 28/12/2026 không dùng Asset House nữa.** Ảnh mới hoặc ảnh sửa chỉ tạo bằng skill `flux3-image` (FLUX 3 Image Klein, model chạy local đã cài trên máy phát triển), với mô tả (prompt) tiếng Anh thật chi tiết. Phần Asset House và Gemini dưới đây giữ lại vì các ảnh cũ vẫn nằm trong app.
 
 | Nguồn | Điều liên quan |
 |---|---|
@@ -11,7 +13,7 @@ Giả định: ảnh tạo qua khóa API của Google AI Studio. Nếu tạo qua
 
 Rủi ro: ảnh không chắc độc quyền, nên icon có thể khó đăng ký nhãn hiệu (#45).
 
-## Hai nền bể tạo bằng FLUX 3
+## Ảnh tạo bằng FLUX 3
 
 `art/tank-pond.png` và `art/tank-sunset.png` (#56) tạo ngày 27/12/2026 bằng [FLUX 3 Image Klein](https://huggingface.co/black-forest-labs/flux-3-image-klein), chạy trên máy phát triển qua `mflux`, seed 3, 8 bước: một bản nháp nhỏ, rồi vẽ lại từ bản nháp đó ở 1280 × 1920. Mô tả viết theo phong cách của `tank-reef.png`. Độ sáng của ảnh sau đó được ánh xạ sang một dải ba màu, để viền vật đạt tương phản và bọt khí trắng vẫn thấy được.
 
