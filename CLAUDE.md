@@ -117,7 +117,7 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - The shared picture on an iPhone or an iPad. By hand, in debug builds (2026-12-27): on the iOS Simulator the sheet opened after a free round and a challenge, and Save Image asked for permission and put the picture in Photos; on an Android emulator the sheet opened with the picture in all three modes, and a dismissed sheet led back to the result card. The owner shared one from a release build on a Xiaomi 13T (2026-12-27). Not tried: an iPad, refusing the photo permission; an iPhone waits for #36.
 
-- The backdrops on a real phone: neither their look nor H6 with a picture behind the water was measured there. The shelf, both tabs of the sheet and a round of Water Hoops with the pond were looked at in a debug build on the iOS Simulator, in Vietnamese (2026-12-27); not on Android. The owner approved the three pictures from previews (2026-12-27). The es, pt, id and ja texts are drafts (#49).
+- The backdrops on an iPhone (#36) or a cheap Android phone. The owner reported that H6 passes with a release build on a Xiaomi 13T (2026-12-28), without the number. The shelf, both tabs of the sheet and a round of Water Hoops with the pond were looked at in a debug build on the iOS Simulator, in Vietnamese (2026-12-27). The owner approved the three pictures from previews (2026-12-27). The es, pt, id and ja texts are drafts (#49).
 
 - The daily tanks with a person. A player who pumps at random finished the tank of every day from 2027 to 2036 for both toys (2026-12-27), with four hours for a round: two Ring Toss rounds took more than one. Nobody has played one through. Midnight and time zones were tried only with a fake clock; a real phone waits for #36.
 
