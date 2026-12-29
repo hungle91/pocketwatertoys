@@ -13,6 +13,10 @@ Status: Phase 1 (internal MVP) is in progress, on top of the Phase 0 prototype. 
 - Keep the privacy policy and the terms of use in `docs/legal/` true. A change that affects them (a new SDK or permission, data stored or sent, ads, the consent flow, the full version, age, contact or website) updates both the `en.md` and `vi.md` files in the same PR.
 - Create or edit images only with the `flux3-image` skill (FLUX 3 Image Klein, a local model installed on this Mac), with a detailed prompt written in English. Do not use Asset House. Record what was made and how in `docs/asset-licenses.md`.
 - Limit comments in the code. Only include comments when necessary to explain something the code does not make clear on its own.
+- Once an issue is completed, record it in `docs/deploy_note.md` on the same branch where the issue was worked on, and commit it along with the code:
+  - The version number is the **next** version of `version:` in `pubspec.yaml`, always calculated using the `patch` method as in `build-release.ps1`: build +1; patch +1, but if patch is currently 9, reset it to 0 and increment the minor version by 1; if the minor version is also 9, reset it to 0 and increment the major version by 1. For example, `1.2.4+25` → `## 1.2.5+26`, `1.2.9+30` → `## 1.3.0+31`.
+  - If the version in `pubspec.yaml` hasn’t been incremented yet, add the new version to the existing entry; if it has been incremented, create a new entry at the top. Keep the old entries as-is.
+  - One line per issue: `* Issues #111: <a sentence in Vietnamese describing what the user sees that has changed>`; when working on that issue, edit the existing line. If there is no issue, write `* Fix: <description>`. Changes not visible to the user (refactoring, tests, documentation) should not be recorded.
 
 ## Commands
 
