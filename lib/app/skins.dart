@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
@@ -151,8 +153,10 @@ class _SkinSheet extends StatefulWidget {
 class _SkinSheetState extends State<_SkinSheet> {
   late final AppLifecycleListener _lifecycle;
 
-  /// The skin the sheet opened with, to scroll it into view.
-  final _worn = GlobalKey();
+  /// The skin the sheet opened with, and the key that finds it in the row to
+  /// scroll it into view.
+  late final Skin _opened;
+  final _openedKey = GlobalKey();
 
   /// The locked Pro skin that was tapped last. Its offer stays until the sheet
   /// closes.
@@ -168,9 +172,12 @@ class _SkinSheetState extends State<_SkinSheet> {
     super.initState();
     // A borrowed skin may have run out in the meantime.
     _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+    _opened = skinOf(widget.toy, widget.store, DateTime.now());
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      final worn = _worn.currentContext;
-      if (worn != null) Scrollable.ensureVisible(worn, alignment: 0.5);
+      // Only the row: Scrollable.ensureVisible would scroll the sheet too.
+      final opened = _openedKey.currentContext!;
+      Scrollable.of(opened).position
+          .ensureVisible(opened.findRenderObject()!, alignment: 0.5);
     });
   }
 
@@ -241,17 +248,23 @@ class _SkinSheetState extends State<_SkinSheet> {
         LayoutBuilder(
           builder: (_, constraints) {
             final all = constraints.maxWidth / Skin.values.length;
-            final width = all >= SkinSheetTokens.choice
+            final width = all >= SkinSheetTokens.scrollBelow
                 ? all
-                : constraints.maxWidth / SkinSheetTokens.shown;
+                : math.max(
+                    constraints.maxWidth / SkinSheetTokens.shownScrolling,
+                    // Narrower would squeeze the case.
+                    SkinSheetTokens.width + 4 * SkinSheetTokens.border,
+                  );
             return SingleChildScrollView(
+              // Keeps its place while another tab is looked at.
+              key: const PageStorageKey('skins'),
               scrollDirection: Axis.horizontal,
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   for (final skin in Skin.values)
                     SizedBox(
-                      key: skin == worn ? _worn : null,
+                      key: skin == _opened ? _openedKey : null,
                       width: width,
                       child: SheetChoice(
                         name: skinName(l10n, skin),

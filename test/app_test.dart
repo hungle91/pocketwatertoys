@@ -186,6 +186,8 @@ extension on WidgetTester {
   }
 }
 
+final proSkins = Skin.values.where((skin) => skin.isPro).length;
+
 void main() {
   setUpAll(initializeForge2D);
 
@@ -3020,8 +3022,6 @@ void main() {
     Future<void> openSheet(WidgetTester tester, String toy) =>
         tester.tapAndWait(find.byTooltip(l10n.changeLook(toy)));
 
-    final proSkins = Skin.values.where((skin) => skin.isPro).length;
-
     // Not the ones on the toys behind it, which lead to Tank Lab.
     final proOnSheet = find.descendant(
       of: find.byType(BottomSheet),
@@ -3060,9 +3060,42 @@ void main() {
       pickSkin(store, Toy.rings, Skin.values.last);
       await tester.pump();
       await openSheet(tester, l10n.toyRings);
-      final worn = tester.getRect(find.text(l10n.skinTangerine));
-      expect(worn.left, greaterThanOrEqualTo(0));
-      expect(worn.right, lessThanOrEqualTo(360));
+      void expectInView() {
+        final worn = tester.getRect(find.text(l10n.skinTangerine));
+        expect(worn.left, greaterThanOrEqualTo(0));
+        expect(worn.right, lessThanOrEqualTo(360));
+      }
+
+      expectInView();
+      // Also after a look at another tab.
+      await tester.tapAndWait(find.text(l10n.tabDecors));
+      await tester.tapAndWait(find.text(l10n.tabSkins));
+      expectInView();
+    });
+
+    testWidgets('a sheet taller than the screen opens at its top', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      store.pro = true;
+      pickSkin(store, Toy.rings, Skin.values.last);
+      await tester.pump();
+      tester.view.physicalSize = const Size(360, 200);
+      await tester.pump();
+      final button = find.byTooltip(l10n.changeLook(l10n.toyRings));
+      await tester.ensureVisible(button);
+      await tester.pump();
+      await tester.tapAndWait(button);
+      final sheet = tester.state<ScrollableState>(
+        find
+            .descendant(
+              of: find.byType(BottomSheet),
+              matching: find.byType(Scrollable),
+            )
+            .first,
+      );
+      expect(sheet.position.maxScrollExtent, greaterThan(0));
+      expect(sheet.position.pixels, 0);
     });
 
     testWidgets('locked ones say why and are not put on', (tester) async {
@@ -3976,10 +4009,7 @@ void main() {
       expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
       expect(find.text(l10n.skinBorrow), findsNothing);
       // Mint and the other Pro skins stay locked.
-      expect(
-        find.byIcon(Icons.lock),
-        findsNWidgets(Skin.values.where((skin) => skin.isPro).length),
-      );
+      expect(find.byIcon(Icons.lock), findsNWidgets(proSkins));
     });
 
     testWidgets('without an ad the sheet says so, an ad closed early lends '
