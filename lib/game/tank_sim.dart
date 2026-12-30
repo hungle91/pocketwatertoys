@@ -132,7 +132,14 @@ class TankSim {
       case Toy.rings:
         for (final p in config.pegs) {
           wall(_tank, p.x, p.base, p.x, p.top, pegR, _pegCategory);
-          wall(_tank, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
+          wall(
+            _tank,
+            p.x - pegFootHalf,
+            p.base,
+            p.x + pegFootHalf,
+            p.base,
+            pegFootR,
+          );
         }
       case Toy.hoops:
         final rim = config.rimHalf;

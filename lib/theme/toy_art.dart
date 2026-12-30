@@ -3,6 +3,15 @@ import 'dart:ui';
 // Made by tool/make_images.dart. A piece is grey there: the game gives it its
 // own colour.
 
+/// The picture of a peg on its foot and of a ring. Both fill the size that the
+/// physics has, but for a small collar above the foot. The peg is 2.4 m high as
+/// in every tank; one of another height would be stretched. It is grey too: it
+/// can be for one colour.
+const ringsArt = 'assets/images/rings.png';
+const ringsArtSize = Size(608, 614);
+const pegInArt = Rect.fromLTWH(0, 0, 274, 614);
+const ringInArt = Rect.fromLTWH(278, 0, 330, 168);
+
 /// The picture of a ball and of a hoop: its rim, its net in front of the balls,
 /// also for the narrow rim, and the base of the net behind them. The rim is
 /// grey too: a hoop can be for one colour.

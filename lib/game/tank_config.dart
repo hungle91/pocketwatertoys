@@ -29,6 +29,11 @@ enum Mode {
 const tankW = 6.0, tankH = 9.0;
 const nozzleX = [0.9, 5.1];
 const ringHalf = 0.44, ringTube = 0.11, ballR = 0.25, pegR = 0.09;
+
+// The foot of a peg is a bar with round ends, [pegFootHalf] from its middle to
+// the centre of each end.
+const pegFootHalf = 0.5, pegFootR = 0.07;
+
 const hoopHalf = 0.52, netDepth = 1.8, netBottomHalf = 0.38;
 
 // A fish is a bar with round ends, [fishHalf] from its middle to the centre of

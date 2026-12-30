@@ -76,7 +76,7 @@ Future<List<double>> brightness(
 }
 
 void main() {
-  late final Image hoops, fishing, coins;
+  late final Image rings, hoops, fishing, coins;
   setUpAll(() async {
     await initializeForge2D();
     Future<Image> load(String asset) async {
@@ -84,6 +84,7 @@ void main() {
       return (await codec.getNextFrame()).image;
     }
 
+    rings = await load(ringsArt);
     hoops = await load(hoopsArt);
     coins = await load(coinArt);
     fishing = await load(fishingArt);
@@ -120,7 +121,7 @@ void main() {
       Toy.hoops => hoops,
       Toy.fishing => fishing,
       Toy.coins => coins,
-      Toy.rings => null,
+      Toy.rings => rings,
     };
     addTearDown(() => game.sim.dispose());
     for (final p in game.sim.pieces) {
@@ -243,6 +244,46 @@ void main() {
       expect(await rimAt(narrowHoopHalf), narrow);
     }
   });
+
+  test(
+    'the pictures of a peg and a ring have the size that the physics has',
+    () async {
+      expect(
+        (rings.width, rings.height),
+        (ringsArtSize.width, ringsArtSize.height),
+      );
+      final pixels = (await rings.toByteData())!;
+      bool solid(Rect part, double x, double y) {
+        final at = part.topLeft + Offset(x * part.width, y * part.height);
+        final pixel = at.dy.floor() * rings.width + at.dx.floor();
+        return pixels.getUint8(pixel * 4 + 3) > 127;
+      }
+
+      // Across the shaft and across the foot, and up to the tip.
+      const width = 2 * (pegFootHalf + pegFootR);
+      const height = 2.4 + pegR + pegFootR;
+      for (final side in [-1, 1]) {
+        bool shaft(double x) => solid(pegInArt, 0.5 + side * x / width, 0.5);
+        expect(shaft(pegR - 0.02), isTrue);
+        expect(shaft(pegR + 0.02), isFalse);
+        bool foot(double x) =>
+            solid(pegInArt, 0.5 + side * x / width, 1 - pegFootR / height);
+        expect(foot(width / 2 - 0.02), isTrue);
+      }
+      expect(solid(pegInArt, 0.5, 0.02 / height), isTrue);
+
+      // A ring at its middle: the band, and the hole that the peg goes through.
+      const half = ringHalf + ringTube;
+      for (final side in [-1, 1]) {
+        bool band(double x) =>
+            solid(ringInArt, 0.5 + side * x / (2 * half), 0.5);
+        expect(band(half - 0.02), isTrue);
+        expect(band(ringHalf - ringTube + 0.02), isTrue);
+        expect(band(ringHalf - ringTube - 0.02), isFalse);
+      }
+      expect(solid(ringInArt, 0.5, 0.5), isFalse);
+    },
+  );
 
   test('the picture of a hoop has the rim and the net of its tank', () async {
     const hoop = Hoop(3.0, 6.6);
@@ -537,6 +578,7 @@ void main() {
   // A lure and a bank are for every piece.
   for (final (toy, pictured) in [
     (Toy.rings, false),
+    (Toy.rings, true),
     (Toy.hoops, false),
     (Toy.hoops, true),
   ]) {
@@ -583,7 +625,7 @@ void main() {
           final game = TankGame(config, skin: Skin.sunny)
             ..onGameResize(Vector2(360, 592));
           addTearDown(() => game.sim.dispose());
-          if (pictured) game.art = hoops;
+          if (pictured) game.art = toy == Toy.rings ? rings : hoops;
           final own = AppColors.pieces[color], reason = 'colour ${color + 1}';
 
           final target = await look(game, x, y, 0.06);

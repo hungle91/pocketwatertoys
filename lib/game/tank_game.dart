@@ -70,6 +70,9 @@ class TankGame extends FlameGame {
   final _water = Paint();
   final _picture = Paint()..filterQuality = FilterQuality.medium;
   static final _tints = [for (final c in AppColors.pieces) _tint(c)];
+  static final _farTints = [
+    for (final c in AppColors.pieces) _tint(_side(c, front: false)),
+  ];
   static final _darkTints = [
     for (final c in AppColors.pieces) _tint(_decorColor(c)),
   ];
@@ -98,7 +101,7 @@ class TankGame extends FlameGame {
   /// the tank. Whoever sets it disposes it.
   Image? backdrop;
 
-  /// The picture of the pieces and targets of the toy (`hoopsArt`,
+  /// The picture of the pieces and targets of the toy (`ringsArt`, `hoopsArt`,
   /// `fishingArt`, `coinArt`). Without it the game draws them itself. Whoever sets it
   /// disposes it.
   Image? art;
@@ -356,16 +359,29 @@ class TankGame extends FlameGame {
     }
     _line.strokeCap = StrokeCap.round;
     for (final p in config.pegs) {
-      for (final (color, inset) in [
-        (AppColors.pieceOutline, 0.0),
-        (_targetColor(p.color), 2 * _outline),
-      ]) {
-        _line
-          ..color = color
-          ..strokeWidth = 0.14 * s - inset;
-        canvas.drawLine(_pt(p.x - 0.5, p.base), _pt(p.x + 0.5, p.base), _line);
-        _line.strokeWidth = 2 * pegR * s - inset;
-        canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
+      if (art case final art?) {
+        const half = pegFootHalf + pegFootR;
+        final to = Rect.fromPoints(
+          _pt(p.x - half, p.top + pegR),
+          _pt(p.x + half, p.base - pegFootR),
+        );
+        canvas.drawImageRect(art, pegInArt, to, _targetPaint(p.color));
+      } else {
+        for (final (color, inset) in [
+          (AppColors.pieceOutline, 0.0),
+          (_targetColor(p.color), 2 * _outline),
+        ]) {
+          _line
+            ..color = color
+            ..strokeWidth = 2 * pegFootR * s - inset;
+          canvas.drawLine(
+            _pt(p.x - pegFootHalf, p.base),
+            _pt(p.x + pegFootHalf, p.base),
+            _line,
+          );
+          _line.strokeWidth = 2 * pegR * s - inset;
+          canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
+        }
       }
       _top(
         canvas,
@@ -778,16 +794,34 @@ class TankGame extends FlameGame {
     final oval = Rect.fromCenter(
       center: Offset.zero,
       width: 2 * ringHalf * s,
-      height: 0.34 * s,
+      height: TankTokens.ringOval * s,
     );
-    _halfOval(
-      canvas,
-      oval,
-      2 * ringTube * s,
-      AppColors.pieces[piece.color],
-      front: front,
-    );
-    _decorateRing(canvas, piece, oval, front: front);
+    if (art case final art?) {
+      // The far half goes a little on below the near one, or the water would
+      // show between them.
+      final top = front ? 0.5 : 0.0, bottom = front ? 1.0 : 0.52;
+      Rect part(Rect whole) => Rect.fromLTRB(
+        whole.left,
+        whole.top + top * whole.height,
+        whole.right,
+        whole.top + bottom * whole.height,
+      );
+      canvas.drawImageRect(
+        art,
+        part(ringInArt),
+        part(oval.inflate(ringTube * s)),
+        (front ? _tints : _farTints)[piece.color],
+      );
+    } else {
+      _halfOval(
+        canvas,
+        oval,
+        2 * ringTube * s,
+        AppColors.pieces[piece.color],
+        front: front,
+      );
+    }
+    _decorateRing(canvas, oval, front: front);
     if (front) {
       final size = (ringTube * s - _outline) * TankTokens.ringSymbolSize;
       const n = TankTokens.ringSymbols;
@@ -807,12 +841,7 @@ class TankGame extends FlameGame {
 
   /// Darkens parts of a half ring. Only bands: a shape in the narrow gap between
   /// two symbols would read as one more symbol.
-  void _decorateRing(
-    Canvas canvas,
-    Piece piece,
-    Rect oval, {
-    required bool front,
-  }) {
+  void _decorateRing(Canvas canvas, Rect oval, {required bool front}) {
     if (decor == Decor.plain) return;
     final band = 2 * (ringTube * _s - _outline);
     final start = front ? 0.0 : math.pi;
@@ -820,7 +849,7 @@ class TankGame extends FlameGame {
     _line
       ..strokeCap = StrokeCap.butt
       ..strokeWidth = band
-      ..color = _decorColor(_side(AppColors.pieces[piece.color], front: front));
+      ..color = AppColors.shade.withValues(alpha: DecorTokens.pieceDark);
     void part(double from, double to) =>
         canvas.drawArc(oval, start + from, to - from, false, _line);
     switch (decor) {
@@ -902,6 +931,9 @@ class TankGame extends FlameGame {
   Color _targetColor(int? color) =>
       color == null ? AppColors.target : AppColors.pieces[color];
 
+  /// The same for the picture of a target.
+  Paint _targetPaint(int? color) => color == null ? _picture : _tints[color];
+
   /// The badge of a target for one colour, hung under ([x], [y]): the colour and
   /// its symbol as a ball has them, in a white rim. Pieces pass in front of it.
   void _badge(Canvas canvas, int? color, double x, double y) {
@@ -974,7 +1006,7 @@ class TankGame extends FlameGame {
   }
 
   /// The far half of a ring or a rim is darker than the near one.
-  Color _side(Color color, {required bool front}) =>
+  static Color _side(Color color, {required bool front}) =>
       front ? color : Color.lerp(color, AppColors.shade, 0.22)!;
 
   void _hoop(Canvas canvas, Hoop h, {required bool front}) {
@@ -1084,7 +1116,7 @@ class TankGame extends FlameGame {
       art,
       (front ? rimInArt.centerLeft : rimInArt.topLeft) & half,
       c.translate(-width / 2, front ? 0 : -height) & Size(width, height),
-      h.color == null ? _picture : _tints[h.color!],
+      _targetPaint(h.color),
     );
     if (front) _decorateRim(canvas, h);
   }

@@ -399,6 +399,9 @@ abstract final class TankTokens {
   static const ballGloss = 0.03;
   static const ballGlossX = 0.128, ballGlossY = 0.132;
 
+  /// How high the oval of a ring is between the middles of its band.
+  static const ringOval = 0.34;
+
   /// The pictures of a hoop: how thick its rim is and how high the whole oval,
   /// the size of its net, and the size of the base of the net and how far its
   /// middle is below the rim.

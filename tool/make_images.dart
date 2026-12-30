@@ -53,6 +53,10 @@ void main() {
     );
     _jpeg(pair, 'assets/images/shelf_board.jpg');
 
+    await _drawArt(ringsArt, ringsArtSize, const [
+      ('art/peg.png', pegInArt, 235),
+      ('art/ring.png', ringInArt, 227),
+    ]);
     final narrowNet = '${temp.path}/narrow-net.png';
     await _narrowNet('art/hoop-net.png', narrowNet);
     await _drawArt(hoopsArt, hoopsArtSize, [

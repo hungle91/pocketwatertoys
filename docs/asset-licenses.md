@@ -29,6 +29,8 @@ Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các 
 
 `art/ball.png` (seed 3), `art/hoop-rim.png` (seed 3), `art/hoop-net.png` (seed 2) và `art/hoop-base.png` (seed 1) của Water Hoops tạo cùng ngày, cùng cách, 8 bước, ở 896 × 896, 1024 × 432, 768 × 1312 và 1024 × 400. Mô tả yêu cầu: bóng nhựa xám trơn; vành nhựa trắng tròn nhìn hơi từ trên; lưới bóng rổ thật bằng dây thừng bện màu kem có nút thắt; tấm dây thừng cuộn kín, dùng thêm ảnh lưới làm mẫu. `tool/make_images.dart` bóp miệng lưới cho vành hẹp và ghép tất cả thành `assets/images/hoops.png`.
 
+`art/ring.png` và `art/peg.png` (Ring Toss) tạo cùng ngày, cùng cách, seed 1, 8 bước, ở 1024 × 544 và 640 × 1312. Mô tả yêu cầu: vòng nhựa xám dày nhìn hơi từ trên, dải trước trơn; cọc nhựa trắng đầu tròn trên đế dẹt. Sau khi tách nền, script chạy một lần làm viền dày 0,03 m vào trong. `tool/make_images.dart` ghép thành `assets/images/rings.png`.
+
 ## Dung lượng bản release khi thêm ảnh
 
 | Bản | Trước | Sau | Thêm |

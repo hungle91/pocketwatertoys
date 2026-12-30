@@ -7,7 +7,7 @@ Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghé
 ## 1. Nguyên tắc
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
-2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã, trừ bóng và rổ của Water Hoops, cá và lưỡi câu của Câu cá, ống heo và xu của Thả xu là ảnh (mục 3.3; Ring Toss đổi sau, tác giả duyệt từng món); còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Vật và đích của cả bốn món là ảnh (mục 3.3); bể, nút bơm, vỏ máy, ký hiệu, dây câu và bọt khí vẽ bằng mã; còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
    Phần giao diện quanh món đồ (thẻ, nút, bảng chọn, các trang) là **đất sét mờ** (claymorphism, mục 5.1): mềm, dày, màu nhạt hơn để món đồ nhựa bóng vẫn nổi nhất. Không dùng kiểu này cho vỏ máy, bể, vật và nút bơm.
 3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Riêng thử thách có thêm một màn chọn ở giữa (mục 9.14). Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
@@ -115,13 +115,18 @@ Bể mặc định: Ring Toss dùng `piece.1`–`piece.5`, mỗi màu 2 vòng; W
 
 Cọc, vành rổ và lưới dùng `color.target` màu trắng, không dùng màu của vật, để không gợi ý rằng đích chỉ nhận một màu. Trắng trên nước chỉ đạt 1,1–2,0 nên cũng phải có viền này. Riêng lưới chỉ viền hai sợi biên và dây đáy: sợi trong để mảnh và không viền, nếu không sẽ che mất bóng.
 
-**Đích có màu.** Trong bể có luật "đúng màu", đích chỉ nhận một màu thì mang màu đó: cọc tô thân và đế bằng màu của vật, rổ tô vành. Lưới vẫn trắng và viền `color.piece.outline` giữ nguyên. Đích nhận mọi màu vẫn trắng, kể cả khi đứng cạnh đích có màu.
+**Đích có màu.** Trong bể có luật "đúng màu", đích chỉ nhận một màu thì mang màu đó: cọc tô thân và đế bằng màu của vật, rổ tô vành. Trên ảnh (cọc và vành), viền nhân cùng màu nên thành màu sẫm của đích; khi vẽ bằng mã, viền `color.piece.outline` giữ nguyên. Lưới không mang màu của vật. Đích nhận mọi màu vẫn trắng, kể cả khi đứng cạnh đích có màu.
 
 Màu không đủ cho người mù màu, nên đích có màu treo thêm một **huy hiệu**: hình tròn cỡ quả bóng, tâm nằm dưới đế cọc hoặc dưới đáy lưới một khoảng `badge.drop`. Từ ngoài vào: viền `color.piece.outline`, vành trắng rộng `badge.rim`, nền màu của vật, và ký hiệu của màu đó với cùng cỡ như trên bóng. Vành trắng và việc không có vệt bóng nhựa giúp huy hiệu không bị nhìn nhầm thành một quả bóng nằm dưới rổ. Huy hiệu chỉ để nhìn: không va chạm, và vật trôi qua thì che nó.
 
 **Trang trí trên vật và đích** (bộ trang trí, mục 3.6). Trên vật chỉ có mảng màu **sẫm hơn** màu vật (pha 24% đen), nằm dưới ký hiệu, nên ký hiệu trắng không bao giờ kém rõ đi. Không dùng họa tiết: khe giữa hai ký hiệu trên vòng chỉ rộng 6–8 dp, và một chấm hay ngôi sao ở đó sẽ bị đọc thành ký hiệu thứ tư. Mảng trên bóng xoay theo bóng. Chóp cọc và hai đầu vành rổ có một hình nhỏ, mang màu của đích và viền `color.piece.outline`; hình đó không được giống sáu ký hiệu ở trên, vì sẽ gợi ý rằng đích chỉ nhận một loại vật. Đế cọc, lưới và huy hiệu không trang trí. `test/symbols_test.dart` kiểm các điều này với mọi bộ, trừ việc hình trên đích không giống ký hiệu: phần đó duyệt bằng mắt.
 
 Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
+
+**Vòng và cọc** (Ring Toss). Hai thứ này là ảnh `assets/images/rings.png`; khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như các đoạn trên.
+
+- Vòng: ảnh nhựa màu xám, nhân với màu của vật, xoay theo vòng, có viền sẵn trong ảnh. Nửa sau nằm sau cọc và nhân với màu sẫm hơn 22%, nửa trước nằm trước cọc. Dải trước để trơn một màu cho ba ký hiệu. Ký hiệu và mảng sẫm của bộ trang trí vẽ bằng mã.
+- Cọc: ảnh nhựa trắng đầu tròn, có cổ và đế. Cọc chỉ nhận một màu thì nhân với màu đó. Thân, đế và lỗ vòng đúng cỡ vật lý (`test/symbols_test.dart` đo); cổ cọc cao hơn đế 0,1 m và không va chạm.
 
 **Bóng và rổ** (Water Hoops). Hai thứ này là ảnh `assets/images/hoops.png`; khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như các đoạn trên. Với ảnh, lưới màu kem thay cho màu trắng và mọi sợi đều có viền.
 
@@ -264,6 +269,8 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `fish.half` / `fish.radius` | 0,30 / 0,16 | thanh hai đầu tròn dài 0,92, dày 0,32; miệng ở mũi đầu trước |
 | `fish.symbol` / `fish.eye` | 0,09 / 0,025 | nửa cỡ ký hiệu trên thân cá; bán kính mắt |
 | `hook.bend` / `float.lift` / `float.decorTop` | 0,09 / 0,55 / 0,12 | bán kính chỗ cong của lưỡi câu; phao của bộ trang trí cao hơn lưỡi câu bấy nhiêu; nửa cỡ của phao |
+| `ring.oval` | 0,34 | chiều cao hình bầu dục của vòng, giữa hai dải |
+| `peg.footHalf` / `peg.footR` | 0,5 / 0,07 | nửa bề dài và nửa bề dày của đế cọc, chưa kể hai đầu tròn |
 | `rim.thick` / `rim.height` | 0,12 / 0,42 | bề dày của vành và chiều cao cả hình bầu dục, trên ảnh |
 | `net.width` / `net.height` | 1,133 / 1,883 | cỡ ảnh lưới |
 | `netBase.width` / `netBase.height` / `netBase.drop` | 0,8 / 0,245 / 1,72 | cỡ tấm đáy lưới và khoảng cách từ vành xuống tâm nó |
