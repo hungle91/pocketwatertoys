@@ -11,7 +11,7 @@ Một kệ nhỏ gồm vài món đồ chơi nước cầm tay kiểu thập ni�
 
 | | |
 |---|---|
-| Tên | Pocket Water Toys |
+| Tên | Pocket Water Toys (tên cuối cùng, tác giả chốt 30/12/2026; đã giữ trên App Store Connect) |
 | App ID | `com.xocami.pocketwatertoys` (Android và iOS). Không đổi được sau khi phát hành |
 | Nền tảng | Android và iOS, ra mắt cùng lúc |
 | Người dùng | Từ 13 tuổi: người lớn hoài niệm, người tìm đồ chơi thư giãn ngắn |
@@ -208,7 +208,7 @@ Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD m�
 - Trang chính sách riêng tư ở `https://pocketwatertoys.xocami.com/privacy/` (đã dựng trong `website/`, chưa đưa lên mạng) và file `app-ads.txt`.
 - Khai Data safety (Play) và App Privacy (Apple) đúng với AdMob và Firebase Analytics.
 - Khai nhóm tuổi 13–15, 16–17 và 18+. Hình ảnh trong app và trên store không nhắm tới trẻ nhỏ.
-- Tra cơ sở dữ liệu nhãn hiệu cho tên app và tạo app trên App Store Connect để giữ tên, trước khi làm đồ họa thương hiệu.
+- Đã xong (30/12/2026): tra nhãn hiệu cho tên app (mục 10) và tạo app trên App Store Connect để giữ tên (Apple ID 6853943426, SKU `pocketwatertoys`, ngôn ngữ chính English (U.S.)).
 - Bản dịch es, pt-BR, id, ja được người bản ngữ xem lại; tác giả duyệt vi và en.
 - Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
 
@@ -227,7 +227,13 @@ Dữ liệu ngày 24/12/2026, theo mô tả trên store, chưa chơi thử. Cả
 
 Ngách vòng nước đơn lẻ rất đông: 33 app trên Google Play, 26 app ra trong năm 2026.
 
-Tên Pocket Water Toys chưa bị trùng chính xác trên các store đã tra, nhưng có nhiều tên gần giống (PocketWater, Pocket Toys, Retro Pocket Toys, Pocket Water Rings, Pocket Water Zen). Phương án giảm nhầm lẫn: thêm một từ riêng ở trước tên; app ID giữ nguyên.
+Tên Pocket Water Toys chưa bị trùng chính xác trên các store đã tra, nhưng có nhiều tên gần giống (PocketWater, Pocket Toys, Retro Pocket Toys, Pocket Water Rings, Pocket Water Zen). Phương án thêm một từ riêng ở trước tên đã được cân nhắc; tác giả giữ tên Pocket Water Toys (30/12/2026).
+
+Tra nhãn hiệu ngày 30/12/2026, chỉ tra phần chữ, không phải ý kiến pháp lý:
+
+- USPTO, nhãn còn sống, nhóm 9, 28, 41, câu `CM:("pocket water" OR "pocket toys" OR "water toys") AND LD:true AND IC:(009 OR 028 OR 041)`: 3 kết quả (WATER TOYS cho thiết bị sân chơi, BLUE WATER TOYS cho ván chèo, WILD DOGS WATER TOYS cho đồ chơi chó), không nhãn nào chứa "Pocket".
+- TMview, "pocket water", mọi nhóm: 27 kết quả. Ở nhóm 9, 28, 41 chỉ có ＷＡＴＥＲ ＰＯＣＫＥＴ (Nhật, nhóm 9, còn hiệu lực, chủ đơn 丸隆株式会社, chưa xem danh mục hàng hóa), POCKETWATER FLY FISHING và POCKETWATERS (Mỹ, đã hết hiệu lực).
+- TMview, "pocket toy", nhóm 9, 28, 41: 25 kết quả, gần nhất là POCKET PLAY TOYS (EU và Anh, Smyths Toys, có nhóm 28), POCKETOY (Trung Quốc, nhóm 28 và 41) và TOYPOCKET (Mỹ nhóm 28; đơn ở Anh).
 
 ## 11. Rủi ro chính
 
