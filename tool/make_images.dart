@@ -3,10 +3,13 @@
 //   flutter test tool/make_images.dart
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketwatertoys/game/tank_config.dart';
+import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:pocketwatertoys/theme/toy_art.dart';
 
 const _icon = 'art/icon-ring.png';
@@ -50,6 +53,15 @@ void main() {
     );
     _jpeg(pair, 'assets/images/shelf_board.jpg');
 
+    final narrowNet = '${temp.path}/narrow-net.png';
+    await _narrowNet('art/hoop-net.png', narrowNet);
+    await _drawArt(hoopsArt, hoopsArtSize, [
+      ('art/hoop-net.png', netInArt, null),
+      (narrowNet, narrowNetInArt, null),
+      ('art/hoop-rim.png', rimInArt, 232),
+      ('art/ball.png', ballInArt, 223),
+      ('art/hoop-base.png', netBaseInArt, null),
+    ]);
     await _drawArt(coinArt, coinArtSize, const [
       ('art/coin-bank.png', bankInArt, null),
       ('art/coin.png', coinInArt, 231),
@@ -103,6 +115,34 @@ void main() {
       );
     }
   });
+}
+
+/// Pulls the net in at the top for the narrow rim: at the bottom it is as wide
+/// as ever.
+Future<void> _narrowNet(String from, String to) async {
+  final net = await _load(from);
+  final width = net.width.toDouble(), height = net.height.toDouble();
+  final recorder = PictureRecorder();
+  final canvas = Canvas(recorder);
+  for (var y = 0.0; y < height; y++) {
+    final down = math.min(1, y / height * TankTokens.netHeight / netDepth);
+    double half(double rim) => rim + (netBottomHalf - rim) * down;
+    canvas.drawImageRect(
+      net,
+      Rect.fromLTWH(0, y, width, 1),
+      Rect.fromCenter(
+        center: Offset(width / 2, y + 0.5),
+        width: width * half(narrowHoopHalf) / half(hoopHalf),
+        height: 1,
+      ),
+      Paint()
+        ..filterQuality = FilterQuality.low
+        ..isAntiAlias = false,
+    );
+  }
+  final narrow = await recorder.endRecording().toImage(net.width, net.height);
+  final png = await narrow.toByteData(format: ImageByteFormat.png);
+  File(to).writeAsBytesSync(png!.buffer.asUint8List());
 }
 
 /// Puts pictures together in one. A piece has the [grey] of its body, which

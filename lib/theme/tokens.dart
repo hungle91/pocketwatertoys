@@ -399,6 +399,13 @@ abstract final class TankTokens {
   static const ballGloss = 0.03;
   static const ballGlossX = 0.128, ballGlossY = 0.132;
 
+  /// The pictures of a hoop: how thick its rim is and how high the whole oval,
+  /// the size of its net, and the size of the base of the net and how far its
+  /// middle is below the rim.
+  static const rimThick = 0.12, rimHeight = 0.42;
+  static const netWidth = 1.133, netHeight = 1.883;
+  static const netBaseWidth = 0.8, netBaseHeight = 0.245, netBaseDrop = 1.72;
+
   /// The badge of a target for one colour, as large as a ball: how far its
   /// middle hangs below the foot of the peg or the bottom of the net, and the
   /// width of its white rim.

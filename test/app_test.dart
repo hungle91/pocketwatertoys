@@ -3122,10 +3122,12 @@ void main() {
       tester,
     ) async {
       await tester.launch(size: size);
+      await tester.loadPicture(hoopsArt);
       await tester.loadPicture(fishingArt);
       await tester.loadPicture(coinArt);
       for (final (toy, size) in [
         (Toy.rings, null),
+        (Toy.hoops, hoopsArtSize),
         (Toy.fishing, fishingArtSize),
         (Toy.coins, coinArtSize),
       ]) {

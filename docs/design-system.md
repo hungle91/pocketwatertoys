@@ -7,7 +7,7 @@ Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghé
 ## 1. Nguyên tắc
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
-2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã, trừ ống heo và xu của món Thả xu, cá và lưỡi câu của món Câu cá là ảnh (mục 3.3; hai món kia đổi dần, tác giả duyệt từng món); còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã, trừ bóng và rổ của Water Hoops, cá và lưỡi câu của Câu cá, ống heo và xu của Thả xu là ảnh (mục 3.3; Ring Toss đổi sau, tác giả duyệt từng món); còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
    Phần giao diện quanh món đồ (thẻ, nút, bảng chọn, các trang) là **đất sét mờ** (claymorphism, mục 5.1): mềm, dày, màu nhạt hơn để món đồ nhựa bóng vẫn nổi nhất. Không dùng kiểu này cho vỏ máy, bể, vật và nút bơm.
 3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Riêng thử thách có thêm một màn chọn ở giữa (mục 9.14). Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
@@ -122,6 +122,12 @@ Màu không đủ cho người mù màu, nên đích có màu treo thêm một *
 **Trang trí trên vật và đích** (bộ trang trí, mục 3.6). Trên vật chỉ có mảng màu **sẫm hơn** màu vật (pha 24% đen), nằm dưới ký hiệu, nên ký hiệu trắng không bao giờ kém rõ đi. Không dùng họa tiết: khe giữa hai ký hiệu trên vòng chỉ rộng 6–8 dp, và một chấm hay ngôi sao ở đó sẽ bị đọc thành ký hiệu thứ tư. Mảng trên bóng xoay theo bóng. Chóp cọc và hai đầu vành rổ có một hình nhỏ, mang màu của đích và viền `color.piece.outline`; hình đó không được giống sáu ký hiệu ở trên, vì sẽ gợi ý rằng đích chỉ nhận một loại vật. Đế cọc, lưới và huy hiệu không trang trí. `test/symbols_test.dart` kiểm các điều này với mọi bộ, trừ việc hình trên đích không giống ký hiệu: phần đó duyệt bằng mắt.
 
 Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
+
+**Bóng và rổ** (Water Hoops). Hai thứ này là ảnh `assets/images/hoops.png`; khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như các đoạn trên. Với ảnh, lưới màu kem thay cho màu trắng và mọi sợi đều có viền.
+
+- Bóng: ảnh màu xám, nhân với màu của vật, không xoay theo bóng để chỗ tối luôn ở dưới bên phải. Viền ngoài, ký hiệu, vệt bóng nhựa và mảng sẫm của bộ trang trí vẽ bằng mã.
+- Vành: ảnh nhựa trắng, nửa sau nằm sau bóng, nửa trước nằm trước. Rổ chỉ nhận một màu thì vành nhân với màu đó.
+- Lưới: dây thừng màu kem, có viền, mắt dài ở trên và ngắn dần xuống dưới. Đáy là một tấm dây thừng cuộn kín, nằm sau bóng, để thấy bóng nằm trên đáy. Bể "vành hẹp" có ảnh lưới riêng, chỉ hẹp ở miệng. Dây có thể che một phần ký hiệu của bóng đã vào rổ.
 
 **Cá và lưỡi câu** (món Câu cá). Hai thứ này là ảnh `assets/images/fishing.png`, cùng kiểu với ống heo và xu.
 
@@ -258,6 +264,9 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `fish.half` / `fish.radius` | 0,30 / 0,16 | thanh hai đầu tròn dài 0,92, dày 0,32; miệng ở mũi đầu trước |
 | `fish.symbol` / `fish.eye` | 0,09 / 0,025 | nửa cỡ ký hiệu trên thân cá; bán kính mắt |
 | `hook.bend` / `float.lift` / `float.decorTop` | 0,09 / 0,55 / 0,12 | bán kính chỗ cong của lưỡi câu; phao của bộ trang trí cao hơn lưỡi câu bấy nhiêu; nửa cỡ của phao |
+| `rim.thick` / `rim.height` | 0,12 / 0,42 | bề dày của vành và chiều cao cả hình bầu dục, trên ảnh |
+| `net.width` / `net.height` | 1,133 / 1,883 | cỡ ảnh lưới |
+| `netBase.width` / `netBase.height` / `netBase.drop` | 0,8 / 0,245 / 1,72 | cỡ tấm đáy lưới và khoảng cách từ vành xuống tâm nó |
 | `hook.width` / `hook.height` | 0,403 / 0,638 | cỡ ảnh lưỡi câu |
 | `hook.bendX` / `hook.bendY`, `hook.ringX` / `hook.ringY` | 0,213 / 0,451, 0,126 / 0,374 | tâm chỗ cong tính từ góc trên bên trái của ảnh; khoen ở bên trái và phía trên tâm đó |
 | `coin.half` / `coin.radius` | 0,30 / 0,06 | thanh hai đầu tròn dài 0,72, dày 0,12: đồng xu nhìn nghiêng |
@@ -334,7 +343,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 

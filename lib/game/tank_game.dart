@@ -98,8 +98,8 @@ class TankGame extends FlameGame {
   /// the tank. Whoever sets it disposes it.
   Image? backdrop;
 
-  /// The picture of the pieces and targets of the toy (`fishingArt`,
-  /// `coinArt`). Without it the game draws them itself. Whoever sets it
+  /// The picture of the pieces and targets of the toy (`hoopsArt`,
+  /// `fishingArt`, `coinArt`). Without it the game draws them itself. Whoever sets it
   /// disposes it.
   Image? art;
 
@@ -388,11 +388,20 @@ class TankGame extends FlameGame {
       final c = p.body.position;
       final o = _pt(c.x, c.y);
       canvas.drawCircle(o, ballR * s, _fill..color = AppColors.pieceOutline);
-      canvas.drawCircle(
-        o,
-        ballR * s - _outline,
-        _fill..color = AppColors.pieces[p.color],
-      );
+      if (art case final art?) {
+        // It has a thin outline of its own.
+        final box = Rect.fromCircle(
+          center: o,
+          radius: ballR * s - _outline / 2,
+        );
+        canvas.drawImageRect(art, ballInArt, box, _tints[p.color]);
+      } else {
+        canvas.drawCircle(
+          o,
+          ballR * s - _outline,
+          _fill..color = AppColors.pieces[p.color],
+        );
+      }
       _decorateBall(canvas, p, o, ballR * s - _outline);
       // Upright however the ball turns: a turned one gets lost in the net.
       _symbol(canvas, p.color, o, TankTokens.ballSymbol * s);
@@ -842,7 +851,8 @@ class TankGame extends FlameGame {
   /// Darkens parts of a ball with the radius [r], which turn with it.
   void _decorateBall(Canvas canvas, Piece piece, Offset c, double r) {
     if (decor == Decor.plain) return;
-    final color = _decorColor(AppColors.pieces[piece.color]);
+    // See-through, so that the shadow of a picture stays.
+    final color = AppColors.shade.withValues(alpha: DecorTokens.pieceDark);
     final box = Rect.fromCircle(center: c, radius: r);
     final turn = -piece.body.angle;
     _fill.color = color;
@@ -974,9 +984,19 @@ class TankGame extends FlameGame {
       width: 2 * rim * s,
       height: 0.3 * s,
     );
+    if (!front) _badge(canvas, h.color, h.x, h.y - netDepth);
+    if (art case final art?) {
+      _hoopPicture(canvas, art, h, front: front);
+      return;
+    }
     if (!front) {
-      _badge(canvas, h.color, h.x, h.y - netDepth);
-      _halfOval(canvas, oval, 0.12 * s, _targetColor(h.color), front: false);
+      _halfOval(
+        canvas,
+        oval,
+        TankTokens.rimThick * s,
+        _targetColor(h.color),
+        front: false,
+      );
       return;
     }
     // Net: strands from rim to a narrower bottom, with two cross bands. Only
@@ -1017,10 +1037,56 @@ class TankGame extends FlameGame {
       ..strokeWidth = TankTokens.strandDp
       ..color = AppColors.target;
     canvas.drawPath(silhouette, _line);
-    _halfOval(canvas, oval, 0.12 * s, _targetColor(h.color), front: true);
-    for (final x in [h.x - rim, h.x + rim]) {
+    _halfOval(
+      canvas,
+      oval,
+      TankTokens.rimThick * s,
+      _targetColor(h.color),
+      front: true,
+    );
+    _decorateRim(canvas, h);
+  }
+
+  void _decorateRim(Canvas canvas, Hoop h) {
+    for (final x in [h.x - config.rimHalf, h.x + config.rimHalf]) {
       _top(canvas, _pt(x, h.y), TankTokens.rimDecorTop, h.color);
     }
+  }
+
+  /// The far half of the rim and the base of the net go behind the balls, the
+  /// near half and the net in front of them.
+  void _hoopPicture(Canvas canvas, Image art, Hoop h, {required bool front}) {
+    final s = _s, c = _pt(h.x, h.y);
+    if (front) {
+      canvas.drawImageRect(
+        art,
+        config.narrow ? narrowNetInArt : netInArt,
+        c.translate(-TankTokens.netWidth / 2 * s, 0) &
+            const Size(TankTokens.netWidth, TankTokens.netHeight) * s,
+        _picture,
+      );
+    } else {
+      canvas.drawImageRect(
+        art,
+        netBaseInArt,
+        Rect.fromCenter(
+          center: c.translate(0, TankTokens.netBaseDrop * s),
+          width: TankTokens.netBaseWidth * s,
+          height: TankTokens.netBaseHeight * s,
+        ),
+        _picture,
+      );
+    }
+    final half = Size(rimInArt.width, rimInArt.height / 2);
+    final width = (2 * config.rimHalf + TankTokens.rimThick) * s;
+    final height = TankTokens.rimHeight / 2 * s;
+    canvas.drawImageRect(
+      art,
+      (front ? rimInArt.centerLeft : rimInArt.topLeft) & half,
+      c.translate(-width / 2, front ? 0 : -height) & Size(width, height),
+      h.color == null ? _picture : _tints[h.color!],
+    );
+    if (front) _decorateRim(canvas, h);
   }
 
   void _buttons(Canvas canvas) {

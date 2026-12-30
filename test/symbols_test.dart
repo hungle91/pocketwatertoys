@@ -76,7 +76,7 @@ Future<List<double>> brightness(
 }
 
 void main() {
-  late final Image coins, fishing;
+  late final Image hoops, fishing, coins;
   setUpAll(() async {
     await initializeForge2D();
     Future<Image> load(String asset) async {
@@ -84,6 +84,7 @@ void main() {
       return (await codec.getNextFrame()).image;
     }
 
+    hoops = await load(hoopsArt);
     coins = await load(coinArt);
     fishing = await load(fishingArt);
   });
@@ -116,9 +117,10 @@ void main() {
       decor: decor ?? Decor.plain,
     )..onGameResize(Vector2(360, 592));
     game.art = switch (toy) {
+      Toy.hoops => hoops,
       Toy.fishing => fishing,
       Toy.coins => coins,
-      Toy.rings || Toy.hoops => null,
+      Toy.rings => null,
     };
     addTearDown(() => game.sim.dispose());
     for (final p in game.sim.pieces) {
@@ -239,6 +241,53 @@ void main() {
       ))(AppColors.target).isNotEmpty;
       expect(await rimAt(hoopHalf), !narrow);
       expect(await rimAt(narrowHoopHalf), narrow);
+    }
+  });
+
+  test('the picture of a hoop has the rim and the net of its tank', () async {
+    const hoop = Hoop(3.0, 6.6);
+    for (final narrow in [false, true]) {
+      final game =
+          TankGame(
+              TankConfig.hoops(
+                hoops: const [hoop],
+                pieceColors: const [0],
+                narrow: narrow,
+              ),
+              skin: Skin.sunny,
+            )
+            ..onGameResize(Vector2(360, 592))
+            ..art = hoops;
+      addTearDown(() => game.sim.dispose());
+      Future<bool> dark(double x, double down) async => (await brightness(
+        game,
+        hoop.x + x,
+        hoop.y - down,
+        0.05,
+      )).any((light) => light < 0.1);
+
+      for (final side in [-1, 1]) {
+        // The outer edge of the rim, half its thickness past the middle.
+        for (final (half, own) in [
+          (hoopHalf, !narrow),
+          (narrowHoopHalf, narrow),
+        ]) {
+          expect(await dark(side * (half + 0.055), 0), own, reason: '$narrow');
+        }
+        // The net keeps to its walls, and its lower end is as wide as ever.
+        for (final down in [0.6, 1.0, 1.4, 1.7]) {
+          final rim = narrow ? narrowHoopHalf : hoopHalf;
+          final wall = rim + (netBottomHalf - rim) * down / netDepth;
+          expect(await dark(side * wall, down), isTrue, reason: '$down');
+          expect(
+            await dark(side * (wall + 0.1), down),
+            isFalse,
+            reason: '$down',
+          );
+        }
+      }
+      // The base closes the net.
+      expect(await dark(0.1, TankTokens.netBaseDrop), isTrue);
     }
   });
 
@@ -486,78 +535,91 @@ void main() {
   });
 
   // A lure and a bank are for every piece.
-  for (final toy in [Toy.rings, Toy.hoops]) {
-    test('$toy: a target for one colour shows that colour and its symbol, '
-        'a target for every colour is white', () async {
-      for (var color = 0; color < AppColors.pieces.length; color++) {
-        // A spot of the peg or of the near side of the rim, between two
-        // strands of the net, and the middle of the badge.
-        final (
-          (x, y),
-          (badgeX, badgeY),
-          (plainX, plainY),
-          config,
-        ) = switch (toy) {
-          Toy.rings => (
-            (2.0, 3.6),
-            (2.0, 2.4 - TankTokens.badgeDrop),
-            (4.1, 5.4),
-            TankConfig.rings(
-              pegs: [
-                Peg(2.0, 2.4, 4.8, color: color),
-                freeRings.pegs[1],
-              ],
-              pieceColors: const [0],
+  for (final (toy, pictured) in [
+    (Toy.rings, false),
+    (Toy.hoops, false),
+    (Toy.hoops, true),
+  ]) {
+    test(
+      '$toy${pictured ? ', pictured' : ''}: a target for one colour shows that colour and its symbol, '
+      'a target for every colour is white',
+      () async {
+        for (var color = 0; color < AppColors.pieces.length; color++) {
+          // A spot of the peg or of the near side of the rim, between two
+          // strands of the net, and the middle of the badge.
+          final (
+            (x, y),
+            (badgeX, badgeY),
+            (plainX, plainY),
+            config,
+          ) = switch (toy) {
+            Toy.rings => (
+              (2.0, 3.6),
+              (2.0, 2.4 - TankTokens.badgeDrop),
+              (4.1, 5.4),
+              TankConfig.rings(
+                pegs: [
+                  Peg(2.0, 2.4, 4.8, color: color),
+                  freeRings.pegs[1],
+                ],
+                pieceColors: const [0],
+              ),
             ),
-          ),
-          Toy.hoops => (
-            (1.2 + hoopHalf / 6, 4.6 - 0.148),
-            (1.2, 4.6 - netDepth - TankTokens.badgeDrop),
-            (4.8 + hoopHalf / 6, 5.5 - 0.148),
-            TankConfig.hoops(
-              hoops: [
-                Hoop(1.2, 4.6, color: color),
-                freeHoops.hoops[2],
-              ],
-              pieceColors: const [0],
+            Toy.hoops => (
+              (1.2 + hoopHalf / 6, 4.6 - 0.148),
+              (1.2, 4.6 - netDepth - TankTokens.badgeDrop),
+              (4.8 + hoopHalf / 6, 5.5 - 0.148),
+              TankConfig.hoops(
+                hoops: [
+                  Hoop(1.2, 4.6, color: color),
+                  freeHoops.hoops[2],
+                ],
+                pieceColors: const [0],
+              ),
             ),
-          ),
-          Toy.fishing ||
-          Toy.coins => throw UnsupportedError('no colour on this target'),
-        };
-        final game = TankGame(config, skin: Skin.sunny)
-          ..onGameResize(Vector2(360, 592));
-        addTearDown(() => game.sim.dispose());
-        final own = AppColors.pieces[color], reason = 'colour ${color + 1}';
+            Toy.fishing ||
+            Toy.coins => throw UnsupportedError('no colour on this target'),
+          };
+          final game = TankGame(config, skin: Skin.sunny)
+            ..onGameResize(Vector2(360, 592));
+          addTearDown(() => game.sim.dispose());
+          if (pictured) game.art = hoops;
+          final own = AppColors.pieces[color], reason = 'colour ${color + 1}';
 
-        final target = await look(game, x, y, 0.06);
-        expect(target(own), isNotEmpty, reason: reason);
-        expect(target(AppColors.target), isEmpty, reason: reason);
-        final plain = await look(game, plainX, plainY, 0.06);
-        expect(plain(AppColors.target), isNotEmpty, reason: reason);
-        expect(plain(own), isEmpty, reason: reason);
-        if (toy == Toy.rings) {
-          // The foot of the peg, beside the shaft.
-          final foot = await look(game, 2.3, 2.4, 0.06);
-          expect(foot(own), isNotEmpty, reason: reason);
-          expect(foot(AppColors.target), isEmpty, reason: reason);
+          final target = await look(game, x, y, 0.06);
+          expect(target(own), isNotEmpty, reason: reason);
+          expect(target(AppColors.target), isEmpty, reason: reason);
+          final plain = await look(game, plainX, plainY, 0.06);
+          expect(plain(AppColors.target), isNotEmpty, reason: reason);
+          expect(plain(own), isEmpty, reason: reason);
+          if (toy == Toy.rings) {
+            // The foot of the peg, beside the shaft.
+            final foot = await look(game, 2.3, 2.4, 0.06);
+            expect(foot(own), isNotEmpty, reason: reason);
+            expect(foot(AppColors.target), isEmpty, reason: reason);
+          }
+
+          // Inside its rim, the badge has the symbol of a ball of that colour.
+          final badge = (await look(game, badgeX, badgeY, 0.25))(
+            AppColors.pieceSymbol,
+          );
+          final ball = await symbol(Toy.hoops, color, side: 0.25);
+          expect(badge, isNotEmpty, reason: reason);
+          final different =
+              badge.difference(ball).length + ball.difference(badge).length;
+          expect(different / ball.length, lessThan(0.02), reason: reason);
+
+          // Nothing hangs under the other target.
+          final under = await look(
+            game,
+            plainX,
+            plainY - y + badgeY,
+            2 * ballR,
+          );
+          expect(under(AppColors.pieceOutline), isEmpty, reason: reason);
+          expect(under(AppColors.target), isEmpty, reason: reason);
         }
-
-        // Inside its rim, the badge has the symbol of a ball of that colour.
-        final badge = (await look(game, badgeX, badgeY, 0.25))(
-          AppColors.pieceSymbol,
-        );
-        final ball = await symbol(Toy.hoops, color, side: 0.25);
-        expect(badge, isNotEmpty, reason: reason);
-        final different =
-            badge.difference(ball).length + ball.difference(badge).length;
-        expect(different / ball.length, lessThan(0.02), reason: reason);
-
-        // Nothing hangs under the other target.
-        final under = await look(game, plainX, plainY - y + badgeY, 2 * ballR);
-        expect(under(AppColors.pieceOutline), isEmpty, reason: reason);
-        expect(under(AppColors.target), isEmpty, reason: reason);
-      }
-    });
+      },
+    );
   }
 }

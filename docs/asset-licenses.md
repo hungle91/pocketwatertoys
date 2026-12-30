@@ -27,6 +27,8 @@ Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các 
 
 `art/fish.png` và `art/fish-hook.png` (món Câu cá) tạo cùng ngày, cùng cách, seed 2, 8 bước, ở 1024 × 448 và 640 × 1024. Mô tả yêu cầu: cá đồ chơi thon màu xám nhìn ngang, đuôi chẻ, vây lưng và vây bụng thấp, mắt tròn sẫm; lưỡi câu nhựa trắng to bản có khoen và một ngạnh. Sau khi tách nền, một script chạy một lần (không lưu trong project) thu đuôi cá ngắn và thấp lại cho khớp thanh vật lý, làm viền cá dày 0,03 m vào trong và thêm viền 0,02 m quanh lưỡi câu. `tool/make_images.dart` ghép thành `assets/images/fishing.png`.
 
+`art/ball.png` (seed 3), `art/hoop-rim.png` (seed 3), `art/hoop-net.png` (seed 2) và `art/hoop-base.png` (seed 1) của Water Hoops tạo cùng ngày, cùng cách, 8 bước, ở 896 × 896, 1024 × 432, 768 × 1312 và 1024 × 400. Mô tả yêu cầu: bóng nhựa xám trơn; vành nhựa trắng tròn nhìn hơi từ trên; lưới bóng rổ thật bằng dây thừng bện màu kem có nút thắt; tấm dây thừng cuộn kín, dùng thêm ảnh lưới làm mẫu. `tool/make_images.dart` bóp miệng lưới cho vành hẹp và ghép tất cả thành `assets/images/hoops.png`.
+
 ## Dung lượng bản release khi thêm ảnh
 
 | Bản | Trước | Sau | Thêm |
