@@ -27,6 +27,7 @@ import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
+import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -139,6 +140,15 @@ void main() {
         await tester.pump();
         expect(find.text(l10n.shelfSubtitle), findsOneWidget);
         expect(find.text(l10n.shelfPro), findsOneWidget);
+        // Large text leaves room for fewer skins: the row is scrolled.
+        Future<void> tapSkin(String skin) async {
+          await tester.ensureVisible(find.text(skin));
+          await tester.pump();
+          await tester.tap(find.text(skin));
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+
         Future<void> tap(Finder finder) async {
           await tester.tap(finder);
           await tester.pump();
@@ -165,6 +175,16 @@ void main() {
         }
 
         expectOneRow();
+        // A name may take two lines, but no word of it breaks.
+        void expectWholeWords(String text) {
+          final name = tester.renderObject<RenderParagraph>(find.text(text));
+          expect(
+            name.getMinIntrinsicWidth(double.infinity),
+            lessThanOrEqualTo(name.constraints.maxWidth),
+            reason: text,
+          );
+        }
+
         Future<void> close() async {
           await tester.tapAt(const Offset(180, 1));
           await tester.pump();
@@ -175,9 +195,12 @@ void main() {
         for (final (i, name) in [l10n.toyRings, l10n.toyHoops].indexed) {
           await tap(find.byTooltip(l10n.changeLook(name)));
           expect(find.text(l10n.roundsLeft(1)), findsOneWidget);
+          for (final skin in Skin.values) {
+            expectWholeWords(skinName(l10n, skin));
+          }
           expect(clear(i), greaterThanOrEqualTo(0));
           sdk.none.add(FullScreenAd.rewarded);
-          await tap(find.text(l10n.skinGrape));
+          await tapSkin(l10n.skinGrape);
           expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
           expect(clear(i), greaterThanOrEqualTo(offerClear));
           // On a small phone the two buttons share a row.
@@ -203,7 +226,7 @@ void main() {
 
         // A borrowed skin tells how long it stays.
         await tap(find.byTooltip(l10n.changeLook(l10n.toyRings)));
-        await tap(find.text(l10n.skinGrape));
+        await tapSkin(l10n.skinGrape);
         await tap(find.text(l10n.skinBorrow));
         expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
         expect(clear(0), greaterThanOrEqualTo(0));
@@ -224,16 +247,8 @@ void main() {
         expect(find.text(l10n.starsLeft(32)), findsOneWidget);
         expect(find.text(l10n.daysLeft(10)), findsOneWidget);
         expect(clear(0), greaterThanOrEqualTo(0));
-        // A name may take two lines, but no word of it breaks.
         for (final decor in Decor.values) {
-          final name = tester.renderObject<RenderParagraph>(
-            find.text(decorName(l10n, decor)),
-          );
-          expect(
-            name.getMinIntrinsicWidth(double.infinity),
-            lessThanOrEqualTo(name.constraints.maxWidth),
-            reason: name.text.toPlainText(),
-          );
+          expectWholeWords(decorName(l10n, decor));
         }
         // The three tabs have their names on one line, in full.
         for (final tab in [l10n.tabSkins, l10n.tabBackdrops, l10n.tabDecors]) {

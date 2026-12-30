@@ -247,14 +247,15 @@ class _SkinSheetState extends State<_SkinSheet> {
       children: [
         LayoutBuilder(
           builder: (_, constraints) {
-            final all = constraints.maxWidth / Skin.values.length;
-            final width = all >= SkinSheetTokens.scrollBelow
-                ? all
-                : math.max(
-                    constraints.maxWidth / SkinSheetTokens.shownScrolling,
-                    // Narrower would squeeze the case.
-                    SkinSheetTokens.width + 4 * SkinSheetTokens.border,
-                  );
+            final fit =
+                constraints.maxWidth /
+                MediaQuery.textScalerOf(context).scale(SkinSheetTokens.choice);
+            // All of them, or some and half of the next, to show that there
+            // are more.
+            final shown = fit >= Skin.values.length
+                ? Skin.values.length
+                : math.max(1, (fit - 0.5).floor()) + 0.5;
+            final width = constraints.maxWidth / shown;
             return SingleChildScrollView(
               // Keeps its place while another tab is looked at.
               key: const PageStorageKey('skins'),

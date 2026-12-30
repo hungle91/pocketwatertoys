@@ -289,9 +289,9 @@ abstract final class SkinSheetTokens {
   static const mark = 24.0;
   static const markIcon = 16.0;
 
-  /// When each skin of the row would get less than [scrollBelow], the row
-  /// scrolls and shows [shownScrolling] of them, the last one by half.
-  static const scrollBelow = 76.0, shownScrolling = 4.5;
+  /// The least width of a skin in its row, at the normal text size: the longest
+  /// name is not broken. When not all of them fit, the row scrolls.
+  static const choice = 92.0;
 
   /// Around the skin in use, and its distance to the case.
   static const border = 3.0;
