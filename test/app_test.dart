@@ -913,6 +913,10 @@ void main() {
             reason: toy.name,
           );
         }
+        // A toy alone on its tier stands in the middle.
+        if (onFirst == 3) {
+          expect(caseOf(tester, Toy.coins).center.dx, width / 2);
+        }
         await tester.pumpWidget(const SizedBox());
       });
     }

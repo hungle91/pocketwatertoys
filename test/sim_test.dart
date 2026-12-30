@@ -1140,6 +1140,25 @@ void main() {
       expect(sim.pieces[1].scored, isTrue);
     });
 
+    test('a coin that leans away from its slot drops into that bank, not '
+        'into the one beside it', () {
+      final coin = sim.pieces.first;
+      final Bank(:x, :y) = banks[0];
+      // Its middle is nearer to the bank beside this one, at 3.0.
+      pin(coin, x + 0.29, y, 0.3, lean: -0.4);
+      expect(coin.scored, isTrue);
+      expect(coin.body.position.x, greaterThan(2.6));
+
+      final copy = restore(sim);
+      addTearDown(copy.dispose);
+      run(sim, 2);
+      for (final piece in [coin, copy.pieces.first]) {
+        expect(piece.landed, isTrue);
+        expect(piece.body.position.x, closeTo(2.2, 1e-6));
+        expect(piece.body.position.y, closeTo(2.22, 1e-6));
+      }
+    });
+
     test('in still water a coin comes to stand on its edge', () {
       final coin = sim.pieces.first;
       coin.body.setTransform(Vector2(0.6, 8.5), Rot.fromAngle(0.5));
