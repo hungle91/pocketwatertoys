@@ -1,6 +1,6 @@
 # Giá `pro_lifetime` theo nước (#40)
 
-Soạn 30/12/2026. Tác giả đã duyệt bảng giá ngày 30/12/2026. **Chưa đặt trên store nào**, tác giả tự đặt.
+Soạn 30/12/2026. Tác giả đã duyệt bảng giá ngày 30/12/2026. **App Store Connect đã đặt giá (30/12/2026); Play Console chưa.**
 
 ## Bảng giá
 
@@ -26,11 +26,13 @@ Cần Account Holder đã ký **Paid Apps Agreement** (mục Business). Chưa k�
 4. Ở bảng giá từng nước, đổi Việt Nam, Indonesia, Brazil theo bảng trên. Các nước khác để nguyên.
 5. Next ▸ Confirm.
 
+Đã làm ngày 30/12/2026: tạo `pro_lifetime` (Non-Consumable, tên tham chiếu `Pro`) và lưu giá đúng bảng trên cho cả bốn nước. Sản phẩm đang ở "Prepare for Submission". Còn thiếu trước khi nộp duyệt: Availability, tên và mô tả hiển thị, phần thông tin cho người duyệt. Sản phẩm đầu tiên phải nộp cùng một phiên bản app (#51). Chưa kiểm Paid Apps Agreement.
+
 Nước tự đặt giá thì Apple không tự điều chỉnh nữa. Nước để nguyên thì Apple tự điều chỉnh theo thuế và tỷ giá.
 
 ## Google Play Console
 
-Cần hồ sơ thanh toán (payments profile). App phải khai quyền `com.android.vending.BILLING`. Kinh nghiệm thường thấy là phải đưa một bản lên kênh internal trước khi tạo được sản phẩm; trang trợ giúp đã đọc không nói điều này.
+Cần hồ sơ thanh toán (payments profile). Phải tải lên một APK hoặc app bundle có quyền `com.android.vending.BILLING` (plugin `in_app_purchase` tự khai) thì mới tạo được sản phẩm. Ngày 30/12/2026 app còn là bản nháp và trang sản phẩm một lần đang chặn vì thiếu bản này.
 
 1. Monetize with Play ▸ Products ▸ One-time products ▸ Create one-time product, mã `pro_lifetime`.
 2. Purchase option: loại **Buy**.
