@@ -89,6 +89,11 @@ void main() {
           lures: freeFishing.lures,
           pieceColors: colors,
         ),
+        // Without the lowest bank, which is white beside that open water.
+        Toy.coins => TankConfig.coins(
+          banks: freeCoins.banks.sublist(1),
+          pieceColors: colors,
+        ),
       },
       skin: Skin.sunny,
       decor: decor ?? Decor.plain,
@@ -280,7 +285,63 @@ void main() {
     }
   });
 
-  // A lure is for every fish.
+  test('a decor marks the roof of a bank, and only a decor', () async {
+    const bank = Bank(3.0, 5.0);
+    for (final decor in Decor.values) {
+      final game = TankGame(
+        TankConfig.coins(banks: const [bank], pieceColors: const [0]),
+        skin: Skin.sunny,
+        decor: decor,
+      )..onGameResize(Vector2(360, 592));
+      addTearDown(() => game.sim.dispose());
+      // The middle of the roof, below the mark of the slot: white without one.
+      final seen = await look(
+        game,
+        bank.x,
+        bank.y - TankTokens.roofDecorDrop,
+        2 * TankTokens.roofDecorTop,
+      );
+      expect(seen(AppColors.target), isNotEmpty, reason: decor.name);
+      expect(
+        seen(AppColors.pieceOutline).isNotEmpty,
+        decor != Decor.plain,
+        reason: decor.name,
+      );
+    }
+  });
+
+  test('a coin in a bank is seen through its glass, one on its way in '
+      'only above the slot', () async {
+    final game = TankGame(freeCoins, skin: Skin.sunny)
+      ..onGameResize(Vector2(360, 592));
+    addTearDown(() => game.sim.dispose());
+    final bank = freeCoins.banks[0];
+    final coin = game.sim.pieces.first;
+    final own = AppColors.pieces[coin.color];
+    Future<bool> ownAt(double x, double y) async =>
+        (await look(game, x, y, 0.06))(own).isNotEmpty;
+
+    // On edge on the slot, then scored: beside the roof it is hidden.
+    coin.body.setTransform(
+      Vector2(bank.x, bank.y + coinTip),
+      Rot.fromAngle(math.pi / 2),
+    );
+    for (var i = 0; i < 20; i++) {
+      game.sim.step(1 / 60);
+    }
+    expect(coin.scored, isTrue);
+    coin.body.setTransform(Vector2(bank.x, bank.y - 0.1), const Rot.identity());
+    expect(await ownAt(bank.x + 0.25, bank.y - 0.1), isFalse);
+
+    for (var i = 0; i < 120; i++) {
+      game.sim.step(1 / 60);
+    }
+    expect(coin.landed, isTrue);
+    final at = coin.body.position;
+    expect(await ownAt(at.x + 0.2, at.y + 0.05), isTrue);
+  });
+
+  // A lure and a bank are for every piece.
   for (final toy in [Toy.rings, Toy.hoops]) {
     test('$toy: a target for one colour shows that colour and its symbol, '
         'a target for every colour is white', () async {
@@ -317,7 +378,8 @@ void main() {
               pieceColors: const [0],
             ),
           ),
-          Toy.fishing => throw UnsupportedError('no colour on a lure'),
+          Toy.fishing ||
+          Toy.coins => throw UnsupportedError('no colour on this target'),
         };
         final game = TankGame(config, skin: Skin.sunny)
           ..onGameResize(Vector2(360, 592));

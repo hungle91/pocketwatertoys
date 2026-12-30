@@ -21,6 +21,7 @@ const _defaults = {
   Toy.rings: Skin.sunny,
   Toy.hoops: Skin.bubblegum,
   Toy.fishing: Skin.sunny,
+  Toy.coins: Skin.bubblegum,
 };
 
 /// What opens [Skin.mint].

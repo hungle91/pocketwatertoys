@@ -21,11 +21,30 @@ TankConfig hoops(
 TankConfig fishing(List<Lure> lures, {int count = 6}) =>
     TankConfig.fishing(lures: lures, pieceColors: List.filled(count, 0));
 
+TankConfig coins(List<Bank> banks, {int count = 8}) =>
+    TankConfig.coins(banks: banks, pieceColors: List.filled(count, 0));
+
 void main() {
   test('the free tanks are valid', () {
     expect(freeRings.valid, isTrue);
     expect(freeHoops.valid, isTrue);
     expect(freeFishing.valid, isTrue);
+    expect(freeCoins.valid, isTrue);
+  });
+
+  test('a tank of coins is its banks and its coins', () {
+    expect(
+      jsonEncode(freeCoins.toJson()),
+      '{"toy":"coins","pegs":[],"hoops":[],"pieceColors":[0,1,2,3,0,1,2,3],'
+      '"banks":[{"x":2.2,"y":3.6},{"x":3.0,"y":7.2},{"x":3.8,"y":5.2}]}',
+    );
+  });
+
+  test('only a toy with free play alone has no daily tank', () {
+    expect(
+      [for (final toy in Toy.values) toy.freeOnly],
+      [false, false, true, true],
+    );
   });
 
   test('a tank of fish is its lures and its fish', () {
@@ -457,6 +476,26 @@ void main() {
       'at most six fish, one for each place below the lid',
       fishing(freeFishing.lures, count: 6),
       fishing(freeFishing.lures, count: 7),
+    ),
+    (
+      'its banks where free play has them, the only places measured',
+      coins(const [Bank(2.2, 3.6), Bank(3.0, 7.2), Bank(3.8, 5.2)]),
+      coins(const [Bank(2.2, 3.6), Bank(3.0, 7.2), Bank(3.8, 5.3)]),
+    ),
+    (
+      'all three of those banks',
+      coins(freeCoins.banks),
+      coins(freeCoins.banks.sublist(0, 2)),
+    ),
+    (
+      'at least three coins',
+      coins(freeCoins.banks, count: 3),
+      coins(freeCoins.banks, count: 2),
+    ),
+    (
+      'at most eight coins, as many as a bank has room for',
+      coins(freeCoins.banks, count: 8),
+      coins(freeCoins.banks, count: 9),
     ),
   ]) {
     test('a valid tank has $rule', () {

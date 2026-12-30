@@ -148,7 +148,10 @@ lib/
 - Cá (món Câu cá) là một thanh hai đầu tròn, dài 0,92 và dày 0,32; miệng là mũi của đầu phía trước. Hai đầu chịu lực nước riêng như cái vòng, và có thêm một lực xoắn dựng đầu cá lên (`_noseUp`), nên khi nước lặng cá đứng trên đuôi.
 - Lưỡi câu (`Lure`) không phải vật rắn: cá bơi xuyên qua dây và lưỡi. Một lưỡi câu bận từ lúc một con cá cắn tới lúc con cá đó tới chỗ treo, và trong lúc đó không nhận cá khác.
 - Cá đã tính thì ra khỏi vật lý (`Body.isEnabled = false`) và được sim tự dời theo đường thẳng, 4 m/s, tới chỗ treo riêng của nó dưới nắp bể, vừa đi vừa quay miệng lên; tới nơi thì `landed`. Vì vậy cá đã câu không cản và không bị cá khác đẩy. Ván lưu giữa lúc kéo thì khi mở lại con cá đó đã ở chỗ treo.
-- Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây; miệng cá cách lưỡi câu trống dưới 0,35 trong 0,5 giây). Vật đã tính thì không bị nước đẩy nữa.
+- Xu (món Thả xu) nhìn nghiêng là một thanh hai đầu tròn, dài 0,72 và dày 0,12. Hai đầu chịu lực nước riêng như cái vòng, và có thêm một lực xoắn dựng xu lên cạnh (`_edgeUp`, đầu nào lên trên cũng được), nên khi nước lặng xu chìm dựng đứng.
+- Ống heo (`Bank`) là một khối đặc năm cạnh: hộp rộng 0,9 dưới mái hai dốc, cao 1,7 tính từ nóc. Khe là đỉnh mái và không phải lỗ thật, nên không xu nào chui vào hay kẹt trong khe; xu nằm ngang trượt khỏi mái. Xu được tính khi nó dựng đứng (sin của góc từ 0,9, tức nghiêng dưới 26°) và đầu dưới của nó cách đỉnh mái dưới 0,3 trong 0,25 giây. Một khe nhận xu tiếp theo ngay, kể cả khi xu trước còn đang rơi.
+- Xu đã tính thì ra khỏi vật lý như cá và được sim dời với cùng tốc độ tới chỗ của nó trong ống heo, vừa đi vừa quay nằm ngang: xu đầu nằm cách đáy 0,32, mỗi xu sau cao hơn 0,12, đủ chỗ cho 8 xu dưới mái. Ống heo và thứ tự của một xu được đọc từ vị trí của nó (ống gần nhất theo x, số xu đã tính nằm thấp hơn), nên ván lưu không cần trường mới. Ván lưu giữa lúc xu rơi thì khi mở lại xu đó đã nằm trong ống.
+- Tính điểm: vật phải nằm đúng chỗ đủ lâu (vòng 0,4 giây, bóng 0,5 giây; miệng cá cách lưỡi câu trống dưới 0,35 trong 0,5 giây; xu dựng đứng ở khe 0,25 giây). Vật đã tính thì không bị nước đẩy nữa.
 - Báo điểm: vật được tính khi còn đang rơi, nên tiếng, rung, số điểm trên màn hình và bảng kết quả đợi tới lúc nó chạm chỗ (`Piece.landed`). Các vật chạm chỗ cùng lúc được báo lần lượt, cách nhau 0,1 giây, để mỗi vật có tiếng và nhịp rung riêng. Đồng hồ và số lần bơm vẫn dừng lúc vật cuối được tính, và thoát ra hoặc đổ lại khi vật cuối đang rơi vẫn là xong ván.
 - Báo va chạm: mỗi bước lấy cú va mạnh nhất giữa hai vật và cú va mạnh nhất vào cọc, rổ hoặc nền, từ 0,5 m/s trở lên, mỗi loại cách nhau ít nhất 0,08 giây. Va vào thành kính và nắp bể thì bỏ qua; vật đã tính mà còn đang rơi cũng vậy, vì lúc nó chạm chỗ đã có tiếng ghi điểm.
 - Các hằng số cảm giác nằm ở đầu `lib/game/tank_sim.dart` và chưa được chỉnh trên máy thật.
@@ -162,12 +165,14 @@ class TankConfig {
   const TankConfig.rings({required this.pegs, required this.pieceColors, this.pressLimit, this.balance, this.waterDrag = normalDrag});
   const TankConfig.hoops({required this.hoops, required this.pieceColors, this.pressLimit, this.narrow = false, this.waterDrag = normalDrag});
   const TankConfig.fishing({required this.lures, required this.pieceColors});
-  factory TankConfig.free(Toy toy); // bể của chế độ Free: freeRings, freeHoops, freeFishing
+  const TankConfig.coins({required this.banks, required this.pieceColors});
+  factory TankConfig.free(Toy toy); // bể của chế độ Free: freeRings, freeHoops, freeFishing, freeCoins
 
   final Toy toy;
   final List<Peg> pegs;        // Ring Toss: Peg(x, base, top, {color})
   final List<Hoop> hoops;      // Water Hoops: Hoop(x, y, {color})
   final List<Lure> lures;      // Câu cá: Lure(x, y), lưỡi câu; không gọi là Hook vì dễ đọc nhầm thành Hoop
+  final List<Bank> banks;      // Thả xu: Bank(x, y), ống heo; (x, y) là khe ở đỉnh mái
   final List<int> pieceColors; // mỗi vật một chỉ số trong bảng màu
   final int? pressLimit;       // luật: số lần bơm được phép
   final int? balance;          // luật của Ring Toss: độ lệch được phép giữa các cọc
@@ -180,24 +185,24 @@ class TankConfig {
 }
 ```
 
-- Ba constructor có tên, nên không dựng được bể trộn đích của hai món. Bể câu cá chưa có luật và chưa đổi được nước, vì món này mới có chơi tự do.
+- Bốn constructor có tên, nên không dựng được bể trộn đích của hai món. Bể câu cá và bể thả xu chưa có luật và chưa đổi được nước, vì hai món này mới có chơi tự do.
 - Về hình học, config chỉ mang vị trí đích. Kích thước của bể, sàn, vòi, vật, thân cọc, vành và lưới là hằng chung trong cùng file; vành có hai cỡ, `hoopHalf` 0,52 và `narrowHoopHalf` 0,46, và `narrow` chọn cỡ cho cả bể; đế cọc còn viết thẳng trong sim và phần vẽ. File này không import forge2d, nên mã chỉ dùng `TankConfig` test được mà không cần `initializeForge2D()`.
-- Màu của từng vật được ghi rõ, không suy từ số vật. Bể Free của Ring Toss có 10 vòng 5 màu, của Water Hoops có 8 bóng 4 màu, của Câu cá có 6 cá 4 màu.
-- `toJson()` là dấu nhận dạng của bể: hai bể là một khi JSON trùng nhau (mục 5). Trường luật chỉ được ghi khi bể có luật đó, nên bể không luật cho ra đúng JSON như trước khi có luật. `waterDrag` cũng vậy: chỉ được ghi khi khác 2,0. `lures` chỉ được ghi ở bể câu cá, nên JSON của bể hai món cũ giữ nguyên. Không có `fromJson`: app không dựng bể từ dữ liệu đã lưu (mục 4.9).
+- Màu của từng vật được ghi rõ, không suy từ số vật. Bể Free của Ring Toss có 10 vòng 5 màu, của Water Hoops có 8 bóng 4 màu, của Câu cá có 6 cá 4 màu, của Thả xu có 8 xu 4 màu.
+- `toJson()` là dấu nhận dạng của bể: hai bể là một khi JSON trùng nhau (mục 5). Trường luật chỉ được ghi khi bể có luật đó, nên bể không luật cho ra đúng JSON như trước khi có luật. `waterDrag` cũng vậy: chỉ được ghi khi khác 2,0. `lures` chỉ được ghi ở bể câu cá và `banks` chỉ ở bể thả xu, nên JSON của bể các món cũ giữ nguyên. Không có `fromJson`: app không dựng bể từ dữ liệu đã lưu (mục 4.9).
 - `valid` cho biết một ván trên bể này có luôn xong được không, và xong được mà không phá luật: không vật nào kẹt, các đích chứa hết số vật, và luật của bể giữ được về cấu trúc. Nó không xét độ khó. Nó chỉ trả đúng hoặc sai. `TankSim` và các constructor không gọi nó và không ném lỗi với bể không hợp lệ. Bộ sinh bể hằng ngày gọi nó (mục 4.3), test của thử thách gọi nó (mục 4.7), và các nút của Tank Lab gọi nó (mục 4.9).
-- Không tạo lớp cha hay interface cho "món đồ chơi". Đã xét lại khi làm món thứ ba (#42) và giữ nguyên: ba món dùng chung gần hết `TankSim` (nước, bơm, va chạm, lưu ván) và chỉ khác ở hình của vật, phép kiểm đích và việc sau khi tính. Chỗ mà mỗi món làm một kiểu (đích, hình của vật, lực nước, phép kiểm đích, thời gian giữ) là `switch (toy)` đủ nhánh, nên thêm món thì trình biên dịch chỉ ra chỗ phải sửa. Ba chỗ chỉ Câu cá có (lực dựng đầu, móc cá, kéo cá) là `if (toy == Toy.fishing)`. `Toy.freeOnly` cho biết món chỉ có chơi tự do; kệ, route và kho bể đã qua hỏi nó. Xét lại ở món 4 (#43).
+- Không tạo lớp cha hay interface cho "món đồ chơi". Đã xét lại khi làm món thứ ba (#42) và giữ nguyên: ba món dùng chung gần hết `TankSim` (nước, bơm, va chạm, lưu ván) và chỉ khác ở hình của vật, phép kiểm đích và việc sau khi tính. Chỗ mà mỗi món làm một kiểu (đích, hình của vật, lực nước, phép kiểm đích, thời gian giữ) là `switch (toy)` đủ nhánh, nên thêm món thì trình biên dịch chỉ ra chỗ phải sửa. Ba chỗ chỉ Câu cá có (lực dựng đầu, móc cá, kéo cá) là `if (toy == Toy.fishing)`. `Toy.freeOnly` cho biết món chỉ có chơi tự do; kệ, route và kho bể đã qua hỏi nó. Xét lại lần nữa khi làm món thứ tư (#43) và vẫn giữ nguyên: Thả xu thêm một nhánh vào mỗi `switch (toy)`, dùng lại việc dời vật đã tính của Câu cá (`_reel`), và chỉ có một chỗ riêng là lực dựng xu.
 
 Luật của `valid` là số đo, không phải hình học. Người chơi giả lập bấm một bơm ngẫu nhiên 0,2–1,6 giây rồi nghỉ 0,2–1,7 giây; một họ bể đạt khi mọi ván xong trong 3600 giây mô phỏng. Số đo và lý do của từng luật nằm ở #31.
 
-| | Ring Toss | Water Hoops | Câu cá |
-|---|---|---|---|
-| Lưới | mọi vị trí là bội của 0,1 m | mọi vị trí là bội của 0,1 m | – |
-| Số vật | 3–10 | 3–8 | 3–6 |
-| Số đích | ít nhất 1 cọc | theo chỗ chứa: ít nhất 2 rổ | đúng 3 lưỡi câu của bể Free |
-| Chỗ chứa | cọc nào cũng chứa hết số vòng: cao từ 0,4 + 0,2 × số vòng, và không quá 2,4 | tổng chỗ từ số bóng + 4, mỗi rổ 4 chỗ | lưỡi câu nào cũng nhận lần lượt mọi con cá; dưới nắp bể có 6 chỗ treo |
-| x của đích | 1,0–5,0, trừ 1,7 và 4,3 | 0,7–0,9; 1,2–4,8; 5,1–5,3 | chỉ ba chỗ của bể Free: (1,2; 5,0), (3,0; 6,5), (4,8; 4,0) |
-| Độ cao | đế 2,4–5,0 | vành 4,6–8,0 | như trên |
-| Hai đích | cách nhau từ 2,2; hoặc từ 1,7 khi hai đế lệch từ 1,6 | cách nhau từ 1,8 | – |
+| | Ring Toss | Water Hoops | Câu cá | Thả xu |
+|---|---|---|---|---|
+| Lưới | mọi vị trí là bội của 0,1 m | mọi vị trí là bội của 0,1 m | – | – |
+| Số vật | 3–10 | 3–8 | 3–6 | 3–8 |
+| Số đích | ít nhất 1 cọc | theo chỗ chứa: ít nhất 2 rổ | đúng 3 lưỡi câu của bể Free | đúng 3 ống heo của bể Free |
+| Chỗ chứa | cọc nào cũng chứa hết số vòng: cao từ 0,4 + 0,2 × số vòng, và không quá 2,4 | tổng chỗ từ số bóng + 4, mỗi rổ 4 chỗ | lưỡi câu nào cũng nhận lần lượt mọi con cá; dưới nắp bể có 6 chỗ treo | ống heo nào cũng chứa hết 8 xu |
+| x của đích | 1,0–5,0, trừ 1,7 và 4,3 | 0,7–0,9; 1,2–4,8; 5,1–5,3 | chỉ ba chỗ của bể Free: (1,2; 5,0), (3,0; 6,5), (4,8; 4,0) | chỉ ba chỗ của bể Free: (2,2; 3,6), (3,0; 7,2), (3,8; 5,2) |
+| Độ cao | đế 2,4–5,0 | vành 4,6–8,0 | như trên | như trên |
+| Hai đích | cách nhau từ 2,2; hoặc từ 1,7 khi hai đế lệch từ 1,6 | cách nhau từ 1,8 | – | – |
 | Giữa bể | – | rổ có x 2,3–3,7 thì vành từ 6,0. Bể vành hẹp: không rổ nào ở x 2,8–3,2 | – |
 | Nước (`waterDrag`) | 1,3–3,0 | 1,3–3,0. Dưới 2,0 thì không rổ nào áp thành (x 0,7–0,9 và 5,1–5,3). Bể vành hẹp: chỉ 2,0 | chỉ 2,0 |
 
@@ -235,6 +240,21 @@ Luật "nước loãng thì không rổ áp thành" đến từ một bể có r
 - Vì vậy `valid` chỉ nhận bể có ba lưỡi câu ở đúng chỗ của bể Free, với 3–6 cá: đó là bố cục duy nhất mà mọi ván đo được đều xong trong 3600 giây. Đặt ngẫu nhiên thì 600 ván trên 200 bể đều xong trong giờ, nhưng dồn ba lưỡi câu vào vùng nước lặng thì có ván quá giờ, kể cả khi chúng cách nhau 1,5. Một luật khoảng cách đơn giản vì vậy không đủ; bể hằng ngày cho món này phải có luật riêng và đo lại.
 - Tầm cắn 0,30 cho trung vị 475 giây trên bể dò đầu tiên (40 ván); 0,35 cho 358 giây, gần với Ring Toss, nên được chọn. Trong sáu cách đặt ba lưỡi câu (60 ván mỗi cách, trung vị 317–563 giây), bể Free dùng cách nhanh nhất.
 - Chưa đo: người chơi có chủ đích; nước khác 2,0; cảm giác trên máy thật. Kích thước con cá, lực dựng đầu và tốc độ kéo là số khởi đầu.
+
+**Số đo của Thả xu** (#43, 30/12/2026, máy phát triển, cùng người chơi giả lập, hạn 3600 giây, nước 2,0, 8 xu).
+
+| Bể | Ván | Kết quả |
+|---|---|---|
+| bể Free | 400 | xong hết; trung vị 261 giây, lâu nhất 767 |
+| hai cách đặt gần nhất với bể Free | 400 mỗi cách | xong hết; trung vị 264 và 283 giây, lâu nhất 1068 và 963 |
+| sáu cách đặt ba ống heo giữa hai vòi (x 1,9–4,1), kể cả bể Free | 100 mỗi cách | xong hết; trung vị 256–360 giây, lâu nhất 647–940 |
+| bể Free với 3 tới 7 xu | 4 mỗi số xu | xong hết |
+| ba ống heo ở chỗ ba rổ của bể Free Water Hoops, trên hai vòi; chưa có lực dựng xu, tầm 0,2 | 10 | 7 ván không xong; giữ một bơm thì xu chỉ lên tới 3,0, vì đáy ống heo chắn ngay trên vòi |
+
+- Ống heo đứng giữa hai vòi (x của khe 2,2–3,8, hai vòi ở 0,9 và 5,1), để tia nước đưa xu lên dọc hai thành kính rồi xu rơi xuống giữa bể. Đặt trên vòi thì xu bị ép vào đáy ống heo.
+- Các số cảm giác được dò trên hai cách đặt giữa hai vòi, 10 tới 20 ván mỗi mức, khi ống heo còn cao 1,6. Không có lực dựng xu, tầm 0,2: trung vị 1431 và 1609 giây. Thêm lực dựng 0,2: 802 và 637. Thêm nữa tầm 0,25: 494 và 385; tầm 0,3: 225 và 236, ngang Water Hoops, nên được chọn. Lực kéo xu nằm ngang (dấu ngược) làm không ván nào xong.
+- Không ván nào trong các lần đo trên có xu kẹt. Nhưng xu là thanh dài 0,72 và ống heo là vật cứng, nên một khe hẹp giữa hai ống heo hoặc giữa ống heo và thành kính có thể giữ xu; chỉ sáu cách đặt trên được đo. Vì vậy `valid` chỉ nhận bể có ba ống heo ở đúng chỗ của bể Free, với 3–8 xu. Bể hằng ngày cho món này phải có luật riêng và đo lại.
+- Chưa đo: người chơi có chủ đích; nước khác 2,0; cảm giác trên máy thật. Kích thước đồng xu, lực dựng xu, tầm của khe và thời gian giữ là số khởi đầu.
 
 **Luật (#33).** Luật là ràng buộc thêm trên một bể, dành cho thử thách (mục 4.7). Bể Free và bể hằng ngày không có luật.
 
@@ -641,8 +661,8 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 | Lớp | Cách kiểm | Trạng thái |
 |---|---|---|
-| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 67 test trong `sim_test.dart`, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt trên bể Free, bể hằng ngày, thử thách và cả 96 bể của Tank Lab, test nước càng đặc thì vật chìm càng lâu, test lưu rồi dựng lại ván, test từ chối ván của bể khác, test bể có đích dời chỗ, test của từng luật (giữ luật, phá luật, cờ `broken` qua lưu và khôi phục, ván lưu từ bản chưa có luật) và test vành hẹp (bóng vào giữa vành thì được tính, bóng mà vành thường nhận thì trượt vành hẹp, ngưỡng tính điểm theo chiều ngang, người chơi giả lập xong 60 bể vành hẹp 2 và 3 rổ trong 4 giờ mô phỏng). Món Câu cá có nhóm test riêng: cắn câu sau 0,5 giây, chỉ miệng cá cắn, tầm cắn 0,35, lưỡi câu bận trong lúc kéo, cá đã câu không cản cá khác, cá tới nắp cùng lúc được báo lần lượt, ván lưu giữa lúc kéo, và người chơi giả lập xong bể Free với 3 tới 6 cá. `trace_test.dart` giữ mã băm của chín ván bơm ngẫu nhiên, bảy của hai món đầu và hai của Câu cá: Box2D trên máy phát triển lặp lại đúng từng bit, nên mã đổi nghĩa là vật lý đổi. Chỉ cập nhật mã trong thay đổi cố ý đổi cảm giác nước hoặc đổi một bể Free; nâng Flutter hoặc Xcode cũng có thể làm đổi mã. `game_test.dart` kiểm đích được vẽ theo `TankConfig` và `lib/game/` không import services, app hay widget |
-| Phần kiểm hợp lệ của bể | Test thuần, không cần Box2D (`tank_config_test.dart`): mỗi luật có một bể giữ luật và một bể phá luật, hai bể chỉ khác nhau một số; hai bể Free và bể hướng dẫn hợp lệ; JSON của bể không luật giữ nguyên | Có |
+| Vật lý và luật tính điểm | `flutter test`, chạy Box2D thật trên máy phát triển | Có 82 test trong `sim_test.dart`, gồm test bấm bơm ngẫu nhiên để bắt vật bị kẹt trên bể Free, bể hằng ngày, thử thách và cả 96 bể của Tank Lab, test nước càng đặc thì vật chìm càng lâu, test lưu rồi dựng lại ván, test từ chối ván của bể khác, test bể có đích dời chỗ, test của từng luật (giữ luật, phá luật, cờ `broken` qua lưu và khôi phục, ván lưu từ bản chưa có luật) và test vành hẹp (bóng vào giữa vành thì được tính, bóng mà vành thường nhận thì trượt vành hẹp, ngưỡng tính điểm theo chiều ngang, người chơi giả lập xong 60 bể vành hẹp 2 và 3 rổ trong 4 giờ mô phỏng). Món Câu cá có nhóm test riêng: cắn câu sau 0,5 giây, chỉ miệng cá cắn, tầm cắn 0,35, lưỡi câu bận trong lúc kéo, cá đã câu không cản cá khác, cá tới nắp cùng lúc được báo lần lượt, ván lưu giữa lúc kéo, và người chơi giả lập xong bể Free với 3 tới 6 cá. Món Thả xu cũng có nhóm test riêng: xu dựng đứng ở khe 0,25 giây thì vào và nằm ngang dưới đáy ống heo, xu nằm ngang hoặc nghiêng quá thì không, tầm 0,3 của khe, nước lặng thì xu tự dựng đứng, xu nằm trên mái thì trượt xuống, một ống heo chứa đủ 8 xu chồng lên nhau, khe nhận xu tiếp theo khi xu trước còn rơi, ván lưu giữa lúc xu rơi, và người chơi giả lập xong bể Free với 3 tới 8 xu. `trace_test.dart` giữ mã băm của mười một ván bơm ngẫu nhiên, bảy của hai món đầu, hai của Câu cá và hai của Thả xu: Box2D trên máy phát triển lặp lại đúng từng bit, nên mã đổi nghĩa là vật lý đổi. Chỉ cập nhật mã trong thay đổi cố ý đổi cảm giác nước hoặc đổi một bể Free; nâng Flutter hoặc Xcode cũng có thể làm đổi mã. `game_test.dart` kiểm đích được vẽ theo `TankConfig` và `lib/game/` không import services, app hay widget |
+| Phần kiểm hợp lệ của bể | Test thuần, không cần Box2D (`tank_config_test.dart`): mỗi luật có một bể giữ luật và một bể phá luật, hai bể chỉ khác nhau một số; các bể Free và bể hướng dẫn hợp lệ; JSON của bể không luật giữ nguyên | Có |
 | Sinh bể hằng ngày | Test thuần, không cần Box2D (`daily_test.dart`): khóa ngày đổi lúc nửa đêm giờ máy; trên 10 năm (01/01/2027–31/12/2036) mọi bể hợp lệ và không ngày nào phải lùi về bể Free; bể nằm trong khoảng rút và dùng hết khoảng đó; một năm có ít nhất 350 bể khác nhau; mã băm của 10 năm bể và các kích thước mà bể hằng ngày dùng trong `tank_config.dart`. `sim_test.dart`: người chơi bấm bơm ngẫu nhiên xong bể của 60 ngày đầu, mỗi ván có 4 giờ mô phỏng, trung vị không quá 562 giây (Ring Toss) và 265 giây (Water Hoops). Chạy tay cả 10 năm bằng `--dart-define=DAILY_DAYS=3653` khi đổi bộ sinh, `valid` hoặc hằng cảm giác nước | Có. Lần chạy 3653 ngày (27/12/2026): cả 7.306 ván xong; hai ván Ring Toss cần hơn một giờ (4476 và 5755 giây). Chưa có người thật chơi các bể này |
 | Thử thách | `challenges_test.dart`: đủ 8 thử thách mỗi món với `id` cố định; mọi bể hợp lệ, có đúng một luật chính, `goal` nhỏ hơn `pressLimit`, chỉ số màu nằm trong bảng màu; luật tính sao ở đúng mốc và ngay trên mốc; phát lại chuỗi bơm mẫu của cả 16 thử thách và đạt 3 sao. `sim_test.dart`: người chơi bấm bơm ngẫu nhiên xong mọi thử thách với 5 seed | Có. Tác giả báo cả 16 bài hoàn thành được trên máy thật (#36, 28/12/2026) |
 | Thử thách trên màn hình | Widget test (`app_test.dart`): mở cả 16 thử thách từ kệ và Back từng tầng; thẻ luật của từng loại luật, biến mất ở lần bơm đầu; phá luật thì còn 1 sao và ván chơi tiếp; số lần bơm ở `goal`, `goal` + 1, `pressLimit`, `pressLimit` + 1; lớp kết quả 1, 2, 3 sao; sao chỉ tăng; ván dở riêng và mở app vào đúng ván; hoàn tác đổ lại; interstitial; tham số `challenge` và `stars`; nhãn và vùng chạm. Tràn chữ ở sáu ngôn ngữ nằm ở `l10n_test.dart` | Có. Đã xem bản debug bằng tiếng Việt trên iOS Simulator và emulator Android 17, trên emulator cả ở cỡ chữ 2,0 (27/12/2026). Trên emulator, với ad unit thử, interstitial hiện khi rời lớp kết quả về màn chọn, và đóng quảng cáo thì màn chọn hiện ra với sao mới. Chưa thử với TalkBack hay VoiceOver |
@@ -705,7 +725,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | 1. MVP nội bộ | `Store`, `Feedback`, `theme/tokens.dart`, l10n, hướng dẫn, cài đặt, `Ads`, `Purchases`, `Analytics`, tăng lên 10 vòng và 8 bóng với 3 rổ |
 | 2. Giữ chân | `TankConfig`, `daily.dart`, `challenges.dart`, ảnh chia sẻ, nền bể, bộ trang trí và mốc mở khóa |
 | 3. Kiếm tiền | Tank Lab, kho bể đã qua, thêm skin Pro, giá theo nước |
-| 4. Mở rộng | Món 3, Câu cá (#42): `Toy.fishing`, `Lure`, `TankConfig.fishing`, `Toy.freeOnly`, kệ hai tầng trên điện thoại. Đã xét và không tách giao diện chung cho các món (mục 4.2). Món 4 chưa quyết |
+| 4. Mở rộng | Món 3, Câu cá (#42): `Toy.fishing`, `Lure`, `TankConfig.fishing`, `Toy.freeOnly`, kệ hai tầng trên điện thoại. Món 4, Thả xu (#43): `Toy.coins`, `Bank`, `TankConfig.coins`, món thứ hai của tầng kệ dưới. Đã xét hai lần và không tách giao diện chung cho các món (mục 4.2) |
 
 ## 14. Điểm còn mở
 
@@ -713,4 +733,4 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 2. Cảm giác nước mới chỉnh bằng số liệu mô phỏng.
 3. Trên iPhone thật mới thử chia sẻ ảnh kết quả (#36, 28/12/2026); phần còn lại của iOS mới chạy bản debug trên Simulator.
 4. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.
-5. Món Câu cá chưa có người thật chơi và chưa chạy trên máy thật; các số của nó đến từ mô phỏng (mục 4.2).
+5. Món Câu cá và món Thả xu chưa có người thật chơi và chưa chạy trên máy thật; các số của chúng đến từ mô phỏng (mục 4.2).

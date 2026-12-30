@@ -11,6 +11,7 @@ import 'package:pocketwatertoys/game/tank_sim.dart';
 
 final pegs = freeRings.pegs, hoops = freeHoops.hoops;
 final lures = freeFishing.lures;
+final banks = freeCoins.banks;
 
 /// The toys with a daily tank, challenges and a Tank Lab.
 final fullToys = Toy.values.where((toy) => !toy.freeOnly);
@@ -22,6 +23,12 @@ void offer(Piece fish, Lure lure) => fish.body
     Vector2(lure.x, lure.y + 0.1 - fishMouth),
     Rot.fromAngle(pi / 2),
   )
+  ..linearVelocity = Vector2.zero()
+  ..angularVelocity = 0;
+
+/// Stands [coin] on edge at rest, with its lower tip on the slot of [bank].
+void stand(Piece coin, Bank bank) => coin.body
+  ..setTransform(Vector2(bank.x, bank.y + coinTip), Rot.fromAngle(pi / 2))
   ..linearVelocity = Vector2.zero()
   ..angularVelocity = 0;
 
@@ -49,6 +56,10 @@ TankSim midRound(Toy toy) {
         );
       case Toy.fishing:
         offer(p, lures[i]);
+      case Toy.coins:
+        // One after the other, as the slot is one place.
+        stand(p, banks[0]);
+        run(sim, 1);
     }
   }
   run(sim, 4);
@@ -67,6 +78,12 @@ bool onTarget(Toy toy, Vector2 c) => switch (toy) {
   ),
   // Below the lid, above every lure.
   Toy.fishing => c.y > 8,
+  Toy.coins => banks.any(
+    (b) =>
+        (c.x - b.x).abs() < 0.01 &&
+        c.y < b.y - roofRise &&
+        c.y > b.y - bankDepth,
+  ),
 };
 
 TankSim restore(TankSim sim) => TankSim(
@@ -1032,6 +1049,182 @@ void main() {
         for (var seed = 0; seed < 4; seed++) {
           final sim = pumpAtRandom(tank, seed);
           expect(sim.done, isTrue, reason: '$count fish, seed $seed');
+          sim.dispose();
+        }
+      }
+    });
+  });
+
+  group('coins:', () {
+    late TankSim sim;
+    late List<bool> reports;
+    setUp(() {
+      reports = [];
+      sim = TankSim(freeCoins, onLand: reports.add);
+    });
+    tearDown(() => sim.dispose());
+
+    test('a coin that stands on a slot for a quarter of a second goes in '
+        'and lies flat at the bottom of the bank', () {
+      final coin = sim.pieces.first;
+      stand(coin, banks[0]);
+      run(sim, 0.2);
+      expect(coin.scored, isFalse);
+      run(sim, 0.1);
+      expect(coin.scored, isTrue);
+      // On its way down it is not counted yet.
+      expect(sim.landed, 0);
+      expect(reports, isEmpty);
+
+      run(sim, 2);
+      expect(reports, [false]);
+      expect(sim.landed, 1);
+      // The bottom of this bank is at 1.9.
+      final at = coin.body.position;
+      expect(at.x, closeTo(2.2, 1e-6));
+      expect(at.y, closeTo(2.22, 1e-6));
+      expect(sin(coin.body.angle).abs(), lessThan(1e-6));
+      // It stays there, whatever the water does.
+      final was = at.clone();
+      sim.press(0);
+      run(sim, 3);
+      expect(coin.body.position, was);
+    });
+
+    /// Holds [coin] still with its lower tip at ([x], [y]), [lean] radians
+    /// from standing on edge.
+    void pin(
+      Piece coin,
+      double x,
+      double y,
+      double seconds, {
+      double lean = 0,
+    }) {
+      final angle = pi / 2 + lean;
+      for (var i = 0; i < seconds * 60; i++) {
+        coin.body
+          ..setTransform(
+            Vector2(x + coinTip * cos(angle), y + coinTip * sin(angle)),
+            Rot.fromAngle(angle),
+          )
+          ..linearVelocity = Vector2.zero()
+          ..angularVelocity = 0;
+        sim.step(1 / 60);
+      }
+    }
+
+    test('only a coin on its edge goes into a slot', () {
+      final coin = sim.pieces.first;
+      final Bank(:x, :y) = banks[0];
+      // Flat across the ridge, then leaning too far.
+      for (var i = 0; i < 60; i++) {
+        coin.body
+          ..setTransform(Vector2(x, y + coinR), const Rot.identity())
+          ..linearVelocity = Vector2.zero()
+          ..angularVelocity = 0;
+        sim.step(1 / 60);
+      }
+      pin(coin, x, y, 1, lean: 0.5);
+      pin(coin, x, y, 1, lean: -0.5);
+      expect(coin.scored, isFalse);
+      pin(coin, x, y, 0.3, lean: 0.4);
+      expect(coin.scored, isTrue);
+    });
+
+    test('a coin with its tip 0.3 from a slot goes in, one farther away '
+        'does not', () {
+      final Bank(:x, :y) = banks[1];
+      pin(sim.pieces[0], x + 0.31, y, 1);
+      expect(sim.scored, 0);
+      pin(sim.pieces[1], x + 0.29, y, 0.3);
+      expect(sim.pieces[1].scored, isTrue);
+    });
+
+    test('in still water a coin comes to stand on its edge', () {
+      final coin = sim.pieces.first;
+      coin.body.setTransform(Vector2(0.6, 8.5), Rot.fromAngle(0.5));
+      run(sim, 3);
+      expect(sin(coin.body.angle).abs(), greaterThan(0.9));
+      // Still on its way down.
+      expect(coin.body.position.y, greaterThan(2));
+    });
+
+    test('a coin that lies on a roof slides off it', () {
+      final coin = sim.pieces.first;
+      final Bank(:x, :y) = banks[2];
+      coin.body.setTransform(Vector2(x + 0.25, y + 0.2), const Rot.identity());
+      run(sim, 8);
+      expect(coin.scored, isFalse);
+      expect(coin.body.position.y, lessThan(y - bankDepth));
+    });
+
+    test('a bank has room for every coin, each flat on the one before', () {
+      final bank = banks[1];
+      for (final coin in sim.pieces) {
+        stand(coin, bank);
+        run(sim, 1);
+      }
+      expect(reports, [...List.filled(7, false), true]);
+      // From 0.32 above the bottom, at 5.5, each as thick as a coin higher,
+      // and all of them below the eaves, at 6.8.
+      for (final (i, coin) in sim.pieces.indexed) {
+        final at = coin.body.position;
+        expect(at.x, closeTo(3.0, 1e-6));
+        expect(at.y, closeTo(5.82 + 0.12 * i, 1e-5));
+        expect(at.y + coinR, lessThan(6.8));
+      }
+    });
+
+    test('a slot takes the next coin while one still drops, and a coin in '
+        'a bank is in no other coin\'s way', () {
+      final first = sim.pieces[0], second = sim.pieces[1];
+      stand(first, banks[0]);
+      while (!first.scored) {
+        sim.step(1 / 60);
+      }
+      expect(first.landed, isFalse);
+      stand(second, banks[0]);
+      run(sim, 0.3);
+      expect(second.scored, isTrue);
+
+      run(sim, 2);
+      expect(reports, [false, false]);
+      expect(first.body.position.y, closeTo(2.22, 1e-5));
+      expect(second.body.position.y, closeTo(2.34, 1e-5));
+    });
+
+    test('a round saved while a coin drops comes back with it in the bank', () {
+      final coin = sim.pieces.first;
+      stand(coin, banks[2]);
+      while (!coin.scored) {
+        sim.step(1 / 60);
+      }
+      expect(coin.landed, isFalse);
+
+      final copy = restore(sim);
+      addTearDown(copy.dispose);
+      expect(copy.landed, 1);
+      // The bottom of this bank is at 3.5.
+      final at = copy.pieces.first.body.position;
+      expect(at.x, closeTo(3.8, 1e-6));
+      expect(at.y, closeTo(3.82, 1e-5));
+      expect(sin(copy.pieces.first.body.angle).abs(), lessThan(1e-6));
+      // The next coin lies on it.
+      stand(copy.pieces[1], banks[2]);
+      run(copy, 2);
+      expect(copy.pieces[1].body.position.y, closeTo(3.94, 1e-5));
+    });
+
+    test('random pumping finishes the round with fewer coins too', () {
+      for (var count = 3; count < 8; count++) {
+        final tank = TankConfig.coins(
+          banks: banks,
+          pieceColors: List.filled(count, 0),
+        );
+        expect(tank.valid, isTrue);
+        for (var seed = 0; seed < 4; seed++) {
+          final sim = pumpAtRandom(tank, seed);
+          expect(sim.done, isTrue, reason: '$count coins, seed $seed');
           sim.dispose();
         }
       }

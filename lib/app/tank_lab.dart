@@ -143,7 +143,7 @@ class LabScreen extends StatelessWidget {
     final (name, pieceName, targetName) = switch (toy) {
       Toy.rings => (l10n.toyRings, l10n.labRings, l10n.labPegs),
       Toy.hoops => (l10n.toyHoops, l10n.labBalls, l10n.labHoops),
-      Toy.fishing => throw UnsupportedError('no Tank Lab of $toy'),
+      Toy.fishing || Toy.coins => throw UnsupportedError('no Tank Lab of $toy'),
     };
     return Scaffold(
       appBar: AppBar(

@@ -1,11 +1,12 @@
 enum Toy {
   rings,
   hoops,
-  fishing;
+  fishing,
+  coins;
 
   /// Whether the toy has free play alone: no daily tank, no challenge and no
   /// Tank Lab.
-  bool get freeOnly => this == fishing;
+  bool get freeOnly => this == fishing || this == coins;
 }
 
 /// Where the tank of a round comes from.
@@ -33,6 +34,15 @@ const hoopHalf = 0.52, netDepth = 1.8, netBottomHalf = 0.38;
 // A fish is a bar with round ends, [fishHalf] from its middle to the centre of
 // each end. Its mouth is the tip of the end at +x.
 const fishHalf = 0.3, fishR = 0.16, fishMouth = fishHalf + fishR;
+
+// A coin seen edge-on is a bar with round ends, [coinHalf] from its middle to
+// the centre of each end and [coinTip] to the tip of one.
+const coinHalf = 0.3, coinR = 0.06, coinTip = coinHalf + coinR;
+
+// A bank is a box below a roof with two slopes. Its slot is the ridge,
+// [roofRise] above the eaves and [bankDepth] above the bottom. The first coin
+// in it lies [bankFloor] above the bottom, and it has room for eight.
+const bankHalf = 0.45, roofRise = 0.4, bankDepth = 1.7, bankFloor = 0.32;
 
 /// Half the width of a narrow rim: the smallest of 0.44, 0.46 and 0.48 at
 /// which a net still counts four balls. The net below it is as wide as ever.
@@ -91,6 +101,14 @@ class Lure {
   Map<String, Object?> toJson() => {'x': x, 'y': y};
 }
 
+/// A piggy bank with its slot at (x, y), the ridge of its roof.
+class Bank {
+  const Bank(this.x, this.y);
+  final double x, y;
+
+  Map<String, Object?> toJson() => {'x': x, 'y': y};
+}
+
 /// One tank: a toy, where its targets are, the colour of each piece and the
 /// rules of a round on it. The sizes of the targets and of the tank are the
 /// constants above.
@@ -107,6 +125,7 @@ class TankConfig {
   }) : toy = Toy.rings,
        hoops = const [],
        lures = const [],
+       banks = const [],
        narrow = false;
 
   const TankConfig.hoops({
@@ -118,12 +137,24 @@ class TankConfig {
   }) : toy = Toy.hoops,
        pegs = const [],
        lures = const [],
+       banks = const [],
        balance = null;
 
   const TankConfig.fishing({required this.lures, required this.pieceColors})
     : toy = Toy.fishing,
       pegs = const [],
       hoops = const [],
+      banks = const [],
+      pressLimit = null,
+      balance = null,
+      narrow = false,
+      waterDrag = normalDrag;
+
+  const TankConfig.coins({required this.banks, required this.pieceColors})
+    : toy = Toy.coins,
+      pegs = const [],
+      hoops = const [],
+      lures = const [],
       pressLimit = null,
       balance = null,
       narrow = false,
@@ -134,12 +165,14 @@ class TankConfig {
     Toy.rings => freeRings,
     Toy.hoops => freeHoops,
     Toy.fishing => freeFishing,
+    Toy.coins => freeCoins,
   };
 
   final Toy toy;
   final List<Peg> pegs;
   final List<Hoop> hoops;
   final List<Lure> lures;
+  final List<Bank> banks;
 
   /// One index into the piece palette for each piece.
   final List<int> pieceColors;
@@ -173,6 +206,7 @@ class TankConfig {
     'hoops': [for (final hoop in hoops) hoop.toJson()],
     'pieceColors': pieceColors,
     if (toy == Toy.fishing) 'lures': [for (final lure in lures) lure.toJson()],
+    if (toy == Toy.coins) 'banks': [for (final bank in banks) bank.toJson()],
     'pressLimit': ?pressLimit,
     'balance': ?balance,
     if (narrow) 'narrow': true,
@@ -192,6 +226,7 @@ class TankConfig {
       Toy.rings => _validRings(pieceColors, pegs, balance),
       Toy.hoops => _validHoops(pieceColors, hoops, narrow, waterDrag),
       Toy.fishing => _validFishing(pieceColors, lures),
+      Toy.coins => _validCoins(pieceColors, banks),
     };
   }
 }
@@ -309,6 +344,21 @@ bool _validFishing(List<int> colors, List<Lure> lures) {
   return true;
 }
 
+bool _validCoins(List<int> colors, List<Bank> banks) {
+  final count = colors.length;
+  // A bank has room for eight coins.
+  if (count < 3 || count > 8 || banks.length != freeCoins.banks.length) {
+    return false;
+  }
+  // A coin that is in a bank holds no other one back, but a coin can wedge
+  // beside a bank. Only the banks of free play were measured.
+  for (final (i, bank) in banks.indexed) {
+    final free = freeCoins.banks[i];
+    if (bank.x != free.x || bank.y != free.y) return false;
+  }
+  return true;
+}
+
 // Each peg is tall enough for all ten rings, each net deep enough for four balls.
 const freeRings = TankConfig.rings(
   pegs: [Peg(2.0, 2.4, 4.8), Peg(4.1, 4.2, 6.6)],
@@ -325,4 +375,11 @@ const freeHoops = TankConfig.hoops(
 const freeFishing = TankConfig.fishing(
   lures: [Lure(1.2, 5.0), Lure(3.0, 6.5), Lure(4.8, 4.0)],
   pieceColors: [0, 1, 2, 3, 0, 1],
+);
+// The banks stand between the nozzles, so that a jet lifts a coin past them.
+// Of six such layouts this one had the shortest longest round of the player
+// who pumps at random.
+const freeCoins = TankConfig.coins(
+  banks: [Bank(2.2, 3.6), Bank(3.0, 7.2), Bank(3.8, 5.2)],
+  pieceColors: [0, 1, 2, 3, 0, 1, 2, 3],
 );

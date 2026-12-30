@@ -305,6 +305,8 @@ class TankGame extends FlameGame {
         _drawHoops(canvas);
       case Toy.fishing:
         _drawFishing(canvas);
+      case Toy.coins:
+        _drawCoins(canvas);
     }
 
     _line
@@ -454,6 +456,155 @@ class TankGame extends FlameGame {
         _fish(canvas, p);
       }
     }
+  }
+
+  /// The banks with the coins that went into them, then the coins still in
+  /// the water, in front of the banks.
+  void _drawCoins(Canvas canvas) {
+    final s = _s;
+    const wall = TankTokens.bankWall;
+    for (final (i, b) in config.banks.indexed) {
+      final eaves = b.y - roofRise, bottom = b.y - bankDepth;
+      final ridge = _pt(b.x, b.y);
+      final left = _pt(b.x - bankHalf, eaves);
+      final right = _pt(b.x + bankHalf, eaves);
+      final roof = Path()..addPolygon([ridge, right, left], true);
+      final box = Rect.fromPoints(left, _pt(b.x + bankHalf, bottom));
+      canvas.drawRect(box, _fill..color = AppColors.glassShine);
+
+      // A coin on its way in is seen above the ridge and inside the bank, not
+      // beside the roof. From the bottom up, as they lie on each other.
+      canvas.save();
+      canvas.clipPath(
+        Path()
+          ..addRect(box)
+          ..addPath(roof, Offset.zero)
+          ..addRect(Rect.fromLTRB(left.dx, _tank.top, right.dx, ridge.dy)),
+      );
+      final inside = [
+        for (final p in sim.pieces)
+          if (p.scored && sim.bankOf(p) == i) p,
+      ]..sort((a, b) => a.body.position.y.compareTo(b.body.position.y));
+      for (final coin in inside) {
+        _coin(canvas, coin);
+      }
+      canvas.restore();
+
+      // Glass walls and a floor, inside the size that the physics has.
+      final frame = Path()
+        ..addPolygon([
+          _pt(b.x - bankHalf + wall / 2, eaves),
+          _pt(b.x - bankHalf + wall / 2, bottom + wall / 2),
+          _pt(b.x + bankHalf - wall / 2, bottom + wall / 2),
+          _pt(b.x + bankHalf - wall / 2, eaves),
+        ], false);
+      _line.strokeCap = StrokeCap.butt;
+      for (final (color, inset) in [
+        (AppColors.pieceOutline, 0.0),
+        (AppColors.target, 2 * _outline),
+      ]) {
+        _line
+          ..color = color
+          ..strokeWidth = wall * s - inset;
+        canvas.drawPath(frame, _line);
+      }
+      // The outline of the roof is the inner half of a line along its edge.
+      canvas.save();
+      canvas.clipPath(roof);
+      canvas.drawPath(roof, _fill..color = AppColors.target);
+      _line
+        ..color = AppColors.pieceOutline
+        ..strokeWidth = 2 * _outline;
+      canvas.drawPath(roof, _line);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTRB(
+            ridge.dx - TankTokens.slotHalf * s,
+            ridge.dy,
+            ridge.dx + TankTokens.slotHalf * s,
+            ridge.dy + TankTokens.slotDepth * s,
+          ),
+          Radius.circular(TankTokens.slotHalf * s),
+        ),
+        _fill..color = AppColors.pieceOutline,
+      );
+      canvas.restore();
+      _top(
+        canvas,
+        _pt(b.x, b.y - TankTokens.roofDecorDrop),
+        TankTokens.roofDecorTop,
+        null,
+      );
+    }
+    for (final p in sim.pieces) {
+      if (!p.scored) _coin(canvas, p);
+    }
+  }
+
+  /// A coin turned towards the viewer, as a ring is: an oval around the bar
+  /// that the physics has, with its edge below its face.
+  void _coin(Canvas canvas, Piece piece) {
+    final c = piece.body.position;
+    final o = _pt(c.x, c.y);
+    final color = AppColors.pieces[piece.color];
+    const edge = TankTokens.coinEdge;
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(-piece.body.angle);
+    canvas.scale(_s);
+    const whole = Rect.fromLTRB(
+      -coinTip,
+      -TankTokens.coinFace,
+      coinTip,
+      TankTokens.coinFace,
+    );
+    canvas.drawOval(whole, _fill..color = AppColors.pieceOutline);
+    final side = whole.deflate(_outline / _s);
+    canvas.drawOval(side, _fill..color = _side(color, front: false));
+    final face = Rect.fromLTRB(
+      side.left,
+      side.top,
+      side.right,
+      side.bottom - edge,
+    );
+    canvas.drawOval(face, _fill..color = color);
+    _decorateCoin(canvas, color, face);
+    canvas.restore();
+    // Upright however the coin turns, as on a ball.
+    final at = piece.body.worldPoint(Vector2(0, edge / 2));
+    _symbol(canvas, piece.color, _pt(at.x, at.y), TankTokens.coinSymbol * _s);
+  }
+
+  /// Darkens parts of the [face] of a coin, in its own metres.
+  void _decorateCoin(Canvas canvas, Color color, Rect face) {
+    if (decor == Decor.plain) return;
+    const x = TankTokens.coinDecorX, half = TankTokens.coinDecorHalf;
+    final dark = _decorColor(color);
+    canvas.save();
+    canvas.clipPath(Path()..addOval(face));
+    _fill.color = dark;
+    switch (decor) {
+      case Decor.plain:
+        break;
+      case Decor.dots:
+        for (final at in [-x, x]) {
+          canvas.drawCircle(Offset(at, face.center.dy), half, _fill);
+        }
+      case Decor.stars:
+        // Along its edge: the inner half of the line.
+        _line
+          ..color = dark
+          ..strokeWidth = 2 * TankTokens.coinDecorRim;
+        canvas.drawOval(face, _line);
+      case Decor.candy:
+        for (final at in [-x, x]) {
+          canvas.drawRect(
+            Rect.fromLTRB(at - half / 2, face.top, at + half / 2, face.bottom),
+            _fill,
+          );
+        }
+    }
+    canvas.restore();
   }
 
   // A fish in metres, its mouth at +x: inside the bar that the physics has.

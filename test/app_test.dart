@@ -862,15 +862,21 @@ void main() {
       );
     }
 
-    testWidgets('stands on a tier of its own on a phone, below the first two '
-        'and above the cards', (tester) async {
+    testWidgets('stands on a second tier on a phone with the fourth toy, '
+        'below the first two and above the cards', (tester) async {
       await tester.launch();
       expect(caseOf(tester, Toy.hoops).top, caseOf(tester, Toy.rings).top);
       expect(
         caseOf(tester, Toy.fishing).top,
         greaterThan(tester.getRect(find.text(l10n.today).first).bottom),
       );
-      expect(caseOf(tester, Toy.fishing).center.dx, 180);
+      expect(caseOf(tester, Toy.coins).top, caseOf(tester, Toy.fishing).top);
+      for (final (above, below) in [
+        (Toy.rings, Toy.fishing),
+        (Toy.hoops, Toy.coins),
+      ]) {
+        expect(caseOf(tester, below).left, caseOf(tester, above).left);
+      }
       expect(
         tester.getRect(find.text(l10n.challenges)).top,
         greaterThan(tester.getRect(look).bottom),
@@ -889,40 +895,49 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    for (final (width, tiers) in [(320.0, 2), (487.0, 2), (488.0, 1)]) {
-      testWidgets('a screen $width wide has $tiers of tiers', (tester) async {
+    for (final (width, onFirst) in [
+      (320.0, 2),
+      (487.0, 2),
+      (488.0, 3),
+      (639.0, 3),
+      (640.0, 4),
+    ]) {
+      testWidgets('a screen $width wide has $onFirst toys on its first '
+          'tier', (tester) async {
         await tester.launch(size: Size(width, 800));
         final first = caseOf(tester, Toy.rings).top;
-        expect(caseOf(tester, Toy.hoops).top, first);
-        expect(
-          caseOf(tester, Toy.fishing).top,
-          tiers == 1 ? first : greaterThan(first),
-        );
+        for (final toy in Toy.values) {
+          expect(
+            caseOf(tester, toy).top,
+            toy.index < onFirst ? first : greaterThan(first),
+            reason: toy.name,
+          );
+        }
         await tester.pumpWidget(const SizedBox());
       });
     }
 
-    testWidgets('stands beside the others where the screen is wide enough', (
-      tester,
-    ) async {
-      await tester.launch(size: const Size(600, 800));
-      expect(caseOf(tester, Toy.fishing).top, caseOf(tester, Toy.rings).top);
-      expect(caseOf(tester, Toy.fishing).right, lessThan(600));
+    testWidgets('all four stand side by side where the screen is wide '
+        'enough', (tester) async {
+      await tester.launch(size: const Size(700, 800));
+      expect(caseOf(tester, Toy.coins).top, caseOf(tester, Toy.rings).top);
+      expect(caseOf(tester, Toy.coins).right, lessThan(700));
       // Evenly: as far from the glass as from each other.
       final gap = caseOf(tester, Toy.rings).left;
-      expect(600 - caseOf(tester, Toy.fishing).right, closeTo(gap, 0.01));
+      expect(700 - caseOf(tester, Toy.coins).right, closeTo(gap, 0.01));
       expect(shelf(tester).maxScrollExtent, 0);
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('has free play alone: no daily tank, no Tank Lab and no '
-        'past tanks', (tester) async {
+    testWidgets('and the fourth have free play alone: no daily tank, no Tank '
+        'Lab and no past tanks', (tester) async {
       await tester.launch();
-      expect(find.byType(ToyCase), findsNWidgets(3));
+      expect(find.byType(ToyCase), findsNWidgets(4));
       expect(find.text(l10n.today), findsNWidgets(2));
       expect(find.byType(LabButton), findsNWidgets(2));
       expect(parsePastRoute(pastRoute(Toy.hoops, 20270203)), isNotNull);
       expect(parsePastRoute(pastRoute(Toy.fishing, 20270203)), isNull);
+      expect(parsePastRoute(pastRoute(Toy.coins, 20270203)), isNull);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -1066,6 +1081,85 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       expect(shelf(tester).pixels, 100);
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
+  group('the fourth toy:', () {
+    final wayIn = find.byIcon(Icons.savings);
+    String json(TankConfig tank) => jsonEncode(tank.toJson());
+
+    /// Stands the first coin on the slot of the first bank.
+    void drop(WidgetTester tester) {
+      final bank = freeCoins.banks.first;
+      tester.game.sim.pieces.first.body.setTransform(
+        Vector2(bank.x, bank.y + coinTip),
+        Rot.fromAngle(math.pi / 2),
+      );
+    }
+
+    testWidgets('a round is played to its result, with records of its own', (
+      tester,
+    ) async {
+      var store = await tester.launch();
+      await tester.tapAndWait(wayIn);
+      expect(json(tester.game.config), json(freeCoins));
+      expect(find.text('0 / 8'), findsOneWidget);
+
+      final sim = tester.game.sim
+        ..time = 42.34
+        ..presses = 31;
+      for (final piece in sim.pieces.skip(1)) {
+        piece.scored = piece.landed = true;
+      }
+      drop(tester);
+      // In the slot, but not at the bottom of the bank yet.
+      await tester.play(0.4);
+      expect(sim.done, isTrue);
+      expect(find.byType(ResultCard), findsNothing);
+      await tester.play(2);
+      expect(find.text(l10n.resultStats(42.3, 31)), findsOneWidget);
+      expect(find.text(l10n.resultBestSeconds(42.3)), findsOneWidget);
+
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      store = await tester.launch();
+      expect(store.records.bestSeconds, {'coins.free': 42.3});
+      expect(store.records.bestPresses, {'coins.free': 31});
+      expect(store.progress.roundsDone, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('closed in its round, the app opens in that round', (
+      tester,
+    ) async {
+      await tester.launch();
+      await tester.tapAndWait(wayIn);
+      drop(tester);
+      await tester.play(3);
+      expect(find.text('1 / 8'), findsOneWidget);
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+
+      final store = await tester.launch();
+      expect(store.rounds.playing, 'coins.free');
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(find.text('1 / 8'), findsOneWidget);
+      expect(tester.game.sim.pieces.first.landed, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('wears bubblegum until another skin is picked for it', (
+      tester,
+    ) async {
+      await tester.launch();
+      expect(
+        tester
+            .widgetList<ToyCase>(find.byType(ToyCase))
+            .elementAt(Toy.coins.index)
+            .skin,
+        Skin.bubblegum,
+      );
       await tester.pumpWidget(const SizedBox());
     });
   });

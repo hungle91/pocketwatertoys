@@ -56,6 +56,11 @@ void main() {
       'Câu cá',
       '42,3 giây · 31 lần bơm',
     ]);
+    expect(await lines('vi', Toy.coins, result()), [
+      'Pocket Water Toys',
+      'Thả xu',
+      '42,3 giây · 31 lần bơm',
+    ]);
     for (final record in [result(newSeconds: true), result(newPresses: true)]) {
       expect(await lines('vi', Toy.hoops, record), [
         'Pocket Water Toys',
