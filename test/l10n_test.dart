@@ -8,8 +8,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/archive.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/decors.dart';
+import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tank_lab.dart';
@@ -628,6 +630,105 @@ void main() {
           await tap(find.text(l10n.backToLab));
           await tap(find.byTooltip(l10n.backToShelf));
         }
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final scale in [1.0, 1.4, 2.0]) {
+      testWidgets('$locale: the past tanks fit 360x640 at $scale', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24);
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        final analytics = Analytics(store, FakeAnalytics(), collect: true);
+        await tester.pumpWidget(
+          PocketWaterToysApp(
+            store: store,
+            feedback: app.Feedback(store, FakeOutput()),
+            purchases: Purchases(store, FakeBilling(), analytics),
+            ads: Ads(store, FakeAds(), analytics),
+            analytics: analytics,
+            share: (_, _) async {},
+            // The last month with six rows of weeks.
+            clock: () => DateTime(2027, 5, 31),
+          ),
+        );
+        await tester.pump();
+        addTearDown(() => store.pro = false);
+        Future<void> tap(Finder finder) async {
+          if (scale > 1) await tester.ensureVisible(finder);
+          await tester.pump();
+          await tester.tap(finder);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+
+        await tap(find.byTooltip(l10n.archive));
+        final title = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text(l10n.archive),
+          ),
+        );
+        if (scale == 1) expect(title.didExceedMaxLines, isFalse);
+        // At the normal text size both toys are in view without scrolling.
+        await tap(find.widgetWithText(FilledButton, l10n.toyHoops));
+        expect(find.byType(ProScreen), findsOneWidget);
+        await tap(find.byIcon(Icons.arrow_back));
+
+        store.pro = true;
+        await tester.pump();
+        await tap(find.widgetWithText(FilledButton, l10n.toyHoops));
+        tester
+                .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+                .game!
+                .done
+                .value =
+            true;
+        await tester.pump();
+        await tap(find.text(l10n.backToArchive));
+        expect(find.byType(ArchiveScreen), findsOneWidget);
+
+        // An unfinished round of another day, on both toys.
+        for (final toy in [l10n.toyRings, l10n.toyHoops]) {
+          await tap(find.widgetWithText(FilledButton, toy));
+          tester
+                  .widget<GameWidget<TankGame>>(
+                    find.byType(GameWidget<TankGame>),
+                  )
+                  .game!
+                  .sim
+                  .presses =
+              4;
+          await tap(find.byTooltip(l10n.backToArchive));
+        }
+        await tap(find.text('3'));
+        expect(
+          find.text(
+            l10n.archiveReplaces(
+              MaterialLocalizations.of(
+                tester.element(find.byType(ArchiveScreen)),
+              ).formatShortDate(DateTime(2027, 5, 30)),
+            ),
+          ),
+          findsNWidgets(2),
+        );
+        await tap(find.widgetWithText(FilledButton, l10n.toyHoops));
+        expect(find.byType(PlayScreen), findsOneWidget);
+        await tap(find.byTooltip(l10n.backToArchive));
+        store.rounds = store.rounds
+            .put('rings.archive', null)
+            .put('hoops.archive', null);
         await tester.pumpWidget(const SizedBox());
       });
     }

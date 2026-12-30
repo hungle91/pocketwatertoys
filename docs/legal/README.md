@@ -1,6 +1,6 @@
 # docs/legal
 
-Trạng thái (30/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026), cho #32, #35, #56 và #67 (duyệt 27/12/2026), cho #57 (duyệt 28/12/2026), cho #37 (duyệt 30/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
+Trạng thái (30/12/2026): **tác giả đã đọc và duyệt câu chữ, kể cả các câu sửa cho #26 (duyệt 26/12/2026), cho #32, #35, #56 và #67 (duyệt 27/12/2026), cho #57 (duyệt 28/12/2026), cho #37 và #38 (duyệt 30/12/2026); trang web đã dựng, chưa đưa lên mạng.** Còn các điểm cần hỏi luật sư bên dưới, xử lý trước khi phát hành app. Tài liệu này không thay cho tư vấn pháp lý.
 
 File này dành cho người làm dự án. Không đăng nó lên web; `website/` chỉ lấy bốn file dưới đây.
 
@@ -11,7 +11,7 @@ File này dành cho người làm dự án. Không đăng nó lên web; `website
 
 Bản tiếng Anh là bản gốc. Sửa một bản thì sửa bản kia trong cùng thay đổi, đổi ngày ở đầu trang, rồi chạy `node website/tools/build.mjs` và commit file sinh ra.
 
-Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Cả ba đã có trong mã: app hỏi App Store hoặc Google Play về giá và quyền sở hữu Pro (#27), quảng cáo AdMob cùng form đồng ý của UMP (#26), và số liệu sử dụng (#28). Từ Phase 2, bể hằng ngày (#32) đã có trong chính sách, và thử thách (#67) đã có trong chính sách lẫn điều khoản. Ảnh chia sẻ kết quả (#35) và Tank Lab (#37) đã có trong chính sách. Các tính năng sau đó tự cập nhật tài liệu khi vào mã.
+Bốn file mô tả **đích của Phase 1**: app có AdMob (#26), mua Pro (#27) và Firebase Analytics (#28). Cả ba đã có trong mã: app hỏi App Store hoặc Google Play về giá và quyền sở hữu Pro (#27), quảng cáo AdMob cùng form đồng ý của UMP (#26), và số liệu sử dụng (#28). Từ Phase 2, bể hằng ngày (#32) đã có trong chính sách, và thử thách (#67) đã có trong chính sách lẫn điều khoản. Ảnh chia sẻ kết quả (#35), Tank Lab (#37) và kho bể đã qua (#38) đã có trong chính sách. Các tính năng sau đó tự cập nhật tài liệu khi vào mã.
 
 ## Địa chỉ
 
@@ -39,10 +39,10 @@ Mỗi dòng là một câu trong chính sách hoặc điều khoản. Dòng nào
 | Các sự kiện trong trò chơi: đủ bảy sự kiện của bảng; ở thử thách, sự kiện của ván có thêm thử thách nào và mấy sao | `docs/system-design.md` mục 7, `test/app_test.dart`, `test/analytics_test.dart` |
 | Dùng internet, trạng thái mạng, thanh toán của Google Play và rung; trên Android thành phần quảng cáo khai thêm quyền giữ máy thức và chạy foreground service | Manifest đã gộp của bản release, đọc ngày 26/12/2026 sau #26: `VIBRATE` (gói `vibration`), `com.android.vending.BILLING` (thư viện Play Billing), `INTERNET` và `ACCESS_NETWORK_STATE`, cùng `WAKE_LOCK` và `FOREGROUND_SERVICE` đi theo SDK quảng cáo (`play-services-measurement-sdk-api` 20.1.2 và `androidx.work:work-runtime` 2.7.0). Sau #28 thêm `com.google.android.finsky.permission.BIND_GET_INSTALL_REFERRER_SERVICE` của Firebase Analytics (đọc từ APK release, 26/12/2026). Ngoài ra chỉ có quyền nội bộ `DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION` của `androidx.core`. Không có quyền vị trí |
 | Banner chỉ ở kệ; quảng cáo toàn màn hình chỉ khi rời một ván đã xong để về kệ hoặc về màn chọn thử thách; không có quảng cáo trong lúc chơi; mượn vỏ 24 giờ, có giới hạn mỗi ngày, lượt mượn mới thay lượt trước | `docs/system-design.md` mục 6.1, `test/ads_test.dart`, `test/app_test.dart` |
-| Ảnh kết quả chỉ có món, thời gian, số lần bơm, nhãn kỷ lục mới; ở bể hằng ngày thêm ngày của bể và chuỗi ngày; ở thử thách thêm số bài, luật và sao; ở Tank Lab thêm tên Tank Lab; chỉ tới nơi người chơi chọn; bản sao nằm trong file tạm | `lib/app/share.dart`, `test/share_test.dart`. `share_plus` ghi file vào thư mục tạm của app (đọc mã nguồn 13.3.1, 27/12/2026) |
+| Ảnh kết quả chỉ có món, thời gian, số lần bơm, nhãn kỷ lục mới; ở bể hằng ngày thêm ngày của bể và chuỗi ngày; ở bể đã qua chỉ thêm ngày của bể; ở thử thách thêm số bài, luật và sao; ở Tank Lab thêm tên Tank Lab; chỉ tới nơi người chơi chọn; bản sao nằm trong file tạm | `lib/app/share.dart`, `test/share_test.dart`. `share_plus` ghi file vào thư mục tạm của app (đọc mã nguồn 13.3.1, 27/12/2026) |
 | Trên iOS app chỉ thêm được ảnh vào thư viện, không xem được | `Info.plist` có `NSPhotoLibraryAddUsageDescription` và không có `NSPhotoLibraryUsageDescription` |
 | Pro mua một lần, không chuyển giữa Android và iOS, hoàn tiền thì tắt | `docs/system-design.md` mục 6.3, `test/purchases_test.dart`. Trên Android, câu "hoàn tiền thì Pro tắt" chỉ đúng khi lệnh hoàn tiền kèm thu hồi quyền; hoàn tiền mà không thu hồi thì Pro vẫn bật, có lợi cho người mua. Chưa chạy với cửa hàng thật (#29) |
-| Pro mở những gì trang Pro trong app mô tả | Trang Pro chỉ ghi quyền lợi đã có trong app (`docs/design-system.md` mục 9.11), gồm Tank Lab (#37); #38 tự thêm dòng của mình |
+| Pro mở những gì trang Pro trong app mô tả | Trang Pro chỉ ghi quyền lợi đã có trong app (`docs/design-system.md` mục 9.11), gồm Tank Lab (#37) và kho bể đã qua (#38) |
 | Tên các mục trong Cài đặt ("số liệu sử dụng", "Khôi phục mua", "Lựa chọn quyền riêng tư") | "Khôi phục mua" / "Restore purchases" khớp khóa `restorePurchases` trong `.arb` (25/12/2026). "Lựa chọn quyền riêng tư" / "Privacy choices" khớp khóa `settingPrivacy` (26/12/2026). "Số liệu sử dụng" / "Usage statistics" khớp khóa `settingStatistics` (26/12/2026) |
 
 ## Cần hỏi luật sư

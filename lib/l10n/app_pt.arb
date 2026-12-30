@@ -121,5 +121,9 @@
   "labHoops": "Número de cestas",
   "labFewer": "Diminuir: {what}",
   "labMore": "Aumentar: {what}",
-  "proLab": "Tank Lab: escolha a densidade da água e quantas argolas, bolas, pinos e cestas há"
+  "proLab": "Tank Lab: escolha a densidade da água e quantas argolas, bolas, pinos e cestas há",
+  "archive": "Tanques anteriores",
+  "backToArchive": "Voltar aos tanques anteriores",
+  "proArchive": "Os tanques diários de dias passados",
+  "archiveReplaces": "Substitui sua rodada inacabada de {day}"
 }

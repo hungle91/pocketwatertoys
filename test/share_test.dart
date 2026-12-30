@@ -77,6 +77,14 @@ void main() {
     ]);
   });
 
+  test('a tank of a day gone by: its date and no streak', () async {
+    expect(await lines('vi', Toy.hoops, result(), day: 20270203), [
+      'Pocket Water Toys',
+      'Bóng rổ nước · 3/2/2027',
+      '42,3 giây · 31 lần bơm',
+    ]);
+  });
+
   test(
     'a challenge: its number, its rule and the stars of the round',
     () async {

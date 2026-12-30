@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../game/challenges.dart';
+import '../game/tank_config.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
 import '../theme/backdrops.dart';
@@ -73,9 +74,9 @@ class ResultCard extends StatelessWidget {
   const ResultCard(
     this.result, {
     super.key,
+    required this.mode,
     this.streak,
     this.challenge,
-    this.lab = false,
     this.opened = const {},
     required this.onShare,
     required this.onAgain,
@@ -84,16 +85,16 @@ class ResultCard extends StatelessWidget {
 
   final RoundResult result;
 
+  /// Only free play shows records, and in the other modes there may be nothing
+  /// in place of them.
+  final Mode mode;
+
   /// Shown in place of the records, which a daily tank does not have.
   final int? streak;
 
   /// Shown in place of the records, which a challenge does not have either:
   /// the challenge and the stars of this round.
   final (Challenge, int stars)? challenge;
-
-  /// A tank of Tank Lab changes, so it has no records and nothing in place of
-  /// them.
-  final bool lab;
 
   /// What this round has opened, of [openLooks].
   final Set<Enum> opened;
@@ -196,7 +197,7 @@ class ResultCard extends StatelessWidget {
           )
         else if (challenge case (final challenge, final stars)?)
           _stars(l10n, challenge, stars)
-        else if (!lab) ...[
+        else if (mode == Mode.free) ...[
           _best(
             l10n.resultBestSeconds(result.bestSeconds),
             result.newBestSeconds ? l10n.newRecord : null,
@@ -218,11 +219,12 @@ class ResultCard extends StatelessWidget {
       ],
       playLabel: l10n.playAgain,
       onPlay: onAgain,
-      leaveLabel: lab
-          ? l10n.backToLab
-          : challenge == null
-          ? null
-          : l10n.toChallenges,
+      leaveLabel: switch (mode) {
+        Mode.free || Mode.daily => null,
+        Mode.challenge => l10n.toChallenges,
+        Mode.lab => l10n.backToLab,
+        Mode.archive => l10n.backToArchive,
+      },
       onLeave: onLeave,
     );
   }

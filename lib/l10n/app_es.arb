@@ -121,5 +121,9 @@
   "labHoops": "Número de canastas",
   "labFewer": "Reducir: {what}",
   "labMore": "Aumentar: {what}",
-  "proLab": "Tank Lab: elige lo densa que es el agua y cuántos aros, bolas, postes y canastas hay"
+  "proLab": "Tank Lab: elige lo densa que es el agua y cuántos aros, bolas, postes y canastas hay",
+  "archive": "Tanques anteriores",
+  "backToArchive": "Volver a los tanques anteriores",
+  "proArchive": "Los tanques diarios de días pasados",
+  "archiveReplaces": "Reemplaza tu ronda sin terminar del {day}"
 }

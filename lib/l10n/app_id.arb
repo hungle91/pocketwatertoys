@@ -121,5 +121,9 @@
   "labHoops": "Ring",
   "labFewer": "Kurangi: {what}",
   "labMore": "Tambah: {what}",
-  "proLab": "Tank Lab: atur kekentalan air serta jumlah gelang, bola, tiang, dan ring"
+  "proLab": "Tank Lab: atur kekentalan air serta jumlah gelang, bola, tiang, dan ring",
+  "archive": "Tangki lalu",
+  "backToArchive": "Kembali ke tangki lalu",
+  "proArchive": "Tangki harian dari hari-hari lalu",
+  "archiveReplaces": "Mengganti ronde {day} yang belum selesai"
 }

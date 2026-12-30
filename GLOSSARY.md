@@ -29,7 +29,7 @@ Một lần chơi trên một Tank, từ lúc bắt đầu đến khi xong hoặ
 _Avoid_: game, lượt
 
 **Mode** (chế độ):
-Nguồn của Tank trong một Round: Free, Daily, Challenge hoặc Lab.
+Nguồn của Tank trong một Round: Free, Daily, Challenge, Lab hoặc Archive.
 _Avoid_: loại chơi
 
 **Rule** (luật):
@@ -52,6 +52,10 @@ _Avoid_: điểm, huy chương
 Nơi người có Pro tự chỉnh một Tank cho từng Toy: độ đặc của nước, số Piece và số Target. Round trên Tank đó có Mode là Lab. Tên riêng, không dịch.
 _Avoid_: trình tạo màn, level editor, sandbox
 
+**Archive** (bể đã qua):
+Tank Daily của những ngày trước hôm nay, dành cho người có Pro. Round trên Tank đó có Mode là Archive, và không tính vào Streak.
+_Avoid_: lịch sử, chơi bù
+
 **Pump** (bơm):
 Một trong hai nút bơm, trái hoặc phải.
 
@@ -60,11 +64,11 @@ Một lần giữ một Pump rồi nhả. "Số lần bơm" là số Press trong
 _Avoid_: pump (khi nói về số lần)
 
 **Record** (kỷ lục):
-Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác. Challenge cũng không có: app giữ số Star cao nhất thay cho Record. Lab cũng không có, vì người chơi đổi được Tank. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
+Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác. Challenge cũng không có: app giữ số Star cao nhất thay cho Record. Lab cũng không có, vì người chơi đổi được Tank. Archive không có, như Daily. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
 _Avoid_: high score, điểm cao
 
 **Streak** (chuỗi ngày):
-Số ngày liền nhau mà người chơi xong Tank Daily của ít nhất một Toy. Chung cho cả app. Hôm nay chưa chơi thì Streak tính tới hôm qua vẫn còn.
+Số ngày liền nhau mà người chơi xong Tank Daily của ít nhất một Toy khi đó còn là Tank của hôm nay (qua nửa đêm giữa Round vẫn tính cho ngày của Tank). Chung cho cả app. Hôm nay chưa chơi thì Streak tính tới hôm qua vẫn còn.
 _Avoid_: combo, chuỗi thắng
 
 **Tutorial** (hướng dẫn):

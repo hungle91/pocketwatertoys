@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/archive.dart';
 import 'app/backdrops.dart';
 import 'app/challenges.dart';
 import 'app/daily.dart';
@@ -249,13 +250,16 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       final challenge = challenges.where((c) => c.key == playing).firstOrNull;
       return challenge == null ? null : challengeRoute(challenge);
     }
+    final day = round['day'];
     for (final toy in Toy.values) {
       // Pro may be gone since then.
       if (playing == Mode.lab.keyOf(toy)) {
         return store.pro ? labPlayRoute(toy) : null;
       }
+      if (playing == Mode.archive.keyOf(toy)) {
+        return store.pro && day is int ? pastRoute(toy, day) : null;
+      }
     }
-    final day = round['day'];
     return day == null || day == dayKey(widget.clock()) ? '/$playing' : null;
   }
 
@@ -270,17 +274,19 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
       :share,
       :clock,
     ) = widget;
-    PlayScreen play(Toy toy, Mode mode, [Challenge? challenge]) => PlayScreen(
-      toy,
-      mode,
-      challenge: challenge,
-      store: store,
-      feedback: feedback,
-      ads: ads,
-      analytics: analytics,
-      share: share,
-      clock: clock,
-    );
+    PlayScreen play(Toy toy, Mode mode, {Challenge? challenge, int? pastDay}) =>
+        PlayScreen(
+          toy,
+          mode,
+          challenge: challenge,
+          pastDay: pastDay,
+          store: store,
+          feedback: feedback,
+          ads: ads,
+          analytics: analytics,
+          share: share,
+          clock: clock,
+        );
     return MaterialApp(
       onGenerateTitle: (context) => AppLocalizations.of(context).appTitle,
       // The delegate list generated in AppLocalizations is for
@@ -372,7 +378,17 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
             ChallengesScreen(store: store, feedback: feedback),
         for (final challenge in challenges)
           challengeRoute(challenge): (_) =>
-              play(challenge.tank.toy, Mode.challenge, challenge),
+              play(challenge.tank.toy, Mode.challenge, challenge: challenge),
+        archiveRoute: (_) =>
+            ArchiveScreen(store: store, feedback: feedback, clock: clock),
+      },
+      // The rounds on past tanks: there are too many days to list them above.
+      onGenerateRoute: (settings) => switch (parsePastRoute(settings.name)) {
+        (final toy, final day) => MaterialPageRoute<void>(
+          settings: settings,
+          builder: (_) => play(toy, Mode.archive, pastDay: day),
+        ),
+        null => null,
       },
     );
   }
@@ -641,7 +657,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                       child: Column(
                         children: [
                           const SizedBox(height: Space.md),
-                          // Clear of the settings button.
+                          // Clear of the buttons in both corners.
                           Padding(
                             padding: const EdgeInsets.symmetric(
                               horizontal: Space.sm + touchMin - Space.lg,
@@ -682,6 +698,18 @@ class _ShelfScreenState extends State<ShelfScreen> {
                             ),
                           ),
                         ],
+                      ),
+                    ),
+                    Positioned(
+                      top: Space.sm,
+                      left: Space.sm,
+                      child: IconButton(
+                        tooltip: l10n.archive,
+                        icon: const Icon(
+                          Icons.calendar_month,
+                          color: AppColors.ink,
+                        ),
+                        onPressed: () => _open(archiveRoute),
                       ),
                     ),
                     Positioned(
@@ -831,19 +859,24 @@ class PlayScreen extends StatefulWidget {
     this.mode, {
     super.key,
     this.challenge,
+    this.pastDay,
     required this.store,
     required this.feedback,
     required this.ads,
     required this.analytics,
     required this.share,
     required this.clock,
-  }) : assert((mode == Mode.challenge) == (challenge != null));
+  }) : assert((mode == Mode.challenge) == (challenge != null)),
+       assert((mode == Mode.archive) == (pastDay != null));
 
   final Toy toy;
   final Mode mode;
 
   /// Only in [Mode.challenge].
   final Challenge? challenge;
+
+  /// The day that is played in [Mode.archive], null in the other modes.
+  final int? pastDay;
   final Store store;
   final Feedback feedback;
   final Ads ads;
@@ -865,16 +898,16 @@ class _PlayScreenState extends State<PlayScreen> {
 
   Challenge? get _challenge => widget.challenge;
 
-  /// The day of the daily tank, null in the other modes. It stays when midnight
-  /// passes on this screen.
+  /// The day of the daily tank, also of one gone by; null in the other modes. It
+  /// stays when midnight passes on this screen.
   late final int? _day = widget.mode == Mode.daily
       ? dayKey(widget.clock())
-      : null;
+      : widget.pastDay;
   late final String _key = _challenge?.key ?? widget.mode.keyOf(widget.toy);
   late final TankGame game = TankGame(
     switch (widget.mode) {
       Mode.free => TankConfig.free(widget.toy),
-      Mode.daily => dailyConfig(widget.toy, _day!),
+      Mode.daily || Mode.archive => dailyConfig(widget.toy, _day!),
       Mode.challenge => _challenge!.tank,
       Mode.lab => labTank(widget.toy, labSetupOf(widget.toy, widget.store)),
     },
@@ -914,7 +947,7 @@ class _PlayScreenState extends State<PlayScreen> {
   final _result = ValueNotifier<RoundResult?>(null);
   Set<Enum> _opened = const {};
 
-  /// After a daily tank, the streak up to its day.
+  /// After the daily tank of today, the streak up to its day.
   int? _streak;
 
   /// The stars of the round on screen: those it can still earn, or has earned
@@ -978,8 +1011,8 @@ class _PlayScreenState extends State<PlayScreen> {
       challenge: challenge?.id,
       stars: challenge == null ? null : _stars,
     );
-    if (_day case final day?) {
-      _finishDay(day);
+    if (widget.mode == Mode.daily) {
+      _finishDay(_day!);
     } else if (widget.mode == Mode.free) {
       store.records = records;
     }
@@ -1099,8 +1132,8 @@ class _PlayScreenState extends State<PlayScreen> {
     }
   }
 
-  /// To the shelf, or from a challenge to the page with all of them and from a
-  /// tank of Tank Lab to where it was set up.
+  /// To the shelf, or to the page that the round was opened from: the
+  /// challenges, Tank Lab or the past tanks.
   void _back() {
     _feedback.tap();
     Navigator.of(context).pop();
@@ -1137,6 +1170,7 @@ class _PlayScreenState extends State<PlayScreen> {
                           Mode.free || Mode.daily => l10n.backToShelf,
                           Mode.challenge => l10n.backToChallenges,
                           Mode.lab => l10n.backToLab,
+                          Mode.archive => l10n.backToArchive,
                         },
                         icon: const Icon(
                           Icons.arrow_back,
@@ -1153,6 +1187,11 @@ class _PlayScreenState extends State<PlayScreen> {
                               if (switch (widget.mode) {
                                     Mode.daily => (Icons.today, l10n.dailyTank),
                                     Mode.lab => (Icons.science, l10n.tankLab),
+                                    Mode.archive => (
+                                      Icons.calendar_month,
+                                      MaterialLocalizations.of(context)
+                                          .formatFullDate(dateOf(_day!)),
+                                    ),
                                     _ => null,
                                   }
                                   case (final icon, final name)?) ...[
@@ -1203,9 +1242,11 @@ class _PlayScreenState extends State<PlayScreen> {
                       // still falls, and that is no time for an ad.
                       final onResult = _result.value != null;
                       _leave(playing: false);
-                      // Tank Lab is for owners of Pro, also for one who has
+                      // Two modes are for owners of Pro, also for one who has
                       // just lost it.
-                      if (onResult && widget.mode != Mode.lab) {
+                      if (onResult &&
+                          widget.mode != Mode.lab &&
+                          widget.mode != Mode.archive) {
                         widget.ads.showInterstitial();
                       }
                     },
@@ -1228,9 +1269,9 @@ class _PlayScreenState extends State<PlayScreen> {
                       alignment: const Alignment(0, -0.2),
                       child: ResultCard(
                         result,
+                        mode: widget.mode,
                         streak: _streak,
                         challenge: _earned,
-                        lab: widget.mode == Mode.lab,
                         opened: _opened,
                         onShare: (origin) => _share(result, origin),
                         onAgain: _restart,
