@@ -7,7 +7,7 @@ Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghé
 ## 1. Nguyên tắc
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
-2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã, trừ ống heo và xu của món Thả xu là ảnh (mục 3.3; ba món kia đổi dần, tác giả duyệt từng món); còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã, trừ ống heo và xu của món Thả xu, cá và lưỡi câu của món Câu cá là ảnh (mục 3.3; hai món kia đổi dần, tác giả duyệt từng món); còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
    Phần giao diện quanh món đồ (thẻ, nút, bảng chọn, các trang) là **đất sét mờ** (claymorphism, mục 5.1): mềm, dày, màu nhạt hơn để món đồ nhựa bóng vẫn nổi nhất. Không dùng kiểu này cho vỏ máy, bể, vật và nút bơm.
 3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Riêng thử thách có thêm một màn chọn ở giữa (mục 9.14). Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
@@ -123,7 +123,12 @@ Màu không đủ cho người mù màu, nên đích có màu treo thêm một *
 
 Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
 
-**Cá và lưỡi câu** (món Câu cá). Cá là một thân bầu dục liền với vây đuôi tam giác, nằm trong thanh vật lý của nó, tô màu của vật và viền `color.piece.outline`. Giữa thân là ký hiệu của màu, cùng sáu ký hiệu ở trên, luôn đứng thẳng dù cá xoay, như trên bóng. Mắt là một chấm màu viền, không trắng, để trên cá chỉ có ký hiệu là trắng. Dây câu và lưỡi câu dùng `color.target` có viền như cọc; chỗ cong của lưỡi câu là nơi cá cắn. Trong lúc một con cá được kéo lên, dây của lưỡi câu đó nối thẳng từ nắp bể tới miệng cá và lưỡi câu không vẽ; cá đã treo có một đoạn dây ngắn riêng. Lưỡi câu không mang màu của vật: bể câu cá chưa có luật "đúng màu". Bộ trang trí đặt hình của nó làm phao trên dây, phía trên lưỡi câu.
+**Cá và lưỡi câu** (món Câu cá). Hai thứ này là ảnh `assets/images/fishing.png`, cùng kiểu với ống heo và xu.
+
+- Cá: ảnh màu xám, nhân với màu của vật. Cá nằm trong thanh vật lý, chỉ mép đuôi lệch ra không quá 0,02 m (`test/symbols_test.dart` đo); viền dày 0,03 m có sẵn trong ảnh. Vây trên và vây dưới gần như đối xứng, để cá bơi ngửa vẫn thuận mắt. Ký hiệu vẽ bằng mã, luôn đứng thẳng. Đuôi sẫm và sọc sẫm của bộ trang trí là chính ảnh cá với màu sẫm hơn, nên không tràn ra ngoài thân; hai chấm sẫm vẽ bằng mã.
+- Lưỡi câu: nhựa trắng có khoen, ngạnh và viền, to hơn lưỡi câu vẽ bằng mã 1,4 lần để dễ thấy. Tâm chỗ cong vẫn nằm đúng điểm cá cắn. Lưỡi câu không va chạm nên cỡ ảnh không đổi vật lý. Dây câu vẽ bằng mã, nối vào khoen.
+
+Khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã. Phần dưới đây tả bản vẽ bằng mã; các luật về dây câu lúc kéo cá, màu lưỡi câu và phao áp dụng cho cả hai. Cá là một thân bầu dục liền với vây đuôi tam giác, nằm trong thanh vật lý của nó, tô màu của vật và viền `color.piece.outline`. Giữa thân là ký hiệu của màu, cùng sáu ký hiệu ở trên, luôn đứng thẳng dù cá xoay, như trên bóng. Mắt là một chấm màu viền, không trắng, để trên cá chỉ có ký hiệu là trắng. Dây câu và lưỡi câu dùng `color.target` có viền như cọc; chỗ cong của lưỡi câu là nơi cá cắn. Trong lúc một con cá được kéo lên, dây của lưỡi câu đó nối thẳng từ nắp bể tới miệng cá và lưỡi câu không vẽ; cá đã treo có một đoạn dây ngắn riêng. Lưỡi câu không mang màu của vật: bể câu cá chưa có luật "đúng màu". Bộ trang trí đặt hình của nó làm phao trên dây, phía trên lưỡi câu.
 
 **Xu và ống heo** (món Thả xu). Hai thứ này là ảnh `assets/images/coins.png`: nét viền nâu tối, tô bóng mềm, cùng kiểu với icon app. Ảnh nằm đúng khung vật lý; mái và tường ống heo lệch không quá 0,05 m (`test/symbols_test.dart` đo).
 
@@ -168,7 +173,7 @@ Phong cách: mảng phẳng không viền, một tông màu, các lớp gần nh
 
 ### 3.6 Bộ trang trí (decor)
 
-Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, và một hình trên đích. Mọi bộ ghép được với mọi vỏ, vì màu hoa văn tính từ màu vỏ. Tất cả vẽ bằng mã (`lib/theme/decors.dart`, phần trên vật và đích ở `TankGame`), không dùng ảnh, kể cả phần nằm trên ảnh ống heo và xu.
+Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, và một hình trên đích. Mọi bộ ghép được với mọi vỏ, vì màu hoa văn tính từ màu vỏ. Tất cả vẽ bằng mã (`lib/theme/decors.dart`, phần trên vật và đích ở `TankGame`), kể cả phần nằm trên ảnh của món; riêng đuôi sẫm và sọc sẫm trên cá tô lại một phần ảnh cá.
 
 | | `plain` | `dots` | `stars` | `candy` |
 |---|---|---|---|---|
@@ -253,6 +258,8 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `fish.half` / `fish.radius` | 0,30 / 0,16 | thanh hai đầu tròn dài 0,92, dày 0,32; miệng ở mũi đầu trước |
 | `fish.symbol` / `fish.eye` | 0,09 / 0,025 | nửa cỡ ký hiệu trên thân cá; bán kính mắt |
 | `hook.bend` / `float.lift` / `float.decorTop` | 0,09 / 0,55 / 0,12 | bán kính chỗ cong của lưỡi câu; phao của bộ trang trí cao hơn lưỡi câu bấy nhiêu; nửa cỡ của phao |
+| `hook.width` / `hook.height` | 0,403 / 0,638 | cỡ ảnh lưỡi câu |
+| `hook.bendX` / `hook.bendY`, `hook.ringX` / `hook.ringY` | 0,213 / 0,451, 0,126 / 0,374 | tâm chỗ cong tính từ góc trên bên trái của ảnh; khoen ở bên trái và phía trên tâm đó |
 | `coin.half` / `coin.radius` | 0,30 / 0,06 | thanh hai đầu tròn dài 0,72, dày 0,12: đồng xu nhìn nghiêng |
 | `coin.face` / `coin.edge` / `coin.symbol` | 0,20 / 0,04 / 0,09 | nửa chiều cao hình bầu dục của xu; phần cạnh dưới mặt xu; nửa cỡ ký hiệu |
 | `bank.halfWidth` / `roof.rise` / `bank.depth` / `bank.floor` | 0,45 / 0,4 / 1,7 / 0,32 | ống heo: nửa bề rộng, mái cao bấy nhiêu trên mép mái, từ đỉnh mái tới đáy; xu đầu tiên nằm cách đáy bấy nhiêu, đủ chỗ cho 8 xu |

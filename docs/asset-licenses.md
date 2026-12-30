@@ -25,6 +25,8 @@ Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các 
 
 `art/coin-bank.png` và `art/coin.png` (món Thả xu) tạo ngày 30/12/2026, cũng bằng FLUX 3 Image Klein qua `mflux`, seed 2, 8 bước, ở 1024 × 1824 và 1024 × 640. Mỗi ảnh sửa từ một hình mẫu phẳng vẽ bằng mã đúng tỉ lệ khung vật lý, trên nền xanh lá; nền sau đó được tách thành trong suốt. Mô tả yêu cầu nét viền nâu tối, tô bóng mềm, sáng từ góc trên bên trái, và với ống heo: đầu heo hình tam giác màu kem, tai hồng cụp, mõm hồng, khe viền vàng, thân có cửa sổ trống. `tool/make_images.dart` ghép hai ảnh thành `assets/images/coins.png`.
 
+`art/fish.png` và `art/fish-hook.png` (món Câu cá) tạo cùng ngày, cùng cách, seed 2, 8 bước, ở 1024 × 448 và 640 × 1024. Mô tả yêu cầu: cá đồ chơi thon màu xám nhìn ngang, đuôi chẻ, vây lưng và vây bụng thấp, mắt tròn sẫm; lưỡi câu nhựa trắng to bản có khoen và một ngạnh. Sau khi tách nền, một script chạy một lần (không lưu trong project) thu đuôi cá ngắn và thấp lại cho khớp thanh vật lý, làm viền cá dày 0,03 m vào trong và thêm viền 0,02 m quanh lưỡi câu. `tool/make_images.dart` ghép thành `assets/images/fishing.png`.
+
 ## Dung lượng bản release khi thêm ảnh
 
 | Bản | Trước | Sau | Thêm |

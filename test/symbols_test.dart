@@ -46,13 +46,18 @@ Future<Set<(int, int)> Function(Color)> look(
   };
 }
 
-/// How bright [game] draws each pixel in a square of 1.2 metres around a point
+/// How bright [game] draws each pixel in a square of [side] metres around a point
 /// of its tank.
-Future<List<double>> brightness(TankGame game, double x, double y) async {
+Future<List<double>> brightness(
+  TankGame game,
+  double x,
+  double y, [
+  double side = 1.2,
+]) async {
   final area = Rect.fromCenter(
     center: game.toCanvas(x, y),
-    width: 1.2 * game.metre,
-    height: 1.2 * game.metre,
+    width: side * game.metre,
+    height: side * game.metre,
   );
   final width = (area.width * _zoom).ceil();
   final recorder = PictureRecorder();
@@ -71,11 +76,16 @@ Future<List<double>> brightness(TankGame game, double x, double y) async {
 }
 
 void main() {
-  late final Image art;
+  late final Image coins, fishing;
   setUpAll(() async {
     await initializeForge2D();
-    final codec = await instantiateImageCodec(File(coinArt).readAsBytesSync());
-    art = (await codec.getNextFrame()).image;
+    Future<Image> load(String asset) async {
+      final codec = await instantiateImageCodec(File(asset).readAsBytesSync());
+      return (await codec.getNextFrame()).image;
+    }
+
+    coins = await load(coinArt);
+    fishing = await load(fishingArt);
   });
 
   /// A game with the piece of [color], turned by [angle], alone in open water
@@ -105,7 +115,11 @@ void main() {
       skin: Skin.sunny,
       decor: decor ?? Decor.plain,
     )..onGameResize(Vector2(360, 592));
-    if (toy == Toy.coins) game.art = art;
+    game.art = switch (toy) {
+      Toy.fishing => fishing,
+      Toy.coins => coins,
+      Toy.rings || Toy.hoops => null,
+    };
     addTearDown(() => game.sim.dispose());
     for (final p in game.sim.pieces) {
       p.body.setTransform(Vector2(3, 8.5), const Rot.identity());
@@ -228,23 +242,82 @@ void main() {
     }
   });
 
-  test('a decor floats on the line of a lure, and only a decor', () async {
+  for (final pictured in [false, true]) {
+    test(
+      '${pictured ? 'pictured' : 'drawn'}: a decor floats on the line of a lure, and only a decor',
+      () async {
+        const lure = Lure(3.0, 5.0);
+        for (final decor in Decor.values) {
+          final game = TankGame(
+            TankConfig.fishing(lures: const [lure], pieceColors: const [0]),
+            skin: Skin.sunny,
+            decor: decor,
+          )..onGameResize(Vector2(360, 592));
+          if (pictured) game.art = fishing;
+          addTearDown(() => game.sim.dispose());
+          // Beside the line, where only the float is white.
+          final white = (await look(
+            game,
+            lure.x -
+                (pictured ? TankTokens.hookRingX : TankTokens.hookBend) +
+                0.06,
+            lure.y + TankTokens.floatLift,
+            0.04,
+          ))(AppColors.target);
+          expect(white.isNotEmpty, decor != Decor.plain, reason: decor.name);
+        }
+      },
+    );
+  }
+
+  test('the picture of a fish stays on the bar that the physics has', () async {
+    expect(
+      (fishing.width, fishing.height),
+      (fishingArtSize.width, fishingArtSize.height),
+    );
+    final pixels = (await fishing.toByteData())!;
+    final metre = fishInArt.width / (2 * fishMouth);
+    expect(fishInArt.height / metre, closeTo(2 * fishR, 0.001));
+    var left = 0.0, right = 0.0, top = 0.0, bottom = 0.0;
+    for (var py = 0; py < fishInArt.height; py++) {
+      for (var px = 0; px < fishInArt.width; px++) {
+        if (pixels.getUint8((py * fishing.width + px) * 4 + 3) < 128) continue;
+        final x = (px + 0.5) / metre - fishMouth;
+        final y = (py + 0.5) / metre - fishR;
+        final past = Offset(x - x.clamp(-fishHalf, fishHalf), y).distance;
+        expect(past, lessThan(fishR + 0.02), reason: '$x, $y');
+        left = math.min(left, x);
+        right = math.max(right, x);
+        top = math.min(top, y);
+        bottom = math.max(bottom, y);
+      }
+    }
+    expect(left, closeTo(-fishMouth, 0.04));
+    expect(right, closeTo(fishMouth, 0.01));
+    expect(top, closeTo(-fishR, 0.01));
+    expect(bottom, closeTo(fishR, 0.01));
+  });
+
+  test('the bend of the picture of a hook is around its lure', () async {
     const lure = Lure(3.0, 5.0);
-    for (final decor in Decor.values) {
-      final game = TankGame(
-        TankConfig.fishing(lures: const [lure], pieceColors: const [0]),
-        skin: Skin.sunny,
-        decor: decor,
-      )..onGameResize(Vector2(360, 592));
-      addTearDown(() => game.sim.dispose());
-      // Beside the line, where only the float is white.
-      final white = (await look(
-        game,
-        lure.x - TankTokens.hookBend + 0.06,
-        lure.y + TankTokens.floatLift,
-        0.04,
-      ))(AppColors.target);
-      expect(white.isNotEmpty, decor != Decor.plain, reason: decor.name);
+    final game =
+        TankGame(
+            TankConfig.fishing(lures: const [lure], pieceColors: const [0]),
+            skin: Skin.sunny,
+          )
+          ..onGameResize(Vector2(360, 592))
+          ..art = fishing;
+    addTearDown(() => game.sim.dispose());
+    // Open water at the lure, dark outlines to its left, right and below.
+    Future<double> darkest(double x, double y) async {
+      final area = await brightness(game, x, y, 0.06);
+      return area.reduce(math.min);
+    }
+
+    expect(await darkest(lure.x, lure.y), greaterThan(0.3));
+    const bend = TankTokens.hookRingX;
+    for (final (x, y) in [(-bend, 0.0), (bend, 0.0), (0.0, -bend)]) {
+      expect(await darkest(lure.x + x, lure.y + y), lessThan(0.1));
     }
   });
 
@@ -319,12 +392,15 @@ void main() {
   });
 
   test('the picture of a bank has the outline that the physics has', () async {
-    expect((art.width, art.height), (coinArtWidth, coinArtHeight));
-    final pixels = (await art.toByteData())!;
-    const metre = coinArtWidth / (2 * bankHalf);
+    expect(
+      (coins.width, coins.height),
+      (coinArtSize.width, coinArtSize.height),
+    );
+    final pixels = (await coins.toByteData())!;
+    final metre = bankInArt.width / (2 * bankHalf);
     bool solid(double x, double down) {
       final px = ((x + bankHalf) * metre).floor(), py = (down * metre).floor();
-      return pixels.getUint8((py * coinArtWidth + px) * 4 + 3) > 127;
+      return pixels.getUint8((py * coins.width + px) * 4 + 3) > 127;
     }
 
     // Within 0.05 m of the roof and the walls, but for the round corners.
@@ -349,7 +425,7 @@ void main() {
       () async {
         final game = TankGame(freeCoins, skin: Skin.sunny)
           ..onGameResize(Vector2(360, 592));
-        if (pictured) game.art = art;
+        if (pictured) game.art = coins;
         addTearDown(() => game.sim.dispose());
         final bank = freeCoins.banks[0];
         final coin = game.sim.pieces.first;
@@ -393,7 +469,7 @@ void main() {
               decor: decor,
             )
             ..onGameResize(Vector2(360, 592))
-            ..art = art;
+            ..art = coins;
       addTearDown(() => game.sim.dispose());
       final seen = await look(
         game,

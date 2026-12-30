@@ -3118,18 +3118,23 @@ void main() {
       await tester.tapAndWait(find.text(l10n.tabBackdrops));
     }
 
-    testWidgets('the picture of the banks is in the tank of the coins alone', (
+    testWidgets('a tank has the picture of its toy while it is open', (
       tester,
     ) async {
       await tester.launch(size: size);
+      await tester.loadPicture(fishingArt);
       await tester.loadPicture(coinArt);
-      for (final toy in [Toy.rings, Toy.coins]) {
+      for (final (toy, size) in [
+        (Toy.rings, null),
+        (Toy.fishing, fishingArtSize),
+        (Toy.coins, coinArtSize),
+      ]) {
         final toyCase = find.byType(ToyCase).at(toy.index);
         await tester.ensureVisible(toyCase);
         await tester.tapAndWait(toyCase);
         final game = tester.game;
         expect(game.config.toy, toy);
-        expect(game.art, toy == Toy.coins ? isNotNull : isNull);
+        expect(game.art?.width, size?.width);
         await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
         expect(game.art, isNull);
       }

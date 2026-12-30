@@ -69,12 +69,13 @@ class TankGame extends FlameGame {
   Picture? _case;
   final _water = Paint();
   final _picture = Paint()..filterQuality = FilterQuality.medium;
-  static final _coinPaints = [
-    for (final color in AppColors.pieces)
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..colorFilter = ColorFilter.mode(color, BlendMode.modulate),
+  static final _tints = [for (final c in AppColors.pieces) _tint(c)];
+  static final _darkTints = [
+    for (final c in AppColors.pieces) _tint(_decorColor(c)),
   ];
+  static Paint _tint(Color color) => Paint()
+    ..filterQuality = FilterQuality.medium
+    ..colorFilter = ColorFilter.mode(color, BlendMode.modulate);
   final _fill = Paint();
   final _line = Paint()..style = PaintingStyle.stroke;
 
@@ -97,8 +98,9 @@ class TankGame extends FlameGame {
   /// the tank. Whoever sets it disposes it.
   Image? backdrop;
 
-  /// The pictures of Coin Drop (`coinArt`). Without them the game draws the
-  /// banks and the coins itself. Whoever sets it disposes it.
+  /// The picture of the pieces and targets of the toy (`fishingArt`,
+  /// `coinArt`). Without it the game draws them itself. Whoever sets it
+  /// disposes it.
   Image? art;
 
   int get bubbleCount => _bubbles.length;
@@ -444,13 +446,25 @@ class TankGame extends FlameGame {
     for (final (i, lure) in config.lures.indexed) {
       // The line hangs beside the lure: the bend of the hook is where a fish
       // takes it.
-      final x = lure.x - TankTokens.hookBend;
+      final art = this.art;
+      final x =
+          lure.x - (art == null ? TankTokens.hookBend : TankTokens.hookRingX);
       final pulled = sim.pulledBy(i);
       if (pulled != null) {
         line(_pt(x, tankH), mouth(pulled));
         continue;
       }
-      line(_pt(x, tankH), _pt(x, lure.y), hook: true);
+      if (art == null) {
+        line(_pt(x, tankH), _pt(x, lure.y), hook: true);
+      } else {
+        line(_pt(x, tankH), _pt(x, lure.y + TankTokens.hookRingY));
+        final corner = _pt(
+          lure.x - TankTokens.hookBendX,
+          lure.y + TankTokens.hookBendY,
+        );
+        const size = Size(TankTokens.hookWidth, TankTokens.hookHeight);
+        canvas.drawImageRect(art, hookInArt, corner & size * s, _picture);
+      }
       _top(
         canvas,
         _pt(x, lure.y + TankTokens.floatLift),
@@ -606,7 +620,7 @@ class TankGame extends FlameGame {
       side.bottom - edge,
     );
     if (art case final art?) {
-      canvas.drawImageRect(art, coinInArt, side, _coinPaints[piece.color]);
+      canvas.drawImageRect(art, coinInArt, side, _tints[piece.color]);
     } else {
       canvas.drawOval(side, _fill..color = _side(color, front: false));
       canvas.drawOval(face, _fill..color = color);
@@ -652,6 +666,8 @@ class TankGame extends FlameGame {
     }
   }
 
+  static const _fishBox = Rect.fromLTRB(-fishMouth, -fishR, fishMouth, fishR);
+
   // A fish in metres, its mouth at +x: inside the bar that the physics has.
   static final _fishShape = Path.combine(
     PathOperation.union,
@@ -673,20 +689,25 @@ class TankGame extends FlameGame {
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);
     canvas.scale(_s);
-    // The outline is the inner half of a line along the edge.
-    canvas.clipPath(_fishShape);
-    canvas.drawPath(_fishShape, _fill..color = color);
-    _decorateFish(canvas, color);
-    _line
-      ..strokeCap = StrokeCap.butt
-      ..strokeWidth = 2 * _outline / _s
-      ..color = AppColors.pieceOutline;
-    canvas.drawPath(_fishShape, _line);
-    canvas.drawCircle(
-      const Offset(TankTokens.fishEyeX, -TankTokens.fishEyeY),
-      TankTokens.fishEye,
-      _fill..color = AppColors.pieceOutline,
-    );
+    if (art case final art?) {
+      canvas.drawImageRect(art, fishInArt, _fishBox, _tints[piece.color]);
+      _decorateFish(canvas, piece.color);
+    } else {
+      // The outline is the inner half of a line along the edge.
+      canvas.clipPath(_fishShape);
+      canvas.drawPath(_fishShape, _fill..color = color);
+      _decorateFish(canvas, piece.color);
+      _line
+        ..strokeCap = StrokeCap.butt
+        ..strokeWidth = 2 * _outline / _s
+        ..color = AppColors.pieceOutline;
+      canvas.drawPath(_fishShape, _line);
+      canvas.drawCircle(
+        const Offset(TankTokens.fishEyeX, -TankTokens.fishEyeY),
+        TankTokens.fishEye,
+        _fill..color = AppColors.pieceOutline,
+      );
+    }
     canvas.restore();
     // Upright however the fish turns, as on a ball.
     final at = piece.body.worldPoint(Vector2(TankTokens.fishSymbolX, 0));
@@ -694,9 +715,28 @@ class TankGame extends FlameGame {
   }
 
   /// Darkens parts of a fish, in its own metres, clear of its symbol.
-  void _decorateFish(Canvas canvas, Color color) {
+  void _decorateFish(Canvas canvas, int color) {
     if (decor == Decor.plain) return;
-    _fill.color = _decorColor(color);
+    _fill.color = _decorColor(AppColors.pieces[color]);
+
+    // The fish from [left] to [right], as high as it is there.
+    void band(double left, double right) {
+      final to = Rect.fromLTRB(left, -fishR, right, fishR);
+      final art = this.art;
+      if (art == null) {
+        canvas.drawRect(to, _fill);
+        return;
+      }
+      final scale = fishInArt.width / _fishBox.width;
+      final from = Rect.fromLTRB(
+        fishInArt.left + (left - _fishBox.left) * scale,
+        fishInArt.top,
+        fishInArt.left + (right - _fishBox.left) * scale,
+        fishInArt.bottom,
+      );
+      canvas.drawImageRect(art, from, to, _darkTints[color]);
+    }
+
     const before = TankTokens.fishDecorBefore,
         behind = TankTokens.fishDecorBehind;
     const half = TankTokens.fishDecorHalf;
@@ -709,21 +749,10 @@ class TankGame extends FlameGame {
         }
       case Decor.stars:
         // The tail fin.
-        canvas.drawRect(
-          const Rect.fromLTRB(
-            -fishMouth,
-            -fishR,
-            TankTokens.fishBodyBack,
-            fishR,
-          ),
-          _fill,
-        );
+        band(-fishMouth, TankTokens.fishBodyBack);
       case Decor.candy:
         for (final x in [behind, before]) {
-          canvas.drawRect(
-            Rect.fromLTRB(x - half / 2, -fishR, x + half / 2, fishR),
-            _fill,
-          );
+          band(x - half / 2, x + half / 2);
         }
     }
   }
@@ -839,7 +868,7 @@ class TankGame extends FlameGame {
     }
   }
 
-  Color _decorColor(Color piece) =>
+  static Color _decorColor(Color piece) =>
       Color.lerp(piece, AppColors.shade, DecorTokens.pieceDark)!;
 
   /// The shape of the decor on a target for the piece colour [color], [r]

@@ -114,8 +114,13 @@ class _TankViewState extends State<TankView> {
   late final _pictures = [
     if (widget.backdrop.asset case final asset?)
       _GameImage(asset, (image) => game.backdrop = image),
-    if (game.config.toy == Toy.coins)
-      _GameImage(coinArt, (image) => game.art = image),
+    if (switch (game.config.toy) {
+          Toy.fishing => fishingArt,
+          Toy.coins => coinArt,
+          Toy.rings || Toy.hoops => null,
+        }
+        case final asset?)
+      _GameImage(asset, (image) => game.art = image),
   ];
 
   @override

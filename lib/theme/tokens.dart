@@ -429,6 +429,13 @@ abstract final class TankTokens {
   static const fishSymbol = 0.09, fishSymbolX = 0.08;
   static const fishEye = 0.025, fishEyeX = 0.36, fishEyeY = 0.05;
 
+  /// The picture of a hook: its size, and where the middle of its bend is from
+  /// its left and top. Its ring is [hookRingX] to the left of that middle and
+  /// [hookRingY] above it.
+  static const hookWidth = 0.403, hookHeight = 0.638;
+  static const hookBendX = 0.213, hookBendY = 0.451;
+  static const hookRingX = 0.126, hookRingY = 0.374;
+
   /// The dark parts of a decor on a fish: where they are along it, behind and
   /// before the symbol, and half their size.
   static const fishDecorBehind = -0.13, fishDecorBefore = 0.27;

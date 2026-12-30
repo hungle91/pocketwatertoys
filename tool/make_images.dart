@@ -50,7 +50,14 @@ void main() {
     );
     _jpeg(pair, 'assets/images/shelf_board.jpg');
 
-    await _drawCoinArt();
+    await _drawArt(coinArt, coinArtSize, const [
+      ('art/coin-bank.png', bankInArt, null),
+      ('art/coin.png', coinInArt, 231),
+    ]);
+    await _drawArt(fishingArt, fishingArtSize, const [
+      ('art/fish.png', fishInArt, 205),
+      ('art/fish-hook.png', hookInArt, null),
+    ]);
 
     final contents =
         jsonDecode(File('$_ios/Contents.json').readAsStringSync()) as Map;
@@ -98,41 +105,39 @@ void main() {
   });
 }
 
-Future<void> _drawCoinArt() async {
+/// Puts pictures together in one. A piece has the [grey] of its body, which
+/// becomes white, so that it takes the whole colour of the piece.
+Future<void> _drawArt(
+  String asset,
+  Size size,
+  List<(String from, Rect to, int? grey)> parts,
+) async {
   final recorder = PictureRecorder();
   final canvas = Canvas(recorder);
-  // The face of the coin has the grey 231. It becomes white, so that it takes
-  // the whole colour of its piece.
-  const r = 0.2126 * 255 / 231, g = 0.7152 * 255 / 231, b = 0.0722 * 255 / 231;
-  for (final (from, to, filter) in [
-    ('art/coin-bank.png', bankInArt, null),
-    (
-      'art/coin.png',
-      coinInArt,
-      const ColorFilter.matrix([
-        r, g, b, 0, 0, //
-        r, g, b, 0, 0,
-        r, g, b, 0, 0,
+  for (final (from, to, grey) in parts) {
+    final paint = Paint()..filterQuality = FilterQuality.medium;
+    if (grey != null) {
+      final gain = 255 / grey;
+      final row = [0.2126 * gain, 0.7152 * gain, 0.0722 * gain, 0.0, 0.0];
+      paint.colorFilter = ColorFilter.matrix([
+        ...row, ...row, ...row, //
         0, 0, 0, 1, 0,
-      ]),
-    ),
-  ]) {
+      ]);
+    }
     final image = await _load(from);
     canvas.drawImageRect(
       image,
       Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
       to,
-      Paint()
-        ..filterQuality = FilterQuality.medium
-        ..colorFilter = filter,
+      paint,
     );
   }
   final art = await recorder.endRecording().toImage(
-    coinArtWidth,
-    coinArtHeight,
+    size.width.round(),
+    size.height.round(),
   );
   final png = await art.toByteData(format: ImageByteFormat.png);
-  File(coinArt).writeAsBytesSync(png!.buffer.asUint8List());
+  File(asset).writeAsBytesSync(png!.buffer.asUint8List());
 }
 
 void _sips(List<String> arguments) {
