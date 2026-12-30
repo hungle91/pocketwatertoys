@@ -463,40 +463,46 @@ class TankGame extends FlameGame {
   void _drawCoins(Canvas canvas) {
     final s = _s;
     const wall = TankTokens.bankWall;
-    for (final (i, b) in config.banks.indexed) {
-      final eaves = b.y - roofRise, bottom = b.y - bankDepth;
-      final ridge = _pt(b.x, b.y);
-      final left = _pt(b.x - bankHalf, eaves);
-      final right = _pt(b.x + bankHalf, eaves);
+    for (final (i, bank) in config.banks.indexed) {
+      final Bank(:x, :y) = bank;
+      final eaves = y - roofRise, bottom = y - bankDepth;
+      final ridge = _pt(x, y);
+      final left = _pt(x - bankHalf, eaves);
+      final right = _pt(x + bankHalf, eaves);
       final roof = Path()..addPolygon([ridge, right, left], true);
-      final box = Rect.fromPoints(left, _pt(b.x + bankHalf, bottom));
+      final box = Rect.fromPoints(left, _pt(x + bankHalf, bottom));
       canvas.drawRect(box, _fill..color = AppColors.glassShine);
 
-      // A coin on its way in is seen above the ridge and inside the bank, not
-      // beside the roof. From the bottom up, as they lie on each other.
-      canvas.save();
-      canvas.clipPath(
-        Path()
-          ..addRect(box)
-          ..addPath(roof, Offset.zero)
-          ..addRect(Rect.fromLTRB(left.dx, _tank.top, right.dx, ridge.dy)),
-      );
+      // From the bottom up, as they lie on each other.
       final inside = [
         for (final p in sim.pieces)
-          if (p.scored && sim.bankOf(p) == i) p,
+          if (p.scored && p.bank == i) p,
       ]..sort((a, b) => a.body.position.y.compareTo(b.body.position.y));
       for (final coin in inside) {
+        if (coin.landed) {
+          _coin(canvas, coin);
+          continue;
+        }
+        // On its way in it is seen above the ridge and inside the bank, not
+        // beside the roof.
+        canvas.save();
+        canvas.clipPath(
+          Path()
+            ..addRect(box)
+            ..addPath(roof, Offset.zero)
+            ..addRect(Rect.fromLTRB(left.dx, _tank.top, right.dx, ridge.dy)),
+        );
         _coin(canvas, coin);
+        canvas.restore();
       }
-      canvas.restore();
 
       // Glass walls and a floor, inside the size that the physics has.
       final frame = Path()
         ..addPolygon([
-          _pt(b.x - bankHalf + wall / 2, eaves),
-          _pt(b.x - bankHalf + wall / 2, bottom + wall / 2),
-          _pt(b.x + bankHalf - wall / 2, bottom + wall / 2),
-          _pt(b.x + bankHalf - wall / 2, eaves),
+          _pt(x - bankHalf + wall / 2, eaves),
+          _pt(x - bankHalf + wall / 2, bottom + wall / 2),
+          _pt(x + bankHalf - wall / 2, bottom + wall / 2),
+          _pt(x + bankHalf - wall / 2, eaves),
         ], false);
       _line.strokeCap = StrokeCap.butt;
       for (final (color, inset) in [
@@ -531,7 +537,7 @@ class TankGame extends FlameGame {
       canvas.restore();
       _top(
         canvas,
-        _pt(b.x, b.y - TankTokens.roofDecorDrop),
+        _pt(x, y - TankTokens.roofDecorDrop),
         TankTokens.roofDecorTop,
         null,
       );
@@ -579,9 +585,8 @@ class TankGame extends FlameGame {
   void _decorateCoin(Canvas canvas, Color color, Rect face) {
     if (decor == Decor.plain) return;
     const x = TankTokens.coinDecorX, half = TankTokens.coinDecorHalf;
+    const rim = TankTokens.coinDecorRim;
     final dark = _decorColor(color);
-    canvas.save();
-    canvas.clipPath(Path()..addOval(face));
     _fill.color = dark;
     switch (decor) {
       case Decor.plain:
@@ -591,20 +596,23 @@ class TankGame extends FlameGame {
           canvas.drawCircle(Offset(at, face.center.dy), half, _fill);
         }
       case Decor.stars:
-        // Along its edge: the inner half of the line.
+        // Along its edge.
         _line
           ..color = dark
-          ..strokeWidth = 2 * TankTokens.coinDecorRim;
-        canvas.drawOval(face, _line);
+          ..strokeWidth = rim;
+        canvas.drawOval(face.deflate(rim / 2), _line);
       case Decor.candy:
+        // Across the face, as far as it goes.
+        canvas.save();
+        canvas.clipPath(Path()..addOval(face));
         for (final at in [-x, x]) {
           canvas.drawRect(
             Rect.fromLTRB(at - half / 2, face.top, at + half / 2, face.bottom),
             _fill,
           );
         }
+        canvas.restore();
     }
-    canvas.restore();
   }
 
   // A fish in metres, its mouth at +x: inside the bar that the physics has.

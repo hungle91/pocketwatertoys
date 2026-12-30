@@ -18,8 +18,8 @@ const _noseUp = 0.4; // how hard a fish turns its mouth upwards, m²/s²
 const _slotHold = 0.25, _slotReach = 0.3; // metres from a coin's tip to a slot
 const _upright = 0.9; // the sine of a coin's angle from which it stands
 const _edgeUp = 0.2; // how hard a coin turns onto its edge, m²/s²
-const _reelSpeed = 4.0,
-    _reelTurn = 6.0; // m/s and rad/s of a scored fish or coin
+const _carrySpeed = 4.0,
+    _carryTurn = 6.0; // m/s and rad/s of a scored fish or coin
 const _rackDrop = 0.2; // from the lid to the mouth of a fish that hangs there
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
@@ -38,12 +38,15 @@ class Piece {
   final int color; // index into the piece palette
   bool scored = false;
 
-  /// Scored, and at the end of its fall down the peg or the net, or of its way
-  /// up to the lid.
+  /// Scored, and at the end of its fall down the peg or the net, of its way
+  /// up to the lid or of its way down into the bank.
   bool landed = false;
 
   /// The lure that pulls this fish up, until it has landed; -1 before.
   int lure = -1;
+
+  /// The bank that this coin went into; -1 before.
+  int bank = -1;
   double _inPlace = 0;
 }
 
@@ -249,15 +252,10 @@ class TankSim {
       );
     }
     if (toy == Toy.coins) {
-      // A coin that was on its way down lies in its bank, wherever it was
-      // saved. All the places first: each depends on where the others are.
-      final places = [
-        for (final (i, p) in pieces.indexed) p.scored ? _stack(i) : null,
-      ];
-      for (final (i, place) in places.indexed) {
-        if (place != null) {
-          pieces[i].body.setTransform(place, const Rot.identity());
-        }
+      // A scored coin was saved where it lies: in the column of its bank.
+      final columns = [for (final bank in config.banks) bank.x];
+      for (final coin in pieces.where((p) => p.scored)) {
+        coin.bank = _nearest(columns, coin.body.position.x);
       }
     }
   }
@@ -281,7 +279,7 @@ class TankSim {
     gravity: Vector2(0, -10),
     definition: WorldDef(hitEventThreshold: _softHit),
   );
-  late final Body _tank; // pegs, nets and floor, without the glass
+  late final Body _tank; // pegs, nets, banks and floor, without the glass
   final pieces = <Piece>[];
   final pumps = [Pump(), Pump()];
 
@@ -340,16 +338,22 @@ class TankSim {
     'time': time,
     'presses': presses,
     'broken': broken,
-    'pieces': [
-      for (final p in pieces)
-        {
-          'x': p.body.position.x,
-          'y': p.body.position.y,
-          'angle': p.body.angle,
-          'scored': p.scored,
-        },
-    ],
+    'pieces': [for (var i = 0; i < pieces.length; i++) _savePiece(i)],
   };
+
+  Map<String, Object?> _savePiece(int i) {
+    final p = pieces[i];
+    // A coin on its way down is saved where it will lie, flat in its bank:
+    // the restored round reads its bank from there.
+    final dropping = toy == Toy.coins && p.scored && !p.landed;
+    final at = dropping ? _stack(i) : p.body.position;
+    return {
+      'x': at.x,
+      'y': at.y,
+      'angle': dropping ? 0.0 : p.body.angle,
+      'scored': p.scored,
+    };
+  }
 
   /// Water velocity at a point.
   (double, double) water(double x, double y) {
@@ -398,8 +402,8 @@ class TankSim {
     world.step(dt);
     if (_clockRuns && !done) time += dt;
     _checkHits(dt);
-    if (toy == Toy.fishing || toy == Toy.coins) {
-      _reel(dt);
+    if (_carried) {
+      _carry(dt);
     } else {
       _checkLandings(falling, dt);
     }
@@ -543,44 +547,37 @@ class TankSim {
     onLand?.call(landed == pieces.length);
   }
 
-  /// The bank that a scored [coin] went into, read from where it is, so a
-  /// restored round counts on from its scored coins.
-  int bankOf(Piece coin) {
-    final x = coin.body.position.x;
-    var nearest = 0;
-    for (final (b, bank) in config.banks.indexed) {
-      if ((x - bank.x).abs() < (x - config.banks[nearest].x).abs()) nearest = b;
-    }
-    return nearest;
-  }
-
   /// Where coin [i] lies once it is in its bank: flat, on the coins that went
   /// in before it. Those are the ones below it, also while it still drops.
   Vector2 _stack(int i) {
-    final bank = bankOf(pieces[i]), y = pieces[i].body.position.y;
+    final coin = pieces[i], y = coin.body.position.y;
     var below = 0;
     for (final (j, other) in pieces.indexed) {
       final otherY = other.body.position.y;
       if (other.scored &&
-          bankOf(other) == bank &&
+          other.bank == coin.bank &&
           (otherY < y || otherY == y && j < i)) {
         below++;
       }
     }
-    final Bank(:x, y: slot) = config.banks[bank];
+    final Bank(:x, y: slot) = config.banks[coin.bank];
     return Vector2(x, slot - bankDepth + bankFloor + 2 * coinR * below);
   }
+
+  /// Whether a scored piece leaves the physics and the sim carries it to its
+  /// place: a fish to the lid, a coin into its bank.
+  bool get _carried => toy == Toy.fishing || toy == Toy.coins;
 
   /// Carries each hooked fish to its place below the lid, and each coin that
   /// went into a slot to its place in the bank. Such a piece is out of the
   /// physics, so it is in no other one's way.
-  void _reel(double dt) {
+  void _carry(double dt) {
     _sinceLanding += dt;
     final fishing = toy == Toy.fishing;
     for (final (i, piece) in pieces.indexed) {
       if (!piece.scored || piece.landed) continue;
       final body = piece.body, to = fishing ? _rack(i) : _stack(i);
-      final way = to - body.position, reach = _reelSpeed * dt;
+      final way = to - body.position, reach = _carrySpeed * dt;
       final rest = fishing ? math.pi / 2 : 0.0;
       final off = rest - body.angle;
       // The short way round to mouth up, or to flat.
@@ -589,7 +586,7 @@ class TankSim {
         body.setTransform(
           body.position + way.normalized() * reach,
           Rot.fromAngle(
-            body.angle + turn.clamp(-_reelTurn * dt, _reelTurn * dt),
+            body.angle + turn.clamp(-_carryTurn * dt, _carryTurn * dt),
           ),
         );
       } else if (_sinceLanding >= _landGap) {
@@ -620,9 +617,8 @@ class TankSim {
         };
         if (color != null && color != piece.color) _broken = true;
         if (toy == Toy.fishing) piece.lure = target;
-        if (toy == Toy.fishing || toy == Toy.coins) {
-          piece.body.isEnabled = false;
-        }
+        if (toy == Toy.coins) piece.bank = target;
+        if (_carried) piece.body.isEnabled = false;
       }
     }
     // After the loop, so two rings that score in one step are judged as one.
@@ -639,11 +635,14 @@ class TankSim {
 
   /// The peg a scored ring is on. Read from where the ring is, so a restored
   /// round counts on from its scored rings.
-  int _pegOf(Piece ring) {
-    final x = ring.body.position.x;
+  int _pegOf(Piece ring) =>
+      _nearest([for (final peg in config.pegs) peg.x], ring.body.position.x);
+
+  /// Which of [xs] is nearest to [x].
+  static int _nearest(List<double> xs, double x) {
     var nearest = 0;
-    for (final (i, peg) in config.pegs.indexed) {
-      if ((x - peg.x).abs() < (x - config.pegs[nearest].x).abs()) nearest = i;
+    for (final (i, other) in xs.indexed) {
+      if ((x - other).abs() < (x - xs[nearest]).abs()) nearest = i;
     }
     return nearest;
   }
