@@ -255,6 +255,9 @@ void main() {
         expect(find.byType(BottomSheet), findsOneWidget);
         await tester.pump(const Duration(seconds: 1));
         expect(clear(3), greaterThanOrEqualTo(0));
+        await tapSkin(l10n.skinGrape);
+        expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
+        expect(clear(3), greaterThanOrEqualTo(offerClear));
         await close();
         await tester.ensureVisible(find.byType(ToyCase).first);
         await tester.pump();

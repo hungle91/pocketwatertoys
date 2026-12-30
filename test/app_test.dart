@@ -913,8 +913,11 @@ void main() {
             reason: toy.name,
           );
         }
-        // A toy alone on its tier stands in the middle.
         if (onFirst == 3) {
+          // Evenly: as far from the glass as from each other. And a toy
+          // alone on its tier stands in the middle.
+          final gap = caseOf(tester, Toy.rings).left;
+          expect(width - caseOf(tester, Toy.fishing).right, closeTo(gap, 0.01));
           expect(caseOf(tester, Toy.coins).center.dx, width / 2);
         }
         await tester.pumpWidget(const SizedBox());
