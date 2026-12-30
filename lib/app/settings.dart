@@ -7,7 +7,9 @@ import '../services/feedback.dart';
 import '../services/purchases.dart';
 import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'clay.dart';
 import 'pro.dart';
+import 'tank_view.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({
@@ -42,17 +44,12 @@ class SettingsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.wall,
-        leading: IconButton(
-          tooltip: l10n.backToShelf,
-          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-          onPressed: () {
-            feedback.tap();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(l10n.settingsTitle, style: AppText.title),
+      appBar: clayAppBar(
+        context,
+        title: l10n.settingsTitle,
+        backTooltip: l10n.backToShelf,
+        reduceMotion: reduceMotionOf(context, store),
+        feedback: feedback,
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -60,67 +57,91 @@ class SettingsScreen extends StatelessWidget {
           builder: (context, _) {
             final settings = store.settings;
             return ListView(
+              padding: const EdgeInsets.all(Space.lg),
               children: [
-                _switch(
-                  l10n.settingSound,
-                  settings.sound,
-                  (on) => settings.copyWith(sound: on),
-                ),
-                _switch(
-                  l10n.settingHaptics,
-                  settings.haptics,
-                  (on) => settings.copyWith(haptics: on),
-                ),
-                _switch(
-                  l10n.settingReduceMotion,
-                  settings.reduceMotion,
-                  (on) => settings.copyWith(reduceMotion: on),
-                ),
-                ListTile(
-                  title: Text(l10n.settingTutorial, style: AppText.heading),
-                  trailing: const Icon(
-                    Icons.chevron_right,
-                    color: AppColors.ink,
+                ClayPanel(
+                  padding: const EdgeInsets.symmetric(vertical: Space.sm),
+                  child: Column(
+                    children: [
+                      _switch(
+                        l10n.settingSound,
+                        settings.sound,
+                        (on) => settings.copyWith(sound: on),
+                      ),
+                      _switch(
+                        l10n.settingHaptics,
+                        settings.haptics,
+                        (on) => settings.copyWith(haptics: on),
+                      ),
+                      _switch(
+                        l10n.settingReduceMotion,
+                        settings.reduceMotion,
+                        (on) => settings.copyWith(reduceMotion: on),
+                      ),
+                      ListTile(
+                        title: Text(
+                          l10n.settingTutorial,
+                          style: AppText.heading,
+                        ),
+                        trailing: const Icon(
+                          Icons.chevron_right,
+                          color: AppColors.ink,
+                        ),
+                        onTap: () {
+                          feedback.tap();
+                          Navigator.of(context).pushNamed('/tutorial');
+                        },
+                      ),
+                      ListTile(
+                        title: Text(
+                          store.pro ? l10n.proOwned : l10n.settingRemoveAds,
+                          style: AppText.heading,
+                        ),
+                        trailing: store.pro
+                            ? const Icon(
+                                Icons.check_circle,
+                                color: AppColors.success,
+                              )
+                            : const Icon(
+                                Icons.chevron_right,
+                                color: AppColors.ink,
+                              ),
+                        onTap: () {
+                          feedback.tap();
+                          Navigator.of(context)
+                              .pushNamed('/pro', arguments: ProSource.settings);
+                        },
+                      ),
+                      ListTile(
+                        title: Text(
+                          l10n.restorePurchases,
+                          style: AppText.heading,
+                        ),
+                        enabled: !purchases.busy,
+                        onTap: () =>
+                            restorePurchases(context, purchases, feedback),
+                      ),
+                      _switch(
+                        l10n.settingStatistics,
+                        settings.statistics,
+                        (on) => settings.copyWith(statistics: on),
+                      ),
+                      if (ads.privacyOptions)
+                        ListTile(
+                          title: Text(
+                            l10n.settingPrivacy,
+                            style: AppText.heading,
+                          ),
+                          onTap: () {
+                            feedback.tap();
+                            ads.showPrivacyOptions();
+                          },
+                        ),
+                    ],
                   ),
-                  onTap: () {
-                    feedback.tap();
-                    Navigator.of(context).pushNamed('/tutorial');
-                  },
                 ),
-                ListTile(
-                  title: Text(
-                    store.pro ? l10n.proOwned : l10n.settingRemoveAds,
-                    style: AppText.heading,
-                  ),
-                  trailing: store.pro
-                      ? const Icon(Icons.check_circle, color: AppColors.success)
-                      : const Icon(Icons.chevron_right, color: AppColors.ink),
-                  onTap: () {
-                    feedback.tap();
-                    Navigator.of(context)
-                        .pushNamed('/pro', arguments: ProSource.settings);
-                  },
-                ),
-                ListTile(
-                  title: Text(l10n.restorePurchases, style: AppText.heading),
-                  enabled: !purchases.busy,
-                  onTap: () => restorePurchases(context, purchases, feedback),
-                ),
-                _switch(
-                  l10n.settingStatistics,
-                  settings.statistics,
-                  (on) => settings.copyWith(statistics: on),
-                ),
-                if (ads.privacyOptions)
-                  ListTile(
-                    title: Text(l10n.settingPrivacy, style: AppText.heading),
-                    onTap: () {
-                      feedback.tap();
-                      ads.showPrivacyOptions();
-                    },
-                  ),
                 Padding(
-                  padding: const EdgeInsets.all(Space.lg),
+                  padding: const EdgeInsets.only(top: Space.lg),
                   child: Text(
                     readout,
                     textAlign: TextAlign.center,

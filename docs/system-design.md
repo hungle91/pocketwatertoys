@@ -50,6 +50,7 @@ lib/app/             settings.dart: màn cài đặt, cuối trang là số đo 
                      pro.dart: trang Pro, thông báo ngắn, nút khôi phục mua dùng chung với cài đặt
                      result.dart: lớp kết quả, luật so kỷ lục, thẻ `DoneCard` dùng chung với hướng dẫn
                      skins.dart: luật dùng, mượn và trả vỏ; bảng chọn vỏ, nền và trang trí
+                     clay.dart: bề mặt đất sét của giao diện: thẻ, kiểu nút, nút tròn, tấm nền, thanh trên của trang
                      skin_case.dart: vỏ máy thu nhỏ của kệ, bảng chọn và trang Pro
                      backdrops.dart: mốc mở và luật dùng nền bể; thẻ "Nền" của bảng chọn; cửa sổ bể nhỏ
                      decors.dart: mốc mở và luật dùng bộ trang trí; thẻ "Trang trí" của bảng chọn

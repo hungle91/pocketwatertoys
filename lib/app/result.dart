@@ -12,6 +12,7 @@ import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'backdrops.dart';
 import 'challenges.dart';
+import 'clay.dart';
 import 'decors.dart';
 import 'skins.dart';
 
@@ -78,6 +79,7 @@ class ResultCard extends StatelessWidget {
     this.streak,
     this.challenge,
     this.opened = const {},
+    required this.reduceMotion,
     required this.onShare,
     required this.onAgain,
     required this.onLeave,
@@ -98,6 +100,7 @@ class ResultCard extends StatelessWidget {
 
   /// What this round has opened, of [openLooks].
   final Set<Enum> opened;
+  final bool reduceMotion;
 
   /// Called with the place of the button on the screen.
   final ValueChanged<Rect> onShare;
@@ -172,9 +175,11 @@ class ResultCard extends StatelessWidget {
     return DoneCard(
       title: l10n.resultTitle,
       corner: Builder(
-        builder: (context) => IconButton(
+        builder: (context) => ClayIconButton(
           tooltip: l10n.shareResult,
-          icon: const Icon(Icons.share, color: AppColors.ink),
+          icon: Icons.share,
+          color: AppColors.cardSky,
+          reduceMotion: reduceMotion,
           onPressed: () {
             final box = context.findRenderObject()! as RenderBox;
             onShare(box.localToGlobal(Offset.zero) & box.size);
@@ -261,59 +266,58 @@ class DoneCard extends StatelessWidget {
       duration: duration,
       curve: curve,
       builder: (_, opacity, card) => Opacity(opacity: opacity, child: card),
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: Space.lg),
-        decoration: BoxDecoration(
-          color: AppColors.card,
-          borderRadius: BorderRadius.circular(Radii.lg),
-          boxShadow: Shadows.md,
-        ),
-        child: Stack(
-          alignment: Alignment.topCenter,
-          children: [
-            Padding(
-              padding: const EdgeInsets.all(Space.xl),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Padding(
-                    // On both sides, so that the title stays in the middle.
-                    padding: EdgeInsets.symmetric(
-                      horizontal: corner == null
-                          ? 0
-                          : Space.sm + touchMin - Space.xl,
-                    ),
-                    child: Text(
-                      title,
-                      textAlign: TextAlign.center,
-                      style: AppText.title,
-                    ),
-                  ),
-                  ...details,
-                  const SizedBox(height: Space.lg),
-                  Wrap(
-                    alignment: WrapAlignment.center,
-                    spacing: Space.md,
-                    children: [
-                      FilledButton(onPressed: onPlay, child: Text(playLabel)),
-                      OutlinedButton(
-                        onPressed: onLeave,
-                        child: Text(
-                          leaveLabel ?? AppLocalizations.of(context).toShelf,
-                        ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+        child: DecoratedBox(
+          decoration: clayDecoration(AppColors.card, radius: Radii.lg),
+          child: Stack(
+            alignment: Alignment.topCenter,
+            children: [
+              Padding(
+                padding: const EdgeInsets.all(Space.xl),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Padding(
+                      // On both sides, so that the title stays in the middle.
+                      padding: EdgeInsets.symmetric(
+                        horizontal: corner == null
+                            ? 0
+                            : Space.sm + touchMin - Space.xl,
                       ),
-                    ],
-                  ),
-                ],
+                      child: Text(
+                        title,
+                        textAlign: TextAlign.center,
+                        style: AppText.title,
+                      ),
+                    ),
+                    ...details,
+                    const SizedBox(height: Space.lg),
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      spacing: Space.md,
+                      children: [
+                        FilledButton(onPressed: onPlay, child: Text(playLabel)),
+                        OutlinedButton(
+                          clipBehavior: Clip.none,
+                          onPressed: onLeave,
+                          child: Text(
+                            leaveLabel ?? AppLocalizations.of(context).toShelf,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-            if (corner case final corner?)
-              PositionedDirectional(
-                top: Space.sm,
-                end: Space.sm,
-                child: corner,
-              ),
-          ],
+              if (corner case final corner?)
+                PositionedDirectional(
+                  top: Space.sm,
+                  end: Space.sm,
+                  child: corner,
+                ),
+            ],
+          ),
         ),
       ),
     );

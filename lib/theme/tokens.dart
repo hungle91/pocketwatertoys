@@ -22,10 +22,18 @@ const _blue700 = Color(0xFF1F4FD8);
 const _pink700 = Color(0xFFC2247A);
 const _danger700 = Color(0xFFB3261E);
 const _gold300 = Color(0xFFFFD76A);
+const _peach100 = Color(0xFFFFDCCB);
+const _lilac100 = Color(0xFFE6DEFB);
+const _sky100 = Color(0xFFDCE8FF);
 
 abstract final class AppColors {
   static const wall = _cream100;
   static const card = _white;
+
+  /// Pastel clay. Text on it is [ink]; [action] only on [cardSky].
+  static const cardPeach = _peach100;
+  static const cardLilac = _lilac100;
+  static const cardSky = _sky100;
   static const ink = _brown800;
   static const inkMuted = _brown600;
   static const inkDisabled = _brown400;
@@ -198,6 +206,7 @@ abstract final class Space {
 abstract final class Radii {
   static const sm = 4.0;
   static const md = 14.0;
+  static const clay = 20.0;
   static const lg = 24.0;
   static const full = 999.0;
 }
@@ -208,6 +217,17 @@ abstract final class Shadows {
   ];
   static const md = [
     BoxShadow(color: Color(0x40000000), blurRadius: 8, offset: Offset(0, 6)),
+  ];
+
+  /// Light from the top left.
+  static const clay = [
+    BoxShadow(color: Color(0x99FFFFFF), blurRadius: 6, offset: Offset(-2, -2)),
+    BoxShadow(color: Color(0x404A3424), blurRadius: 10, offset: Offset(4, 6)),
+  ];
+
+  /// Above a sheet that stands on the lower edge of the screen.
+  static const claySheet = [
+    BoxShadow(color: Color(0x404A3424), blurRadius: 12, offset: Offset(0, -3)),
   ];
 }
 
@@ -307,9 +327,24 @@ abstract final class ProTokens {
   static const spinnerWidth = 2.0;
 }
 
+/// Matte clay: cards and buttons, not the toys.
+abstract final class ClayTokens {
+  static const border = 3.0;
+
+  /// How much white the border has over the surface, and the surface at its top
+  /// left; how much black the surface has at its bottom right.
+  static const borderLight = 0.45, light = 0.18, dark = 0.05;
+
+  /// How much black a button has while it is pressed or hovered. More makes the
+  /// label of the pale button hard to read.
+  static const activeDark = 0.03;
+
+  /// A round button as it is seen; its touch target is [touchMin].
+  static const iconButton = 40.0;
+}
+
 abstract final class ButtonTokens {
   static const height = 48.0;
-  static const border = 1.5;
 
   /// How much of `inkDisabled` fills a button that cannot be pressed.
   static const disabledFill = 0.2;

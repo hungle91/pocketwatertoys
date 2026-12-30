@@ -7,14 +7,24 @@ import '../services/purchases.dart';
 import '../services/store.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import 'clay.dart';
 import 'skin_case.dart';
 import 'skins.dart';
+import 'tank_view.dart';
 
 /// A short message at the bottom of the screen.
 void showNotice(BuildContext context, String text) {
   ScaffoldMessenger.of(context).showSnackBar(
     SnackBar(
       backgroundColor: AppColors.ink,
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.clay),
+        side: const BorderSide(
+          color: AppColors.inkMuted,
+          width: ClayTokens.border,
+        ),
+      ),
       duration: NoticeTokens.shown,
       content: Text(text, style: AppText.body.copyWith(color: AppColors.card)),
     ),
@@ -92,13 +102,17 @@ class _ProScreenState extends State<ProScreen> {
     }
   }
 
-  Widget _benefit(IconData icon, String text) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: Space.sm,
-    children: [
-      Icon(icon, color: AppColors.ink),
-      Expanded(child: Text(text, style: AppText.body)),
-    ],
+  /// Read out on its own, not as one text with the others on the slab.
+  Widget _benefit(IconData icon, String text) => Semantics(
+    container: true,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: Space.sm,
+      children: [
+        Icon(icon, color: AppColors.ink),
+        Expanded(child: Text(text, style: AppText.body)),
+      ],
+    ),
   );
 
   List<Widget> _offer(AppLocalizations l10n) {
@@ -151,6 +165,7 @@ class _ProScreenState extends State<ProScreen> {
       ],
       const SizedBox(height: Space.md),
       OutlinedButton(
+        clipBehavior: Clip.none,
         onPressed: busy
             ? null
             : () => restorePurchases(context, _purchases, widget.feedback),
@@ -163,24 +178,22 @@ class _ProScreenState extends State<ProScreen> {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.wall,
-        leading: IconButton(
-          // Back leads to wherever this page was opened from.
-          tooltip: MaterialLocalizations.of(context).backButtonTooltip,
-          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-          onPressed: () {
-            widget.feedback.tap();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(l10n.pro, style: AppText.title),
+      appBar: clayAppBar(
+        context,
+        title: l10n.pro,
+        // Back leads to wherever this page was opened from.
+        backTooltip: MaterialLocalizations.of(context).backButtonTooltip,
+        reduceMotion: reduceMotionOf(context, widget.store),
+        feedback: widget.feedback,
       ),
       body: SafeArea(
         child: ListenableBuilder(
           listenable: Listenable.merge([widget.store, _purchases]),
           builder: (_, _) => ListView(
-            padding: const EdgeInsets.all(Space.lg),
+            padding: const EdgeInsets.symmetric(
+              horizontal: Space.md,
+              vertical: Space.sm,
+            ),
             children: [
               Wrap(
                 alignment: WrapAlignment.center,
@@ -195,14 +208,19 @@ class _ProScreenState extends State<ProScreen> {
                       ),
                 ],
               ),
-              const SizedBox(height: Space.lg),
-              _benefit(Icons.block, l10n.proNoAds),
-              const SizedBox(height: Space.sm),
-              _benefit(Icons.palette, l10n.proSkins),
-              const SizedBox(height: Space.sm),
-              _benefit(Icons.science, l10n.proLab),
-              const SizedBox(height: Space.sm),
-              _benefit(Icons.calendar_month, l10n.proArchive),
+              const SizedBox(height: Space.md),
+              ClayPanel(
+                padding: const EdgeInsets.all(Space.sm),
+                child: Column(
+                  spacing: Space.sm,
+                  children: [
+                    _benefit(Icons.block, l10n.proNoAds),
+                    _benefit(Icons.palette, l10n.proSkins),
+                    _benefit(Icons.science, l10n.proLab),
+                    _benefit(Icons.calendar_month, l10n.proArchive),
+                  ],
+                ),
+              ),
               const SizedBox(height: Space.sm),
               Text(
                 l10n.proOnce,

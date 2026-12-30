@@ -6,7 +6,9 @@ import '../l10n/app_localizations.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'clay.dart';
 import 'skins.dart';
+import 'tank_view.dart';
 
 String labRoute(Toy toy) => '/${Mode.lab.keyOf(toy)}';
 
@@ -29,11 +31,12 @@ class LabButton extends StatelessWidget {
     super.key,
     required this.toyName,
     required this.pro,
+    required this.reduceMotion,
     required this.onPressed,
   });
 
   final String toyName;
-  final bool pro;
+  final bool pro, reduceMotion;
   final VoidCallback onPressed;
 
   @override
@@ -41,30 +44,28 @@ class LabButton extends StatelessWidget {
     final l10n = AppLocalizations.of(context);
     return IconButton(
       tooltip: l10n.tankLabOf(toyName),
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(
-        minWidth: touchMin,
-        minHeight: touchMin,
-      ),
-      onPressed: onPressed,
-      icon: Container(
-        padding: const EdgeInsets.all(LabTokens.buttonPadding),
-        decoration: BoxDecoration(
-          color: pro ? AppColors.card : AppColors.pro,
-          borderRadius: BorderRadius.circular(Radii.full),
-          boxShadow: Shadows.sm,
-        ),
-        child: Row(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const Icon(
-              Icons.science,
-              size: LabTokens.buttonIcon,
-              color: AppColors.ink,
+      style:
+          clayButton(
+            pro ? AppColors.card : AppColors.pro,
+            AppColors.ink,
+            reduceMotion: (_) => reduceMotion,
+          ).copyWith(
+            minimumSize: const WidgetStatePropertyAll(Size.zero),
+            padding: const WidgetStatePropertyAll(
+              EdgeInsets.all(LabTokens.buttonPadding),
             ),
-            if (!pro) const ProBadge(),
-          ],
-        ),
+          ),
+      onPressed: onPressed,
+      icon: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(
+            Icons.science,
+            size: LabTokens.buttonIcon,
+            color: AppColors.ink,
+          ),
+          if (!pro) const ProBadge(),
+        ],
       ),
     );
   }
@@ -97,6 +98,7 @@ class LabScreen extends StatelessWidget {
   /// How many of [what] there are, between a minus and a plus. [at] is the
   /// setup with another number of them.
   Widget _count(
+    BuildContext context,
     AppLocalizations l10n,
     String what,
     int count,
@@ -105,11 +107,11 @@ class LabScreen extends StatelessWidget {
   ) {
     Widget button(IconData icon, String name, int next) {
       final setup = fitLab(toy, at(next));
-      return IconButton(
+      return ClayIconButton(
         tooltip: name,
-        icon: Icon(icon),
-        color: AppColors.ink,
-        disabledColor: AppColors.inkDisabled,
+        icon: icon,
+        color: AppColors.cardSky,
+        reduceMotion: reduceMotionOf(context, store),
         // At the last number that fits, there is no other setup to go to.
         onPressed: setup == null || setup == now ? null : () => _set(setup),
       );
@@ -117,7 +119,13 @@ class LabScreen extends StatelessWidget {
 
     return Row(
       children: [
-        Expanded(child: Text(what, style: AppText.heading)),
+        // Read out on its own, not as one text with the others on the slab.
+        Expanded(
+          child: Semantics(
+            container: true,
+            child: Text(what, style: AppText.heading),
+          ),
+        ),
         button(Icons.remove, l10n.labFewer(what), count - 1),
         ConstrainedBox(
           constraints: const BoxConstraints(minWidth: LabTokens.countWidth),
@@ -146,17 +154,12 @@ class LabScreen extends StatelessWidget {
       Toy.fishing || Toy.coins => throw UnsupportedError('no Tank Lab of $toy'),
     };
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.wall,
-        leading: IconButton(
-          tooltip: l10n.backToShelf,
-          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-          onPressed: () {
-            feedback.tap();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(l10n.tankLab, style: AppText.title),
+      appBar: clayAppBar(
+        context,
+        title: l10n.tankLab,
+        backTooltip: l10n.backToShelf,
+        reduceMotion: reduceMotionOf(context, store),
+        feedback: feedback,
       ),
       body: SafeArea(
         child: ListenableBuilder(
@@ -169,33 +172,51 @@ class LabScreen extends StatelessWidget {
               children: [
                 Text(name, style: AppText.title),
                 const SizedBox(height: Space.lg),
-                Text(l10n.labWater, style: AppText.heading),
-                const SizedBox(height: Space.xs),
-                Segments(
-                  {
-                    LabWater.thin: l10n.labThin,
-                    LabWater.normal: l10n.labNormal,
-                    LabWater.thick: l10n.labThick,
-                  },
-                  picked: water,
-                  onPick: (water) =>
-                      _set((water: water, pieces: pieces, targets: targets)),
-                ),
-                const SizedBox(height: Space.lg),
-                _count(
-                  l10n,
-                  pieceName,
-                  pieces,
-                  now,
-                  (count) => (water: water, pieces: count, targets: targets),
-                ),
-                const SizedBox(height: Space.sm),
-                _count(
-                  l10n,
-                  targetName,
-                  targets,
-                  now,
-                  (count) => (water: water, pieces: pieces, targets: count),
+                ClayPanel(
+                  padding: const EdgeInsets.all(Space.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Semantics(
+                        container: true,
+                        child: Text(l10n.labWater, style: AppText.heading),
+                      ),
+                      const SizedBox(height: Space.xs),
+                      Segments(
+                        {
+                          LabWater.thin: l10n.labThin,
+                          LabWater.normal: l10n.labNormal,
+                          LabWater.thick: l10n.labThick,
+                        },
+                        picked: water,
+                        onPick: (water) => _set((
+                          water: water,
+                          pieces: pieces,
+                          targets: targets,
+                        )),
+                      ),
+                      const SizedBox(height: Space.lg),
+                      _count(
+                        context,
+                        l10n,
+                        pieceName,
+                        pieces,
+                        now,
+                        (count) =>
+                            (water: water, pieces: count, targets: targets),
+                      ),
+                      const SizedBox(height: Space.sm),
+                      _count(
+                        context,
+                        l10n,
+                        targetName,
+                        targets,
+                        now,
+                        (count) =>
+                            (water: water, pieces: pieces, targets: count),
+                      ),
+                    ],
+                  ),
                 ),
                 const SizedBox(height: Space.xl),
                 FilledButton(

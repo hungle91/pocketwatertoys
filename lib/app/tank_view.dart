@@ -6,6 +6,7 @@ import '../services/store.dart';
 import '../game/tank_game.dart';
 import '../theme/backdrops.dart';
 import '../theme/tokens.dart';
+import 'clay.dart';
 
 /// Asked for in the settings of the app, of Android or of iOS.
 bool reduceMotionOf(BuildContext context, Store store) =>
@@ -40,21 +41,21 @@ class HintCard extends StatelessWidget {
             : Transform.scale(scale: value, child: card),
         child: Semantics(
           liveRegion: true,
-          child: Container(
-            margin: const EdgeInsets.symmetric(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
               horizontal: Space.xl,
               vertical: Space.md,
             ),
-            padding: const EdgeInsets.symmetric(
-              horizontal: Space.lg,
-              vertical: Space.sm,
+            child: DecoratedBox(
+              decoration: clayDecoration(color, highlight: false),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: Space.lg,
+                  vertical: Space.sm,
+                ),
+                child: child,
+              ),
             ),
-            decoration: BoxDecoration(
-              color: color,
-              borderRadius: BorderRadius.circular(Radii.md),
-              boxShadow: Shadows.sm,
-            ),
-            child: child,
           ),
         ),
       ),

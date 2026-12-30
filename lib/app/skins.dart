@@ -12,6 +12,7 @@ import '../game/tank_config.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
 import 'backdrops.dart';
+import 'clay.dart';
 import 'decors.dart';
 import 'milestones.dart';
 import 'sheet_choice.dart';
@@ -115,11 +116,9 @@ Future<void> showSkinSheet(
     // more than the usual share of the screen.
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.card,
+    // The sheet draws itself, for its shadow.
+    backgroundColor: AppColors.clear,
     barrierColor: AppColors.shade.withValues(alpha: 0),
-    shape: const RoundedRectangleBorder(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
-    ),
     sheetAnimationStyle: AnimationStyle(duration: duration, curve: curve),
     builder: (_) => _SkinSheet(
       toy,
@@ -327,6 +326,7 @@ class _SkinSheetState extends State<_SkinSheet> {
                 child: Text(l10n.skinUnlock),
               ),
               OutlinedButton.icon(
+                clipBehavior: Clip.none,
                 style: offerButton,
                 onPressed: _watching || loansLeft <= 0
                     ? null
@@ -354,58 +354,65 @@ class _SkinSheetState extends State<_SkinSheet> {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(
-          Space.lg,
-          Space.sm,
-          Space.lg,
-          Space.md,
-        ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Large text shrinks to one line, so that the sheet stays low.
-            Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(widget.toyName, style: AppText.heading),
+    return DecoratedBox(
+      decoration: const BoxDecoration(
+        color: AppColors.card,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.lg)),
+        boxShadow: Shadows.claySheet,
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(
+            Space.lg,
+            Space.sm,
+            Space.lg,
+            Space.md,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Large text shrinks to one line, so that the sheet stays low.
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(widget.toyName, style: AppText.heading),
+                ),
               ),
-            ),
-            // The tabs bring space of their own above and below.
-            Segments(
-              {
-                _Tab.skins: l10n.tabSkins,
-                _Tab.backdrops: l10n.tabBackdrops,
-                _Tab.decors: l10n.tabDecors,
-              },
-              picked: _tab,
-              onPick: (tab) {
-                widget.feedback.tap();
-                setState(() => _tab = tab);
-              },
-            ),
-            ListenableBuilder(
-              listenable: widget.store,
-              builder: (_, _) => switch (_tab) {
-                _Tab.skins => _choices(l10n),
-                _Tab.backdrops => BackdropChoices(
-                  widget.toy,
-                  store: widget.store,
-                  feedback: widget.feedback,
-                  day: dayKey(widget.clock()),
-                ),
-                _Tab.decors => DecorChoices(
-                  widget.toy,
-                  skin: skinOf(widget.toy, widget.store, DateTime.now()),
-                  store: widget.store,
-                  feedback: widget.feedback,
-                  day: dayKey(widget.clock()),
-                ),
-              },
-            ),
-          ],
+              // The tabs bring space of their own above and below.
+              Segments(
+                {
+                  _Tab.skins: l10n.tabSkins,
+                  _Tab.backdrops: l10n.tabBackdrops,
+                  _Tab.decors: l10n.tabDecors,
+                },
+                picked: _tab,
+                onPick: (tab) {
+                  widget.feedback.tap();
+                  setState(() => _tab = tab);
+                },
+              ),
+              ListenableBuilder(
+                listenable: widget.store,
+                builder: (_, _) => switch (_tab) {
+                  _Tab.skins => _choices(l10n),
+                  _Tab.backdrops => BackdropChoices(
+                    widget.toy,
+                    store: widget.store,
+                    feedback: widget.feedback,
+                    day: dayKey(widget.clock()),
+                  ),
+                  _Tab.decors => DecorChoices(
+                    widget.toy,
+                    skin: skinOf(widget.toy, widget.store, DateTime.now()),
+                    store: widget.store,
+                    feedback: widget.feedback,
+                    day: dayKey(widget.clock()),
+                  ),
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -436,11 +443,12 @@ class Segments<T> extends StatelessWidget {
           showSelectedIcon: false,
           style: SegmentedButton.styleFrom(
             foregroundColor: AppColors.ink,
+            backgroundColor: AppColors.cardSky,
             selectedForegroundColor: AppColors.onAction,
             selectedBackgroundColor: AppColors.action,
-            side: const BorderSide(
-              color: AppColors.action,
-              width: ButtonTokens.border,
+            side: BorderSide(
+              color: clayBorder(AppColors.cardSky),
+              width: ClayTokens.border,
             ),
             // Named, so that a test does not measure the wide test font.
             textStyle: TextTheme.of(context).labelLarge!.merge(AppText.label),

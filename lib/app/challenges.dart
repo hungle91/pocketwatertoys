@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'clay.dart';
 import 'tank_view.dart';
 
 String challengeRoute(Challenge challenge) => '/challenges/${challenge.id}';
@@ -210,20 +211,19 @@ class ChallengesScreen extends StatelessWidget {
     return Semantics(
       button: true,
       label: l10n.challengeOf(number, toy, rule, stars),
-      child: GestureDetector(
+      child: ClayCard(
+        color: challenge.tank.toy == Toy.rings
+            ? AppColors.cardPeach
+            : AppColors.cardLilac,
+        reduceMotion: reduceMotionOf(context, store),
         onTap: () {
           feedback.tap();
           Navigator.of(context).pushNamed(challengeRoute(challenge));
         },
-        child: Container(
+        child: Padding(
           padding: const EdgeInsets.symmetric(
             horizontal: Space.xs,
             vertical: Space.sm,
-          ),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(Radii.md),
-            boxShadow: Shadows.sm,
           ),
           child: ExcludeSemantics(
             child: Column(
@@ -240,9 +240,7 @@ class ChallengesScreen extends StatelessWidget {
                     child: Text(
                       rule,
                       textAlign: TextAlign.center,
-                      style: AppText.caption.copyWith(
-                        color: AppColors.inkMuted,
-                      ),
+                      style: AppText.caption,
                     ),
                   ),
                 ),
@@ -298,17 +296,12 @@ class ChallengesScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.wall,
-        leading: IconButton(
-          tooltip: l10n.backToShelf,
-          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-          onPressed: () {
-            feedback.tap();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(l10n.challenges, style: AppText.title),
+      appBar: clayAppBar(
+        context,
+        title: l10n.challenges,
+        backTooltip: l10n.backToShelf,
+        reduceMotion: reduceMotionOf(context, store),
+        feedback: feedback,
       ),
       body: SafeArea(
         child: ListenableBuilder(

@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart' hide Feedback;
 import 'app/archive.dart';
 import 'app/backdrops.dart';
 import 'app/challenges.dart';
+import 'app/clay.dart';
 import 'app/daily.dart';
 import 'app/decors.dart';
 import 'app/pro.dart';
@@ -142,6 +143,12 @@ class Sessions {
     return true;
   }
 }
+
+/// [color] for a switch that is off; one that is on keeps that of the theme.
+WidgetStateProperty<Color?> _whenOff(Color color) =>
+    WidgetStateProperty.resolveWith(
+      (states) => states.contains(WidgetState.selected) ? null : color,
+    );
 
 /// Whether a screen this wide has room for the banner.
 bool fitsBanner(double width) => width >= AdTokens.bannerWidth;
@@ -306,39 +313,23 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         ),
         scaffoldBackgroundColor: AppColors.wall,
         filledButtonTheme: FilledButtonThemeData(
-          style:
-              FilledButton.styleFrom(
-                minimumSize: const Size(0, ButtonTokens.height),
-                textStyle: AppText.label,
-                disabledBackgroundColor: AppColors.inkDisabled.withValues(
-                  alpha: ButtonTokens.disabledFill,
-                ),
-                disabledForegroundColor: AppColors.inkDisabled,
-              ).copyWith(
-                overlayColor: WidgetStatePropertyAll(
-                  AppColors.shade.withValues(alpha: 0.12),
-                ),
-              ),
+          style: clayButton(
+            AppColors.action,
+            AppColors.onAction,
+            reduceMotion: (context) => reduceMotionOf(context, store),
+          ),
+        ),
+        switchTheme: SwitchThemeData(
+          trackColor: _whenOff(AppColors.cardSky),
+          trackOutlineColor: _whenOff(AppColors.inkMuted),
+          thumbColor: _whenOff(AppColors.inkMuted),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
-          style:
-              OutlinedButton.styleFrom(
-                minimumSize: const Size(0, ButtonTokens.height),
-                textStyle: AppText.label,
-                disabledBackgroundColor: AppColors.inkDisabled.withValues(
-                  alpha: ButtonTokens.disabledFill,
-                ),
-                disabledForegroundColor: AppColors.inkDisabled,
-              ).copyWith(
-                side: WidgetStateBorderSide.resolveWith(
-                  (states) => states.contains(WidgetState.disabled)
-                      ? BorderSide.none
-                      : const BorderSide(
-                          color: AppColors.action,
-                          width: ButtonTokens.border,
-                        ),
-                ),
-              ),
+          style: clayButton(
+            AppColors.cardSky,
+            AppColors.action,
+            reduceMotion: (context) => reduceMotionOf(context, store),
+          ),
         ),
       ),
       // Closed in the middle of a round, the app opens on that round; before
@@ -490,8 +481,8 @@ class _ShelfScreenState extends State<ShelfScreen> {
   Widget _dailyButton(AppLocalizations l10n, Toy toy, String name) {
     final done = widget.store.daily.has(toy.name, dayKey(widget.clock()));
     return OutlinedButton(
+      clipBehavior: Clip.none,
       style: OutlinedButton.styleFrom(
-        backgroundColor: AppColors.card,
         padding: const EdgeInsets.symmetric(horizontal: Space.sm),
         // Named, so that a test does not measure the wide test font.
         textStyle: TextTheme.of(context).labelLarge!.merge(AppText.label),
@@ -555,6 +546,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                         child: LabButton(
                           toyName: name,
                           pro: widget.store.pro,
+                          reduceMotion: reduceMotionOf(context, widget.store),
                           onPressed: () => _openLab(toy),
                         ),
                       ),
@@ -603,9 +595,10 @@ class _ShelfScreenState extends State<ShelfScreen> {
                       alignment: WrapAlignment.center,
                       children: [
                         if (!toy.freeOnly) _dailyButton(l10n, toy, name),
-                        IconButton(
+                        ClayIconButton(
                           tooltip: l10n.changeLook(name),
-                          icon: const Icon(Icons.palette, color: AppColors.ink),
+                          icon: Icons.palette,
+                          reduceMotion: reduceMotionOf(context, widget.store),
                           onPressed: () => _openSkins(toy, name, lower: lower),
                         ),
                       ],
@@ -639,6 +632,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
           ),
         ],
         _card(
+          color: AppColors.cardPeach,
           leading: const Icon(Icons.star, color: AppColors.ink),
           label: l10n.challenges,
           count: StarCount(of: challenges, stars: widget.store.progress.stars),
@@ -647,41 +641,44 @@ class _ShelfScreenState extends State<ShelfScreen> {
         if (widget.store.progress.sessions >= proCardSessions &&
             !widget.store.pro)
           _card(
+            color: AppColors.cardLilac,
             leading: const ProBadge(),
             label: l10n.shelfPro,
             onTap: () => _open('/pro', arguments: ProSource.shelf),
           ),
+        // The view that scrolls would cut off the shadow of the last card.
+        const SizedBox(height: Space.lg),
       ],
     );
   }
 
   Widget _card({
+    required Color color,
     required Widget leading,
     required String label,
     Widget? count,
     required VoidCallback onTap,
-  }) => MergeSemantics(
-    child: Semantics(
-      button: true,
-      child: GestureDetector(
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: touchMin),
-          margin: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
-          padding: const EdgeInsets.symmetric(horizontal: Space.md),
-          decoration: BoxDecoration(
-            color: AppColors.card,
-            borderRadius: BorderRadius.circular(Radii.md),
-            boxShadow: Shadows.sm,
-          ),
-          child: Row(
-            spacing: Space.sm,
-            children: [
-              leading,
-              Expanded(child: Text(label, style: AppText.label)),
-              ?count,
-              const Icon(Icons.chevron_right, color: AppColors.ink),
-            ],
+  }) => Padding(
+    padding: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
+    child: MergeSemantics(
+      child: Semantics(
+        button: true,
+        child: ClayCard(
+          color: color,
+          reduceMotion: reduceMotionOf(context, widget.store),
+          onTap: onTap,
+          child: Container(
+            constraints: const BoxConstraints(minHeight: touchMin),
+            padding: const EdgeInsets.symmetric(horizontal: Space.md),
+            child: Row(
+              spacing: Space.sm,
+              children: [
+                leading,
+                Expanded(child: Text(label, style: AppText.label)),
+                ?count,
+                const Icon(Icons.chevron_right, color: AppColors.ink),
+              ],
+            ),
           ),
         ),
       ),
@@ -782,21 +779,20 @@ class _ShelfScreenState extends State<ShelfScreen> {
                     Positioned(
                       top: Space.sm,
                       left: Space.sm,
-                      child: IconButton(
+                      child: ClayIconButton(
                         tooltip: l10n.archive,
-                        icon: const Icon(
-                          Icons.calendar_month,
-                          color: AppColors.ink,
-                        ),
+                        icon: Icons.calendar_month,
+                        reduceMotion: reduceMotionOf(context, widget.store),
                         onPressed: () => _open(archiveRoute),
                       ),
                     ),
                     Positioned(
                       top: Space.sm,
                       right: Space.sm,
-                      child: IconButton(
+                      child: ClayIconButton(
                         tooltip: l10n.settingsTitle,
-                        icon: const Icon(Icons.settings, color: AppColors.ink),
+                        icon: Icons.settings,
+                        reduceMotion: reduceMotionOf(context, widget.store),
                         onPressed: () => _open('/settings'),
                       ),
                     ),
@@ -1352,6 +1348,7 @@ class _PlayScreenState extends State<PlayScreen> {
                         streak: _streak,
                         challenge: _earned,
                         opened: _opened,
+                        reduceMotion: game.reduceMotion,
                         onShare: (origin) => _share(result, origin),
                         onAgain: _restart,
                         onLeave: _back,

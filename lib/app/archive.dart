@@ -7,7 +7,9 @@ import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'clay.dart';
 import 'skins.dart';
+import 'tank_view.dart';
 
 const archiveRoute = '/archive';
 
@@ -92,17 +94,12 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     final l10n = AppLocalizations.of(context);
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: AppColors.wall,
-        leading: IconButton(
-          tooltip: l10n.backToShelf,
-          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
-          onPressed: () {
-            widget.feedback.tap();
-            Navigator.of(context).pop();
-          },
-        ),
-        title: Text(l10n.archive, style: AppText.title),
+      appBar: clayAppBar(
+        context,
+        title: l10n.archive,
+        backTooltip: l10n.backToShelf,
+        reduceMotion: reduceMotionOf(context, widget.store),
+        feedback: widget.feedback,
       ),
       body: SafeArea(
         child: ListView(
