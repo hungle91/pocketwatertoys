@@ -367,14 +367,19 @@ class TankSim {
     final b = piece.body;
     final c = b.position, v = b.linearVelocity;
     final w = b.angularVelocity, m = b.mass, drag = config.waterDrag;
-    if (toy == Toy.hoops) {
-      final (wx, wy) = water(c.x, c.y);
-      b.applyForce(Vector2(drag * m * (wx - v.x), drag * m * (wy - v.y)));
-      return;
+    final double half;
+    switch (toy) {
+      case Toy.hoops:
+        final (wx, wy) = water(c.x, c.y);
+        b.applyForce(Vector2(drag * m * (wx - v.x), drag * m * (wy - v.y)));
+        return;
+      case Toy.rings:
+        half = ringHalf;
+      case Toy.fishing:
+        half = fishHalf;
     }
     // Each end of a ring or a fish feels the water where it is, so uneven flow
     // tumbles it.
-    final half = toy == Toy.rings ? ringHalf : fishHalf;
     for (final x in [-half, half]) {
       final p = b.worldPoint(Vector2(x, 0));
       final rx = p.x - c.x, ry = p.y - c.y;
@@ -387,44 +392,45 @@ class TankSim {
         point: p,
       );
     }
-    // In still water a fish comes to stand on its tail.
+    // In still water a fish comes to stand on its tail. After the water, as
+    // the rounds of trace_test have it.
     if (toy == Toy.fishing) b.applyTorque(_noseUp * m * math.cos(b.angle));
   }
 
   /// The target that [piece] is in place on, or -1.
   int _target(Piece piece) {
     final c = piece.body.position;
-    if (toy == Toy.fishing) {
-      final mouth = piece.body.worldPoint(Vector2(fishMouth, 0));
-      return config.lures.indexed
-              .where(
-                (lure) =>
-                    _free(lure.$1) &&
-                    mouth.distanceTo(Vector2(lure.$2.x, lure.$2.y)) <
-                        _biteReach,
-              )
-              .firstOrNull
-              ?.$1 ??
-          -1;
+    switch (toy) {
+      case Toy.fishing:
+        final mouth = mouthOf(piece);
+        for (final (i, lure) in config.lures.indexed) {
+          if (pulledBy(i) == null &&
+              mouth.distanceTo(Vector2(lure.x, lure.y)) < _biteReach) {
+            return i;
+          }
+        }
+        return -1;
+      case Toy.hoops:
+        // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1`
+        // is another double, and the rounds of trace_test must stay as they
+        // were.
+        final reach = config.narrow ? narrowHoopHalf - 0.1 : 0.42;
+        return config.hoops.indexWhere(
+          (h) =>
+              (c.x - h.x).abs() < reach &&
+              c.y < h.y - 0.15 &&
+              c.y > h.y - netDepth,
+        );
+      case Toy.rings:
+        // Flat, with the peg between the ring's two sides. A ring on the peg
+        // can slide 0.24 off centre; one resting beside it is at least 0.6
+        // away.
+        final flat = math.cos(piece.body.angle).abs() > 0.85;
+        if (!flat) return -1;
+        return config.pegs.indexWhere(
+          (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
+        );
     }
-    if (toy == Toy.hoops) {
-      // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1` is
-      // another double, and the rounds of trace_test must stay as they were.
-      final reach = config.narrow ? narrowHoopHalf - 0.1 : 0.42;
-      return config.hoops.indexWhere(
-        (h) =>
-            (c.x - h.x).abs() < reach &&
-            c.y < h.y - 0.15 &&
-            c.y > h.y - netDepth,
-      );
-    }
-    // Flat, with the peg between the ring's two sides. A ring on the peg can
-    // slide 0.24 off centre; one resting beside it is at least 0.6 away.
-    final flat = math.cos(piece.body.angle).abs() > 0.85;
-    if (!flat) return -1;
-    return config.pegs.indexWhere(
-      (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top - 0.2,
-    );
   }
 
   void _checkHits(double dt) {
@@ -454,11 +460,7 @@ class TankSim {
       if (_sinceLanding < _landGap) return;
       final body = piece.body, speed = body.linearVelocity.y;
       final fall = world.gravity.y * body.gravityScale * dt;
-      if (speed > -0.1 && speed - before > fall / 2) {
-        piece.landed = true;
-        _sinceLanding = 0;
-        onLand?.call(landed == pieces.length);
-      }
+      if (speed > -0.1 && speed - before > fall / 2) _land(piece);
     }
   }
 
@@ -469,9 +471,20 @@ class TankSim {
     tankH - _rackDrop - fishMouth,
   );
 
-  /// Whether no fish is on its way up from [lure].
-  bool _free(int lure) =>
-      !pieces.any((p) => p.scored && !p.landed && p.lure == lure);
+  /// The mouth of [fish], the tip of its front end.
+  Vector2 mouthOf(Piece fish) => fish.body.worldPoint(Vector2(fishMouth, 0));
+
+  /// The fish on its way up from [lure], which takes no other one meanwhile.
+  Piece? pulledBy(int lure) =>
+      pieces.where((p) => p.scored && !p.landed && p.lure == lure).firstOrNull;
+
+  /// [piece] is where it stays. The landings of one step are told
+  /// [_landGap] apart.
+  void _land(Piece piece) {
+    piece.landed = true;
+    _sinceLanding = 0;
+    onLand?.call(landed == pieces.length);
+  }
 
   /// Pulls each hooked fish to its place below the lid. A fish there is out
   /// of the physics, so it is in no other fish's way.
@@ -481,21 +494,19 @@ class TankSim {
       if (!piece.scored || piece.landed) continue;
       final body = piece.body, to = _rack(i);
       final way = to - body.position, reach = _reelSpeed * dt;
-      final turn = math.pi / 2 - body.angle;
-      // The short way round.
-      final left = math.atan2(math.sin(turn), math.cos(turn));
+      final off = math.pi / 2 - body.angle;
+      // The short way round to mouth up.
+      final turn = math.atan2(math.sin(off), math.cos(off));
       if (way.length > reach) {
         body.setTransform(
           body.position + way.normalized() * reach,
           Rot.fromAngle(
-            body.angle + left.clamp(-_reelTurn * dt, _reelTurn * dt),
+            body.angle + turn.clamp(-_reelTurn * dt, _reelTurn * dt),
           ),
         );
       } else if (_sinceLanding >= _landGap) {
         body.setTransform(to, Rot.fromAngle(math.pi / 2));
-        piece.landed = true;
-        _sinceLanding = 0;
-        onLand?.call(landed == pieces.length);
+        _land(piece);
       }
     }
   }

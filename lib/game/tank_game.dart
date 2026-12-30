@@ -300,11 +300,11 @@ class TankGame extends FlameGame {
 
     switch (config.toy) {
       case Toy.rings:
-        _rings(canvas);
+        _drawRings(canvas);
       case Toy.hoops:
-        _hoops(canvas);
+        _drawHoops(canvas);
       case Toy.fishing:
-        _fishing(canvas);
+        _drawFishing(canvas);
     }
 
     _line
@@ -331,7 +331,7 @@ class TankGame extends FlameGame {
     _buttons(canvas);
   }
 
-  void _rings(Canvas canvas) {
+  void _drawRings(Canvas canvas) {
     final s = _s;
     for (final p in config.pegs) {
       _badge(canvas, p.color, p.x, p.base);
@@ -364,7 +364,7 @@ class TankGame extends FlameGame {
     }
   }
 
-  void _hoops(Canvas canvas) {
+  void _drawHoops(Canvas canvas) {
     final s = _s;
     for (final h in config.hoops) {
       _hoop(canvas, h, front: false);
@@ -394,11 +394,11 @@ class TankGame extends FlameGame {
 
   /// The lines and their hooks, then the fish in front of them: first those
   /// that hang below the lid, so that one still in the water is never hidden.
-  void _fishing(Canvas canvas) {
+  void _drawFishing(Canvas canvas) {
     final s = _s;
     final pieces = sim.pieces;
-    Offset mouth(Piece p) {
-      final at = p.body.worldPoint(Vector2(fishMouth, 0));
+    Offset mouth(Piece fish) {
+      final at = sim.mouthOf(fish);
       return _pt(at.x, at.y);
     }
 
@@ -429,20 +429,19 @@ class TankGame extends FlameGame {
     }
 
     for (final (i, lure) in config.lures.indexed) {
-      final top = _pt(lure.x, tankH);
-      final pulled = pieces
-          .where((p) => p.scored && !p.landed && p.lure == i)
-          .firstOrNull;
+      // The line hangs beside the lure: the bend of the hook is where a fish
+      // takes it.
+      final x = lure.x - TankTokens.hookBend;
+      final pulled = sim.pulledBy(i);
       if (pulled != null) {
-        line(top, mouth(pulled));
+        line(_pt(x, tankH), mouth(pulled));
         continue;
       }
-      // The bend of the hook is where a fish takes it.
-      line(top, _pt(lure.x - TankTokens.hookBend, lure.y), hook: true);
+      line(_pt(x, tankH), _pt(x, lure.y), hook: true);
       _top(
         canvas,
-        _pt(lure.x - TankTokens.hookBend, lure.y + TankTokens.floatLift),
-        TankTokens.rimDecorTop,
+        _pt(x, lure.y + TankTokens.floatLift),
+        TankTokens.floatDecorTop,
         null,
       );
     }
@@ -460,11 +459,13 @@ class TankGame extends FlameGame {
   // A fish in metres, its mouth at +x: inside the bar that the physics has.
   static final _fishShape = Path.combine(
     PathOperation.union,
-    Path()..addOval(const Rect.fromLTRB(-0.24, -fishR, fishMouth, fishR)),
+    Path()..addOval(
+      const Rect.fromLTRB(TankTokens.fishBodyBack, -fishR, fishMouth, fishR),
+    ),
     Path()..addPolygon(const [
-      Offset(-0.16, 0),
-      Offset(-0.42, -0.13),
-      Offset(-0.42, 0.13),
+      Offset(TankTokens.fishFinRoot, 0),
+      Offset(TankTokens.fishFinEnd, -TankTokens.fishFinHalf),
+      Offset(TankTokens.fishFinEnd, TankTokens.fishFinHalf),
     ], true),
   );
 
@@ -513,7 +514,12 @@ class TankGame extends FlameGame {
       case Decor.stars:
         // The tail fin.
         canvas.drawRect(
-          const Rect.fromLTRB(-fishMouth, -fishR, -0.2, fishR),
+          const Rect.fromLTRB(
+            -fishMouth,
+            -fishR,
+            TankTokens.fishBodyBack,
+            fishR,
+          ),
           _fill,
         );
       case Decor.candy:

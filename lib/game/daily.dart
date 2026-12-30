@@ -18,10 +18,11 @@ TankConfig dailyConfig(Toy toy, int day) =>
 /// [dailyConfig] before its way out: null when a hundred draws gave no valid
 /// tank.
 TankConfig? drawDaily(Toy toy, int day) {
-  // Written out, so that a change to the enum cannot change a day's tank.
-  final salt = switch (toy) {
-    Toy.rings => 1,
-    Toy.hoops => 2,
+  // The salt is written out, so that a change to the enum cannot change a
+  // day's tank.
+  final (salt, drawer) = switch (toy) {
+    Toy.rings => (1, _rings),
+    Toy.hoops => (2, _hoops),
     Toy.fishing => throw UnsupportedError('no daily tank of $toy'),
   };
   // shortcut: this product needs 64-bit ints, so a web build would draw other
@@ -29,11 +30,7 @@ TankConfig? drawDaily(Toy toy, int day) {
   final random = _Xorshift(day * 0x9E37_79B1 + salt * 0x85EB_CA6B);
   // The numbers of pieces and of targets are drawn once. A draw that fails
   // only moves the targets, so three pegs stay one day in three.
-  final draw = switch (toy) {
-    Toy.rings => _rings(random),
-    Toy.hoops => _hoops(random),
-    Toy.fishing => throw UnsupportedError('no daily tank of $toy'),
-  };
+  final draw = drawer(random);
   for (var i = 0; i < 100; i++) {
     final tank = draw();
     if (tank.valid) return tank;
