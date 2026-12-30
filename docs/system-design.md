@@ -705,7 +705,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | 1. MVP nội bộ | `Store`, `Feedback`, `theme/tokens.dart`, l10n, hướng dẫn, cài đặt, `Ads`, `Purchases`, `Analytics`, tăng lên 10 vòng và 8 bóng với 3 rổ |
 | 2. Giữ chân | `TankConfig`, `daily.dart`, `challenges.dart`, ảnh chia sẻ, nền bể, bộ trang trí và mốc mở khóa |
 | 3. Kiếm tiền | Tank Lab, kho bể đã qua, thêm skin Pro, giá theo nước |
-| 4. Mở rộng | Món 3, Câu cá (#42): `Toy.fishing`, `Lure`, `TankConfig.fishing`, `Toy.freeOnly`, kệ một hàng cuộn ngang. Đã xét và không tách giao diện chung cho các món (mục 4.2). Món 4 chưa quyết |
+| 4. Mở rộng | Món 3, Câu cá (#42): `Toy.fishing`, `Lure`, `TankConfig.fishing`, `Toy.freeOnly`, kệ hai tầng trên điện thoại. Đã xét và không tách giao diện chung cho các món (mục 4.2). Món 4 chưa quyết |
 
 ## 14. Điểm còn mở
 
