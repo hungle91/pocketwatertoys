@@ -27,6 +27,7 @@ void main() {
     int? day,
     int? streak,
     (Challenge, int)? challenge,
+    bool lab = false,
   }) async {
     final locale = Locale(language);
     return [
@@ -38,6 +39,7 @@ void main() {
         day: day,
         streak: streak,
         challenge: challenge,
+        lab: lab,
       ))
         text,
     ];
@@ -56,6 +58,14 @@ void main() {
         '42,3 giây · 31 lần bơm',
       ]);
     }
+  });
+
+  test('a tank of Tank Lab says that it is one', () async {
+    expect(await lines('vi', Toy.rings, result(), lab: true), [
+      'Pocket Water Toys',
+      'Ném vòng · Tank Lab',
+      '42,3 giây · 31 lần bơm',
+    ]);
   });
 
   test('a daily tank: its date in full and the streak', () async {

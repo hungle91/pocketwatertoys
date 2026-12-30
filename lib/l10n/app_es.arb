@@ -107,5 +107,19 @@
   "starMissed": "No conseguida",
   "shareResult": "Compartir",
   "shareFailed": "No se pudo compartir. Inténtalo más tarde.",
-  "challengeNumber": "Desafío {number}"
+  "challengeNumber": "Desafío {number}",
+  "tankLab": "Tank Lab",
+  "tankLabOf": "Tank Lab, {toy}",
+  "backToLab": "Volver a Tank Lab",
+  "labWater": "Agua",
+  "labThin": "Ligera",
+  "labNormal": "Normal",
+  "labThick": "Densa",
+  "labRings": "Número de aros",
+  "labPegs": "Número de postes",
+  "labBalls": "Número de bolas",
+  "labHoops": "Número de canastas",
+  "labFewer": "Reducir: {what}",
+  "labMore": "Aumentar: {what}",
+  "proLab": "Tank Lab: elige lo densa que es el agua y cuántos aros, bolas, postes y canastas hay"
 }

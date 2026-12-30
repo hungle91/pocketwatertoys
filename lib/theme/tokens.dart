@@ -305,6 +305,15 @@ abstract final class ButtonTokens {
   static const disabledFill = 0.2;
 }
 
+abstract final class LabTokens {
+  /// The way in, on the corner of a toy.
+  static const buttonIcon = 20.0;
+  static const buttonPadding = 6.0;
+
+  /// Keeps the minus and the plus in place while a number changes.
+  static const countWidth = 40.0;
+}
+
 abstract final class PlayBarTokens {
   static const height = 48.0;
 

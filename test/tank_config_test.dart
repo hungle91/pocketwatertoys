@@ -6,12 +6,17 @@ import 'package:pocketwatertoys/game/tank_config.dart';
 TankConfig rings(List<Peg> pegs, {int count = 10}) =>
     TankConfig.rings(pegs: pegs, pieceColors: List.filled(count, 0));
 
-TankConfig hoops(List<Hoop> hoops, {int count = 8, bool narrow = false}) =>
-    TankConfig.hoops(
-      hoops: hoops,
-      pieceColors: List.filled(count, 0),
-      narrow: narrow,
-    );
+TankConfig hoops(
+  List<Hoop> hoops, {
+  int count = 8,
+  bool narrow = false,
+  double drag = 2,
+}) => TankConfig.hoops(
+  hoops: hoops,
+  pieceColors: List.filled(count, 0),
+  narrow: narrow,
+  waterDrag: drag,
+);
 
 void main() {
   test('the free tanks are valid', () {
@@ -67,6 +72,13 @@ void main() {
       jsonEncode(hoops['hoops']),
       '[{"x":1.2,"y":5.0,"color":1},{"x":4.8,"y":5.5}]',
     );
+  });
+
+  test('water is part of what a tank is, unless it is the normal water', () {
+    Object? drag(double drag) =>
+        hoops(freeHoops.hoops, drag: drag).toJson()['waterDrag'];
+    expect(drag(3), 3);
+    expect(drag(2), isNull);
   });
 
   const peg = Peg(3.0, 3.0, 5.4);
@@ -383,6 +395,36 @@ void main() {
         pieceColors: List.filled(8, 0),
         pressLimit: 0,
       ),
+    ),
+    (
+      'no water thinner than 1.3',
+      hoops(const [left, middle, right], drag: 1.3),
+      hoops(const [left, middle, right], drag: 1.2),
+    ),
+    (
+      'no water thicker than 3.0',
+      hoops(const [left, middle, right], drag: 3),
+      hoops(const [left, middle, right], drag: 3.1),
+    ),
+    (
+      'only a number for its water',
+      hoops(const [left, middle, right]),
+      hoops(const [left, middle, right], drag: double.nan),
+    ),
+    (
+      'a hoop by the left glass, but not in thin water',
+      hoops(const [Hoop(0.9, 5.0), middle, right], drag: 2),
+      hoops(const [Hoop(0.9, 5.0), middle, right], drag: 1.9),
+    ),
+    (
+      'a hoop by the right glass, but not in thin water',
+      hoops(const [left, middle, Hoop(5.1, 5.5)], drag: 2),
+      hoops(const [left, middle, Hoop(5.1, 5.5)], drag: 1.9),
+    ),
+    (
+      'narrow rims only in normal water',
+      hoops(const [left, Hoop(4.6, 5.5)], count: 4, narrow: true),
+      hoops(const [left, Hoop(4.6, 5.5)], count: 4, narrow: true, drag: 2.1),
     ),
   ]) {
     test('a valid tank has $rule', () {

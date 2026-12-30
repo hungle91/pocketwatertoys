@@ -107,5 +107,19 @@
   "starMissed": "Chưa đạt",
   "shareResult": "Chia sẻ",
   "shareFailed": "Không chia sẻ được. Thử lại sau.",
-  "challengeNumber": "Thử thách {number}"
+  "challengeNumber": "Thử thách {number}",
+  "tankLab": "Tank Lab",
+  "tankLabOf": "Tank Lab, {toy}",
+  "backToLab": "Về Tank Lab",
+  "labWater": "Độ đặc của nước",
+  "labThin": "Loãng",
+  "labNormal": "Thường",
+  "labThick": "Đặc",
+  "labRings": "Số vòng",
+  "labPegs": "Số cọc",
+  "labBalls": "Số bóng",
+  "labHoops": "Số rổ",
+  "labFewer": "Bớt: {what}",
+  "labMore": "Thêm: {what}",
+  "proLab": "Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ"
 }

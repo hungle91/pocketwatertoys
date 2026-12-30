@@ -159,6 +159,10 @@ class Store extends ChangeNotifier {
   }
 }
 
+/// What is set in Tank Lab: the name of the water, and how many pieces and
+/// targets.
+typedef SavedLab = ({String water, int pieces, int targets});
+
 class Settings {
   Settings._({
     required this.sound,
@@ -169,10 +173,12 @@ class Settings {
     required Map<String, String> freeSkins,
     required Map<String, String> backdrops,
     required Map<String, String> decors,
+    required Map<String, SavedLab> lab,
   }) : skins = Map.unmodifiable(skins),
        freeSkins = Map.unmodifiable(freeSkins),
        backdrops = Map.unmodifiable(backdrops),
-       decors = Map.unmodifiable(decors);
+       decors = Map.unmodifiable(decors),
+       lab = Map.unmodifiable(lab);
 
   Settings._fromJson(Map<String, dynamic> json)
     : this._(
@@ -184,6 +190,17 @@ class Settings {
         freeSkins: Map.from(json['freeSkins'] as Map? ?? const {}),
         backdrops: Map.from(json['backdrops'] as Map? ?? const {}),
         decors: Map.from(json['decors'] as Map? ?? const {}),
+        lab: {
+          for (final MapEntry(:key, :value)
+              in (json['lab'] as Map<String, dynamic>? ?? const {}).entries)
+            // A damaged one is left out: it must not cost the other settings.
+            if (value case {
+              'water': final String water,
+              'pieces': final int pieces,
+              'targets': final int targets,
+            })
+              key: (water: water, pieces: pieces, targets: targets),
+        },
       );
 
   final bool sound, haptics, reduceMotion;
@@ -204,6 +221,9 @@ class Settings {
   /// Decor name by toy name. A toy without an entry is plain.
   final Map<String, String> decors;
 
+  /// By toy name. A toy without an entry has the tank of free play.
+  final Map<String, SavedLab> lab;
+
   Settings copyWith({
     bool? sound,
     bool? haptics,
@@ -213,6 +233,7 @@ class Settings {
     Map<String, String>? freeSkins,
     Map<String, String>? backdrops,
     Map<String, String>? decors,
+    Map<String, SavedLab>? lab,
   }) => Settings._(
     sound: sound ?? this.sound,
     haptics: haptics ?? this.haptics,
@@ -222,6 +243,7 @@ class Settings {
     freeSkins: freeSkins ?? this.freeSkins,
     backdrops: backdrops ?? this.backdrops,
     decors: decors ?? this.decors,
+    lab: lab ?? this.lab,
   );
 
   Map<String, Object?> _toJson() => {
@@ -233,6 +255,11 @@ class Settings {
     'freeSkins': freeSkins,
     'backdrops': backdrops,
     'decors': decors,
+    'lab': {
+      for (final MapEntry(:key, value: (:water, :pieces, :targets))
+          in lab.entries)
+        key: {'water': water, 'pieces': pieces, 'targets': targets},
+    },
   };
 }
 

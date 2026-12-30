@@ -261,6 +261,8 @@ Không có nhạc nền. Máy ở chế độ im lặng thì tắt tiếng, rung
 
 Tên món và nút bảng màu nằm dưới ván kệ (mục 9.8). Trình đọc màn hình đọc tên món ở vỏ máy.
 
+**Nút Tank Lab.** Nằm ở góc trên phía cuối dòng chữ của vỏ máy, nhô ra ngoài tới mép cột. Biểu tượng `science` 20 dp `color.ink` trên nền tròn `color.surface.card`, lề trong 6 dp, `radius.full`, `shadow.sm`; vùng chạm `touch.min`. Chưa có Pro thì nền là `color.pro` và sau biểu tượng có chữ "Pro" như nhãn trong bảng chọn vỏ. Không có ổ khóa, như thẻ Pro (mục 9.12). Đặt trên vỏ máy vì hàng nút dưới ván kệ không còn chỗ ở màn 360 dp. Trình đọc màn hình đọc "Tank Lab, Ném vòng", thêm "Pro" khi chưa có Pro. Chạm thì mở màn Tank Lab (mục 9.17), hoặc trang Pro khi chưa có Pro.
+
 ### 9.2 Nút bơm (`pumpButton`)
 
 | Thuộc tính | Nghỉ, đầy hơi | Đang giữ | Hết hơi, chưa nhả | Đang hồi |
@@ -281,7 +283,7 @@ Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ th
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Ở Tank Lab, chỗ đó là biểu tượng `science`, đọc là "Tank Lab", và mũi tên có nhãn "Về Tank Lab". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ, không có điểm số trong lúc chơi.
 
 **Ngoại lệ: ván thử thách.** Sau bộ đếm, cách `space.md`, có thêm:
 
@@ -295,6 +297,8 @@ Người chơi cần biết mình còn giữ được sao nào thì mới chơi 
 Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, một nền bể hoặc một bộ trang trí, thêm cho mỗi thứ một dòng `text.label` "Đã mở vỏ Bạc hà", "Đã mở nền Rạn san hô", "Đã mở trang trí Chấm bi" (không tự đổi thứ nào); nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ" (viền). Góc trên phía cuối dòng chữ là nút chia sẻ: biểu tượng `share` 24 dp `color.ink`, vùng chạm `touch.min`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
+
+Ở ván Tank Lab không có hai dòng kỷ lục và không có gì thay vào; nút phụ là "Về Tank Lab".
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -371,7 +375,7 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 Nền `color.surface.wall`. Thanh trên như cài đặt: mũi tên Back và tiêu đề "Pro" `text.title`. Nội dung cuộn được khi chữ lớn, lề `space.lg`. Từ trên xuống:
 
 1. Một hàng vỏ Pro ở giữa, mỗi vỏ là một vỏ máy thu nhỏ 56 × 64 như trong bảng chọn vỏ; trình đọc màn hình đọc tên vỏ. Thêm vỏ Pro vào `Skin` thì nó tự hiện ở đây.
-2. Hai dòng quyền lợi `text.body`, mỗi dòng một biểu tượng 24 dp `color.ink`: bỏ banner và quảng cáo toàn màn hình; mọi vỏ máy Pro, kể cả vỏ thêm sau. Chỉ ghi quyền lợi đã có trong app, vì điều khoản viết "Pro mở những gì trang Pro trong app mô tả". Tank Lab (#37) và kho bể hằng ngày (#38) tự thêm dòng của mình.
+2. Ba dòng quyền lợi `text.body`, mỗi dòng một biểu tượng 24 dp `color.ink`: bỏ banner và quảng cáo toàn màn hình; mọi vỏ máy Pro, kể cả vỏ thêm sau; Tank Lab. Chỉ ghi quyền lợi đã có trong app, vì điều khoản viết "Pro mở những gì trang Pro trong app mô tả". Kho bể hằng ngày (#38) tự thêm dòng của mình.
 3. Dòng "Mua một lần. Không phải gói thuê bao." `text.caption`, `color.ink.muted`.
 4. Nút chính "Mua Pro · {giá}", rồi nút phụ "Khôi phục mua". Hai nút rộng hết chiều ngang. Giá là chuỗi cửa hàng trả về, tải lại mỗi lần mở trang.
 
@@ -443,7 +447,23 @@ Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ g
 | Dòng thêm | `text.label` | không có | "Chuỗi 5 ngày" | "Giữ thăng bằng · ★★☆" |
 | Kết quả | `text.body` | "42,3 giây · 31 lần bơm" | như bên | như bên |
 
+Ván Tank Lab có bố cục như chơi tự do, với dòng tên món là "Ném vòng · Tank Lab".
+
 Dưới chữ là món đồ như trên màn hình (bể và hai nút bơm), to nhất có thể. Hoa văn của bộ trang trí (mục 3.6) phủ hết bề ngang ảnh phía sau món đồ và mờ dần ở trên và dưới; phần chữ giữ màu trơn. Dòng cuối là `pocketwatertoys.xocami.com`, `text.label`. Ngày viết đủ theo cách của ngôn ngữ, không viết "Hôm nay", vì ảnh còn được xem vào ngày khác. Sao là số sao của chính ván đó.
+
+### 9.17 Màn Tank Lab (`tankLab`)
+
+Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Tank Lab" `text.title`. Trang cuộn được, lề `space.lg`. Mỗi món một màn. Từ trên xuống:
+
+1. Tên món `text.title`.
+2. "Độ đặc của nước" `text.heading`, dưới đó là ba thẻ "Loãng", "Thường", "Đặc", rộng hết chiều ngang, cùng kiểu với ba thẻ của bảng chọn (mục 9.10).
+3. Hai dòng `text.heading`: số vòng và số cọc, hoặc số bóng và số rổ. Cuối dòng là nút trừ, con số, nút cộng. Biểu tượng `color.ink`, vùng chạm `touch.min`; ô số rộng ít nhất 40 dp để hai nút không xê dịch.
+4. Nút chính "Chơi luôn", rộng hết chiều ngang.
+
+- Mỗi lần chạm thì `feedback.tap` và lưu ngay; không có nút lưu.
+- Nút tắt (`color.ink.disabled`) khi không bể hợp lệ nào có thêm hoặc bớt một thứ đó. Bớt còn 2 rổ thì số bóng tự về 4, thấy ngay trên cùng màn.
+- Trình đọc màn hình đọc nút là "Bớt: Số vòng" và "Thêm: Số vòng", con số là "Số vòng: 10", và tự đọc lại khi số đổi.
+- Không có hình xem trước: bể hiện ra khi chạm "Chơi luôn", và Back về lại đúng màn này.
 
 ## 10. Trợ năng
 

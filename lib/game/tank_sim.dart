@@ -12,7 +12,6 @@ const _airDrain = 1 / 1.6; // a full pump empties in 1.6 s
 const _airRefill = 1 / 1.2;
 const _jetSpeed = 7.0; // water speed at the nozzle, m/s
 const _swirlGain = 8.0, _swirlTau = 1.8;
-const _drag = 2.0; // how hard water drags a piece along, 1/s
 const _ringHold = 0.4, _ballHold = 0.5; // seconds in place before it counts
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
@@ -327,10 +326,10 @@ class TankSim {
   void _pushByWater(Piece piece) {
     final b = piece.body;
     final c = b.position, v = b.linearVelocity;
-    final w = b.angularVelocity, m = b.mass;
+    final w = b.angularVelocity, m = b.mass, drag = config.waterDrag;
     if (toy == Toy.hoops) {
       final (wx, wy) = water(c.x, c.y);
-      b.applyForce(Vector2(_drag * m * (wx - v.x), _drag * m * (wy - v.y)));
+      b.applyForce(Vector2(drag * m * (wx - v.x), drag * m * (wy - v.y)));
       return;
     }
     // Each end of a ring feels the water where it is, so uneven flow tumbles it.
@@ -340,8 +339,8 @@ class TankSim {
       final (wx, wy) = water(p.x, p.y);
       b.applyForce(
         Vector2(
-          _drag * m / 2 * (wx - (v.x - w * ry)),
-          _drag * m / 2 * (wy - (v.y + w * rx)),
+          drag * m / 2 * (wx - (v.x - w * ry)),
+          drag * m / 2 * (wy - (v.y + w * rx)),
         ),
         point: p,
       );

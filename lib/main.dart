@@ -18,10 +18,12 @@ import 'app/settings.dart';
 import 'app/share.dart';
 import 'app/skin_case.dart';
 import 'app/skins.dart';
+import 'app/tank_lab.dart';
 import 'app/tank_view.dart';
 import 'app/tutorial.dart';
 import 'game/challenges.dart';
 import 'game/daily.dart';
+import 'game/lab.dart';
 import 'game/tank_config.dart';
 import 'game/tank_game.dart';
 import 'l10n/app_localizations.dart';
@@ -239,12 +241,19 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
   /// The route of the round that the app was closed in, if it can go on: a
   /// daily tank is gone with its day, and a challenge may have left the list.
   String? get _openRound {
-    final Rounds(:playing, :unfinished) = widget.store.rounds;
+    final store = widget.store;
+    final Rounds(:playing, :unfinished) = store.rounds;
     final round = unfinished[playing];
     if (playing == null || round == null) return null;
     if (playing.startsWith('${Mode.challenge.name}.')) {
       final challenge = challenges.where((c) => c.key == playing).firstOrNull;
       return challenge == null ? null : challengeRoute(challenge);
+    }
+    for (final toy in Toy.values) {
+      // Pro may be gone since then.
+      if (playing == Mode.lab.keyOf(toy)) {
+        return store.pro ? labPlayRoute(toy) : null;
+      }
     }
     final day = round['day'];
     return day == null || day == dayKey(widget.clock()) ? '/$playing' : null;
@@ -352,10 +361,13 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
           source: ModalRoute.of(context)!.settings.arguments! as ProSource,
         ),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
-        for (final toy in Toy.values)
-          for (final mode in Mode.values)
-            if (mode != Mode.challenge)
-              '/${mode.keyOf(toy)}': (_) => play(toy, mode),
+        for (final toy in Toy.values) ...{
+          for (final mode in [Mode.free, Mode.daily])
+            '/${mode.keyOf(toy)}': (_) => play(toy, mode),
+          labRoute(toy): (_) =>
+              LabScreen(toy, store: store, feedback: feedback),
+          labPlayRoute(toy): (_) => play(toy, Mode.lab),
+        },
         '/challenges': (_) =>
             ChallengesScreen(store: store, feedback: feedback),
         for (final challenge in challenges)
@@ -418,6 +430,10 @@ class _ShelfScreenState extends State<ShelfScreen> {
     );
   }
 
+  void _openLab(Toy toy) => widget.store.pro
+      ? _open(labRoute(toy))
+      : _open('/pro', arguments: ProSource.lab);
+
   Widget _dailyButton(AppLocalizations l10n, Toy toy, String name) {
     final done = widget.store.daily.has(toy.name, dayKey(widget.clock()));
     return OutlinedButton(
@@ -466,16 +482,27 @@ class _ShelfScreenState extends State<ShelfScreen> {
               Flexible(
                 child: SizedBox(
                   width: ToyCaseTokens.cell,
-                  child: Center(
-                    heightFactor: 1,
-                    child: ToyCase(
-                      label: name,
-                      skin: skinOf(toy, widget.store, now),
-                      backdrop: backdropOf(toy, widget.store),
-                      decor: decorOf(toy, widget.store),
-                      icon: icon,
-                      onTap: () => _open('/${Mode.free.keyOf(toy)}'),
-                    ),
+                  child: Stack(
+                    alignment: Alignment.topCenter,
+                    children: [
+                      ToyCase(
+                        label: name,
+                        skin: skinOf(toy, widget.store, now),
+                        backdrop: backdropOf(toy, widget.store),
+                        decor: decorOf(toy, widget.store),
+                        icon: icon,
+                        onTap: () => _open('/${Mode.free.keyOf(toy)}'),
+                      ),
+                      PositionedDirectional(
+                        top: 0,
+                        end: 0,
+                        child: LabButton(
+                          toyName: name,
+                          pro: widget.store.pro,
+                          onPressed: () => _openLab(toy),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
               ),
@@ -845,10 +872,11 @@ class _PlayScreenState extends State<PlayScreen> {
       : null;
   late final String _key = _challenge?.key ?? widget.mode.keyOf(widget.toy);
   late final TankGame game = TankGame(
-    switch ((_challenge, _day)) {
-      (final challenge?, _) => challenge.tank,
-      (_, final day?) => dailyConfig(widget.toy, day),
-      _ => TankConfig.free(widget.toy),
+    switch (widget.mode) {
+      Mode.free => TankConfig.free(widget.toy),
+      Mode.daily => dailyConfig(widget.toy, _day!),
+      Mode.challenge => _challenge!.tank,
+      Mode.lab => labTank(widget.toy, labSetupOf(widget.toy, widget.store)),
     },
     skin: _skin,
     decor: decorOf(widget.toy, widget.store),
@@ -952,7 +980,7 @@ class _PlayScreenState extends State<PlayScreen> {
     );
     if (_day case final day?) {
       _finishDay(day);
-    } else if (challenge == null) {
+    } else if (widget.mode == Mode.free) {
       store.records = records;
     }
     store.progress = store.progress.copyWith(
@@ -1051,6 +1079,7 @@ class _PlayScreenState extends State<PlayScreen> {
           day: _day,
           streak: _streak,
           challenge: _earned,
+          lab: widget.mode == Mode.lab,
         ),
       );
       // The player may have left or started over meanwhile.
@@ -1070,7 +1099,8 @@ class _PlayScreenState extends State<PlayScreen> {
     }
   }
 
-  /// To the shelf, or from a challenge to the page with all of them.
+  /// To the shelf, or from a challenge to the page with all of them and from a
+  /// tank of Tank Lab to where it was set up.
   void _back() {
     _feedback.tap();
     Navigator.of(context).pop();
@@ -1103,9 +1133,11 @@ class _PlayScreenState extends State<PlayScreen> {
                   child: Row(
                     children: [
                       IconButton(
-                        tooltip: challenge == null
-                            ? l10n.backToShelf
-                            : l10n.backToChallenges,
+                        tooltip: switch (widget.mode) {
+                          Mode.free || Mode.daily => l10n.backToShelf,
+                          Mode.challenge => l10n.backToChallenges,
+                          Mode.lab => l10n.backToLab,
+                        },
                         icon: const Icon(
                           Icons.arrow_back,
                           color: AppColors.ink,
@@ -1118,12 +1150,17 @@ class _PlayScreenState extends State<PlayScreen> {
                           fit: BoxFit.scaleDown,
                           child: Row(
                             children: [
-                              if (_day != null) ...[
+                              if (switch (widget.mode) {
+                                    Mode.daily => (Icons.today, l10n.dailyTank),
+                                    Mode.lab => (Icons.science, l10n.tankLab),
+                                    _ => null,
+                                  }
+                                  case (final icon, final name)?) ...[
                                 Icon(
-                                  Icons.today,
+                                  icon,
                                   size: DailyTokens.icon,
                                   color: AppColors.ink,
-                                  semanticLabel: l10n.dailyTank,
+                                  semanticLabel: name,
                                 ),
                                 const SizedBox(width: Space.sm),
                               ],
@@ -1166,7 +1203,11 @@ class _PlayScreenState extends State<PlayScreen> {
                       // still falls, and that is no time for an ad.
                       final onResult = _result.value != null;
                       _leave(playing: false);
-                      if (onResult) widget.ads.showInterstitial();
+                      // Tank Lab is for owners of Pro, also for one who has
+                      // just lost it.
+                      if (onResult && widget.mode != Mode.lab) {
+                        widget.ads.showInterstitial();
+                      }
                     },
                     child: Stack(
                       alignment: Alignment.topCenter,
@@ -1189,6 +1230,7 @@ class _PlayScreenState extends State<PlayScreen> {
                         result,
                         streak: _streak,
                         challenge: _earned,
+                        lab: widget.mode == Mode.lab,
                         opened: _opened,
                         onShare: (origin) => _share(result, origin),
                         onAgain: _restart,

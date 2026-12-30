@@ -21,7 +21,8 @@ const _site = 'pocketwatertoys.xocami.com';
 typedef ShareImage = Future<void> Function(Uint8List png, Rect origin);
 
 /// What the picture of a round says above the toy, from the top. [day] and
-/// [streak] belong to a daily tank, the stars to a challenge.
+/// [streak] belong to a daily tank, the stars to a challenge. [lab] is for a
+/// tank of Tank Lab.
 List<(String, TextStyle)> shareLines(
   AppLocalizations l10n,
   MaterialLocalizations dates,
@@ -30,6 +31,7 @@ List<(String, TextStyle)> shareLines(
   int? day,
   int? streak,
   (Challenge, int stars)? challenge,
+  bool lab = false,
 }) {
   final (what, more) = switch ((day, challenge)) {
     (final day?, _) => (
@@ -43,6 +45,7 @@ List<(String, TextStyle)> shareLines(
       '${ruleName(l10n, challenge.rule).$1} · '
           '${'★' * stars}${'☆' * (Challenge.maxStars - stars)}',
     ),
+    _ when lab => (l10n.tankLab, null),
     _ => (
       result.newBestSeconds || result.newBestPresses ? l10n.newRecord : null,
       null,

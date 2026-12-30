@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/daily.dart';
+import 'package:pocketwatertoys/game/lab.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
 
@@ -366,6 +367,49 @@ void main() {
     }
     expect(stuck, isEmpty);
   });
+
+  for (final toy in Toy.values) {
+    test('$toy: random pumping finishes every tank of Tank Lab', () {
+      final stuck = <String>[];
+      var tanks = 0;
+      for (final water in LabWater.values) {
+        for (var targets = 1; targets <= 3; targets++) {
+          for (var pieces = 3; pieces <= 10; pieces++) {
+            final setup = (water: water, pieces: pieces, targets: targets);
+            if (fitLab(toy, setup) != setup) continue;
+            final sim = pumpAtRandom(labTank(toy, setup), tanks++);
+            if (!sim.done) stuck.add('$setup scored ${sim.scored}');
+            sim.dispose();
+          }
+        }
+      }
+      expect(tanks, toy == Toy.rings ? 72 : 24);
+      expect(stuck, isEmpty);
+    });
+
+    test('$toy: the thicker the water, the longer a piece sinks', () {
+      double sinks(LabWater water) {
+        final (water: _, :pieces, :targets) = freeLab(toy);
+        final sim = TankSim(
+          labTank(toy, (water: water, pieces: pieces, targets: targets)),
+        );
+        final body = sim.pieces.first.body
+          ..setTransform(Vector2(3.0, 8.4), const Rot.identity());
+        // Between the targets, down to just above the pile on the floor.
+        var steps = 0.0;
+        while (body.position.y > 7) {
+          sim.step(1 / 60);
+          steps++;
+        }
+        sim.dispose();
+        return steps;
+      }
+
+      final times = LabWater.values.map(sinks).toList();
+      expect(times[0], lessThan(times[1] * 0.9));
+      expect(times[1], lessThan(times[2] * 0.9));
+    });
+  }
 
   // The same player on the tank of each day from 1 January 2027. Free play
   // takes it 375 s on rings and 177 s on hoops, in the middle of 100 rounds; a

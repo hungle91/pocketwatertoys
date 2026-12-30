@@ -14,11 +14,13 @@ import 'package:pocketwatertoys/app/share.dart';
 import 'package:pocketwatertoys/app/settings.dart';
 import 'package:pocketwatertoys/app/skin_case.dart';
 import 'package:pocketwatertoys/app/skins.dart';
+import 'package:pocketwatertoys/app/tank_lab.dart';
 import 'package:pocketwatertoys/app/tank_view.dart';
 import 'package:pocketwatertoys/app/tutorial.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/daily.dart';
+import 'package:pocketwatertoys/game/lab.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
@@ -1566,6 +1568,333 @@ void main() {
     });
   });
 
+  group('Tank Lab:', () {
+    final names = {Toy.rings: l10n.toyRings, Toy.hoops: l10n.toyHoops};
+    Finder button(Toy toy) => find.byTooltip(l10n.tankLabOf(names[toy]!));
+
+    Future<Store> launchAsOwner(
+      WidgetTester tester, {
+      FakeAnalytics? statistics,
+      FakeAds? sdk,
+    }) async {
+      final store = await tester.launch(
+        billing: FakeBilling()..owned = Ownership.owned,
+        statistics: statistics,
+        sdk: sdk,
+      );
+      await tester.pump();
+      expect(store.pro, isTrue);
+      return store;
+    }
+
+    Future<void> times(WidgetTester tester, int count, String button) async {
+      for (var i = 0; i < count; i++) {
+        await tester.tapAndWait(find.byTooltip(button));
+      }
+    }
+
+    bool enabled(WidgetTester tester, String button) =>
+        tester
+            .widget<IconButton>(
+              find.ancestor(
+                of: find.byTooltip(button),
+                matching: find.byType(IconButton),
+              ),
+            )
+            .onPressed !=
+        null;
+
+    /// The water, the pieces and the targets of the tank in play.
+    (double, int, int) tank(WidgetTester tester) {
+      final TankConfig(:waterDrag, :pieceCount, :pegs, :hoops) =
+          tester.game.config;
+      return (waterDrag, pieceCount, pegs.length + hoops.length);
+    }
+
+    final play = find.widgetWithText(FilledButton, l10n.tutorialPlay);
+
+    testWidgets('without Pro, the button on each toy leads to the Pro page', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      for (final toy in Toy.values) {
+        expect(
+          find.descendant(of: button(toy), matching: find.text(l10n.pro)),
+          findsOneWidget,
+        );
+        await tester.tapAndWait(button(toy));
+        expect(find.byType(LabScreen), findsNothing);
+        expect(find.byType(ProScreen), findsOneWidget);
+        await tester.tapAndWait(find.byTooltip(back));
+        expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      }
+
+      // Bought there, the same button opens it.
+      await tester.tapAndWait(button(Toy.rings));
+      await tester.tapAndWait(find.text(l10n.proBuy(r'$3.99')));
+      expect(store.pro, isTrue);
+      await tester.tapAndWait(find.byTooltip(back));
+      expect(find.text(l10n.pro), findsNothing);
+      await tester.tapAndWait(button(Toy.rings));
+      expect(find.byType(LabScreen), findsOneWidget);
+    });
+
+    testWidgets('a tank is played as it was set, kept, and each toy has its '
+        'own', (tester) async {
+      await launchAsOwner(tester);
+      await tester.tapAndWait(button(Toy.rings));
+      await tester.tapAndWait(find.text(l10n.labThick));
+      await times(tester, 4, l10n.labFewer(l10n.labRings));
+      await times(tester, 1, l10n.labMore(l10n.labPegs));
+      await tester.tapAndWait(play);
+      expect(tank(tester), (LabWater.thick.drag, 6, 3));
+      expect(find.text('0 / 6'), findsOneWidget);
+
+      // Back leads to where it was set up, then to the shelf.
+      await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+      expect(find.byType(LabScreen), findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+
+      await tester.tapAndWait(button(Toy.hoops));
+      await tester.tapAndWait(play);
+      expect(tank(tester), (normalDrag, 8, 3));
+
+      // Free play has the tank it always had.
+      await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(tank(tester), (normalDrag, 10, 2));
+
+      await launchAsOwner(tester);
+      await tester.tapAndWait(button(Toy.rings));
+      expect(find.text('6'), findsOneWidget);
+      expect(find.text('3'), findsOneWidget);
+      await tester.tapAndWait(play);
+      expect(tank(tester), (LabWater.thick.drag, 6, 3));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('the buttons stop where a tank would no longer be valid', (
+      tester,
+    ) async {
+      await launchAsOwner(tester);
+      for (final (toy, pieces, targets, fewest, most) in [
+        (Toy.rings, l10n.labRings, l10n.labPegs, 1, 10),
+        (Toy.hoops, l10n.labBalls, l10n.labHoops, 2, 8),
+      ]) {
+        await tester.tapAndWait(button(toy));
+        expect(find.text('$most'), findsOneWidget);
+        expect(enabled(tester, l10n.labMore(pieces)), isFalse);
+        await times(
+          tester,
+          3 - (toy == Toy.rings ? 2 : 3),
+          l10n.labMore(targets),
+        );
+        expect(enabled(tester, l10n.labMore(targets)), isFalse);
+
+        await times(tester, 3 - fewest, l10n.labFewer(targets));
+        expect(enabled(tester, l10n.labFewer(targets)), isFalse);
+        expect(enabled(tester, l10n.labMore(targets)), isTrue);
+        // Two hoops hold four balls for sure, so the others go.
+        final left = toy == Toy.rings ? 10 : 4;
+        expect(find.text('$left'), findsOneWidget);
+        expect(enabled(tester, l10n.labMore(pieces)), isFalse);
+
+        await times(tester, left - 3, l10n.labFewer(pieces));
+        expect(enabled(tester, l10n.labFewer(pieces)), isFalse);
+        await tester.tapAndWait(play);
+        expect(tank(tester), (normalDrag, 3, fewest));
+        await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a finished round counts, but sets no record, and leads back '
+        'without an ad', (tester) async {
+      final statistics = FakeAnalytics();
+      final sdk = FakeAds();
+      final store = await launchAsOwner(
+        tester,
+        statistics: statistics,
+        sdk: sdk,
+      );
+      store.progress = store.progress.copyWith(sessions: 9);
+      await tester.tapAndWait(button(Toy.hoops));
+      await tester.tapAndWait(play);
+      tester.game.onPress!();
+      tester.game.sim
+        ..time = 42.3
+        ..presses = 31;
+      tester.game.done.value = true;
+      await tester.play(1);
+
+      expect(find.byType(ResultCard), findsOneWidget);
+      expect(find.text(l10n.resultStats(42.3, 31)), findsOneWidget);
+      expect(find.text(l10n.resultBestSeconds(42.3)), findsNothing);
+      expect(find.text(l10n.resultBestPresses(31)), findsNothing);
+      expect(store.records.bestSeconds, isEmpty);
+      expect(store.records.bestPresses, isEmpty);
+      expect(store.progress.roundsDone, 1);
+      expect(statistics.lines, [
+        'round_start {toy: hoops, mode: lab}',
+        'round_done {toy: hoops, mode: lab, seconds: 42.3, pumps: 31}',
+      ]);
+
+      await tester.tapAndWait(find.text(l10n.backToLab));
+      expect(find.byType(LabScreen), findsOneWidget);
+      expect(store.ads.interstitials, 0);
+      expect(store.rounds.unfinished, isEmpty);
+    });
+
+    testWidgets('no interstitial on the way back, even when Pro ends in its '
+        'round and an ad is there from before', (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'progress': '{"v":1,"tutorialSeen":true,"sessions":4}',
+          });
+      var now = DateTime(2026, 12, 30, 9);
+      final sdk = FakeAds();
+      final store = await tester.launch(sdk: sdk, clock: () => now);
+      now = now.add(const Duration(minutes: 4));
+      store.pro = true;
+      await tester.pump();
+      await tester.tapAndWait(button(Toy.rings));
+      await tester.tapAndWait(play);
+      store.pro = false;
+      Future<void> finish() async {
+        tester.game.done.value = true;
+        await tester.play(1);
+      }
+
+      await finish();
+      await tester.tapAndWait(find.text(l10n.backToLab));
+      expect(find.byType(LabScreen), findsOneWidget);
+      expect(sdk.shown, isEmpty);
+
+      // The ad was there: free play shows it.
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await finish();
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(sdk.shown, [FullScreenAd.interstitial]);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('its round is kept while the tank stays the same', (
+      tester,
+    ) async {
+      final store = await launchAsOwner(tester);
+      await tester.tapAndWait(button(Toy.rings));
+      await tester.tapAndWait(play);
+      tester.game.sim.presses = 4;
+      await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+      expect(store.rounds.unfinished.keys, ['rings.lab']);
+      await tester.tapAndWait(play);
+      expect(tester.game.sim.presses, 4);
+
+      await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+      await tester.tapAndWait(find.text(l10n.labThin));
+      await tester.tapAndWait(play);
+      expect(tank(tester), (LabWater.thin.drag, 10, 2));
+      expect(tester.game.sim.presses, 0);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('closed in its round, the app opens on it, but not once Pro is '
+        'gone', (tester) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await launchAsOwner(tester);
+      await tester.tapAndWait(button(Toy.hoops));
+      await tester.tapAndWait(play);
+      tester.game.sim.presses = 4;
+      Future<void> leave() async {
+        await tester.lifecycle(AppLifecycleState.inactive);
+        await tester.lifecycle(AppLifecycleState.resumed);
+      }
+
+      await leave();
+      final store = await launchAsOwner(tester);
+      expect(tester.game.sim.presses, 4);
+
+      // Lost in the middle of a round, it lasts up to the shelf.
+      store.pro = false;
+      await tester.pump();
+      expect(find.byType(PlayScreen), findsOneWidget);
+      await leave();
+      await tester.launch();
+      expect(find.byType(PlayScreen), findsNothing);
+      expect(find.byType(LabScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('numbers that no button leads to give the tank of free play', (
+      tester,
+    ) async {
+      for (final saved in [
+        '{"water":"syrup","pieces":6,"targets":3}',
+        '{"water":"thin","pieces":6,"targets":9}',
+        '{"water":"thin","pieces":-6,"targets":3}',
+      ]) {
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.withData({
+              'progress': seen,
+              'settings': '{"v":1,"lab":{"rings":$saved}}',
+            });
+        await launchAsOwner(tester);
+        await tester.tapAndWait(button(Toy.rings));
+        await tester.tapAndWait(play);
+        expect(tank(tester), (normalDrag, 10, 2), reason: saved);
+        await tester.pumpWidget(const SizedBox());
+      }
+    });
+
+    testWidgets('every button is big enough, and says what it changes', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      Future<void> check() async {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      }
+
+      await launchAsOwner(tester);
+      await check();
+      await tester.tapAndWait(button(Toy.rings));
+      await check();
+      expect(
+        tester.getSemantics(find.text('10')),
+        isSemantics(label: '${l10n.labRings}: 10', isLiveRegion: true),
+      );
+      for (final (label, on) in [
+        (l10n.labFewer(l10n.labRings), true),
+        (l10n.labMore(l10n.labRings), false),
+      ]) {
+        expect(
+          tester.getSemantics(find.byTooltip(label)),
+          isSemantics(
+            tooltip: label,
+            isButton: true,
+            hasEnabledState: true,
+            isEnabled: on,
+          ),
+        );
+      }
+
+      await tester.tapAndWait(play);
+      await check();
+      expect(find.bySemanticsLabel(l10n.tankLab), findsOneWidget);
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+    });
+  });
+
   group('sharing a result:', () {
     final button = find.byTooltip(l10n.shareResult);
     late List<(Uint8List, Rect)> shared;
@@ -2304,6 +2633,12 @@ void main() {
     Future<void> openSheet(WidgetTester tester, String toy) =>
         tester.tapAndWait(find.byTooltip(l10n.changeLook(toy)));
 
+    // Not the ones on the toys behind it, which lead to Tank Lab.
+    final proOnSheet = find.descendant(
+      of: find.byType(BottomSheet),
+      matching: find.text(l10n.pro),
+    );
+
     testWidgets('one picked is put on at once and kept', (tester) async {
       var store = await tester.launch();
       expect(worn(tester, Toy.rings), Skin.sunny);
@@ -2335,7 +2670,7 @@ void main() {
       store.progress = store.progress.copyWith(roundsDone: 7);
       await openSheet(tester, l10n.toyRings);
       expect(find.text(l10n.roundsLeft(3)), findsOneWidget);
-      expect(find.text(l10n.pro), findsOneWidget);
+      expect(proOnSheet, findsOneWidget);
       expect(find.byIcon(Icons.lock), findsNWidgets(2));
       for (final name in [l10n.skinMint, l10n.skinGrape]) {
         output.beats.clear();
@@ -2401,13 +2736,13 @@ void main() {
       );
       await tester.pump();
       expect(worn(tester, Toy.rings), Skin.grape);
-      expect(find.text(l10n.pro), findsNothing);
+      expect(proOnSheet, findsNothing);
 
       await tester.lifecycle(AppLifecycleState.inactive);
       await tester.runAsync(() => Future<void>.delayed(left));
       await tester.lifecycle(AppLifecycleState.resumed);
       expect(worn(tester, Toy.rings), Skin.sunny);
-      expect(find.text(l10n.pro), findsOneWidget);
+      expect(proOnSheet, findsOneWidget);
     });
 
     testWidgets('the round that opens mint says so, and only that one', (
@@ -2552,6 +2887,9 @@ void main() {
       await tester.tapAndWait(find.byTooltip(back));
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
 
+      await tester.tapAndWait(find.byTooltip(l10n.tankLabOf(l10n.toyRings)));
+      await tester.tapAndWait(find.byTooltip(back));
+
       await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyRings)));
       await tester.tapAndWait(find.text(l10n.skinGrape));
       await tester.tapAndWait(find.text(l10n.skinUnlock));
@@ -2560,6 +2898,7 @@ void main() {
       expect(statistics.lines, [
         'pro_view {source: shelf}',
         'pro_view {source: settings}',
+        'pro_view {source: lab}',
         'pro_view {source: skin}',
         'pro_purchase {source: skin}',
       ]);
@@ -2657,6 +2996,7 @@ void main() {
         await openFromSettings(tester);
         expect(find.text(l10n.proNoAds), findsOneWidget);
         expect(find.text(l10n.proSkins), findsOneWidget);
+        expect(find.text(l10n.proLab), findsOneWidget);
         expect(find.text(l10n.proOnce), findsOneWidget);
         expect(find.text(l10n.restorePurchases), findsOneWidget);
 
@@ -2798,7 +3138,12 @@ void main() {
         'the settings', (tester) async {
       final billing = FakeBilling();
       final output = FakeOutput();
-      final store = await tester.launch(billing: billing, output: output);
+      final store = await tester.launch(
+        billing: billing,
+        output: output,
+        // The test font is wide, and the Pro page is higher with it.
+        size: const Size(360, 800),
+      );
       await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
 
       Future<void> restore(String says) async {

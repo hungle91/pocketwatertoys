@@ -60,6 +60,7 @@ void main() {
       freeSkins: {'rings': 'mint'},
       backdrops: {'rings': 'reef'},
       decors: {'rings': 'dots'},
+      lab: {'rings': (water: 'thick', pieces: 6, targets: 3)},
     );
     store.progress = store.progress.copyWith(
       tutorialSeen: true,
@@ -85,6 +86,9 @@ void main() {
     expect(store.settings.freeSkins, {'rings': 'mint'});
     expect(store.settings.backdrops, {'rings': 'reef'});
     expect(store.settings.decors, {'rings': 'dots'});
+    expect(store.settings.lab, {
+      'rings': (water: 'thick', pieces: 6, targets: 3),
+    });
     expect(store.progress.tutorialSeen, isTrue);
     expect(store.progress.sessions, 3);
     expect(store.progress.roundsDone, 10);
@@ -281,6 +285,21 @@ void main() {
       expect(store.pro, isFalse);
     });
   }
+
+  // It would switch the statistics back on for a player who switched them off.
+  test('a damaged tank of Tank Lab costs that tank only', () async {
+    final store = await open({
+      'settings':
+          '{"v":1,"statistics":false,"lab":{'
+          '"rings":{"water":"thin","pieces":5},'
+          '"hoops":{"water":"thin","pieces":4,"targets":2},'
+          '"other":7}}',
+    });
+    expect(store.settings.statistics, isFalse);
+    expect(store.settings.lab, {
+      'hoops': (water: 'thin', pieces: 4, targets: 2),
+    });
+  });
 
   test('wrong types inside settings and records reset them', () async {
     final store = await open({

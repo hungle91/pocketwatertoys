@@ -12,6 +12,7 @@ import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/decors.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
+import 'package:pocketwatertoys/app/tank_lab.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
@@ -546,6 +547,86 @@ void main() {
           }
           await tap(find.text(l10n.toChallenges).last);
           expect(find.byType(ChallengesScreen), findsOneWidget);
+        }
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final scale in [1.0, 1.4, 2.0]) {
+      testWidgets('$locale: Tank Lab fits 360x640 at $scale', (tester) async {
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24);
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        final billing = FakeBilling()..owned = Ownership.owned;
+        final analytics = Analytics(store, FakeAnalytics(), collect: true);
+        await tester.pumpWidget(
+          PocketWaterToysApp(
+            store: store,
+            feedback: app.Feedback(store, FakeOutput()),
+            purchases: Purchases(store, billing, analytics),
+            ads: Ads(store, FakeAds(), analytics),
+            analytics: analytics,
+            share: (_, _) async {},
+          ),
+        );
+        await tester.pump();
+        await tester.pump();
+        addTearDown(() => store.pro = false);
+        Future<void> tap(Finder finder) async {
+          if (scale > 1.4) await tester.ensureVisible(finder);
+          await tester.pump();
+          await tester.tap(finder);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+        }
+
+        for (final (toy, words) in [
+          (l10n.toyRings, [l10n.labRings, l10n.labPegs]),
+          (l10n.toyHoops, [l10n.labBalls, l10n.labHoops]),
+        ]) {
+          await tap(find.byTooltip(l10n.tankLabOf(toy)));
+          expect(find.byType(LabScreen), findsOneWidget);
+          // The waters are on one line. What is counted may take two, but no
+          // word of it breaks.
+          for (final (word, whole) in [
+            (l10n.labThin, true),
+            (l10n.labNormal, true),
+            (l10n.labThick, true),
+            for (final word in words) (word, false),
+          ]) {
+            final text = tester.renderObject<RenderParagraph>(find.text(word));
+            expect(
+              text.constraints.maxWidth,
+              greaterThanOrEqualTo(
+                whole
+                    ? text.getMaxIntrinsicWidth(double.infinity)
+                    : text.getMinIntrinsicWidth(double.infinity),
+              ),
+              reason: word,
+            );
+          }
+          // In view without scrolling, up to text 1.4 times as large.
+          await tap(find.text(l10n.tutorialPlay));
+          tester
+                  .widget<GameWidget<TankGame>>(
+                    find.byType(GameWidget<TankGame>),
+                  )
+                  .game!
+                  .done
+                  .value =
+              true;
+          await tester.pump();
+          await tap(find.text(l10n.backToLab));
+          await tap(find.byTooltip(l10n.backToShelf));
         }
         await tester.pumpWidget(const SizedBox());
       });
