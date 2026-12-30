@@ -167,6 +167,7 @@ Thứ tự làm Phase 3:
 
 1. **Đã xong mã (30/12/2026).** Tank Lab (#37): nút trên mỗi món ở kệ, màn chỉnh nước, số vật, số cọc hoặc rổ, một dòng quyền lợi trên trang Pro. Người chơi giả lập xong cả 96 bể, 20 ván mỗi bể. Bể cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên giữ nguyên. Đã xem bản debug trên iOS Simulator bằng tiếng Việt. Chờ tác giả: cảm giác của nước loãng và nước đặc trên máy thật (hai số ở đầu `lib/game/tank_config.dart`).
 2. **Đã xong mã (30/12/2026).** Kho bể hằng ngày đã qua (#38): nút lịch trên kệ, màn lịch cho cả hai món, một dòng quyền lợi trên trang Pro. Dùng lại bộ sinh bể hằng ngày, không lưu thêm gì ngoài ván dở. Đã xem bản debug trên iOS Simulator bằng tiếng Việt với cửa hàng giả. Chưa thử trên máy thật.
+3. **Đã xong mã (30/12/2026).** Thêm hai vỏ Pro, `lime` và `tangerine` (#39), đủ 3 vỏ Pro. Bảng chọn vỏ cuộn ngang. Chờ tác giả duyệt màu.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 

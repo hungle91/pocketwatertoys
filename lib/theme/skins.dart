@@ -16,6 +16,18 @@ enum Skin {
     SkinColors.grapeButton,
     SkinColors.grapeRim,
     isPro: true,
+  ),
+  lime(
+    SkinColors.limeCase,
+    SkinColors.limeButton,
+    SkinColors.limeRim,
+    isPro: true,
+  ),
+  tangerine(
+    SkinColors.tangerineCase,
+    SkinColors.tangerineButton,
+    SkinColors.tangerineRim,
+    isPro: true,
   );
 
   const Skin(this.caseColor, this.button, this.buttonRim, {this.isPro = false});

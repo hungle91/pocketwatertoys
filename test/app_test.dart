@@ -3020,6 +3020,8 @@ void main() {
     Future<void> openSheet(WidgetTester tester, String toy) =>
         tester.tapAndWait(find.byTooltip(l10n.changeLook(toy)));
 
+    final proSkins = Skin.values.where((skin) => skin.isPro).length;
+
     // Not the ones on the toys behind it, which lead to Tank Lab.
     final proOnSheet = find.descendant(
       of: find.byType(BottomSheet),
@@ -3051,14 +3053,27 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('the sheet opens with the worn one in view, also when it is '
+        'the last', (tester) async {
+      final store = await tester.launch(size: const Size(360, 640));
+      store.pro = true;
+      pickSkin(store, Toy.rings, Skin.values.last);
+      await tester.pump();
+      await openSheet(tester, l10n.toyRings);
+      final worn = tester.getRect(find.text(l10n.skinTangerine));
+      expect(worn.left, greaterThanOrEqualTo(0));
+      expect(worn.right, lessThanOrEqualTo(360));
+    });
+
     testWidgets('locked ones say why and are not put on', (tester) async {
       final output = FakeOutput();
       final store = await tester.launch(output: output);
       store.progress = store.progress.copyWith(roundsDone: 7);
       await openSheet(tester, l10n.toyRings);
       expect(find.text(l10n.roundsLeft(3)), findsOneWidget);
-      expect(proOnSheet, findsOneWidget);
-      expect(find.byIcon(Icons.lock), findsNWidgets(2));
+      expect(proOnSheet, findsNWidgets(proSkins));
+      // The Pro skins and mint.
+      expect(find.byIcon(Icons.lock), findsNWidgets(proSkins + 1));
       for (final name in [l10n.skinMint, l10n.skinGrape]) {
         output.beats.clear();
         await tester.tapAndWait(find.text(name));
@@ -3123,13 +3138,14 @@ void main() {
       );
       await tester.pump();
       expect(worn(tester, Toy.rings), Skin.grape);
-      expect(proOnSheet, findsNothing);
+      // Only the borrowed one has lost its badge.
+      expect(proOnSheet, findsNWidgets(proSkins - 1));
 
       await tester.lifecycle(AppLifecycleState.inactive);
       await tester.runAsync(() => Future<void>.delayed(left));
       await tester.lifecycle(AppLifecycleState.resumed);
       expect(worn(tester, Toy.rings), Skin.sunny);
-      expect(proOnSheet, findsOneWidget);
+      expect(proOnSheet, findsNWidgets(proSkins));
     });
 
     testWidgets('the round that opens mint says so, and only that one', (
@@ -3959,7 +3975,11 @@ void main() {
       expect(store.ads.loans, 1);
       expect(find.text(l10n.skinHoursLeft(24)), findsOneWidget);
       expect(find.text(l10n.skinBorrow), findsNothing);
-      expect(find.byIcon(Icons.lock), findsOneWidget);
+      // Mint and the other Pro skins stay locked.
+      expect(
+        find.byIcon(Icons.lock),
+        findsNWidgets(Skin.values.where((skin) => skin.isPro).length),
+      );
     });
 
     testWidgets('without an ad the sheet says so, an ad closed early lends '

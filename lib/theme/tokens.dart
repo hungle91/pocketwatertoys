@@ -84,6 +84,12 @@ abstract final class SkinColors {
   static const grapeCase = Color(0xFFB39DFF);
   static const grapeButton = Color(0xFFFFD23F);
   static const grapeRim = Color(0xFF5B3FB8);
+  static const limeCase = Color(0xFFB4E24C);
+  static const limeButton = Color(0xFF9B6BFF);
+  static const limeRim = Color(0xFF5B3FB8);
+  static const tangerineCase = Color(0xFFFF9F5A);
+  static const tangerineButton = Color(0xFF12A594);
+  static const tangerineRim = Color(0xFF0B5A53);
 }
 
 abstract final class SkinTokens {
@@ -282,6 +288,10 @@ abstract final class SkinSheetTokens {
   static const button = 14.0;
   static const mark = 24.0;
   static const markIcon = 16.0;
+
+  /// The least that a skin takes of the row. When not all of them fit, the row
+  /// scrolls and shows [shown] of them, the last one by half.
+  static const choice = 76.0, shown = 4.5;
 
   /// Around the skin in use, and its distance to the case.
   static const border = 3.0;

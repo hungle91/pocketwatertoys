@@ -9,6 +9,8 @@
   "skinBubblegum": "Chicle",
   "skinMint": "Menta",
   "skinGrape": "Uva",
+  "skinLime": "Lima",
+  "skinTangerine": "Mandarina",
   "skinLocked": "Sin desbloquear",
   "roundsLeft": "{rounds, plural, one{Falta {rounds} partida} other{Faltan {rounds} partidas}}",
   "tabSkins": "Carcasa",

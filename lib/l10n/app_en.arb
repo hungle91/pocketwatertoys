@@ -23,6 +23,8 @@
   "skinBubblegum": "Bubblegum",
   "skinMint": "Mint",
   "skinGrape": "Grape",
+  "skinLime": "Lime",
+  "skinTangerine": "Tangerine",
   "skinLocked": "Locked",
   "@skinLocked": {
     "description": "What a screen reader says for the padlock on a skin, a backdrop or a decor."
