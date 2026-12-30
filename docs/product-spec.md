@@ -174,20 +174,21 @@ Việc còn lại của Phase 0:
 | Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Trên iPhone thật đã thử chia sẻ ảnh kết quả (#36, 28/12/2026). Tác giả báo bản release cài và mở được trên iPhone 14 Pro Max, chơi hết một ván Ring Toss và một ván Water Hoops không crash (#7, 30/12/2026) |
 | H6: đo độ mượt trên máy thật | Xiaomi 13T đạt (24/12/2026): 100% của 27.655 khung hình trong 16,7 ms, chậm nhất 21 ms. Chưa đo trên iPhone 14 Pro Max. Tác giả quyết định bỏ qua lần đo này (#8, 30/12/2026) |
 | H1: người chơi thử | Bỏ qua, không có kết quả (#9, 30/12/2026); tác giả tự đánh giá cảm giác nước |
-| H2: video so sánh hai cách giới thiệu | Chưa làm |
+| H2: video so sánh hai cách giới thiệu | Bỏ qua, không có kết quả (#10, 30/12/2026) |
 
 ## 8. Giả thuyết và điểm dừng
 
 | Mã | Giả thuyết | Cách thử | Ngưỡng | Trạng thái |
 |---|---|---|---|---|
 | H1 | Cảm giác bơm khiến người ta muốn chơi lại | Tác giả và người quen chơi prototype | 60% tự chơi thêm | Bỏ qua, không có kết quả (tác giả quyết định, #9, 30/12/2026) |
-| H2 | "Kệ đồ chơi nước" hút hơn "game vòng nước" | 5 video cho mỗi cách giới thiệu | Thời gian xem của nhóm kệ cao hơn 20% | Chưa làm |
+| H2 | "Kệ đồ chơi nước" hút hơn "game vòng nước" | 5 video cho mỗi cách giới thiệu | Thời gian xem của nhóm kệ cao hơn 20% | Bỏ qua, không có kết quả (tác giả quyết định, #10, 30/12/2026) |
 | H3 | Người dùng chơi cả món thứ hai | Đo sau phát hành | 40% trong 3 phiên đầu | – |
 | H4 | Người dùng chịu trả 3,99 USD | Đo sau phát hành | 0,5% lượt cài | – |
 | H5 | Bể hằng ngày tăng D7 | Đo sau phát hành | D7 cao hơn 1 điểm phần trăm | – |
 | H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Đạt một phần: Xiaomi 13T đạt; iPhone 14 Pro Max không đo (tác giả bỏ qua, #8, 30/12/2026); máy Android giá rẻ chưa đo |
 
 - Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
+- H2 bị bỏ qua nên không đạt cũng không trượt: có làm món 3 và 4 (#42, #43) hay không thì tác giả chưa quyết.
 - Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.
 
 Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD mỗi lượt cài. App vòng nước trên một năm tuổi có trung vị khoảng 1.500 lượt cài mỗi năm, tương đương 26–212 USD. Vì vậy không mua người dùng; lượt cài đến từ tìm kiếm trên store, video ngắn và trang store đã dịch.
@@ -240,7 +241,7 @@ Tra nhãn hiệu ngày 30/12/2026, chỉ tra phần chữ, không phải ý ki�
 | Rủi ro | Cách giảm |
 |---|---|
 | Không ai tìm thấy app | Dẫn bằng Ring Toss trên store; video ngắn; dịch trang store |
-| Làm xong mọi phase mới biết thị trường phản ứng | Video H2 là tín hiệu sớm; không thêm phạm vi ngoài tài liệu này |
+| Làm xong mọi phase mới biết thị trường phản ứng | Video H2 đã bỏ qua (#10) nên không còn tín hiệu sớm này; không thêm phạm vi ngoài tài liệu này |
 | Cảm giác nước không đủ đã tay | Chỉnh hằng số ở đầu `lib/game/tank_sim.dart` trên máy thật trước khi làm nội dung |
 | Flutter không đủ mượt | Đo H6 sớm nhất có thể |
 | Đối thủ rẻ hơn và không quảng cáo | Bản miễn phí chơi không giới hạn; Pro có nhiều nội dung hơn |
