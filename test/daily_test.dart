@@ -37,7 +37,7 @@ void main() {
     expect(banned.allMatches(source).map((m) => m[0]), isEmpty);
   });
 
-  for (final toy in Toy.values) {
+  for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
     test(
       '$toy: ten years of tanks are valid, none falls back on free play',
       () {

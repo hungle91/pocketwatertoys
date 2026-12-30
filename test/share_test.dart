@@ -51,6 +51,11 @@ void main() {
       'Ring Toss',
       '42.3 s · 31 pumps',
     ]);
+    expect(await lines('vi', Toy.fishing, result()), [
+      'Pocket Water Toys',
+      'Câu cá',
+      '42,3 giây · 31 lần bơm',
+    ]);
     for (final record in [result(newSeconds: true), result(newPresses: true)]) {
       expect(await lines('vi', Toy.hoops, record), [
         'Pocket Water Toys',

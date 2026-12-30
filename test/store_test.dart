@@ -381,6 +381,6 @@ void main() {
   });
 
   test('toy names are storage keys, so renaming one loses saved data', () {
-    expect(Toy.values.map((toy) => toy.name), ['rings', 'hoops']);
+    expect(Toy.values.map((toy) => toy.name), ['rings', 'hoops', 'fishing']);
   });
 }

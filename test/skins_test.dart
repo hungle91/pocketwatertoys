@@ -20,6 +20,7 @@ void main() {
   test('each toy starts in its own skin and keeps the one picked for it', () {
     expect(skinOf(Toy.rings, store, now), Skin.sunny);
     expect(skinOf(Toy.hoops, store, now), Skin.bubblegum);
+    expect(skinOf(Toy.fishing, store, now), Skin.sunny);
 
     pickSkin(store, Toy.rings, Skin.bubblegum);
     expect(skinOf(Toy.rings, store, now), Skin.bubblegum);

@@ -12,7 +12,7 @@ import '../tool/make_challenge_lines.dart' show linesFile, play;
 void main() {
   test('there are eight challenges for each toy, under ids that stay', () {
     expect(challenges, hasLength(16));
-    for (final toy in Toy.values) {
+    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
       expect(
         {
           for (final c in challenges)

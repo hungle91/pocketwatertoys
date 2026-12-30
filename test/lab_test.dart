@@ -25,7 +25,7 @@ Set<LabSetup> reachable(Toy toy) {
 
 void main() {
   test('it starts from the tank of free play', () {
-    for (final toy in Toy.values) {
+    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
       expect(
         labTank(toy, freeLab(toy)).toJson(),
         TankConfig.free(toy).toJson(),
@@ -66,7 +66,7 @@ void main() {
 
   test('numbers that no button leads to give no tank, or the nearest', () {
     const water = LabWater.normal;
-    for (final toy in Toy.values) {
+    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
       for (final (pieces, targets) in [
         (2, 3),
         (0, 3),

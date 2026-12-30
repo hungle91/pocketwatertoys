@@ -55,6 +55,15 @@ void main() {
     expect(white(hoop.x, hoop.y), greaterThan(0));
     final freeHoop = freeHoops.hoops[0];
     expect(white(freeHoop.x, freeHoop.y), 0);
+
+    // The line of a lure, a metre above its hook.
+    const lure = Lure(3.0, 5.0);
+    white = await whiteIn(
+      TankConfig.fishing(lures: const [lure], pieceColors: const [0]),
+    );
+    expect(white(lure.x - TankTokens.hookBend, lure.y + 1), greaterThan(0));
+    final freeLure = freeFishing.lures[0];
+    expect(white(freeLure.x - TankTokens.hookBend, freeLure.y + 1), 0);
   });
 
   test('a backdrop fills the tank, behind the pieces', () async {

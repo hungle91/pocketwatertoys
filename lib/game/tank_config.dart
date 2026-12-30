@@ -1,4 +1,12 @@
-enum Toy { rings, hoops }
+enum Toy {
+  rings,
+  hoops,
+  fishing;
+
+  /// Whether the toy has free play alone: no daily tank, no challenge and no
+  /// Tank Lab.
+  bool get freeOnly => this == fishing;
+}
 
 /// Where the tank of a round comes from.
 enum Mode {
@@ -21,6 +29,10 @@ const tankW = 6.0, tankH = 9.0;
 const nozzleX = [0.9, 5.1];
 const ringHalf = 0.44, ringTube = 0.11, ballR = 0.25, pegR = 0.09;
 const hoopHalf = 0.52, netDepth = 1.8, netBottomHalf = 0.38;
+
+// A fish is a bar with round ends, [fishHalf] from its middle to the centre of
+// each end. Its mouth is the tip of the end at +x.
+const fishHalf = 0.3, fishR = 0.16, fishMouth = fishHalf + fishR;
 
 /// Half the width of a narrow rim: the smallest of 0.44, 0.46 and 0.48 at
 /// which a net still counts four balls. The net below it is as wide as ever.
@@ -70,6 +82,15 @@ class Hoop {
   Map<String, Object?> toJson() => {'x': x, 'y': y, 'color': ?color};
 }
 
+/// A hook at (x, y), on a line from the lid. Not called a hook, which reads as
+/// [Hoop].
+class Lure {
+  const Lure(this.x, this.y);
+  final double x, y;
+
+  Map<String, Object?> toJson() => {'x': x, 'y': y};
+}
+
 /// One tank: a toy, where its targets are, the colour of each piece and the
 /// rules of a round on it. The sizes of the targets and of the tank are the
 /// constants above.
@@ -85,6 +106,7 @@ class TankConfig {
     this.waterDrag = normalDrag,
   }) : toy = Toy.rings,
        hoops = const [],
+       lures = const [],
        narrow = false;
 
   const TankConfig.hoops({
@@ -95,17 +117,29 @@ class TankConfig {
     this.waterDrag = normalDrag,
   }) : toy = Toy.hoops,
        pegs = const [],
+       lures = const [],
        balance = null;
+
+  const TankConfig.fishing({required this.lures, required this.pieceColors})
+    : toy = Toy.fishing,
+      pegs = const [],
+      hoops = const [],
+      pressLimit = null,
+      balance = null,
+      narrow = false,
+      waterDrag = normalDrag;
 
   /// The tank of free play.
   factory TankConfig.free(Toy toy) => switch (toy) {
     Toy.rings => freeRings,
     Toy.hoops => freeHoops,
+    Toy.fishing => freeFishing,
   };
 
   final Toy toy;
   final List<Peg> pegs;
   final List<Hoop> hoops;
+  final List<Lure> lures;
 
   /// One index into the piece palette for each piece.
   final List<int> pieceColors;
@@ -138,6 +172,7 @@ class TankConfig {
     'pegs': [for (final peg in pegs) peg.toJson()],
     'hoops': [for (final hoop in hoops) hoop.toJson()],
     'pieceColors': pieceColors,
+    if (toy == Toy.fishing) 'lures': [for (final lure in lures) lure.toJson()],
     'pressLimit': ?pressLimit,
     'balance': ?balance,
     if (narrow) 'narrow': true,
@@ -156,6 +191,7 @@ class TankConfig {
     return switch (toy) {
       Toy.rings => _validRings(pieceColors, pegs, balance),
       Toy.hoops => _validHoops(pieceColors, hoops, narrow, waterDrag),
+      Toy.fishing => _validFishing(pieceColors, lures),
     };
   }
 }
@@ -257,6 +293,21 @@ bool _validHoops(
   return true;
 }
 
+bool _validFishing(List<int> colors, List<Lure> lures) {
+  final count = colors.length;
+  // Nothing in the tank can hold a fish, and a lure takes one after another,
+  // so no round is stuck. With a single lure it can last more than an hour.
+  if (count < 3 || count > 6 || lures.length != 3) return false;
+  for (final lure in lures) {
+    final x = _tenths(lure.x), y = _tenths(lure.y);
+    if (x == null || y == null) return false;
+    // Where 200 tanks were measured. Lower, a lure is in the pile of fish at
+    // the start; higher, it is among the fish that hang below the lid.
+    if (x < 10 || x > 50 || y < 40 || y > 65) return false;
+  }
+  return true;
+}
+
 // Each peg is tall enough for all ten rings, each net deep enough for four balls.
 const freeRings = TankConfig.rings(
   pegs: [Peg(2.0, 2.4, 4.8), Peg(4.1, 4.2, 6.6)],
@@ -267,4 +318,10 @@ const freeRings = TankConfig.rings(
 const freeHoops = TankConfig.hoops(
   hoops: [Hoop(1.2, 4.6), Hoop(3.0, 6.6), Hoop(4.8, 5.5)],
   pieceColors: [0, 1, 2, 3, 0, 1, 2, 3],
+);
+// The lures hang at three heights; of six layouts this one took the player who
+// pumps at random the shortest time.
+const freeFishing = TankConfig.fishing(
+  lures: [Lure(1.2, 5.0), Lure(3.0, 6.5), Lure(4.8, 4.0)],
+  pieceColors: [0, 1, 2, 3, 0, 1],
 );

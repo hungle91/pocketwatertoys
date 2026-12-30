@@ -17,7 +17,11 @@ import 'milestones.dart';
 import 'sheet_choice.dart';
 import 'skin_case.dart';
 
-const _defaults = {Toy.rings: Skin.sunny, Toy.hoops: Skin.bubblegum};
+const _defaults = {
+  Toy.rings: Skin.sunny,
+  Toy.hoops: Skin.bubblegum,
+  Toy.fishing: Skin.sunny,
+};
 
 /// What opens [Skin.mint].
 const mintMilestone = Milestone(MilestoneKind.rounds, 10);

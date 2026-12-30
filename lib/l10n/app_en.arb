@@ -7,6 +7,7 @@
   "shelfSubtitle": "Pick up a toy",
   "toyRings": "Ring Toss",
   "toyHoops": "Water Hoops",
+  "toyFishing": "Go Fishing",
   "changeLook": "Skin, backdrop and decor for {toy}",
   "@changeLook": {
     "description": "Name of the button that opens the sheet with the skins, the backdrops and the decors of a toy. A skin is the colour of the plastic case and its buttons, a backdrop the picture behind its water, a decor the prints on the case and the buttons.",

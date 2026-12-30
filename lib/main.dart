@@ -368,11 +368,13 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         ),
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values) ...{
-          for (final mode in [Mode.free, Mode.daily])
-            '/${mode.keyOf(toy)}': (_) => play(toy, mode),
-          labRoute(toy): (_) =>
-              LabScreen(toy, store: store, feedback: feedback),
-          labPlayRoute(toy): (_) => play(toy, Mode.lab),
+          '/${Mode.free.keyOf(toy)}': (_) => play(toy, Mode.free),
+          if (!toy.freeOnly) ...{
+            '/${Mode.daily.keyOf(toy)}': (_) => play(toy, Mode.daily),
+            labRoute(toy): (_) =>
+                LabScreen(toy, store: store, feedback: feedback),
+            labPlayRoute(toy): (_) => play(toy, Mode.lab),
+          },
         },
         '/challenges': (_) =>
             ChallengesScreen(store: store, feedback: feedback),
@@ -446,6 +448,25 @@ class _ShelfScreenState extends State<ShelfScreen> {
     );
   }
 
+  /// Scrolls the row of toys until the whole toy of [cell] shows, as its look
+  /// is about to change behind the sheet.
+  void _intoView(BuildContext cell) {
+    final row = Scrollable.of(cell).position;
+    final (duration, curve) = Motion.base;
+    for (final (alignment, policy) in const [
+      (0.0, ScrollPositionAlignmentPolicy.keepVisibleAtStart),
+      (1.0, ScrollPositionAlignmentPolicy.keepVisibleAtEnd),
+    ]) {
+      row.ensureVisible(
+        cell.findRenderObject()!,
+        alignment: alignment,
+        alignmentPolicy: policy,
+        duration: duration,
+        curve: curve,
+      );
+    }
+  }
+
   void _openLab(Toy toy) => widget.store.pro
       ? _open(labRoute(toy))
       : _open('/pro', arguments: ProSource.lab);
@@ -488,27 +509,28 @@ class _ShelfScreenState extends State<ShelfScreen> {
     final toys = [
       (Toy.rings, l10n.toyRings, Icons.trip_origin),
       (Toy.hoops, l10n.toyHoops, Icons.sports_basketball),
+      (Toy.fishing, l10n.toyFishing, Icons.phishing),
     ];
-    return Column(
+    final tier = Column(
       children: [
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceEvenly,
           children: [
             for (final (toy, name, icon) in toys)
-              Flexible(
-                child: SizedBox(
-                  width: ToyCaseTokens.cell,
-                  child: Stack(
-                    alignment: Alignment.topCenter,
-                    children: [
-                      ToyCase(
-                        label: name,
-                        skin: skinOf(toy, widget.store, now),
-                        backdrop: backdropOf(toy, widget.store),
-                        decor: decorOf(toy, widget.store),
-                        icon: icon,
-                        onTap: () => _open('/${Mode.free.keyOf(toy)}'),
-                      ),
+              SizedBox(
+                width: ToyCaseTokens.cell,
+                child: Stack(
+                  alignment: Alignment.topCenter,
+                  children: [
+                    ToyCase(
+                      label: name,
+                      skin: skinOf(toy, widget.store, now),
+                      backdrop: backdropOf(toy, widget.store),
+                      decor: decorOf(toy, widget.store),
+                      icon: icon,
+                      onTap: () => _open('/${Mode.free.keyOf(toy)}'),
+                    ),
+                    if (!toy.freeOnly)
                       PositionedDirectional(
                         top: 0,
                         end: 0,
@@ -518,8 +540,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                           onPressed: () => _openLab(toy),
                         ),
                       ),
-                    ],
-                  ),
+                  ],
                 ),
               ),
           ],
@@ -544,8 +565,9 @@ class _ShelfScreenState extends State<ShelfScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             for (final (toy, name, _) in toys)
-              Flexible(
-                child: SizedBox(
+              // As wide as the toy above it.
+              Builder(
+                builder: (cell) => SizedBox(
                   width: ToyCaseTokens.cell,
                   child: Column(
                     children: [
@@ -562,14 +584,17 @@ class _ShelfScreenState extends State<ShelfScreen> {
                       Wrap(
                         alignment: WrapAlignment.center,
                         children: [
-                          _dailyButton(l10n, toy, name),
+                          if (!toy.freeOnly) _dailyButton(l10n, toy, name),
                           IconButton(
                             tooltip: l10n.changeLook(name),
                             icon: const Icon(
                               Icons.palette,
                               color: AppColors.ink,
                             ),
-                            onPressed: () => _openSkins(toy, name),
+                            onPressed: () {
+                              _intoView(cell);
+                              _openSkins(toy, name);
+                            },
                           ),
                         ],
                       ),
@@ -578,6 +603,26 @@ class _ShelfScreenState extends State<ShelfScreen> {
                 ),
               ),
           ],
+        ),
+      ],
+    );
+    return Column(
+      children: [
+        // The toys stand in one row. Where the screen is too narrow for all of
+        // them the row scrolls with its board, up to the edges of the screen,
+        // so that the next toy shows there.
+        LayoutBuilder(
+          builder: (_, box) => SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
+            child: SizedBox(
+              width: math.max(
+                box.maxWidth - 2 * Space.lg,
+                toys.length * ToyCaseTokens.cell,
+              ),
+              child: tier,
+            ),
+          ),
         ),
         _card(
           leading: const Icon(Icons.star, color: AppColors.ink),
@@ -608,7 +653,12 @@ class _ShelfScreenState extends State<ShelfScreen> {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: touchMin),
-          margin: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
+          margin: const EdgeInsets.fromLTRB(
+            Space.lg + Space.md,
+            Space.md,
+            Space.lg + Space.md,
+            0,
+          ),
           padding: const EdgeInsets.symmetric(horizontal: Space.md),
           decoration: BoxDecoration(
             color: AppColors.card,
@@ -652,15 +702,16 @@ class _ShelfScreenState extends State<ShelfScreen> {
               Expanded(
                 child: Stack(
                   children: [
+                    // The row of toys reaches the edges of the screen.
                     Padding(
-                      padding: const EdgeInsets.all(Space.lg),
+                      padding: const EdgeInsets.symmetric(vertical: Space.lg),
                       child: Column(
                         children: [
                           const SizedBox(height: Space.md),
                           // Clear of the buttons in both corners.
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: Space.sm + touchMin - Space.lg,
+                              horizontal: Space.sm + touchMin,
                             ),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
@@ -670,19 +721,24 @@ class _ShelfScreenState extends State<ShelfScreen> {
                               ),
                             ),
                           ),
-                          ListenableBuilder(
-                            listenable: widget.store,
-                            builder: (_, _) => Text(
-                              switch (streakOn(
-                                dayKey(widget.clock()),
-                                widget.store.daily.done,
-                              )) {
-                                0 => l10n.shelfSubtitle,
-                                final streak => l10n.streak(streak),
-                              },
-                              textAlign: TextAlign.center,
-                              style: AppText.body.copyWith(
-                                color: AppColors.inkMuted,
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: Space.lg,
+                            ),
+                            child: ListenableBuilder(
+                              listenable: widget.store,
+                              builder: (_, _) => Text(
+                                switch (streakOn(
+                                  dayKey(widget.clock()),
+                                  widget.store.daily.done,
+                                )) {
+                                  0 => l10n.shelfSubtitle,
+                                  final streak => l10n.streak(streak),
+                                },
+                                textAlign: TextAlign.center,
+                                style: AppText.body.copyWith(
+                                  color: AppColors.inkMuted,
+                                ),
                               ),
                             ),
                           ),
