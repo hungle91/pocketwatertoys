@@ -472,8 +472,13 @@ class _ShelfScreenState extends State<ShelfScreen> {
       clock: widget.clock,
     );
     if (!mounted) return;
-    if (_scroll.offset != from) {
-      await _scroll.animateTo(from, duration: duration, curve: curve);
+    // Less far, if the shelf got shorter under the sheet.
+    final back = math.min(
+      from,
+      math.max(0.0, _scroll.position.maxScrollExtent - _room),
+    );
+    if (_scroll.offset != back) {
+      await _scroll.animateTo(back, duration: duration, curve: curve);
     }
     if (mounted) setState(() => _room = 0);
   }
@@ -614,7 +619,6 @@ class _ShelfScreenState extends State<ShelfScreen> {
     ];
   }
 
-  /// The toys on as many tiers as the [width] asks for, then the cards.
   Widget _shelf(AppLocalizations l10n, double width) {
     final toys = [
       (Toy.rings, l10n.toyRings, Icons.trip_origin),
@@ -741,21 +745,31 @@ class _ShelfScreenState extends State<ShelfScreen> {
                             ),
                           ),
                           Expanded(
-                            child: Center(
-                              // Two tiers and the cards do not fit on most
-                              // phones.
-                              child: SingleChildScrollView(
+                            // Two tiers and the cards do not fit on most
+                            // phones. Where they do, they stand in the middle,
+                            // also while there is more room to scroll below.
+                            child: LayoutBuilder(
+                              builder: (_, view) => SingleChildScrollView(
                                 controller: _scroll,
-                                // The first tier stands clear of the line above.
-                                padding: EdgeInsets.only(
-                                  top: Space.md,
-                                  bottom: _room,
-                                ),
-                                child: LayoutBuilder(
-                                  builder: (_, box) => ListenableBuilder(
-                                    listenable: widget.store,
-                                    builder: (_, _) =>
-                                        _shelf(l10n, box.maxWidth),
+                                padding: EdgeInsets.only(bottom: _room),
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(
+                                    minHeight: view.maxHeight,
+                                  ),
+                                  child: Center(
+                                    child: Padding(
+                                      // Clear of the line above.
+                                      padding: const EdgeInsets.only(
+                                        top: Space.md,
+                                      ),
+                                      child: LayoutBuilder(
+                                        builder: (_, box) => ListenableBuilder(
+                                          listenable: widget.store,
+                                          builder: (_, _) =>
+                                              _shelf(l10n, box.maxWidth),
+                                        ),
+                                      ),
+                                    ),
                                   ),
                                 ),
                               ),

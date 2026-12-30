@@ -870,8 +870,11 @@ void main() {
         greaterThan(tester.getRect(look).bottom),
       );
 
-      // The cards are below the screen, and the shelf scrolls to them.
+      // Part of the toy shows, as a sign that the shelf goes on. Its button
+      // and the cards are below the screen, and the shelf scrolls to them.
       final card = find.text(l10n.challenges);
+      expect(wayIn.hitTestable(), findsOneWidget);
+      expect(look.hitTestable(), findsNothing);
       expect(card.hitTestable(), findsNothing);
       await tester.drag(find.byType(ToyCase).first, const Offset(0, -400));
       await tester.pump();
@@ -879,6 +882,19 @@ void main() {
       expect(card.hitTestable(), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
+
+    for (final (width, tiers) in [(320.0, 2), (487.0, 2), (488.0, 1)]) {
+      testWidgets('a screen $width wide has $tiers of tiers', (tester) async {
+        await tester.launch(size: Size(width, 800));
+        final first = caseOf(tester, Toy.rings).top;
+        expect(caseOf(tester, Toy.hoops).top, first);
+        expect(
+          caseOf(tester, Toy.fishing).top,
+          tiers == 1 ? first : greaterThan(first),
+        );
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
 
     testWidgets('stands beside the others where the screen is wide enough', (
       tester,
@@ -958,10 +974,11 @@ void main() {
     testWidgets('its look is changed with the whole toy above the sheet, and '
         'the shelf goes back down after it', (tester) async {
       var store = await tester.launch();
-      // Down to its button, as a player does.
-      await tester.ensureVisible(look);
+      // Down to its button, as a player does, but not to the end.
+      final reach = shelf(tester).maxScrollExtent, at = reach - 40;
+      shelf(tester).jumpTo(at);
       await tester.pump();
-      final reach = shelf(tester).maxScrollExtent, at = shelf(tester).pixels;
+      expect(look.hitTestable(), findsOneWidget);
       await tester.tapAndWait(look);
       // The shelf starts to move a frame after the sheet.
       await tester.pump(const Duration(seconds: 1));
@@ -987,6 +1004,31 @@ void main() {
 
       store = await tester.launch();
       expect(store.settings.skins, {'fishing': 'bubblegum'});
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('on a phone tall enough for both tiers nothing jumps when the '
+        'sheet opens or closes', (tester) async {
+      await tester.launch(size: const Size(360, 1000));
+      expect(shelf(tester).maxScrollExtent, 0);
+      final before = caseOf(tester, Toy.rings);
+      await tester.tap(look);
+      // The first frame of the sheet: the shelf has room, and has not moved.
+      await tester.pump();
+      expect(caseOf(tester, Toy.rings), before);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(
+        tester.getRect(find.byType(BottomSheet)).top,
+        greaterThanOrEqualTo(caseOf(tester, Toy.fishing).bottom),
+      );
+
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(caseOf(tester, Toy.rings), before);
+      expect(shelf(tester).maxScrollExtent, 0);
       await tester.pumpWidget(const SizedBox());
     });
 
