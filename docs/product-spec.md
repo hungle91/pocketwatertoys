@@ -15,7 +15,7 @@ Một kệ nhỏ gồm vài món đồ chơi nước cầm tay kiểu thập ni�
 | App ID | `com.xocami.pocketwatertoys` (Android và iOS). Không đổi được sau khi phát hành |
 | Nền tảng | Android và iOS, ra mắt cùng lúc |
 | Người dùng | Từ 13 tuổi: người lớn hoài niệm, người tìm đồ chơi thư giãn ngắn |
-| Thị trường | Toàn cầu, 6 ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja |
+| Thị trường | Toàn cầu, 9 ngôn ngữ lúc ra mắt: en, es, pt-BR, id, vi, ja, fr, de, ko |
 | Giá | Miễn phí có quảng cáo nhẹ; Pro mua một lần 3,99 USD |
 
 ## 2. Quyết định của tác giả (không tự đổi)
@@ -173,6 +173,7 @@ Thứ tự làm Phase 4:
 
 1. **Đã xong mã (30/12/2026).** Món 3, Câu cá (#42), mới có chơi tự do: 6 cá và 3 lưỡi câu, món thứ ba trên kệ, kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 100 ván trên bể tự do (trung vị 317 giây, lâu nhất 907), và cả 600 ván trên 200 bể có ba lưỡi câu đặt ngẫu nhiên. Vật lý của hai món cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Kệ có thêm tầng thứ hai cho món này (tác giả quyết định, 30/12/2026), nên trên máy nhỏ nút bảng màu của Câu cá, thẻ "Thử thách" và thẻ Pro nằm dưới màn hình và kệ phải cuộn dọc mới tới. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ hai tầng, cuộn tới hai thẻ, bảng chọn vỏ của Câu cá, và một ván câu được một con cá. Chờ tác giả: cảm giác của con cá và kệ hai tầng trên máy thật.
 2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Chờ tác giả: cảm giác của đồng xu, hình ống heo, và kệ bốn món trên máy thật.
+3. **Đã xong mã (30/12/2026).** Thêm tiếng Pháp, Đức và Hàn (#44). Bố cục không tràn ở 360 dp, tới cỡ chữ 2,0 ở các màn có test cỡ đó. Chưa xem trên máy; bản dịch chưa có người bản ngữ xem lại.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
@@ -222,8 +223,8 @@ Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD m�
 - Khai Data safety (Play) và App Privacy (Apple) đúng với AdMob và Firebase Analytics.
 - Khai nhóm tuổi 13–15, 16–17 và 18+. Hình ảnh trong app và trên store không nhắm tới trẻ nhỏ.
 - Đã xong (30/12/2026): tra nhãn hiệu cho tên app (mục 10) và tạo app trên App Store Connect để giữ tên (Apple ID 6853943426, SKU `pocketwatertoys`, ngôn ngữ chính English (U.S.)).
-- Bản dịch es, pt-BR, id, ja được người bản ngữ xem lại; tác giả duyệt vi và en.
-- Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 6 ngôn ngữ.
+- Bản dịch es, pt-BR, id, ja, fr, de, ko được người bản ngữ xem lại; tác giả duyệt vi và en.
+- Trang store: tiêu đề, mô tả và chữ trong ảnh cho cả 9 ngôn ngữ.
 
 Chính sách riêng tư và điều khoản ở `docs/legal/`, tác giả đã duyệt câu chữ (25/12/2026); còn các điểm cần hỏi luật sư. Tài liệu cần viết khi tới bước này, chưa cần bây giờ: nội dung trang store, bảng khai dữ liệu.
 

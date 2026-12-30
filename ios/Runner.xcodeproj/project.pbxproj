@@ -67,6 +67,9 @@
 		F1BE00350000000000000013 /* id */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = id; path = id.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F1BE00350000000000000014 /* vi */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = vi; path = vi.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		F1BE00350000000000000015 /* ja */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1BE00350000000000000016 /* fr */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1BE00350000000000000017 /* de */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
+		F1BE00350000000000000018 /* ko */ = {isa = PBXFileReference; fileEncoding = 4; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -214,6 +217,9 @@
 				id,
 				vi,
 				ja,
+				fr,
+				de,
+				ko,
 			);
 			mainGroup = 97C146E51CF9000F007C117D;
 			packageReferences = (
@@ -355,6 +361,9 @@
 				F1BE00350000000000000013 /* id */,
 				F1BE00350000000000000014 /* vi */,
 				F1BE00350000000000000015 /* ja */,
+				F1BE00350000000000000016 /* fr */,
+				F1BE00350000000000000017 /* de */,
+				F1BE00350000000000000018 /* ko */,
 			);
 			name = InfoPlist.strings;
 			sourceTree = "<group>";

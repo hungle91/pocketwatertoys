@@ -22,6 +22,9 @@
 		<string>id</string>
 		<string>vi</string>
 		<string>ja</string>
+		<string>fr</string>
+		<string>de</string>
+		<string>ko</string>
 	</array>
 	<key>CFBundleName</key>
 	<string>pocketwatertoys</string>
