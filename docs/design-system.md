@@ -116,18 +116,18 @@ Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫ
 
 Một skin là một bộ token. Mọi món dùng được mọi skin.
 
-| Token | `sunny` | `bubblegum` | `mint` | `grape` |
-|---|---|---|---|---|
-| `skin.case` | `#FFC93C` | `#FF7EA8` | `#7ED6C1` | `#B39DFF` |
-| `skin.button` | `#F2545B` | `#3D7DFF` | `#FF9F43` | `#FFD23F` |
-| `skin.button.rim` | `#A2383D` | `#28519E` | `#8A3209` | `#5B3FB8` |
-| Viền nút so với vỏ | 4,3 | 3,2 | 4,8 | 3,2 |
-| Mực trên vỏ | 7,6 | 4,9 | 6,8 | 5,1 |
-| Cách có | miễn phí, mặc định của Ring Toss | miễn phí, mặc định của Water Hoops | mở sau 10 ván | Pro |
+| Token | `sunny` | `bubblegum` | `mint` | `grape` | `lime` | `tangerine` |
+|---|---|---|---|---|---|---|
+| `skin.case` | `#FFC93C` | `#FF7EA8` | `#7ED6C1` | `#B39DFF` | `#B4E24C` | `#FF9F5A` |
+| `skin.button` | `#F2545B` | `#3D7DFF` | `#FF9F43` | `#FFD23F` | `#9B6BFF` | `#12A594` |
+| `skin.button.rim` | `#A2383D` | `#28519E` | `#8A3209` | `#5B3FB8` | `#5B3FB8` | `#0B5A53` |
+| Viền nút so với vỏ | 4,3 | 3,2 | 4,8 | 3,2 | 4,9 | 4,0 |
+| Mực trên vỏ | 7,6 | 4,9 | 6,8 | 5,1 | 7,7 | 5,7 |
+| Cách có | miễn phí, mặc định của Ring Toss | miễn phí, mặc định của Water Hoops | mở sau 10 ván | Pro | Pro | Pro |
 
 Màu nút và màu vỏ không đủ tương phản với nhau (1,2–2,2), nên nút luôn có `skin.button.rim` bao quanh.
 
-Hai vỏ đầu miễn phí vì hai món cần hai màu mặc định khác nhau để kệ dễ nhìn. Bản 1.0 cần thêm ít nhất 2 vỏ Pro nữa để đủ 3 (`product-spec.md`, mục 4.3).
+Hai vỏ đầu miễn phí vì hai món cần hai màu mặc định khác nhau để kệ dễ nhìn. Có 3 vỏ Pro, đủ mức tối thiểu của bản 1.0 (`product-spec.md`, mục 4.3).
 
 Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3.
 
@@ -340,7 +340,7 @@ Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ, nền và 
 
 ### 9.10 Bảng chọn vỏ, nền và trang trí (`skinSheet`)
 
-Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Dòng đầu là tên món `text.heading`; dòng dưới là ba thẻ "Vỏ", "Nền" và "Trang trí", rộng bằng bảng (`SegmentedButton`, viền `color.action`; thẻ đang mở có nền `color.action` và chữ trắng; chữ lớn tối đa 1,4 lần). Thẻ không có dấu tích: có nó thì ba tên không vừa màn 360 dp ở mọi ngôn ngữ, và nền đậm đã khác nền trắng về độ sáng, không chỉ về màu. Tên món dài hoặc chữ lớn thì tên thu nhỏ cho vừa một dòng, để bảng không cao thêm. Bảng luôn mở ở thẻ "Vỏ". Trong thẻ đó là một hàng bốn vỏ; mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`. Vỏ ở thẻ này và ở trang Pro luôn trơn, để so màu cho dễ.
+Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.card`, bo hai góc trên `radius.lg`. Không phủ nền tối và không che vỏ máy trên kệ, vì món đổi vỏ ngay phía sau. Bảng cao theo nội dung và cuộn được khi chữ rất lớn. Dòng đầu là tên món `text.heading`; dòng dưới là ba thẻ "Vỏ", "Nền" và "Trang trí", rộng bằng bảng (`SegmentedButton`, viền `color.action`; thẻ đang mở có nền `color.action` và chữ trắng; chữ lớn tối đa 1,4 lần). Thẻ không có dấu tích: có nó thì ba tên không vừa màn 360 dp ở mọi ngôn ngữ, và nền đậm đã khác nền trắng về độ sáng, không chỉ về màu. Tên món dài hoặc chữ lớn thì tên thu nhỏ cho vừa một dòng, để bảng không cao thêm. Bảng luôn mở ở thẻ "Vỏ". Trong thẻ đó là một hàng sáu vỏ, cuộn ngang khi mỗi vỏ không được ít nhất 76 dp: hàng để 4,5 vỏ trong tầm nhìn, nửa vỏ cuối báo là còn nữa, và vỏ đang dùng được cuộn vào giữa lúc mở bảng. Không xếp hai hàng, vì bảng sẽ che món đồ trên kệ. Mỗi vỏ là một vỏ máy thu nhỏ 56 × 64, `radius.md`, với hai nút bơm, bên dưới là tên vỏ `text.label`. Vỏ ở thẻ này và ở trang Pro luôn trơn, để so màu cho dễ.
 
 | Trạng thái | Thể hiện |
 |---|---|

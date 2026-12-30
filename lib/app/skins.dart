@@ -85,6 +85,8 @@ String skinName(AppLocalizations l10n, Skin skin) => switch (skin) {
   Skin.bubblegum => l10n.skinBubblegum,
   Skin.mint => l10n.skinMint,
   Skin.grape => l10n.skinGrape,
+  Skin.lime => l10n.skinLime,
+  Skin.tangerine => l10n.skinTangerine,
 };
 
 /// Lets the player change the skin, the backdrop and the decor of [toy], called
@@ -149,6 +151,9 @@ class _SkinSheet extends StatefulWidget {
 class _SkinSheetState extends State<_SkinSheet> {
   late final AppLifecycleListener _lifecycle;
 
+  /// The skin the sheet opened with, to scroll it into view.
+  final _worn = GlobalKey();
+
   /// The locked Pro skin that was tapped last. Its offer stays until the sheet
   /// closes.
   Skin? _wanted;
@@ -163,6 +168,10 @@ class _SkinSheetState extends State<_SkinSheet> {
     super.initState();
     // A borrowed skin may have run out in the meantime.
     _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final worn = _worn.currentContext;
+      if (worn != null) Scrollable.ensureVisible(worn, alignment: 0.5);
+    });
   }
 
   @override
@@ -229,32 +238,50 @@ class _SkinSheetState extends State<_SkinSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final skin in Skin.values)
-              Expanded(
-                child: SheetChoice(
-                  name: skinName(l10n, skin),
-                  selected: skin == worn,
-                  locked: !_canWear(skin, now),
-                  onTap: () => _pick(skin),
-                  picture: (mark) => SkinCase(skin, mark: mark),
-                  note: switch (loanHoursLeft(skin, progress, now, pro: pro)) {
-                    final hours? => ChoiceNote(l10n.skinHoursLeft(hours)),
-                    _ when _canWear(skin, now) => null,
-                    _ when skin.isPro => const ProBadge(),
-                    _ => ChoiceNote(
-                      mintMilestone.leftText(
-                        l10n,
-                        widget.store,
-                        dayKey(widget.clock()),
+        LayoutBuilder(
+          builder: (_, constraints) {
+            final all = constraints.maxWidth / Skin.values.length;
+            final width = all >= SkinSheetTokens.choice
+                ? all
+                : constraints.maxWidth / SkinSheetTokens.shown;
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  for (final skin in Skin.values)
+                    SizedBox(
+                      key: skin == worn ? _worn : null,
+                      width: width,
+                      child: SheetChoice(
+                        name: skinName(l10n, skin),
+                        selected: skin == worn,
+                        locked: !_canWear(skin, now),
+                        onTap: () => _pick(skin),
+                        picture: (mark) => SkinCase(skin, mark: mark),
+                        note: switch (loanHoursLeft(
+                          skin,
+                          progress,
+                          now,
+                          pro: pro,
+                        )) {
+                          final hours? => ChoiceNote(l10n.skinHoursLeft(hours)),
+                          _ when _canWear(skin, now) => null,
+                          _ when skin.isPro => const ProBadge(),
+                          _ => ChoiceNote(
+                            mintMilestone.leftText(
+                              l10n,
+                              widget.store,
+                              dayKey(widget.clock()),
+                            ),
+                          ),
+                        },
                       ),
                     ),
-                  },
-                ),
+                ],
               ),
-          ],
+            );
+          },
         ),
         if (wanted != null && !_canWear(wanted, now)) ...[
           const SizedBox(height: Space.sm),

@@ -9,6 +9,8 @@
   "skinBubblegum": "バブルガム",
   "skinMint": "ミント",
   "skinGrape": "グレープ",
+  "skinLime": "ライム",
+  "skinTangerine": "みかん",
   "skinLocked": "ロック中",
   "roundsLeft": "{rounds, plural, other{あと{rounds}回}}",
   "tabSkins": "カラー",

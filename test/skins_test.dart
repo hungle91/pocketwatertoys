@@ -37,6 +37,15 @@ void main() {
     expect(canWear(Skin.mint, store, now), isTrue);
   });
 
+  test('there are three Pro skins', () {
+    // The product spec asks for at least three in 1.0.
+    expect(Skin.values.where((s) => s.isPro), [
+      Skin.grape,
+      Skin.lime,
+      Skin.tangerine,
+    ]);
+  });
+
   test('Pro opens the Pro skins, and losing it brings back the one before', () {
     expect(canWear(Skin.grape, store, now), isFalse);
 
@@ -113,6 +122,8 @@ void main() {
       'bubblegum',
       'mint',
       'grape',
+      'lime',
+      'tangerine',
     ]);
   });
 }
