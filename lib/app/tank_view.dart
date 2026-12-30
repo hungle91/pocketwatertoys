@@ -1,11 +1,15 @@
+import 'dart:ui' as ui;
+
 import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
+import '../game/tank_config.dart';
 import '../game/tank_game.dart';
 import '../theme/backdrops.dart';
 import '../theme/tokens.dart';
+import '../theme/toy_art.dart';
 import 'clay.dart';
 
 /// Asked for in the settings of the app, of Android or of iOS.
@@ -63,6 +67,34 @@ class HintCard extends StatelessWidget {
   }
 }
 
+/// Hands the image of [asset] to a game, and takes it back when disposed.
+class _GameImage {
+  _GameImage(this.asset, this.give);
+
+  final String asset;
+  final void Function(ui.Image? image) give;
+
+  ImageStream? _stream;
+  ImageInfo? _shown;
+  late final _listener = ImageStreamListener((picture, _) {
+    _shown?.dispose();
+    _shown = picture;
+    give(picture.image);
+  }, onError: (e, _) => debugPrint('$asset was not loaded: $e'));
+
+  void load(BuildContext context) {
+    if (_stream != null) return;
+    _stream = AssetImage(asset).resolve(createLocalImageConfiguration(context))
+      ..addListener(_listener);
+  }
+
+  void dispose() {
+    _stream?.removeListener(_listener);
+    give(null);
+    _shown?.dispose();
+  }
+}
+
 class TankView extends StatefulWidget {
   const TankView(this.game, {super.key, required this.backdrop});
 
@@ -78,32 +110,27 @@ class TankView extends StatefulWidget {
 class _TankViewState extends State<TankView> {
   TankGame get game => widget.game;
 
-  ImageStream? _picture;
-  ImageInfo? _shown;
-  late final _listener = ImageStreamListener(
-    (picture, _) {
-      _shown?.dispose();
-      _shown = picture;
-      game.backdrop = picture.image;
-    },
-    // The game goes on with plain water.
-    onError: (e, _) => debugPrint('The backdrop was not loaded: $e'),
-  );
+  // Without a picture the game draws that part itself.
+  late final _pictures = [
+    if (widget.backdrop.asset case final asset?)
+      _GameImage(asset, (image) => game.backdrop = image),
+    if (game.config.toy == Toy.coins)
+      _GameImage(coinArt, (image) => game.art = image),
+  ];
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final asset = widget.backdrop.asset;
-    if (asset == null || _picture != null) return;
-    _picture = AssetImage(asset).resolve(createLocalImageConfiguration(context))
-      ..addListener(_listener);
+    for (final picture in _pictures) {
+      picture.load(context);
+    }
   }
 
   @override
   void dispose() {
-    _picture?.removeListener(_listener);
-    game.backdrop = null;
-    _shown?.dispose();
+    for (final picture in _pictures) {
+      picture.dispose();
+    }
     super.dispose();
   }
 

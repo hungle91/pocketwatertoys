@@ -7,6 +7,7 @@ import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketwatertoys/theme/toy_art.dart';
 
 const _icon = 'art/icon-ring.png';
 const _ios = 'ios/Runner/Assets.xcassets/AppIcon.appiconset';
@@ -48,6 +49,8 @@ void main() {
       ImageShader(half, TileMode.mirror, TileMode.clamp, _move(0, 0)),
     );
     _jpeg(pair, 'assets/images/shelf_board.jpg');
+
+    await _drawCoinArt();
 
     final contents =
         jsonDecode(File('$_ios/Contents.json').readAsStringSync()) as Map;
@@ -93,6 +96,43 @@ void main() {
       );
     }
   });
+}
+
+Future<void> _drawCoinArt() async {
+  final recorder = PictureRecorder();
+  final canvas = Canvas(recorder);
+  // The face of the coin has the grey 231. It becomes white, so that it takes
+  // the whole colour of its piece.
+  const r = 0.2126 * 255 / 231, g = 0.7152 * 255 / 231, b = 0.0722 * 255 / 231;
+  for (final (from, to, filter) in [
+    ('art/coin-bank.png', bankInArt, null),
+    (
+      'art/coin.png',
+      coinInArt,
+      const ColorFilter.matrix([
+        r, g, b, 0, 0, //
+        r, g, b, 0, 0,
+        r, g, b, 0, 0,
+        0, 0, 0, 1, 0,
+      ]),
+    ),
+  ]) {
+    final image = await _load(from);
+    canvas.drawImageRect(
+      image,
+      Rect.fromLTWH(0, 0, image.width.toDouble(), image.height.toDouble()),
+      to,
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = filter,
+    );
+  }
+  final art = await recorder.endRecording().toImage(
+    coinArtWidth,
+    coinArtHeight,
+  );
+  final png = await art.toByteData(format: ImageByteFormat.png);
+  File(coinArt).writeAsBytesSync(png!.buffer.asUint8List());
 }
 
 void _sips(List<String> arguments) {

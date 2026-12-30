@@ -35,6 +35,7 @@ import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/theme/backdrops.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
+import 'package:pocketwatertoys/theme/toy_art.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
 
@@ -177,12 +178,9 @@ extension on WidgetTester {
     }
   }
 
-  /// Loads the picture of [backdrop], which takes real time.
-  Future<void> loadPicture(Backdrop backdrop) => runAsync(
-    () => precacheImage(
-      AssetImage(backdrop.asset!),
-      element(find.byType(ToyCase).first),
-    ),
+  /// Loads the picture [asset], which takes real time.
+  Future<void> loadPicture(String asset) => runAsync(
+    () => precacheImage(AssetImage(asset), element(find.byType(ToyCase).first)),
   );
 
   /// Puts a ring on a peg and waits for it to land.
@@ -2736,7 +2734,7 @@ void main() {
           stars: {for (final challenge in challenges) challenge.id: 1},
         )
         ..settings = store.settings.copyWith(backdrops: {'rings': 'pond'});
-      await tester.loadPicture(Backdrop.pond);
+      await tester.loadPicture(Backdrop.pond.asset!);
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       await finish(tester);
       await tester.tap(button);
@@ -3120,6 +3118,23 @@ void main() {
       await tester.tapAndWait(find.text(l10n.tabBackdrops));
     }
 
+    testWidgets('the picture of the banks is in the tank of the coins alone', (
+      tester,
+    ) async {
+      await tester.launch(size: size);
+      await tester.loadPicture(coinArt);
+      for (final toy in [Toy.rings, Toy.coins]) {
+        final toyCase = find.byType(ToyCase).at(toy.index);
+        await tester.ensureVisible(toyCase);
+        await tester.tapAndWait(toyCase);
+        final game = tester.game;
+        expect(game.config.toy, toy);
+        expect(game.art, toy == Toy.coins ? isNotNull : isNull);
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+        expect(game.art, isNull);
+      }
+    });
+
     testWidgets('one picked is on the shelf at once and in the tank, and is '
         'kept', (tester) async {
       var store = await tester.launch(size: size);
@@ -3132,7 +3147,7 @@ void main() {
       store = await tester.launch(size: size);
       expect(store.settings.backdrops, {'rings': 'reef'});
       expect(shown(tester, Toy.rings), Backdrop.reef);
-      await tester.loadPicture(Backdrop.reef);
+      await tester.loadPicture(Backdrop.reef.asset!);
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       final game = tester.game;
       expect(game.backdrop, isNotNull);

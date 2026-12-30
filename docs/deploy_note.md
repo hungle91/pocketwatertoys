@@ -6,6 +6,6 @@
 * Issues #38: Thêm kho bể đã qua cho người có Pro: chạm nút lịch ở góc kệ, chọn một ngày trước hôm nay để chơi bể hằng ngày của ngày đó.
 * Issues #39: Thêm hai vỏ máy Pro là Chanh và Cam; hàng vỏ trong bảng chọn vuốt ngang để xem hết.
 * Issues #42: Thêm món thứ ba, Câu cá: bơm nước đưa miệng cá tới lưỡi câu để câu đủ 6 con cá. Kệ có thêm tầng thứ hai cho món này; vuốt dọc để xem hết kệ.
-* Issues #43: Thêm món thứ tư, Thả xu: bơm nước cho xu rơi dựng đứng vào khe trên nóc ống heo, bỏ đủ 8 xu. Món này đứng cạnh Câu cá ở tầng kệ dưới.
+* Issues #43: Thêm món thứ tư, Thả xu: bơm nước cho xu rơi dựng đứng vào khe trên nóc ống heo, bỏ đủ 8 xu. Ống heo có mặt heo, khe viền vàng và cửa sổ thấy xu bên trong. Món này đứng cạnh Câu cá ở tầng kệ dưới.
 * Issues #44: Thêm tiếng Pháp, tiếng Đức và tiếng Hàn; app tự dùng theo ngôn ngữ của máy.
 * Fix: Giao diện quanh món đồ (thẻ, nút, bảng chọn, lớp kết quả, cài đặt và các trang) đổi sang kiểu đất sét mềm, màu nhạt; thẻ và nút co lại khi nhấn. Món đồ chơi và bể giữ nguyên.

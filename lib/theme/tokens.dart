@@ -453,6 +453,9 @@ abstract final class TankTokens {
   static const bankWall = 0.12, slotHalf = 0.035, slotDepth = 0.14;
   static const roofDecorTop = 0.09, roofDecorDrop = 0.26;
 
+  /// The same for the picture of a bank, where the shape is below the window.
+  static const bankDecorTop = 0.07, bankDecorDrop = 1.6;
+
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;
   static const frameDp = 5.0;

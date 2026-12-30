@@ -7,6 +7,7 @@ import 'package:flutter/foundation.dart';
 import '../theme/decors.dart';
 import '../theme/skins.dart';
 import '../theme/tokens.dart';
+import '../theme/toy_art.dart';
 import 'tank_config.dart';
 import 'tank_sim.dart';
 
@@ -68,6 +69,12 @@ class TankGame extends FlameGame {
   Picture? _case;
   final _water = Paint();
   final _picture = Paint()..filterQuality = FilterQuality.medium;
+  static final _coinPaints = [
+    for (final color in AppColors.pieces)
+      Paint()
+        ..filterQuality = FilterQuality.medium
+        ..colorFilter = ColorFilter.mode(color, BlendMode.modulate),
+  ];
   final _fill = Paint();
   final _line = Paint()..style = PaintingStyle.stroke;
 
@@ -89,6 +96,10 @@ class TankGame extends FlameGame {
   /// Drawn in place of the plain water, once it is there. It has the shape of
   /// the tank. Whoever sets it disposes it.
   Image? backdrop;
+
+  /// The pictures of Coin Drop (`coinArt`). Without them the game draws the
+  /// banks and the coins itself. Whoever sets it disposes it.
+  Image? art;
 
   int get bubbleCount => _bubbles.length;
 
@@ -471,7 +482,9 @@ class TankGame extends FlameGame {
       final right = _pt(x + bankHalf, eaves);
       final roof = Path()..addPolygon([ridge, right, left], true);
       final box = Rect.fromPoints(left, _pt(x + bankHalf, bottom));
-      canvas.drawRect(box, _fill..color = AppColors.glassShine);
+      // The picture of a bank has round corners.
+      final glass = art == null ? box : box.deflate(wall / 2 * s);
+      canvas.drawRect(glass, _fill..color = AppColors.glassShine);
 
       // From the bottom up, as they lie on each other.
       final inside = [
@@ -494,6 +507,26 @@ class TankGame extends FlameGame {
         );
         _coin(canvas, coin);
         canvas.restore();
+      }
+
+      if (art case final art?) {
+        canvas.drawImageRect(
+          art,
+          bankInArt,
+          Rect.fromPoints(
+            _pt(x - bankHalf, y),
+            _pt(x + bankHalf, y - bankDepth),
+          ),
+          _picture,
+        );
+        // Below the window, clear of the face and the coins.
+        _top(
+          canvas,
+          _pt(x, y - TankTokens.bankDecorDrop),
+          TankTokens.bankDecorTop,
+          null,
+        );
+        continue;
       }
 
       // Glass walls and a floor, inside the size that the physics has.
@@ -566,14 +599,18 @@ class TankGame extends FlameGame {
     );
     canvas.drawOval(whole, _fill..color = AppColors.pieceOutline);
     final side = whole.deflate(_outline / _s);
-    canvas.drawOval(side, _fill..color = _side(color, front: false));
     final face = Rect.fromLTRB(
       side.left,
       side.top,
       side.right,
       side.bottom - edge,
     );
-    canvas.drawOval(face, _fill..color = color);
+    if (art case final art?) {
+      canvas.drawImageRect(art, coinInArt, side, _coinPaints[piece.color]);
+    } else {
+      canvas.drawOval(side, _fill..color = _side(color, front: false));
+      canvas.drawOval(face, _fill..color = color);
+    }
     _decorateCoin(canvas, color, face);
     canvas.restore();
     // Upright however the coin turns, as on a ball.

@@ -7,7 +7,7 @@ Nguồn sự thật của token là `lib/theme/tokens.dart`, bộ màu vỏ ghé
 ## 1. Nguyên tắc
 
 1. **Món đồ chơi là giao diện.** Màn chơi là một món đồ nhựa chiếm cả màn hình, không phải một game có khung UI bao quanh.
-2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã; ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
+2. **Nhựa bóng, màu kẹo, một phong cách.** Bể, vật trong nước, nút bơm và vỏ máy vẽ bằng mã, trừ ống heo và xu của món Thả xu là ảnh (mục 3.3; ba món kia đổi dần, tác giả duyệt từng món); còn lại ảnh chỉ dùng để trang trí (tường và ván kệ, nền bể, icon app). Không dùng logo, tên hay kiểu dáng của hãng đồ chơi có thật.
    Phần giao diện quanh món đồ (thẻ, nút, bảng chọn, các trang) là **đất sét mờ** (claymorphism, mục 5.1): mềm, dày, màu nhạt hơn để món đồ nhựa bóng vẫn nổi nhất. Không dùng kiểu này cho vỏ máy, bể, vật và nút bơm.
 3. **Một tầng điều hướng.** Kệ → món đồ → về kệ. Riêng thử thách có thêm một màn chọn ở giữa (mục 9.14). Kết quả là lớp phủ, không phải màn riêng.
 4. **Không chặn người chơi.** Không popup che màn hình, không quảng cáo trong lúc chơi, không đồng hồ đếm ngược.
@@ -125,7 +125,12 @@ Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫ
 
 **Cá và lưỡi câu** (món Câu cá). Cá là một thân bầu dục liền với vây đuôi tam giác, nằm trong thanh vật lý của nó, tô màu của vật và viền `color.piece.outline`. Giữa thân là ký hiệu của màu, cùng sáu ký hiệu ở trên, luôn đứng thẳng dù cá xoay, như trên bóng. Mắt là một chấm màu viền, không trắng, để trên cá chỉ có ký hiệu là trắng. Dây câu và lưỡi câu dùng `color.target` có viền như cọc; chỗ cong của lưỡi câu là nơi cá cắn. Trong lúc một con cá được kéo lên, dây của lưỡi câu đó nối thẳng từ nắp bể tới miệng cá và lưỡi câu không vẽ; cá đã treo có một đoạn dây ngắn riêng. Lưỡi câu không mang màu của vật: bể câu cá chưa có luật "đúng màu". Bộ trang trí đặt hình của nó làm phao trên dây, phía trên lưỡi câu.
 
-**Xu và ống heo** (món Thả xu). Xu được vẽ nghiêng về phía người nhìn, như cái vòng: một hình bầu dục quanh thanh vật lý của nó, rộng 0,72 và cao 0,40, viền `color.piece.outline`. Mặt xu tô màu của vật; dưới mặt là cạnh xu, sẫm hơn 22% như nửa sau của vòng. Giữa mặt là ký hiệu của màu, luôn đứng thẳng dù xu xoay, như trên bóng. Ống heo dùng `color.target` có viền như cọc: mái tô kín, thân là khung kính (tường và đáy dày `bank.wall`, bên trong phủ trắng 18% như vệt sáng trên kính) để thấy chồng xu đã vào. Khe là một vạch màu viền ở đỉnh mái. Xu đang rơi vào khe chỉ được vẽ phía trên đỉnh mái và bên trong ống heo, không vẽ ở hai bên mái. Ống heo không mang màu của vật: bể thả xu chưa có luật "đúng màu". Bộ trang trí đặt hình của nó lên mặt mái.
+**Xu và ống heo** (món Thả xu). Hai thứ này là ảnh `assets/images/coins.png`: nét viền nâu tối, tô bóng mềm, cùng kiểu với icon app. Ảnh nằm đúng khung vật lý; mái và tường ống heo lệch không quá 0,05 m (`test/symbols_test.dart` đo).
+
+- Ống heo: đầu heo nằm trong mái (tai cụp theo hai dốc, mắt, mõm hồng), khe viền vàng ở đỉnh mái, thân màu kem có cửa sổ trong suốt để thấy chồng xu. Trong cùng một ống heo, đầu heo che phần trên của xu thứ bảy và gần hết xu thứ tám, cả ký hiệu. Hình của bộ trang trí nằm ở đáy, dưới cửa sổ, để không che mặt heo.
+- Xu: ảnh màu xám, mặt phẳng một màu, có rãnh quanh mặt và cạnh sẫm, nhân với màu của vật lúc vẽ, nên một ảnh dùng cho cả sáu màu. Viền ngoài, ký hiệu và mảng sẫm của bộ trang trí vẫn vẽ bằng mã.
+
+Khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như sau. Xu được vẽ nghiêng về phía người nhìn, như cái vòng: một hình bầu dục quanh thanh vật lý của nó, rộng 0,72 và cao 0,40, viền `color.piece.outline`. Mặt xu tô màu của vật; dưới mặt là cạnh xu, sẫm hơn 22% như nửa sau của vòng. Giữa mặt là ký hiệu của màu, luôn đứng thẳng dù xu xoay, như trên bóng. Ống heo dùng `color.target` có viền như cọc: mái tô kín, thân là khung kính (tường và đáy dày `bank.wall`, bên trong phủ trắng 18% như vệt sáng trên kính) để thấy chồng xu đã vào. Khe là một vạch màu viền ở đỉnh mái. Xu đang rơi vào khe chỉ được vẽ phía trên đỉnh mái và bên trong ống heo, không vẽ ở hai bên mái. Ống heo không mang màu của vật: bể thả xu chưa có luật "đúng màu". Bộ trang trí đặt hình của nó lên mặt mái.
 
 ### 3.4 Vỏ máy (skin)
 
@@ -163,14 +168,14 @@ Phong cách: mảng phẳng không viền, một tông màu, các lớp gần nh
 
 ### 3.6 Bộ trang trí (decor)
 
-Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, và một hình trên đích. Mọi bộ ghép được với mọi vỏ, vì màu hoa văn tính từ màu vỏ. Tất cả vẽ bằng mã (`lib/theme/decors.dart`, phần trên vật và đích ở `TankGame`), không dùng ảnh.
+Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, và một hình trên đích. Mọi bộ ghép được với mọi vỏ, vì màu hoa văn tính từ màu vỏ. Tất cả vẽ bằng mã (`lib/theme/decors.dart`, phần trên vật và đích ở `TankGame`), không dùng ảnh, kể cả phần nằm trên ảnh ống heo và xu.
 
 | | `plain` | `dots` | `stars` | `candy` |
 |---|---|---|---|---|
 | Tên | Trơn | Chấm bi | Sao đêm | Kẹo sọc |
 | Vỏ | – | chấm tròn so le | sao năm cánh, xen sao bốn cánh nhỏ | sọc chéo |
 | Nút bơm | – | tám chấm quanh một chấm | một ngôi sao | xoáy kẹo |
-| Chóp cọc, đầu vành rổ, phao trên dây câu, mặt mái ống heo | – | bông hoa | trăng khuyết | trái tim |
+| Chóp cọc, đầu vành rổ, phao trên dây câu, đáy ống heo | – | bông hoa | trăng khuyết | trái tim |
 | Vòng | – | mảng sẫm giữa các ký hiệu | dải sẫm dọc mép ngoài | hai đầu sẫm |
 | Bóng | – | viền sẫm | hai chỏm sẫm | múi bóng biển |
 | Cá | – | hai chấm sẫm, trước và sau ký hiệu | vây đuôi sẫm | hai sọc sẫm, trước và sau ký hiệu |
@@ -252,7 +257,8 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `coin.face` / `coin.edge` / `coin.symbol` | 0,20 / 0,04 / 0,09 | nửa chiều cao hình bầu dục của xu; phần cạnh dưới mặt xu; nửa cỡ ký hiệu |
 | `bank.halfWidth` / `roof.rise` / `bank.depth` / `bank.floor` | 0,45 / 0,4 / 1,7 / 0,32 | ống heo: nửa bề rộng, mái cao bấy nhiêu trên mép mái, từ đỉnh mái tới đáy; xu đầu tiên nằm cách đáy bấy nhiêu, đủ chỗ cho 8 xu |
 | `bank.wall` / `slot.half` / `slot.depth` | 0,12 / 0,035 / 0,14 | bề dày tường kính; nửa bề rộng và chiều sâu của vạch khe |
-| `roof.decorTop` / `roof.decorDrop` | 0,09 / 0,26 | nửa cỡ hình trang trí trên mặt mái và khoảng cách từ đỉnh mái xuống nó |
+| `roof.decorTop` / `roof.decorDrop` | 0,09 / 0,26 | nửa cỡ hình trang trí trên mặt mái và khoảng cách từ đỉnh mái xuống nó, khi ống heo vẽ bằng mã |
+| `bank.decorTop` / `bank.decorDrop` | 0,07 / 1,6 | như trên, cho ảnh ống heo: hình nằm dưới cửa sổ |
 | `hoop.narrowHalfWidth` | 0,46 | vành của bể có luật "vành hẹp"; đáy lưới giữ nguyên 0,38 |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |

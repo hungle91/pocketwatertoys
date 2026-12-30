@@ -23,6 +23,8 @@ Rủi ro: ảnh không chắc độc quyền, nên icon có thể khó đăng k�
 
 Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các gói trả phí mà không nhắc tới ngưỡng doanh thu trên; ở đây dựa vào văn bản giấy phép. Chưa đọc chính sách sử dụng của họ. Đây không phải tư vấn pháp lý.
 
+`art/coin-bank.png` và `art/coin.png` (món Thả xu) tạo ngày 30/12/2026, cũng bằng FLUX 3 Image Klein qua `mflux`, seed 2, 8 bước, ở 1024 × 1824 và 1024 × 640. Mỗi ảnh sửa từ một hình mẫu phẳng vẽ bằng mã đúng tỉ lệ khung vật lý, trên nền xanh lá; nền sau đó được tách thành trong suốt. Mô tả yêu cầu nét viền nâu tối, tô bóng mềm, sáng từ góc trên bên trái, và với ống heo: đầu heo hình tam giác màu kem, tai hồng cụp, mõm hồng, khe viền vàng, thân có cửa sổ trống. `tool/make_images.dart` ghép hai ảnh thành `assets/images/coins.png`.
+
 ## Dung lượng bản release khi thêm ảnh
 
 | Bản | Trước | Sau | Thêm |

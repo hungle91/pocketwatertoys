@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:math' as math;
 import 'dart:ui';
 
@@ -9,6 +10,7 @@ import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
+import 'package:pocketwatertoys/theme/toy_art.dart';
 
 const _zoom = 3;
 
@@ -69,7 +71,12 @@ Future<List<double>> brightness(TankGame game, double x, double y) async {
 }
 
 void main() {
-  setUpAll(initializeForge2D);
+  late final Image art;
+  setUpAll(() async {
+    await initializeForge2D();
+    final codec = await instantiateImageCodec(File(coinArt).readAsBytesSync());
+    art = (await codec.getNextFrame()).image;
+  });
 
   /// A game with the piece of [color], turned by [angle], alone in open water
   /// at (3, 1.6).
@@ -98,6 +105,7 @@ void main() {
       skin: Skin.sunny,
       decor: decor ?? Decor.plain,
     )..onGameResize(Vector2(360, 592));
+    if (toy == Toy.coins) game.art = art;
     addTearDown(() => game.sim.dispose());
     for (final p in game.sim.pieces) {
       p.body.setTransform(Vector2(3, 8.5), const Rot.identity());
@@ -310,35 +318,95 @@ void main() {
     }
   });
 
-  test('a coin in a bank is seen through its glass, one on its way in '
-      'only above the slot', () async {
-    final game = TankGame(freeCoins, skin: Skin.sunny)
-      ..onGameResize(Vector2(360, 592));
-    addTearDown(() => game.sim.dispose());
-    final bank = freeCoins.banks[0];
-    final coin = game.sim.pieces.first;
-    final own = AppColors.pieces[coin.color];
-    Future<bool> ownAt(double x, double y) async =>
-        (await look(game, x, y, 0.06))(own).isNotEmpty;
+  test('the picture of a bank has the outline that the physics has', () async {
+    expect((art.width, art.height), (coinArtWidth, coinArtHeight));
+    final pixels = (await art.toByteData())!;
+    const metre = coinArtWidth / (2 * bankHalf);
+    bool solid(double x, double down) {
+      final px = ((x + bankHalf) * metre).floor(), py = (down * metre).floor();
+      return pixels.getUint8((py * coinArtWidth + px) * 4 + 3) > 127;
+    }
 
-    // On edge on the slot, then scored: beside the roof it is hidden.
-    coin.body.setTransform(
-      Vector2(bank.x, bank.y + coinTip),
-      Rot.fromAngle(math.pi / 2),
+    // Within 0.05 m of the roof and the walls, but for the round corners.
+    const off = 0.05;
+    for (var down = 0.1; down < 1.6; down += 0.05) {
+      final half = math.min(bankHalf, bankHalf * down / roofRise);
+      for (final side in [-1, 1]) {
+        expect(solid(side * (half - off), down), isTrue, reason: '$down');
+        if (half + off < bankHalf) {
+          expect(solid(side * (half + off), down), isFalse, reason: '$down');
+        }
+      }
+    }
+    // The window, where the coins are seen.
+    expect(solid(0, 1), isFalse);
+  });
+
+  for (final pictured in [false, true]) {
+    test(
+      '${pictured ? 'pictured' : 'drawn'}: a coin in a bank is seen through its glass, one on its way in '
+      'only above the slot',
+      () async {
+        final game = TankGame(freeCoins, skin: Skin.sunny)
+          ..onGameResize(Vector2(360, 592));
+        if (pictured) game.art = art;
+        addTearDown(() => game.sim.dispose());
+        final bank = freeCoins.banks[0];
+        final coin = game.sim.pieces.first;
+        final own = AppColors.pieces[coin.color];
+        Future<bool> ownAt(double x, double y) async =>
+            (await look(game, x, y, 0.06))(own).isNotEmpty;
+
+        // On edge on the slot, then scored: beside the roof it is hidden.
+        coin.body.setTransform(
+          Vector2(bank.x, bank.y + coinTip),
+          Rot.fromAngle(math.pi / 2),
+        );
+        for (var i = 0; i < 20; i++) {
+          game.sim.step(1 / 60);
+        }
+        expect(coin.scored, isTrue);
+        coin.body.setTransform(
+          Vector2(bank.x, bank.y - 0.1),
+          const Rot.identity(),
+        );
+        expect(await ownAt(bank.x + 0.25, bank.y - 0.1), isFalse);
+
+        for (var i = 0; i < 120; i++) {
+          game.sim.step(1 / 60);
+        }
+        expect(coin.landed, isTrue);
+        final at = coin.body.position;
+        expect(await ownAt(at.x + 0.2, at.y + 0.05), isTrue);
+      },
     );
-    for (var i = 0; i < 20; i++) {
-      game.sim.step(1 / 60);
-    }
-    expect(coin.scored, isTrue);
-    coin.body.setTransform(Vector2(bank.x, bank.y - 0.1), const Rot.identity());
-    expect(await ownAt(bank.x + 0.25, bank.y - 0.1), isFalse);
+  }
 
-    for (var i = 0; i < 120; i++) {
-      game.sim.step(1 / 60);
+  test('a decor marks the picture of a bank below its window, and only a '
+      'decor', () async {
+    const bank = Bank(3.0, 5.0);
+    for (final decor in Decor.values) {
+      final game =
+          TankGame(
+              TankConfig.coins(banks: const [bank], pieceColors: const [0]),
+              skin: Skin.sunny,
+              decor: decor,
+            )
+            ..onGameResize(Vector2(360, 592))
+            ..art = art;
+      addTearDown(() => game.sim.dispose());
+      final seen = await look(
+        game,
+        bank.x,
+        bank.y - TankTokens.bankDecorDrop,
+        2 * TankTokens.bankDecorTop,
+      );
+      expect(
+        seen(AppColors.target).isNotEmpty,
+        decor != Decor.plain,
+        reason: decor.name,
+      );
     }
-    expect(coin.landed, isTrue);
-    final at = coin.body.position;
-    expect(await ownAt(at.x + 0.2, at.y + 0.05), isTrue);
   });
 
   // A lure and a bank are for every piece.
