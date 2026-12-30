@@ -416,6 +416,12 @@ class ShelfScreen extends StatefulWidget {
 
 class _ShelfScreenState extends State<ShelfScreen> {
   late final AppLifecycleListener _lifecycle;
+  final _scroll = ScrollController();
+  final _cases = {for (final toy in Toy.values) toy: GlobalKey()};
+
+  /// While the sheet of a toy on a lower tier is open, the shelf has this much
+  /// more to scroll, so that the toy can go up above the sheet.
+  double _room = 0;
 
   @override
   void initState() {
@@ -427,6 +433,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
   @override
   void dispose() {
     _lifecycle.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -435,9 +442,22 @@ class _ShelfScreenState extends State<ShelfScreen> {
     Navigator.of(context).pushNamed(route, arguments: arguments);
   }
 
-  void _openSkins(Toy toy, String name) {
+  /// Opens the sheet with the looks of [toy]. The toy changes behind the
+  /// sheet, so the shelf first scrolls it to the top, clear of the sheet, and
+  /// back down once the sheet is closed. One on a [lower] tier needs room for
+  /// that.
+  Future<void> _openSkins(Toy toy, String name, {required bool lower}) async {
     widget.feedback.tap();
-    showSkinSheet(
+    final (duration, curve) = Motion.base;
+    if (lower) setState(() => _room = _scroll.position.viewportDimension);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      Scrollable.ensureVisible(
+        _cases[toy]!.currentContext!,
+        duration: duration,
+        curve: curve,
+      );
+    });
+    await showSkinSheet(
       context,
       toy,
       name,
@@ -446,24 +466,13 @@ class _ShelfScreenState extends State<ShelfScreen> {
       ads: widget.ads,
       clock: widget.clock,
     );
-  }
-
-  /// Scrolls the row of toys until the whole toy of [cell] shows, as its look
-  /// is about to change behind the sheet.
-  void _intoView(BuildContext cell) {
-    final row = Scrollable.of(cell).position;
-    final (duration, curve) = Motion.base;
-    for (final policy in const [
-      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
-      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
-    ]) {
-      row.ensureVisible(
-        cell.findRenderObject()!,
-        alignmentPolicy: policy,
-        duration: duration,
-        curve: curve,
-      );
+    if (!mounted) return;
+    final position = _scroll.position;
+    final end = math.max(0.0, position.maxScrollExtent - _room);
+    if (position.pixels > end) {
+      await position.animateTo(end, duration: duration, curve: curve);
     }
+    if (mounted) setState(() => _room = 0);
   }
 
   void _openLab(Toy toy) => widget.store.pro
@@ -503,20 +512,22 @@ class _ShelfScreenState extends State<ShelfScreen> {
     );
   }
 
-  Widget _shelf(AppLocalizations l10n) {
+  /// One board of the shelf with [toys] on it, and their names and buttons
+  /// below it.
+  List<Widget> _tier(
+    AppLocalizations l10n,
+    List<(Toy, String, IconData)> toys, {
+    required bool lower,
+  }) {
     final now = DateTime.now();
-    final toys = [
-      (Toy.rings, l10n.toyRings, Icons.trip_origin),
-      (Toy.hoops, l10n.toyHoops, Icons.sports_basketball),
-      (Toy.fishing, l10n.toyFishing, Icons.phishing),
-    ];
-    final tier = Column(
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          children: [
-            for (final (toy, name, icon) in toys)
-              SizedBox(
+    return [
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        children: [
+          for (final (toy, name, icon) in toys)
+            Flexible(
+              child: SizedBox(
+                key: _cases[toy],
                 width: ToyCaseTokens.cell,
                 child: Stack(
                   alignment: Alignment.topCenter,
@@ -542,87 +553,83 @@ class _ShelfScreenState extends State<ShelfScreen> {
                   ],
                 ),
               ),
-          ],
-        ),
-        Container(
-          height: ShelfTokens.boardHeight,
-          margin: const EdgeInsets.symmetric(horizontal: Space.md),
-          decoration: BoxDecoration(
-            color: AppColors.shelfBoard,
-            borderRadius: BorderRadius.circular(Radii.sm),
-            boxShadow: Shadows.md,
-            image: const DecorationImage(
-              image: AssetImage('assets/images/shelf_board.jpg'),
-              fit: BoxFit.fitHeight,
-              repeat: ImageRepeat.repeatX,
             ),
+        ],
+      ),
+      Container(
+        height: ShelfTokens.boardHeight,
+        margin: const EdgeInsets.symmetric(horizontal: Space.md),
+        decoration: BoxDecoration(
+          color: AppColors.shelfBoard,
+          borderRadius: BorderRadius.circular(Radii.sm),
+          boxShadow: Shadows.md,
+          image: const DecorationImage(
+            image: AssetImage('assets/images/shelf_board.jpg'),
+            fit: BoxFit.fitHeight,
+            repeat: ImageRepeat.repeatX,
           ),
         ),
-        const SizedBox(height: Space.md),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final (toy, name, _) in toys)
-              // As wide as the toy above it.
-              Builder(
-                builder: (cell) => SizedBox(
-                  width: ToyCaseTokens.cell,
-                  child: Column(
-                    children: [
-                      // Read out with the case.
-                      ExcludeSemantics(
-                        child: Text(
-                          name,
-                          textAlign: TextAlign.center,
-                          style: AppText.label,
+      ),
+      const SizedBox(height: Space.md),
+      Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          for (final (toy, name, _) in toys)
+            Flexible(
+              child: SizedBox(
+                width: ToyCaseTokens.cell,
+                child: Column(
+                  children: [
+                    // Read out with the case.
+                    ExcludeSemantics(
+                      child: Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: AppText.label,
+                      ),
+                    ),
+                    const SizedBox(height: Space.xs),
+                    // Large text leaves no room for both in one row.
+                    Wrap(
+                      alignment: WrapAlignment.center,
+                      children: [
+                        if (!toy.freeOnly) _dailyButton(l10n, toy, name),
+                        IconButton(
+                          tooltip: l10n.changeLook(name),
+                          icon: const Icon(Icons.palette, color: AppColors.ink),
+                          onPressed: () => _openSkins(toy, name, lower: lower),
                         ),
-                      ),
-                      const SizedBox(height: Space.xs),
-                      // Large text leaves no room for both in one row.
-                      Wrap(
-                        alignment: WrapAlignment.center,
-                        children: [
-                          if (!toy.freeOnly) _dailyButton(l10n, toy, name),
-                          IconButton(
-                            tooltip: l10n.changeLook(name),
-                            icon: const Icon(
-                              Icons.palette,
-                              color: AppColors.ink,
-                            ),
-                            onPressed: () {
-                              _intoView(cell);
-                              _openSkins(toy, name);
-                            },
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
-          ],
-        ),
-      ],
-    );
+            ),
+        ],
+      ),
+    ];
+  }
+
+  /// The toys on as many tiers as the [width] asks for, then the cards.
+  Widget _shelf(AppLocalizations l10n, double width) {
+    final toys = [
+      (Toy.rings, l10n.toyRings, Icons.trip_origin),
+      (Toy.hoops, l10n.toyHoops, Icons.sports_basketball),
+      (Toy.fishing, l10n.toyFishing, Icons.phishing),
+    ];
+    // Two toys to a tier on a phone, however narrow.
+    final perTier = math.max(2, width ~/ ToyCaseTokens.cell);
     return Column(
       children: [
-        // The toys stand in one row. Where the screen is too narrow for all of
-        // them the row scrolls with its board, up to the edges of the screen,
-        // so that the next toy shows there.
-        LayoutBuilder(
-          builder: (_, box) => SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: Space.lg),
-            child: SizedBox(
-              width: math.max(
-                box.maxWidth - 2 * Space.lg,
-                toys.length * ToyCaseTokens.cell,
-              ),
-              child: tier,
-            ),
+        for (var first = 0; first < toys.length; first += perTier) ...[
+          if (first > 0) const SizedBox(height: Space.xxl),
+          ..._tier(
+            l10n,
+            toys.skip(first).take(perTier).toList(),
+            lower: first > 0,
           ),
-        ),
+        ],
         _card(
           leading: const Icon(Icons.star, color: AppColors.ink),
           label: l10n.challenges,
@@ -652,12 +659,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: touchMin),
-          margin: const EdgeInsets.fromLTRB(
-            Space.lg + Space.md,
-            Space.md,
-            Space.lg + Space.md,
-            0,
-          ),
+          margin: const EdgeInsets.fromLTRB(Space.md, Space.md, Space.md, 0),
           padding: const EdgeInsets.symmetric(horizontal: Space.md),
           decoration: BoxDecoration(
             color: AppColors.card,
@@ -701,16 +703,15 @@ class _ShelfScreenState extends State<ShelfScreen> {
               Expanded(
                 child: Stack(
                   children: [
-                    // The row of toys reaches the edges of the screen.
                     Padding(
-                      padding: const EdgeInsets.symmetric(vertical: Space.lg),
+                      padding: const EdgeInsets.all(Space.lg),
                       child: Column(
                         children: [
                           const SizedBox(height: Space.md),
                           // Clear of the buttons in both corners.
                           Padding(
                             padding: const EdgeInsets.symmetric(
-                              horizontal: Space.sm + touchMin,
+                              horizontal: Space.sm + touchMin - Space.lg,
                             ),
                             child: FittedBox(
                               fit: BoxFit.scaleDown,
@@ -720,34 +721,35 @@ class _ShelfScreenState extends State<ShelfScreen> {
                               ),
                             ),
                           ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: Space.lg,
-                            ),
-                            child: ListenableBuilder(
-                              listenable: widget.store,
-                              builder: (_, _) => Text(
-                                switch (streakOn(
-                                  dayKey(widget.clock()),
-                                  widget.store.daily.done,
-                                )) {
-                                  0 => l10n.shelfSubtitle,
-                                  final streak => l10n.streak(streak),
-                                },
-                                textAlign: TextAlign.center,
-                                style: AppText.body.copyWith(
-                                  color: AppColors.inkMuted,
-                                ),
+                          ListenableBuilder(
+                            listenable: widget.store,
+                            builder: (_, _) => Text(
+                              switch (streakOn(
+                                dayKey(widget.clock()),
+                                widget.store.daily.done,
+                              )) {
+                                0 => l10n.shelfSubtitle,
+                                final streak => l10n.streak(streak),
+                              },
+                              textAlign: TextAlign.center,
+                              style: AppText.body.copyWith(
+                                color: AppColors.inkMuted,
                               ),
                             ),
                           ),
                           Expanded(
                             child: Center(
-                              // Large text on a small screen needs more room.
+                              // Two tiers and the cards do not fit on most
+                              // phones.
                               child: SingleChildScrollView(
-                                child: ListenableBuilder(
-                                  listenable: widget.store,
-                                  builder: (_, _) => _shelf(l10n),
+                                controller: _scroll,
+                                padding: EdgeInsets.only(bottom: _room),
+                                child: LayoutBuilder(
+                                  builder: (_, box) => ListenableBuilder(
+                                    listenable: widget.store,
+                                    builder: (_, _) =>
+                                        _shelf(l10n, box.maxWidth),
+                                  ),
                                 ),
                               ),
                             ),

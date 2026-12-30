@@ -127,6 +127,11 @@ extension on WidgetTester {
       widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>)).game!;
 
   Future<void> tapAndWait(Finder finder) async {
+    // The two tiers of the shelf push its cards below a phone's screen.
+    if (finder.hitTestable().evaluate().isEmpty) {
+      await ensureVisible(finder);
+      await pump();
+    }
     await tap(finder);
     await pump();
     await pump(const Duration(seconds: 1));
@@ -830,23 +835,17 @@ void main() {
     Rect caseOf(WidgetTester tester, Toy toy) =>
         tester.getRect(find.byType(ToyCase).at(toy.index));
 
-    /// The row of the toys, inside the shelf that scrolls up and down.
-    ScrollPosition row(WidgetTester tester) => tester
+    /// How far the shelf is scrolled, and how far it can be.
+    ScrollPosition shelf(WidgetTester tester) => tester
         .state<ScrollableState>(
-          find
-              .ancestor(
-                of: find.byType(ToyCase).first,
-                matching: find.byType(Scrollable),
-              )
-              .first,
+          find.ancestor(
+            of: find.byType(ToyCase).first,
+            matching: find.byType(Scrollable),
+          ),
         )
         .position;
 
-    Future<void> open(WidgetTester tester) async {
-      row(tester).jumpTo(row(tester).maxScrollExtent);
-      await tester.pump();
-      await tester.tapAndWait(wayIn);
-    }
+    Future<void> open(WidgetTester tester) => tester.tapAndWait(wayIn);
 
     /// Hooks the first fish on the first lure.
     void hook(WidgetTester tester) {
@@ -857,20 +856,27 @@ void main() {
       );
     }
 
-    testWidgets('shows at the edge of a narrow screen, and the row of toys '
-        'scrolls to it', (tester) async {
+    testWidgets('stands on a tier of its own on a phone, below the first two '
+        'and above the cards', (tester) async {
       await tester.launch();
-      expect(caseOf(tester, Toy.rings).left, greaterThan(0));
-      expect(caseOf(tester, Toy.hoops).right, lessThan(360));
-      expect(caseOf(tester, Toy.fishing).left, lessThan(360 - 24));
-      expect(caseOf(tester, Toy.fishing).right, greaterThan(360));
-      final card = tester.getRect(find.text(l10n.challenges));
+      expect(caseOf(tester, Toy.hoops).top, caseOf(tester, Toy.rings).top);
+      expect(
+        caseOf(tester, Toy.fishing).top,
+        greaterThan(tester.getRect(find.text(l10n.today).first).bottom),
+      );
+      expect(caseOf(tester, Toy.fishing).center.dx, 180);
+      expect(
+        tester.getRect(find.text(l10n.challenges)).top,
+        greaterThan(tester.getRect(look).bottom),
+      );
 
-      await tester.drag(find.byType(ToyCase).first, const Offset(-300, 0));
+      // The cards are below the screen, and the shelf scrolls to them.
+      final card = find.text(l10n.challenges);
+      expect(card.hitTestable(), findsNothing);
+      await tester.drag(find.byType(ToyCase).first, const Offset(0, -400));
       await tester.pump();
-      expect(caseOf(tester, Toy.fishing).right, lessThanOrEqualTo(360));
-      // The board goes along, the cards below stay.
-      expect(tester.getRect(find.text(l10n.challenges)), card);
+      expect(shelf(tester).pixels, shelf(tester).maxScrollExtent);
+      expect(card.hitTestable(), findsOneWidget);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -878,11 +884,12 @@ void main() {
       tester,
     ) async {
       await tester.launch(size: const Size(600, 800));
-      expect(row(tester).maxScrollExtent, 0);
+      expect(caseOf(tester, Toy.fishing).top, caseOf(tester, Toy.rings).top);
       expect(caseOf(tester, Toy.fishing).right, lessThan(600));
       // Evenly: as far from the glass as from each other.
       final gap = caseOf(tester, Toy.rings).left;
       expect(600 - caseOf(tester, Toy.fishing).right, closeTo(gap, 0.01));
+      expect(shelf(tester).maxScrollExtent, 0);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -948,18 +955,13 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('its look is changed with the whole toy in view', (
-      tester,
-    ) async {
+    testWidgets('its look is changed with the whole toy above the sheet, and '
+        'the shelf goes back down after it', (tester) async {
       var store = await tester.launch();
-      // Far enough for the button, not for the whole toy.
-      row(tester).jumpTo(60);
-      await tester.pump();
-      expect(caseOf(tester, Toy.fishing).right, greaterThan(360));
-
+      final reach = shelf(tester).maxScrollExtent;
       await tester.tapAndWait(look);
-      expect(find.byType(BottomSheet), findsOneWidget);
-      expect(caseOf(tester, Toy.fishing).right, lessThanOrEqualTo(360));
+      // The shelf starts to move a frame after the sheet.
+      await tester.pump(const Duration(seconds: 1));
       expect(
         tester.getRect(find.byType(BottomSheet)).top,
         greaterThanOrEqualTo(caseOf(tester, Toy.fishing).bottom),
@@ -972,15 +974,28 @@ void main() {
       await tester.tapAndWait(find.text(l10n.skinBubblegum));
       expect(worn(), Skin.bubblegum);
 
-      // A toy that is in view stays where it is.
       await tester.binding.handlePopRoute();
+      await tester.pump();
       await tester.pump(const Duration(seconds: 1));
-      final before = row(tester).pixels;
-      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyHoops)));
-      expect(row(tester).pixels, before);
+      await tester.pump(const Duration(seconds: 1));
+      expect(shelf(tester).maxScrollExtent, reach);
+      expect(shelf(tester).pixels, lessThanOrEqualTo(reach));
 
       store = await tester.launch();
       expect(store.settings.skins, {'fishing': 'bubblegum'});
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a toy on the first tier stays where it is for its sheet', (
+      tester,
+    ) async {
+      await tester.launch();
+      final before = caseOf(tester, Toy.hoops);
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyHoops)));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(caseOf(tester, Toy.hoops), before);
+      expect(shelf(tester).pixels, 0);
       await tester.pumpWidget(const SizedBox());
     });
   });
@@ -3945,11 +3960,15 @@ void main() {
           tester.getRect(part.first),
       ], shelf);
 
-      // Clear of every button, so that no ad is tapped by accident.
+      // Clear of every button, so that no ad is tapped by accident: also of
+      // the last card, with the shelf scrolled all the way down.
       final card = find.ancestor(
         of: find.text(l10n.shelfPro),
         matching: find.byType(GestureDetector),
       );
+      await tester.ensureVisible(card.first);
+      await tester.pump();
+      expect(card.first.hitTestable(), findsOneWidget);
       expect(
         tester.getRect(banner).top - tester.getRect(card.first).bottom,
         greaterThanOrEqualTo(16),

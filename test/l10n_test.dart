@@ -150,6 +150,11 @@ void main() {
         }
 
         Future<void> tap(Finder finder) async {
+          // The two tiers of the shelf push its cards below the screen.
+          if (finder.hitTestable().evaluate().isEmpty) {
+            await tester.ensureVisible(finder);
+            await tester.pump();
+          }
           await tester.tap(finder);
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
@@ -224,26 +229,16 @@ void main() {
           await close();
         }
 
-        // The third toy shows at the edge of the screen: its row is scrolled
-        // to it, and the toy is whole above its sheet.
-        final toys = tester
-            .state<ScrollableState>(
-              find
-                  .ancestor(
-                    of: find.byType(ToyCase).first,
-                    matching: find.byType(Scrollable),
-                  )
-                  .first,
-            )
-            .position;
-        toys.jumpTo(toys.maxScrollExtent);
-        await tester.pump();
+        // The third toy stands on the tier below. The shelf scrolls to its
+        // button, and then lifts the toy above its sheet.
         expectWholeWords(l10n.toyFishing);
         await tap(find.byTooltip(l10n.changeLook(l10n.toyFishing)));
         expect(find.byType(BottomSheet), findsOneWidget);
+        // The shelf starts to move a frame after the sheet.
+        await tester.pump(const Duration(seconds: 1));
         expect(clear(2), greaterThanOrEqualTo(0));
         await close();
-        toys.jumpTo(0);
+        await tester.ensureVisible(find.byType(ToyCase).first);
         await tester.pump();
 
         // A borrowed skin tells how long it stays.
@@ -384,9 +379,8 @@ void main() {
         await tester.pump();
         await tester.pump(const Duration(seconds: 1));
 
-        await tester.tap(find.byIcon(Icons.trip_origin));
-        await tester.pump();
-        await tester.pump(const Duration(seconds: 1));
+        // The shelf was scrolled down to its cards.
+        await tap(find.byIcon(Icons.trip_origin));
         final game = tester
             .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
             .game!;
@@ -474,18 +468,15 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
         }
 
-        // Only large text on a small screen makes the shelf scroll, and then
-        // its last card can still be reached.
-        // The row of toys scrolls sideways inside it.
+        // The two tiers make the shelf scroll on a phone, and its last card
+        // can still be reached.
         final shelf = tester.state<ScrollableState>(
-          find
-              .ancestor(
-                of: find.byType(ToyCase).first,
-                matching: find.byType(Scrollable),
-              )
-              .last,
+          find.ancestor(
+            of: find.byType(ToyCase).first,
+            matching: find.byType(Scrollable),
+          ),
         );
-        if (scale == 1) expect(shelf.position.maxScrollExtent, 0);
+        expect(shelf.position.maxScrollExtent, greaterThan(0));
         await tap(find.text(l10n.shelfPro));
         await tap(find.byIcon(Icons.arrow_back));
         await tap(find.text(l10n.challenges));

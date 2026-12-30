@@ -5,4 +5,4 @@
 * Issues #37: Thêm Tank Lab cho người có Pro: chạm nút bình thí nghiệm trên mỗi món để chỉnh độ đặc của nước, số vật, số cọc hoặc số rổ rồi chơi trên bể của mình.
 * Issues #38: Thêm kho bể đã qua cho người có Pro: chạm nút lịch ở góc kệ, chọn một ngày trước hôm nay để chơi bể hằng ngày của ngày đó.
 * Issues #39: Thêm hai vỏ máy Pro là Chanh và Cam; hàng vỏ trong bảng chọn vuốt ngang để xem hết.
-* Issues #42: Thêm món thứ ba, Câu cá: bơm nước đưa miệng cá tới lưỡi câu để câu đủ 6 con cá. Kệ có ba món, vuốt ngang để xem món thứ ba.
+* Issues #42: Thêm món thứ ba, Câu cá: bơm nước đưa miệng cá tới lưỡi câu để câu đủ 6 con cá. Kệ có thêm tầng thứ hai cho món này; vuốt dọc để xem hết kệ.
