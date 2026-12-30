@@ -92,7 +92,7 @@ Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một
 | | Ring Toss | Water Hoops | Câu cá |
 |---|---|---|---|
 | Vật và đích | 10 vòng, 2 cọc | 8 bóng, 3 rổ có lưới ở ba độ cao | 6 cá, 3 lưỡi câu treo trên dây ở ba độ cao |
-| Được tính khi | Vòng nằm phẳng và lọt xuống cọc | Bóng qua vành từ trên xuống và nằm trong lưới 0,5 giây | Miệng cá ở sát một lưỡi câu trống (không quá 0,35) trong 0,5 giây |
+| Được tính khi | Vòng nằm phẳng và lọt xuống cọc | Bóng qua vành từ trên xuống và nằm trong lưới 0,5 giây | Miệng cá ở sát một lưỡi câu trống (cách dưới 0,35) trong 0,5 giây |
 | Sau khi tính | Vòng ở yên trên cọc | Bóng ở yên trong lưới | Cá được kéo lên và treo yên dưới nắp bể, mỗi con một chỗ. Lưỡi câu trống trở lại khi cá của nó tới nơi |
 | Kỹ năng chính | Canh lúc vòng nằm phẳng | Bơm nhẹ và đúng lúc; bơm mạnh thì bóng bay quá rổ | Bơm vừa đủ để miệng cá dừng ở lưỡi câu. Nước lặng thì cá tự dựng đầu lên; dòng nước lệch làm nó xoay |
 | Tránh bị kẹt | Mỗi cọc đủ chỗ cho cả 10 vòng | Mỗi rổ chứa 4 bóng, tổng 12 chỗ cho 8 bóng | Trong bể không có vật cản nào ngoài đáy: dây và lưỡi câu không chặn cá, cá đã câu không cản cá còn bơi. Một lưỡi câu nhận lần lượt mọi con cá |
