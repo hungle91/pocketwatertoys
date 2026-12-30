@@ -444,15 +444,20 @@ class _ShelfScreenState extends State<ShelfScreen> {
 
   /// Opens the sheet with the looks of [toy]. The toy changes behind the
   /// sheet, so the shelf first scrolls it to the top, clear of the sheet, and
-  /// back down once the sheet is closed. One on a [lower] tier needs room for
-  /// that.
+  /// back to where it was once the sheet is closed. One on a [lower] tier
+  /// needs room for that.
   Future<void> _openSkins(Toy toy, String name, {required bool lower}) async {
     widget.feedback.tap();
     final (duration, curve) = Motion.base;
+    final from = _scroll.offset;
     if (lower) setState(() => _room = _scroll.position.viewportDimension);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Scrollable.ensureVisible(
         _cases[toy]!.currentContext!,
+        // One on the first tier only comes back down into view.
+        alignmentPolicy: lower
+            ? ScrollPositionAlignmentPolicy.explicit
+            : ScrollPositionAlignmentPolicy.keepVisibleAtStart,
         duration: duration,
         curve: curve,
       );
@@ -467,10 +472,8 @@ class _ShelfScreenState extends State<ShelfScreen> {
       clock: widget.clock,
     );
     if (!mounted) return;
-    final position = _scroll.position;
-    final end = math.max(0.0, position.maxScrollExtent - _room);
-    if (position.pixels > end) {
-      await position.animateTo(end, duration: duration, curve: curve);
+    if (_scroll.offset != from) {
+      await _scroll.animateTo(from, duration: duration, curve: curve);
     }
     if (mounted) setState(() => _room = 0);
   }
@@ -743,7 +746,11 @@ class _ShelfScreenState extends State<ShelfScreen> {
                               // phones.
                               child: SingleChildScrollView(
                                 controller: _scroll,
-                                padding: EdgeInsets.only(bottom: _room),
+                                // The first tier stands clear of the line above.
+                                padding: EdgeInsets.only(
+                                  top: Space.md,
+                                  bottom: _room,
+                                ),
                                 child: LayoutBuilder(
                                   builder: (_, box) => ListenableBuilder(
                                     listenable: widget.store,

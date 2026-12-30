@@ -958,10 +958,14 @@ void main() {
     testWidgets('its look is changed with the whole toy above the sheet, and '
         'the shelf goes back down after it', (tester) async {
       var store = await tester.launch();
-      final reach = shelf(tester).maxScrollExtent;
+      // Down to its button, as a player does.
+      await tester.ensureVisible(look);
+      await tester.pump();
+      final reach = shelf(tester).maxScrollExtent, at = shelf(tester).pixels;
       await tester.tapAndWait(look);
       // The shelf starts to move a frame after the sheet.
       await tester.pump(const Duration(seconds: 1));
+      expect(shelf(tester).pixels, greaterThan(reach));
       expect(
         tester.getRect(find.byType(BottomSheet)).top,
         greaterThanOrEqualTo(caseOf(tester, Toy.fishing).bottom),
@@ -979,23 +983,41 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
       await tester.pump(const Duration(seconds: 1));
       expect(shelf(tester).maxScrollExtent, reach);
-      expect(shelf(tester).pixels, lessThanOrEqualTo(reach));
+      expect(shelf(tester).pixels, at);
 
       store = await tester.launch();
       expect(store.settings.skins, {'fishing': 'bubblegum'});
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('a toy on the first tier stays where it is for its sheet', (
-      tester,
-    ) async {
+    testWidgets('a toy on the first tier stays where it is for its sheet, '
+        'unless the shelf was scrolled past it', (tester) async {
       await tester.launch();
+      final look = find.byTooltip(l10n.changeLook(l10n.toyHoops));
       final before = caseOf(tester, Toy.hoops);
-      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyHoops)));
+      await tester.tapAndWait(look);
       await tester.pump(const Duration(seconds: 1));
       expect(find.byType(BottomSheet), findsOneWidget);
       expect(caseOf(tester, Toy.hoops), before);
       expect(shelf(tester).pixels, 0);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+
+      // Its top is above the shelf, its button still in view.
+      shelf(tester).jumpTo(100);
+      await tester.pump();
+      expect(look.hitTestable(), findsOneWidget);
+      await tester.tapAndWait(look);
+      await tester.pump(const Duration(seconds: 1));
+      // Only as far as the top of the toy: the 12 above it stay out of view.
+      expect(shelf(tester).pixels, closeTo(12, 0.01));
+      expect(caseOf(tester, Toy.hoops).top, before.top - 12);
+      await tester.binding.handlePopRoute();
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(shelf(tester).pixels, 100);
       await tester.pumpWidget(const SizedBox());
     });
   });
