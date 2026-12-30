@@ -286,6 +286,21 @@ void main() {
     });
   }
 
+  // It would switch the statistics back on for a player who switched them off.
+  test('a damaged tank of Tank Lab costs that tank only', () async {
+    final store = await open({
+      'settings':
+          '{"v":1,"statistics":false,"lab":{'
+          '"rings":{"water":"thin","pieces":5},'
+          '"hoops":{"water":"thin","pieces":4,"targets":2},'
+          '"other":7}}',
+    });
+    expect(store.settings.statistics, isFalse);
+    expect(store.settings.lab, {
+      'hoops': (water: 'thin', pieces: 4, targets: 2),
+    });
+  });
+
   test('wrong types inside settings and records reset them', () async {
     final store = await open({
       'settings': '{"v":1,"sound":false,"skins":{"rings":1}}',

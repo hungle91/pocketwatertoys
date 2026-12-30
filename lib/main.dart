@@ -1203,7 +1203,11 @@ class _PlayScreenState extends State<PlayScreen> {
                       // still falls, and that is no time for an ad.
                       final onResult = _result.value != null;
                       _leave(playing: false);
-                      if (onResult) widget.ads.showInterstitial();
+                      // Tank Lab is for owners of Pro, also for one who has
+                      // just lost it.
+                      if (onResult && widget.mode != Mode.lab) {
+                        widget.ads.showInterstitial();
+                      }
                     },
                     child: Stack(
                       alignment: Alignment.topCenter,

@@ -170,24 +170,15 @@ class LabScreen extends StatelessWidget {
                 const SizedBox(height: Space.lg),
                 Text(l10n.labWater, style: AppText.heading),
                 const SizedBox(height: Space.xs),
-                SegmentedButton(
-                  expandedInsets: EdgeInsets.zero,
-                  showSelectedIcon: false,
-                  style: segmentStyle(context),
-                  segments: [
-                    for (final (water, name) in [
-                      (LabWater.thin, l10n.labThin),
-                      (LabWater.normal, l10n.labNormal),
-                      (LabWater.thick, l10n.labThick),
-                    ])
-                      ButtonSegment(value: water, label: Text(name)),
-                  ],
-                  selected: {water},
-                  onSelectionChanged: (selected) => _set((
-                    water: selected.single,
-                    pieces: pieces,
-                    targets: targets,
-                  )),
+                Segments(
+                  {
+                    LabWater.thin: l10n.labThin,
+                    LabWater.normal: l10n.labNormal,
+                    LabWater.thick: l10n.labThick,
+                  },
+                  picked: water,
+                  onPick: (water) =>
+                      _set((water: water, pieces: pieces, targets: targets)),
                 ),
                 const SizedBox(height: Space.lg),
                 _count(

@@ -193,11 +193,13 @@ class Settings {
         lab: {
           for (final MapEntry(:key, :value)
               in (json['lab'] as Map<String, dynamic>? ?? const {}).entries)
-            key: (
-              water: value['water'] as String,
-              pieces: value['pieces'] as int,
-              targets: value['targets'] as int,
-            ),
+            // A damaged one is left out: it must not cost the other settings.
+            if (value case {
+              'water': final String water,
+              'pieces': final int pieces,
+              'targets': final int targets,
+            })
+              key: (water: water, pieces: pieces, targets: targets),
         },
       );
 

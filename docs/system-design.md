@@ -378,7 +378,7 @@ LabSetup? fitLab(Toy toy, LabSetup setup); // bớt vật tới khi vừa; null 
 
 - **Người chơi chỉnh số lượng, không đặt vị trí.** Vì vậy chỉ có 96 bể (72 và 24), và test chơi hết từng bể. Mặc định là bể Free.
 - **`valid` là luật duy nhất.** Mỗi nút cộng, trừ hỏi `fitLab`, và tắt khi không còn bể nào khác để tới. Bớt rổ thì số bóng tự giảm cho vừa. `fitLab` không bao giờ trả quá 10 vật (mục 4.4).
-- **Lưu ba lựa chọn, không lưu bể.** `settings.lab` giữ tên mức nước, số vật và số đích của từng món. Số không dựng được bể hợp lệ, hoặc tên nước lạ, thì món đó về bể Free. Đổi vị trí đích trong bản sau thì bể của người chơi đổi theo.
+- **Lưu ba lựa chọn, không lưu bể.** `settings.lab` giữ tên mức nước, số vật và số đích của từng món. Quá nhiều vật thì bớt cho vừa; số khác không dựng được bể hợp lệ, tên nước lạ, hoặc mục thiếu trường thì món đó về bể Free, và các cài đặt khác giữ nguyên. Đổi vị trí đích trong bản sau thì bể của người chơi đổi theo.
 - **Ván** chạy trên `PlayScreen(toy, Mode.lab)`, route `/rings.lab/play`, nằm trên màn chỉnh `/rings.lab`, nên Back về màn chỉnh, kể cả khi app mở thẳng vào ván. Ván dở lưu ở khóa `rings.lab`; đổi bể thì ván dở của bể cũ bị bỏ khi mở ván, vì config không khớp (mục 5).
 - **Xong ván** thì cộng vào `roundsDone` như thử thách. Không có kỷ lục, vì bể thay đổi.
 - **Mất Pro** (hoàn tiền) khi đang ở Tank Lab thì chơi tiếp được tới khi về kệ, như vỏ máy. App bị tắt giữa ván và mở lại khi không còn Pro thì vào kệ.
@@ -435,7 +435,7 @@ Plugin `google_mobile_ads` 9.3.0, kèm sẵn UMP. `Ads` (`lib/services/ads.dart`
 4. Chưa có Pro.
 
 - Đồng hồ bị chỉnh lùi thì coi như đã đủ 3 phút. Chỉnh sang ngày khác thì hai bộ đếm ngày bắt đầu lại; chấp nhận, như vỏ mượn.
-- Kích ở ba lối rời lớp kết quả: nút "Về kệ" (ở ván thử thách là "Về màn chọn"), mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi (ván xong nhưng chưa có lớp kết quả), hay ở thẻ xong của hướng dẫn.
+- Kích ở ba lối rời lớp kết quả: nút "Về kệ" (ở ván thử thách là "Về màn chọn"), mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi (ván xong nhưng chưa có lớp kết quả), ở thẻ xong của hướng dẫn, hay ở ván Tank Lab, kể cả khi Pro vừa bị tắt giữa ván.
 - Màn chọn thử thách không có banner và không tải quảng cáo nào. Interstitial chỉ được tải khi kệ hiện, nên mỗi lần rời kệ có nhiều nhất một interstitial, dù người chơi xong bao nhiêu thử thách trước khi về kệ.
 - App gọi hiện rồi về kệ hoặc màn chọn ngay, không chờ. Chỉ hiện quảng cáo đã tải sẵn; bộ đếm tăng lúc quảng cáo lên màn hình.
 - Interstitial chỉ được tải sẵn khi nó còn có thể hiện: từ phiên 2 và khi chưa đủ 6 lần trong ngày. Quảng cáo tải sẵn quá 1 giờ thì không hiện nữa và được tải lại khi kệ hiện.

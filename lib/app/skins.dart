@@ -327,29 +327,18 @@ class _SkinSheetState extends State<_SkinSheet> {
                 child: Text(widget.toyName, style: AppText.heading),
               ),
             ),
-            // The tabs bring space of their own above and below. They have the
-            // full width, and larger text would still not fit.
-            MediaQuery.withClampedTextScaling(
-              maxScaleFactor: SkinSheetTokens.tabTextScale,
-              child: SegmentedButton(
-                expandedInsets: EdgeInsets.zero,
-                // Its mark would leave no room for three names.
-                showSelectedIcon: false,
-                style: segmentStyle(context),
-                segments: [
-                  for (final (tab, name) in [
-                    (_Tab.skins, l10n.tabSkins),
-                    (_Tab.backdrops, l10n.tabBackdrops),
-                    (_Tab.decors, l10n.tabDecors),
-                  ])
-                    ButtonSegment(value: tab, label: Text(name)),
-                ],
-                selected: {_tab},
-                onSelectionChanged: (selected) {
-                  widget.feedback.tap();
-                  setState(() => _tab = selected.single);
-                },
-              ),
+            // The tabs bring space of their own above and below.
+            Segments(
+              {
+                _Tab.skins: l10n.tabSkins,
+                _Tab.backdrops: l10n.tabBackdrops,
+                _Tab.decors: l10n.tabDecors,
+              },
+              picked: _tab,
+              onPick: (tab) {
+                widget.feedback.tap();
+                setState(() => _tab = tab);
+              },
             ),
             ListenableBuilder(
               listenable: widget.store,
@@ -377,15 +366,48 @@ class _SkinSheetState extends State<_SkinSheet> {
   }
 }
 
-/// The look of a [SegmentedButton].
-ButtonStyle segmentStyle(BuildContext context) => SegmentedButton.styleFrom(
-  foregroundColor: AppColors.ink,
-  selectedForegroundColor: AppColors.onAction,
-  selectedBackgroundColor: AppColors.action,
-  side: const BorderSide(color: AppColors.action, width: ButtonTokens.border),
-  // Named, so that a test does not measure the wide test font.
-  textStyle: TextTheme.of(context).labelLarge!.merge(AppText.label),
-);
+/// Three choices side by side, by their names.
+class Segments<T> extends StatelessWidget {
+  const Segments(
+    this.names, {
+    super.key,
+    required this.picked,
+    required this.onPick,
+  });
+
+  final Map<T, String> names;
+  final T picked;
+  final ValueChanged<T> onPick;
+
+  @override
+  Widget build(BuildContext context) =>
+      // They have the full width, and larger text would still not fit.
+      MediaQuery.withClampedTextScaling(
+        maxScaleFactor: SkinSheetTokens.tabTextScale,
+        child: SegmentedButton(
+          expandedInsets: EdgeInsets.zero,
+          // Its mark would leave no room for three names.
+          showSelectedIcon: false,
+          style: SegmentedButton.styleFrom(
+            foregroundColor: AppColors.ink,
+            selectedForegroundColor: AppColors.onAction,
+            selectedBackgroundColor: AppColors.action,
+            side: const BorderSide(
+              color: AppColors.action,
+              width: ButtonTokens.border,
+            ),
+            // Named, so that a test does not measure the wide test font.
+            textStyle: TextTheme.of(context).labelLarge!.merge(AppText.label),
+          ),
+          segments: [
+            for (final MapEntry(key: value, value: name) in names.entries)
+              ButtonSegment(value: value, label: Text(name)),
+          ],
+          selected: {picked},
+          onSelectionChanged: (selected) => onPick(selected.single),
+        ),
+      );
+}
 
 class ProBadge extends StatelessWidget {
   const ProBadge({super.key});

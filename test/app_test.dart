@@ -1748,6 +1748,40 @@ void main() {
       expect(store.rounds.unfinished, isEmpty);
     });
 
+    testWidgets('no interstitial on the way back, even when Pro ends in its '
+        'round and an ad is there from before', (tester) async {
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'progress': '{"v":1,"tutorialSeen":true,"sessions":4}',
+          });
+      var now = DateTime(2026, 12, 30, 9);
+      final sdk = FakeAds();
+      final store = await tester.launch(sdk: sdk, clock: () => now);
+      now = now.add(const Duration(minutes: 4));
+      store.pro = true;
+      await tester.pump();
+      await tester.tapAndWait(button(Toy.rings));
+      await tester.tapAndWait(play);
+      store.pro = false;
+      Future<void> finish() async {
+        tester.game.done.value = true;
+        await tester.play(1);
+      }
+
+      await finish();
+      await tester.tapAndWait(find.text(l10n.backToLab));
+      expect(find.byType(LabScreen), findsOneWidget);
+      expect(sdk.shown, isEmpty);
+
+      // The ad was there: free play shows it.
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      await finish();
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(sdk.shown, [FullScreenAd.interstitial]);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('its round is kept while the tank stays the same', (
       tester,
     ) async {

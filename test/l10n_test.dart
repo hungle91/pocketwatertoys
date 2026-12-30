@@ -554,7 +554,7 @@ void main() {
   }
 
   for (final locale in AppLocalizations.supportedLocales) {
-    for (final scale in [1.0, 1.4]) {
+    for (final scale in [1.0, 1.4, 2.0]) {
       testWidgets('$locale: Tank Lab fits 360x640 at $scale', (tester) async {
         tester.view
           ..physicalSize = const Size(360, 640)
@@ -582,6 +582,8 @@ void main() {
         await tester.pump();
         addTearDown(() => store.pro = false);
         Future<void> tap(Finder finder) async {
+          if (scale > 1.4) await tester.ensureVisible(finder);
+          await tester.pump();
           await tester.tap(finder);
           await tester.pump();
           await tester.pump(const Duration(seconds: 1));
@@ -612,7 +614,7 @@ void main() {
               reason: word,
             );
           }
-          // In view without scrolling.
+          // In view without scrolling, up to text 1.4 times as large.
           await tap(find.text(l10n.tutorialPlay));
           tester
                   .widget<GameWidget<TankGame>>(
