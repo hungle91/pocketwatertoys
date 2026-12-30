@@ -171,7 +171,7 @@ Việc còn lại của Phase 0:
 
 | Việc | Trạng thái |
 |---|---|
-| Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Trên iPhone thật mới thử chia sẻ ảnh kết quả (#36, 28/12/2026) |
+| Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Trên iPhone thật đã thử chia sẻ ảnh kết quả (#36, 28/12/2026). Tác giả báo bản release cài và mở được trên iPhone 14 Pro Max, chơi hết một ván Ring Toss và một ván Water Hoops không crash (#7, 30/12/2026) |
 | H6: đo độ mượt trên máy thật | Xiaomi 13T đạt (24/12/2026): 100% của 27.655 khung hình trong 16,7 ms, chậm nhất 21 ms. Chưa đo trên iPhone 14 Pro Max. Tác giả đã chọn làm tiếp mà không chờ |
 | H1: người chơi thử | Tác giả tự đánh giá |
 | H2: video so sánh hai cách giới thiệu | Chưa làm |

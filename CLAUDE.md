@@ -111,7 +111,7 @@ Settled; raise a concern once, then follow them.
 
 On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS Simulator and an Android emulator. Still unknown:
 
-- iOS on a real iPhone beyond the shared picture (#36, 2026-12-28), and any build signed for a store. An Android release build signed with the debug key runs on a Xiaomi 13T.
+- iOS on a real iPhone beyond the shared picture (#36, 2026-12-28) and a release build on an iPhone 14 Pro Max, where the owner reported that it installs, opens, and plays one round of Ring Toss and one of Water Hoops without a crash (#7, 2026-12-30). No build signed for a store has been tried. An Android release build signed with the debug key runs on a Xiaomi 13T.
 - H6 (95% of frames within 16.7 ms on real phones): a Xiaomi 13T passes with 100%; an iPhone and a cheap Android phone are unmeasured.
 - Sound and vibration on an iPhone. The owner approved them on a Xiaomi 13T (2026-12-24), where silent mode was not tried.
 - Pro against any store. The rules in `Purchases` are tested with a fake store; `PhoneBilling`, the only code that calls the `in_app_purchase` plugins, has no automated test. Its iOS half was tried by hand against Xcode's local test store (`ios/Runner/Pro.storekit`, iOS Simulator, 2026-12-26): buy, cancel, pending then approved, refund and restore behaved. Its Android half has never talked to Google Play, and neither half has talked to a real store. What it assumes about the Play plugin was read from its source. A debug build has the `.dev` app ID and sees no product on either store; on the iOS Simulator the product comes from `ios/Runner/Pro.storekit`, and only when the app is run from Xcode. Real purchases on both stores wait for #29.
