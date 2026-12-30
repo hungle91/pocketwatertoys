@@ -68,9 +68,34 @@ void main() {
       ) as Map<String, dynamic>).keys)
         if (!key.startsWith('@')) key,
     };
-    for (final locale in ['es', 'pt', 'id', 'vi', 'ja']) {
-      expect(keys(locale), keys('en'), reason: locale);
+    for (final locale in AppLocalizations.supportedLocales) {
+      expect(keys('$locale'), keys('en'), reason: '$locale');
     }
+  });
+
+  // iOS offers only the languages it lists, each with its own permission text.
+  test('iOS knows every language', () {
+    final plist = File('ios/Runner/Info.plist').readAsStringSync();
+    final project = File('ios/Runner.xcodeproj/project.pbxproj')
+        .readAsStringSync();
+    for (final locale in AppLocalizations.supportedLocales) {
+      // app_pt.arb holds the Portuguese of Brazil.
+      final ios = '$locale' == 'pt' ? 'pt-BR' : '$locale';
+      expect(plist, contains('<string>$ios</string>'), reason: ios);
+      expect(project, contains('$ios.lproj/InfoPlist.strings'), reason: ios);
+      expect(
+        File('ios/Runner/$ios.lproj/InfoPlist.strings').readAsStringSync(),
+        contains('NSPhotoLibraryAddUsageDescription'),
+        reason: ios,
+      );
+    }
+  });
+
+  test('all nine languages are there', () {
+    expect(
+      {for (final locale in AppLocalizations.supportedLocales) '$locale'},
+      {'de', 'en', 'es', 'fr', 'id', 'ja', 'ko', 'pt', 'vi'},
+    );
   });
 
   test('widgets hold no literal text', () {
@@ -789,7 +814,7 @@ void main() {
   testWidgets('an unsupported system language falls back to English', (
     tester,
   ) async {
-    tester.platformDispatcher.localesTestValue = [const Locale('fr')];
+    tester.platformDispatcher.localesTestValue = [const Locale('it')];
     addTearDown(tester.platformDispatcher.clearAllTestValues);
     final analytics = Analytics(store, FakeAnalytics(), collect: true);
     await tester.pumpWidget(

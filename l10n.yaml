@@ -1,3 +1,5 @@
 arb-dir: lib/l10n
 template-arb-file: app_en.arb
 nullable-getter: false
+# The first locale is what a phone with none of them gets.
+preferred-supported-locales: [en]

@@ -367,7 +367,7 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 | Vỏ đang mượn | như vỏ dùng được, thêm dòng `text.caption` "Còn N giờ" dưới tên, làm tròn lên |
 
 - Chạm vỏ dùng được thì đổi và lưu ngay, bảng vẫn mở. Đóng bằng cách kéo xuống, chạm ra ngoài hoặc nút Back.
-- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, dưới hàng vỏ hiện thêm lời mời: một dòng `text.body` "Nho là vỏ Pro. Xem một quảng cáo để mượn 24 giờ.", rồi nút chính "Mở khóa bằng Pro" và nút phụ "Mượn 24 giờ" có biểu tượng video. Hai nút nằm cạnh nhau; chữ lớn không đủ chỗ thì nút phụ xuống dòng. Lề ngang của hai nút là `space.lg`, hẹp hơn nút thường, để chúng chung một dòng trên màn 360 dp ở cả sáu ngôn ngữ. Lời mời ở đó tới khi đóng bảng hoặc tới khi vỏ dùng được, và trình đọc màn hình tự đọc nó.
+- Chạm vỏ bị khóa thì `feedback.locked`. Với vỏ Pro, dưới hàng vỏ hiện thêm lời mời: một dòng `text.body` "Nho là vỏ Pro. Xem một quảng cáo để mượn 24 giờ.", rồi nút chính "Mở khóa bằng Pro" và nút phụ "Mượn 24 giờ" có biểu tượng video. Hai nút nằm cạnh nhau; chữ lớn không đủ chỗ thì nút phụ xuống dòng. Lề ngang của hai nút là `space.lg`, hẹp hơn nút thường, để chúng chung một dòng trên màn 360 dp ở mọi ngôn ngữ. Lời mời ở đó tới khi đóng bảng hoặc tới khi vỏ dùng được, và trình đọc màn hình tự đọc nó.
 - Nút chính mở trang Pro (mục 9.11) đè lên bảng đang mở; mua xong quay lại là chọn được vỏ ngay.
 - Nút phụ phát một quảng cáo có thưởng; xem tới lúc nhận thưởng thì món đang mở bảng mặc vỏ đó ngay, trong 24 giờ. Quảng cáo bắt đầu tải khi lời mời hiện ra.
 
@@ -434,7 +434,7 @@ Mỗi ô có nền `color.surface.card`, `radius.md`, `shadow.sm`; từ trên xu
 | Thăng bằng | `balance` | Giữ thăng bằng |
 | Vành hẹp | `close_fullscreen` | Vành hẹp |
 
-- Có tên luật vì chỉ có biểu tượng thì khó đoán (tác giả, 27/12/2026). Một từ của tên luật phải vừa ô ở màn 360 dp, khoảng 96 dp, để không bị gãy giữa chừng; `test/l10n_test.dart` kiểm điều này ở sáu ngôn ngữ, tới cỡ chữ 1,4.
+- Có tên luật vì chỉ có biểu tượng thì khó đoán (tác giả, 27/12/2026). Một từ của tên luật phải vừa ô ở màn 360 dp, khoảng 96 dp, để không bị gãy giữa chừng; `test/l10n_test.dart` kiểm điều này ở mọi ngôn ngữ, tới cỡ chữ 1,4.
 - Luật đúng màu không dùng `palette`, vì trên kệ biểu tượng đó nghĩa là vỏ máy.
 - Sao đạt và chưa đạt khác nhau bằng hình, đặc và rỗng, không bằng màu. Sao dùng `color.ink`, không dùng vàng: `color.gold.300` quá gần màu vỏ `sunny`.
 
