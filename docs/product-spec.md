@@ -159,8 +159,8 @@ Thứ tự làm Phase 2:
 6. **Đã xong mã (27/12/2026).** Danh sách 16 thử thách và luật tính sao (#34), chỉ trong lõi `lib/game/`. Người chơi giả lập xong mọi thử thách, và mỗi thử thách có một chuỗi bơm mẫu đạt 3 sao mà test phát lại. Các mốc bơm là số khởi đầu từ mô phỏng; tác giả chỉnh sau khi chơi. Tác giả báo cả 16 bài hoàn thành được trên máy thật (#36, 28/12/2026).
 7. **Đã xong (28/12/2026).** Màn thử thách (#67): thẻ trên kệ, màn chọn, thẻ luật, sao và số lần bơm trên thanh, lớp kết quả ba sao, lưu sao và ván dở của từng thử thách. Rời lớp kết quả về màn chọn cũng có thể có interstitial, theo cùng luật tần suất. Dòng số đo H1/H6 chuyển từ kệ xuống cuối trang cài đặt. Đã xem bản debug trên iOS Simulator bằng tiếng Việt. Tác giả báo cả 16 bài hoàn thành được trên máy thật (#36).
 8. **Đã xong (27/12/2026).** Ảnh chia sẻ kết quả (#35): nút trên lớp kết quả ở cả ba chế độ, ảnh dọc 1080 × 1920, sự kiện `share`. Đã thử bản debug trên iOS Simulator (cả "Lưu hình ảnh") và emulator Android. Tác giả duyệt ảnh mẫu của cả ba chế độ và chia sẻ được ảnh từ bản release trên Xiaomi 13T. Trên iPhone thật, tác giả chia sẻ được ảnh và "Lưu hình ảnh" lưu được vào Photos (#36, 28/12/2026).
-9. **Đã xong (28/12/2026).** Tác giả đã duyệt ba ảnh nền và báo H6 đạt với bản release trên Xiaomi 13T. Nền bể (#56): bốn nền, ba nền mở theo mốc, chọn riêng từng món trong bảng chọn vỏ. Cách mở khóa theo mốc (`lib/app/milestones.dart`) dùng chung với vỏ `mint` và bộ trang trí (#57). Đã xem bản debug trên iOS Simulator bằng tiếng Việt. iPhone thật chưa đo (#8).
-10. **Đã xong (28/12/2026).** Tác giả đã duyệt cả ba bộ và báo H6 đạt với bản release trên Xiaomi 13T. Bộ trang trí cho vỏ, nút bơm, vật và đích (#57): bốn bộ, ba bộ mở theo mốc, chọn riêng từng món ở thẻ thứ ba của bảng chọn, ghép được với mọi vỏ. Vẽ bằng mã, không thêm ảnh. Vật lý không đổi: mã băm của bảy ván bơm ngẫu nhiên giữ nguyên. Đã xem bản debug trên iOS Simulator. iPhone thật chưa đo (#8).
+9. **Đã xong (28/12/2026).** Tác giả đã duyệt ba ảnh nền và báo H6 đạt với bản release trên Xiaomi 13T. Nền bể (#56): bốn nền, ba nền mở theo mốc, chọn riêng từng món trong bảng chọn vỏ. Cách mở khóa theo mốc (`lib/app/milestones.dart`) dùng chung với vỏ `mint` và bộ trang trí (#57). Đã xem bản debug trên iOS Simulator bằng tiếng Việt. iPhone thật chưa đo.
+10. **Đã xong (28/12/2026).** Tác giả đã duyệt cả ba bộ và báo H6 đạt với bản release trên Xiaomi 13T. Bộ trang trí cho vỏ, nút bơm, vật và đích (#57): bốn bộ, ba bộ mở theo mốc, chọn riêng từng món ở thẻ thứ ba của bảng chọn, ghép được với mọi vỏ. Vẽ bằng mã, không thêm ảnh. Vật lý không đổi: mã băm của bảy ván bơm ngẫu nhiên giữ nguyên. Đã xem bản debug trên iOS Simulator. iPhone thật chưa đo.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
@@ -172,7 +172,7 @@ Việc còn lại của Phase 0:
 | Việc | Trạng thái |
 |---|---|
 | Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Trên iPhone thật đã thử chia sẻ ảnh kết quả (#36, 28/12/2026). Tác giả báo bản release cài và mở được trên iPhone 14 Pro Max, chơi hết một ván Ring Toss và một ván Water Hoops không crash (#7, 30/12/2026) |
-| H6: đo độ mượt trên máy thật | Xiaomi 13T đạt (24/12/2026): 100% của 27.655 khung hình trong 16,7 ms, chậm nhất 21 ms. Chưa đo trên iPhone 14 Pro Max. Tác giả đã chọn làm tiếp mà không chờ |
+| H6: đo độ mượt trên máy thật | Xiaomi 13T đạt (24/12/2026): 100% của 27.655 khung hình trong 16,7 ms, chậm nhất 21 ms. Chưa đo trên iPhone 14 Pro Max. Tác giả quyết định bỏ qua lần đo này (#8, 30/12/2026) |
 | H1: người chơi thử | Tác giả tự đánh giá |
 | H2: video so sánh hai cách giới thiệu | Chưa làm |
 
@@ -185,7 +185,7 @@ Việc còn lại của Phase 0:
 | H3 | Người dùng chơi cả món thứ hai | Đo sau phát hành | 40% trong 3 phiên đầu | – |
 | H4 | Người dùng chịu trả 3,99 USD | Đo sau phát hành | 0,5% lượt cài | – |
 | H5 | Bể hằng ngày tăng D7 | Đo sau phát hành | D7 cao hơn 1 điểm phần trăm | – |
-| H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Đạt một phần: Xiaomi 13T đạt, còn iPhone 14 Pro Max và máy Android giá rẻ |
+| H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Đạt một phần: Xiaomi 13T đạt; iPhone 14 Pro Max không đo (tác giả bỏ qua, #8, 30/12/2026); máy Android giá rẻ chưa đo |
 
 - Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
 - Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.
