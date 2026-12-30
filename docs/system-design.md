@@ -631,7 +631,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 `gen-l10n` có sẵn trong Flutter, file `.arb`. Chín ngôn ngữ: en, es, pt-BR, id, vi, ja, fr, de, ko (ba ngôn ngữ cuối thêm ở #44). Không có chuỗi nào viết cứng trong widget. Bố cục phải chịu được chữ dài hơn 40% và chiều phải sang trái. `test/l10n_test.dart` kiểm bộ khóa, file của iOS, chuỗi viết cứng và tràn chữ ở mọi ngôn ngữ; chiều phải sang trái chưa có test.
 
-- File nằm ở `lib/l10n/`, bản gốc là `app_en.arb`. Thêm hoặc đổi chuỗi thì sửa cả sáu file, rồi chạy `flutter gen-l10n`. Mã sinh ra nằm trong `.gitignore`.
+- File nằm ở `lib/l10n/`, bản gốc là `app_en.arb`. Thêm hoặc đổi chuỗi thì sửa cả chín file, rồi chạy `flutter gen-l10n`. Mã sinh ra nằm trong `.gitignore`.
 - `app_pt.arb` chứa tiếng Bồ Đào Nha của Brazil. `gen-l10n` bắt buộc có file `pt` gốc nên không tách `pt_BR`; máy đặt tiếng Bồ Đào Nha vùng khác cũng dùng bản này.
 - Ngôn ngữ theo hệ thống. Ngôn ngữ không hỗ trợ thì dùng tiếng Anh (`preferred-supported-locales` trong `l10n.yaml`).
 - Dùng `GlobalMaterialLocalizations` của `material_ui`, không dùng `AppLocalizations.localizationsDelegates` (danh sách đó dành cho `package:flutter/material.dart`).

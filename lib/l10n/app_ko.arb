@@ -50,7 +50,7 @@
   "settingHaptics": "진동",
   "settingReduceMotion": "동작 줄이기",
   "tutorialHold": "이 펌프를 누른 채 떼지 마세요",
-  "tutorialHoldDone": "물이 나와요!",
+  "tutorialHoldDone": "움직여요!",
   "tutorialRelease": "공기가 다 빠졌어요! 손을 떼세요",
   "tutorialReleaseDone": "다시 공기가 찼어요!",
   "tutorialStir": "이제 물을 소용돌이치게 해 보세요",
@@ -128,6 +128,6 @@
   "proLab": "Tank Lab: 물의 진하기와 물체, 고리대, 골대의 수를 정하세요",
   "archive": "지난 수조",
   "backToArchive": "지난 수조로 돌아가기",
-  "proArchive": "지난 날의 오늘의 수조",
+  "proArchive": "지난 날짜의 수조",
   "archiveReplaces": "{day}의 끝내지 않은 게임을 대체합니다"
 }
