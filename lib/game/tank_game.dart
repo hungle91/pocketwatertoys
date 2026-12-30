@@ -298,65 +298,13 @@ class TankGame extends FlameGame {
       );
     }
 
-    if (config.toy == Toy.rings) {
-      for (final p in config.pegs) {
-        _badge(canvas, p.color, p.x, p.base);
-      }
-      for (final p in sim.pieces) {
-        _ring(canvas, p, front: false);
-      }
-      _line.strokeCap = StrokeCap.round;
-      for (final p in config.pegs) {
-        for (final (color, inset) in [
-          (AppColors.pieceOutline, 0.0),
-          (_targetColor(p.color), 2 * _outline),
-        ]) {
-          _line
-            ..color = color
-            ..strokeWidth = 0.14 * s - inset;
-          canvas.drawLine(
-            _pt(p.x - 0.5, p.base),
-            _pt(p.x + 0.5, p.base),
-            _line,
-          );
-          _line.strokeWidth = 2 * pegR * s - inset;
-          canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
-        }
-        _top(
-          canvas,
-          _pt(p.x, p.top + TankTokens.pegDecorLift),
-          TankTokens.pegDecorTop,
-          p.color,
-        );
-      }
-      for (final p in sim.pieces) {
-        _ring(canvas, p, front: true);
-      }
-    } else {
-      for (final h in config.hoops) {
-        _hoop(canvas, h, front: false);
-      }
-      for (final p in sim.pieces) {
-        final c = p.body.position;
-        final o = _pt(c.x, c.y);
-        canvas.drawCircle(o, ballR * s, _fill..color = AppColors.pieceOutline);
-        canvas.drawCircle(
-          o,
-          ballR * s - _outline,
-          _fill..color = AppColors.pieces[p.color],
-        );
-        _decorateBall(canvas, p, o, ballR * s - _outline);
-        // Upright however the ball turns: a turned one gets lost in the net.
-        _symbol(canvas, p.color, o, TankTokens.ballSymbol * s);
-        canvas.drawCircle(
-          o - const Offset(TankTokens.ballGlossX, TankTokens.ballGlossY) * s,
-          TankTokens.ballGloss * s,
-          _fill..color = AppColors.ballGloss,
-        );
-      }
-      for (final h in config.hoops) {
-        _hoop(canvas, h, front: true);
-      }
+    switch (config.toy) {
+      case Toy.rings:
+        _rings(canvas);
+      case Toy.hoops:
+        _hoops(canvas);
+      case Toy.fishing:
+        _fishing(canvas);
     }
 
     _line
@@ -381,6 +329,201 @@ class TankGame extends FlameGame {
     canvas.restore();
 
     _buttons(canvas);
+  }
+
+  void _rings(Canvas canvas) {
+    final s = _s;
+    for (final p in config.pegs) {
+      _badge(canvas, p.color, p.x, p.base);
+    }
+    for (final p in sim.pieces) {
+      _ring(canvas, p, front: false);
+    }
+    _line.strokeCap = StrokeCap.round;
+    for (final p in config.pegs) {
+      for (final (color, inset) in [
+        (AppColors.pieceOutline, 0.0),
+        (_targetColor(p.color), 2 * _outline),
+      ]) {
+        _line
+          ..color = color
+          ..strokeWidth = 0.14 * s - inset;
+        canvas.drawLine(_pt(p.x - 0.5, p.base), _pt(p.x + 0.5, p.base), _line);
+        _line.strokeWidth = 2 * pegR * s - inset;
+        canvas.drawLine(_pt(p.x, p.base), _pt(p.x, p.top), _line);
+      }
+      _top(
+        canvas,
+        _pt(p.x, p.top + TankTokens.pegDecorLift),
+        TankTokens.pegDecorTop,
+        p.color,
+      );
+    }
+    for (final p in sim.pieces) {
+      _ring(canvas, p, front: true);
+    }
+  }
+
+  void _hoops(Canvas canvas) {
+    final s = _s;
+    for (final h in config.hoops) {
+      _hoop(canvas, h, front: false);
+    }
+    for (final p in sim.pieces) {
+      final c = p.body.position;
+      final o = _pt(c.x, c.y);
+      canvas.drawCircle(o, ballR * s, _fill..color = AppColors.pieceOutline);
+      canvas.drawCircle(
+        o,
+        ballR * s - _outline,
+        _fill..color = AppColors.pieces[p.color],
+      );
+      _decorateBall(canvas, p, o, ballR * s - _outline);
+      // Upright however the ball turns: a turned one gets lost in the net.
+      _symbol(canvas, p.color, o, TankTokens.ballSymbol * s);
+      canvas.drawCircle(
+        o - const Offset(TankTokens.ballGlossX, TankTokens.ballGlossY) * s,
+        TankTokens.ballGloss * s,
+        _fill..color = AppColors.ballGloss,
+      );
+    }
+    for (final h in config.hoops) {
+      _hoop(canvas, h, front: true);
+    }
+  }
+
+  /// The lines and their hooks, then the fish in front of them: first those
+  /// that hang below the lid, so that one still in the water is never hidden.
+  void _fishing(Canvas canvas) {
+    final s = _s;
+    final pieces = sim.pieces;
+    Offset mouth(Piece p) {
+      final at = p.body.worldPoint(Vector2(fishMouth, 0));
+      return _pt(at.x, at.y);
+    }
+
+    void line(Offset from, Offset to, {bool hook = false}) {
+      final path = Path()
+        ..moveTo(from.dx, from.dy)
+        ..lineTo(to.dx, to.dy);
+      if (hook) {
+        // Round the bend and up again.
+        const bend = TankTokens.hookBend;
+        path.arcToPoint(
+          to + const Offset(2 * bend, 0) * s,
+          radius: Radius.circular(bend * s),
+          clockwise: false,
+        );
+        path.relativeLineTo(0, -bend * s);
+      }
+      _line.strokeCap = StrokeCap.round;
+      for (final (color, inset) in [
+        (AppColors.pieceOutline, 0.0),
+        (AppColors.target, 2 * _outline),
+      ]) {
+        _line
+          ..color = color
+          ..strokeWidth = TankTokens.strandDp + 2 * _outline - inset;
+        canvas.drawPath(path, _line);
+      }
+    }
+
+    for (final (i, lure) in config.lures.indexed) {
+      final top = _pt(lure.x, tankH);
+      final pulled = pieces
+          .where((p) => p.scored && !p.landed && p.lure == i)
+          .firstOrNull;
+      if (pulled != null) {
+        line(top, mouth(pulled));
+        continue;
+      }
+      // The bend of the hook is where a fish takes it.
+      line(top, _pt(lure.x - TankTokens.hookBend, lure.y), hook: true);
+      _top(
+        canvas,
+        _pt(lure.x - TankTokens.hookBend, lure.y + TankTokens.floatLift),
+        TankTokens.rimDecorTop,
+        null,
+      );
+    }
+    for (final landed in [true, false]) {
+      for (final p in pieces.where((p) => p.landed == landed)) {
+        if (landed) {
+          final to = mouth(p);
+          line(Offset(to.dx, _tank.top), to);
+        }
+        _fish(canvas, p);
+      }
+    }
+  }
+
+  // A fish in metres, its mouth at +x: inside the bar that the physics has.
+  static final _fishShape = Path.combine(
+    PathOperation.union,
+    Path()..addOval(const Rect.fromLTRB(-0.24, -fishR, fishMouth, fishR)),
+    Path()..addPolygon(const [
+      Offset(-0.16, 0),
+      Offset(-0.42, -0.13),
+      Offset(-0.42, 0.13),
+    ], true),
+  );
+
+  void _fish(Canvas canvas, Piece piece) {
+    final c = piece.body.position;
+    final o = _pt(c.x, c.y);
+    final color = AppColors.pieces[piece.color];
+    canvas.save();
+    canvas.translate(o.dx, o.dy);
+    canvas.rotate(-piece.body.angle);
+    canvas.scale(_s);
+    // The outline is the inner half of a line along the edge.
+    canvas.clipPath(_fishShape);
+    canvas.drawPath(_fishShape, _fill..color = color);
+    _decorateFish(canvas, color);
+    _line
+      ..strokeCap = StrokeCap.butt
+      ..strokeWidth = 2 * _outline / _s
+      ..color = AppColors.pieceOutline;
+    canvas.drawPath(_fishShape, _line);
+    canvas.drawCircle(
+      const Offset(TankTokens.fishEyeX, -TankTokens.fishEyeY),
+      TankTokens.fishEye,
+      _fill..color = AppColors.pieceOutline,
+    );
+    canvas.restore();
+    // Upright however the fish turns, as on a ball.
+    final at = piece.body.worldPoint(Vector2(TankTokens.fishSymbolX, 0));
+    _symbol(canvas, piece.color, _pt(at.x, at.y), TankTokens.fishSymbol * _s);
+  }
+
+  /// Darkens parts of a fish, in its own metres, clear of its symbol.
+  void _decorateFish(Canvas canvas, Color color) {
+    if (decor == Decor.plain) return;
+    _fill.color = _decorColor(color);
+    const before = TankTokens.fishDecorBefore,
+        behind = TankTokens.fishDecorBehind;
+    const half = TankTokens.fishDecorHalf;
+    switch (decor) {
+      case Decor.plain:
+        break;
+      case Decor.dots:
+        for (final x in [behind, before]) {
+          canvas.drawCircle(Offset(x, 0), half, _fill);
+        }
+      case Decor.stars:
+        // The tail fin.
+        canvas.drawRect(
+          const Rect.fromLTRB(-fishMouth, -fishR, -0.2, fishR),
+          _fill,
+        );
+      case Decor.candy:
+        for (final x in [behind, before]) {
+          canvas.drawRect(
+            Rect.fromLTRB(x - half / 2, -fishR, x + half / 2, fishR),
+            _fill,
+          );
+        }
+    }
   }
 
   void _ring(Canvas canvas, Piece piece, {required bool front}) {

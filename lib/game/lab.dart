@@ -50,6 +50,7 @@ TankConfig labTank(Toy toy, LabSetup setup) {
       pieceColors: [for (var i = 0; i < pieces; i++) i % 4],
       waterDrag: water.drag,
     ),
+    Toy.fishing => throw UnsupportedError('no Tank Lab of $toy'),
   };
 }
 

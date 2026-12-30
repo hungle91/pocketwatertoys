@@ -10,6 +10,20 @@ import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
 
 final pegs = freeRings.pegs, hoops = freeHoops.hoops;
+final lures = freeFishing.lures;
+
+/// The toys with a daily tank, challenges and a Tank Lab.
+final fullToys = Toy.values.where((toy) => !toy.freeOnly);
+
+/// Stands [fish] on its tail at rest, with its mouth just above [lure]: it
+/// sinks past the hook.
+void offer(Piece fish, Lure lure) => fish.body
+  ..setTransform(
+    Vector2(lure.x, lure.y + 0.1 - fishMouth),
+    Rot.fromAngle(pi / 2),
+  )
+  ..linearVelocity = Vector2.zero()
+  ..angularVelocity = 0;
 
 void run(TankSim sim, double seconds) {
   for (var i = 0; i < seconds * 60; i++) {
@@ -22,12 +36,20 @@ void run(TankSim sim, double seconds) {
 TankSim midRound(Toy toy) {
   final sim = TankSim(TankConfig.free(toy));
   for (final (i, p) in sim.pieces.take(3).indexed) {
-    p.body.setTransform(
-      toy == Toy.rings
-          ? Vector2(pegs[0].x, pegs[0].base + 0.3 + i * 0.23)
-          : Vector2(hoops[0].x, hoops[0].y - 1.3 + i * 0.55),
-      const Rot.identity(),
-    );
+    switch (toy) {
+      case Toy.rings:
+        p.body.setTransform(
+          Vector2(pegs[0].x, pegs[0].base + 0.3 + i * 0.23),
+          const Rot.identity(),
+        );
+      case Toy.hoops:
+        p.body.setTransform(
+          Vector2(hoops[0].x, hoops[0].y - 1.3 + i * 0.55),
+          const Rot.identity(),
+        );
+      case Toy.fishing:
+        offer(p, lures[i]);
+    }
   }
   run(sim, 4);
   sim.press(1);
@@ -36,12 +58,16 @@ TankSim midRound(Toy toy) {
   return sim;
 }
 
-bool onTarget(Toy toy, Vector2 c) => toy == Toy.rings
-    ? pegs.any((p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top)
-    : hoops.any(
-        (h) =>
-            (c.x - h.x).abs() < hoopHalf && c.y < h.y && c.y > h.y - netDepth,
-      );
+bool onTarget(Toy toy, Vector2 c) => switch (toy) {
+  Toy.rings => pegs.any(
+    (p) => (c.x - p.x).abs() < 0.35 && c.y > p.base && c.y < p.top,
+  ),
+  Toy.hoops => hoops.any(
+    (h) => (c.x - h.x).abs() < hoopHalf && c.y < h.y && c.y > h.y - netDepth,
+  ),
+  // Below the lid, above every lure.
+  Toy.fishing => c.y > 8,
+};
 
 TankSim restore(TankSim sim) => TankSim(
   sim.config,
@@ -176,7 +202,7 @@ void main() {
     });
   }
 
-  for (final toy in Toy.values) {
+  for (final toy in [Toy.rings, Toy.hoops]) {
     test('$toy: a scored piece reports when it comes down, not before', () {
       // Scored in mid-fall, and scored while a jet still throws it upwards.
       for (final speed in [0.0, 1.5]) {
@@ -202,7 +228,7 @@ void main() {
     });
   }
 
-  for (final toy in Toy.values) {
+  for (final toy in [Toy.rings, Toy.hoops]) {
     test('$toy: pieces that land together report one after the other', () {
       var t = 0.0;
       final reports = <(double, bool)>[];
@@ -368,7 +394,7 @@ void main() {
     expect(stuck, isEmpty);
   });
 
-  for (final toy in Toy.values) {
+  for (final toy in fullToys) {
     test('$toy: random pumping finishes every tank of Tank Lab', () {
       final stuck = <String>[];
       var tanks = 0;
@@ -852,6 +878,169 @@ void main() {
         sim.dispose();
       }
       expect(stuck, isEmpty);
+    });
+  });
+
+  group('fishing:', () {
+    late TankSim sim;
+    late List<bool> reports;
+    setUp(() {
+      reports = [];
+      sim = TankSim(freeFishing, onLand: reports.add);
+    });
+    tearDown(() => sim.dispose());
+
+    /// Holds [fish] still, lying with its mouth to the right at ([x], [y]).
+    void pin(Piece fish, double x, double y, double seconds) {
+      for (var i = 0; i < seconds * 60; i++) {
+        fish.body
+          ..setTransform(Vector2(x - fishMouth, y), const Rot.identity())
+          ..linearVelocity = Vector2.zero()
+          ..angularVelocity = 0;
+        sim.step(1 / 60);
+      }
+    }
+
+    test('a fish with its mouth at a lure for half a second is hooked, '
+        'pulled up and hangs below the lid', () {
+      final fish = sim.pieces.first;
+      offer(fish, lures[0]);
+      run(sim, 0.4);
+      expect(fish.scored, isFalse);
+      run(sim, 0.2);
+      expect(fish.scored, isTrue);
+      expect(fish.lure, 0);
+      // On its way up it is not counted yet.
+      expect(sim.landed, 0);
+      expect(reports, isEmpty);
+
+      run(sim, 2);
+      expect(reports, [false]);
+      expect(sim.landed, 1);
+      final mouth = fish.body.worldPoint(Vector2(fishMouth, 0));
+      expect(mouth.y, closeTo(tankH - 0.2, 0.01));
+      expect(mouth.y, greaterThan(fish.body.position.y));
+      // It stays there, whatever the water does.
+      final at = fish.body.position.clone();
+      sim.press(0);
+      run(sim, 3);
+      expect(fish.body.position, at);
+    });
+
+    test('only the mouth of a fish takes a lure', () {
+      final fish = sim.pieces.first;
+      final Lure(:x, :y) = lures[0];
+      // Its tail on the lure, then its middle.
+      pin(fish, x + 2 * fishMouth, y, 1);
+      pin(fish, x + fishMouth, y, 1);
+      expect(fish.scored, isFalse);
+      pin(fish, x, y, 0.6);
+      expect(fish.scored, isTrue);
+    });
+
+    test('a fish 0.35 from a lure takes it, one farther away does not', () {
+      final Lure(:x, :y) = lures[1];
+      pin(sim.pieces[0], x + 0.36, y, 1);
+      expect(sim.scored, 0);
+      pin(sim.pieces[1], x + 0.34, y, 0.6);
+      expect(sim.pieces[1].scored, isTrue);
+    });
+
+    test('a lure takes no other fish while it pulls one up', () {
+      final first = sim.pieces[0], second = sim.pieces[1];
+      final Lure(:x, :y) = lures[2];
+      pin(first, x, y, 0.6);
+      expect(first.scored, isTrue);
+      // The way to the lid takes more than a second from this lure.
+      pin(second, x, y, 0.6);
+      expect(first.landed, isFalse);
+      expect(second.scored, isFalse);
+
+      while (!first.landed) {
+        pin(second, x, y, 1 / 60);
+      }
+      pin(second, x, y, 0.4);
+      expect(second.scored, isFalse);
+      pin(second, x, y, 0.2);
+      expect(second.scored, isTrue);
+      expect(second.lure, 2);
+    });
+
+    test('a hooked fish is in no other fish\'s way', () {
+      final hooked = sim.pieces[0], other = sim.pieces[1];
+      offer(hooked, lures[0]);
+      run(sim, 3);
+      expect(hooked.landed, isTrue);
+      final at = hooked.body.position.clone();
+      // Let go right on top of it.
+      other.body.setTransform(at + Vector2(0, 0.2), Rot.fromAngle(pi / 2));
+      run(sim, 3);
+      expect(other.body.position.y, lessThan(at.y - 2));
+      expect(hooked.body.position, at);
+    });
+
+    test('fish that reach the lid together report one after the other', () {
+      // Each of these lures is as far from the place of its fish.
+      final tank = TankConfig.fishing(
+        lures: const [Lure(1.0, 5.0), Lure(3.0, 5.0), Lure(5.0, 5.0)],
+        pieceColors: List.filled(6, 0),
+      );
+      var t = 0.0;
+      final times = <double>[];
+      final sim = TankSim(tank, onLand: (_) => times.add(t));
+      addTearDown(sim.dispose);
+      for (final (lure, fish) in [0, 2, 5].indexed) {
+        offer(sim.pieces[fish], tank.lures[lure]);
+      }
+      for (; t < 3; t += 1 / 60) {
+        sim.step(1 / 60);
+      }
+      expect(times, hasLength(3));
+      for (var i = 1; i < 3; i++) {
+        expect(times[i] - times[i - 1], closeTo(0.1, 0.02));
+      }
+    });
+
+    test('a round saved while a fish is pulled up comes back with it '
+        'below the lid', () {
+      final fish = sim.pieces.first;
+      offer(fish, lures[2]);
+      while (!fish.scored) {
+        sim.step(1 / 60);
+      }
+      run(sim, 0.2);
+      expect(fish.landed, isFalse);
+
+      final copy = restore(sim);
+      addTearDown(copy.dispose);
+      expect(copy.landed, 1);
+      expect(copy.pieces.first.body.position.y, greaterThan(8));
+      // The lure is free again.
+      offer(copy.pieces[1], lures[2]);
+      run(copy, 0.6);
+      expect(copy.pieces[1].scored, isTrue);
+    });
+
+    // Wherever three lures may hang. The slowest of the 200 tanks that were
+    // measured took the player who pumps at random 2769 s.
+    test('random pumping finishes the round on any valid tank', () {
+      for (final lures in const [
+        [Lure(1.0, 4.0), Lure(1.0, 4.0), Lure(1.0, 4.0)],
+        [Lure(5.0, 6.5), Lure(5.0, 6.5), Lure(5.0, 6.5)],
+        [Lure(3.1, 4.5), Lure(3.5, 5.1), Lure(3.2, 4.1)],
+        [Lure(3.9, 4.0), Lure(2.4, 4.8), Lure(3.7, 4.2)],
+      ]) {
+        final tank = TankConfig.fishing(
+          lures: lures,
+          pieceColors: List.filled(6, 0),
+        );
+        expect(tank.valid, isTrue);
+        for (var seed = 0; seed < 3; seed++) {
+          final sim = pumpAtRandom(tank, seed, limit: 4 * 3600);
+          expect(sim.done, isTrue, reason: '$lures, seed $seed');
+          sim.dispose();
+        }
+      }
     });
   });
 

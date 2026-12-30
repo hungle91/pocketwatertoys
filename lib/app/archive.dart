@@ -18,12 +18,13 @@ final _firstDay = DateTime(2027);
 /// it.
 String pastRoute(Toy toy, int day) => '$archiveRoute/${toy.name}.$day';
 
-/// The toy and the day of a [pastRoute]; null for any other route.
+/// The toy and the day of a [pastRoute]; null for any other route, and for a
+/// toy without daily tanks.
 (Toy, int)? parsePastRoute(String? route) {
   final match = RegExp('^$archiveRoute/(\\w+)\\.(\\d+)\$')
       .firstMatch(route ?? '');
   final toy = Toy.values.asNameMap()[match?[1]];
-  return toy == null ? null : (toy, int.parse(match![2]!));
+  return toy == null || toy.freeOnly ? null : (toy, int.parse(match![2]!));
 }
 
 /// The daily tanks of the days gone by. Everyone can look; only an owner of Pro

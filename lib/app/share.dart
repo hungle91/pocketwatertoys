@@ -53,6 +53,7 @@ List<(String, TextStyle)> shareLines(
   final name = switch (toy) {
     Toy.rings => l10n.toyRings,
     Toy.hoops => l10n.toyHoops,
+    Toy.fishing => l10n.toyFishing,
   };
   return [
     (l10n.appTitle, AppText.display),

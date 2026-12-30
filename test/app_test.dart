@@ -47,6 +47,9 @@ final l10n = AppLocalizationsEn();
 final back = const DefaultMaterialLocalizations().backButtonTooltip;
 final pegs = freeRings.pegs, hoops = freeHoops.hoops;
 
+/// The toys with a daily tank, challenges and a Tank Lab.
+final fullToys = Toy.values.where((toy) => !toy.freeOnly);
+
 /// A hoops round with one ball in a net, two presses and some time played.
 Map<String, Object?> hoopsRound() {
   final sim = TankSim(freeHoops);
@@ -819,6 +822,169 @@ void main() {
     semantics.dispose();
   });
 
+  group('the third toy:', () {
+    final wayIn = find.byIcon(Icons.phishing);
+    final look = find.byTooltip(l10n.changeLook(l10n.toyFishing));
+    String json(TankConfig tank) => jsonEncode(tank.toJson());
+
+    Rect caseOf(WidgetTester tester, Toy toy) =>
+        tester.getRect(find.byType(ToyCase).at(toy.index));
+
+    /// The row of the toys, inside the shelf that scrolls up and down.
+    ScrollPosition row(WidgetTester tester) => tester
+        .state<ScrollableState>(
+          find
+              .ancestor(
+                of: find.byType(ToyCase).first,
+                matching: find.byType(Scrollable),
+              )
+              .first,
+        )
+        .position;
+
+    Future<void> open(WidgetTester tester) async {
+      row(tester).jumpTo(row(tester).maxScrollExtent);
+      await tester.pump();
+      await tester.tapAndWait(wayIn);
+    }
+
+    /// Hooks the first fish on the first lure.
+    void hook(WidgetTester tester) {
+      final lure = freeFishing.lures.first;
+      tester.game.sim.pieces.first.body.setTransform(
+        Vector2(lure.x, lure.y + 0.1 - fishMouth),
+        Rot.fromAngle(math.pi / 2),
+      );
+    }
+
+    testWidgets('shows at the edge of a narrow screen, and the row of toys '
+        'scrolls to it', (tester) async {
+      await tester.launch();
+      expect(caseOf(tester, Toy.rings).left, greaterThan(0));
+      expect(caseOf(tester, Toy.hoops).right, lessThan(360));
+      expect(caseOf(tester, Toy.fishing).left, lessThan(360 - 24));
+      expect(caseOf(tester, Toy.fishing).right, greaterThan(360));
+      final card = tester.getRect(find.text(l10n.challenges));
+
+      await tester.drag(find.byType(ToyCase).first, const Offset(-300, 0));
+      await tester.pump();
+      expect(caseOf(tester, Toy.fishing).right, lessThanOrEqualTo(360));
+      // The board goes along, the cards below stay.
+      expect(tester.getRect(find.text(l10n.challenges)), card);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('stands beside the others where the screen is wide enough', (
+      tester,
+    ) async {
+      await tester.launch(size: const Size(600, 800));
+      expect(row(tester).maxScrollExtent, 0);
+      expect(caseOf(tester, Toy.fishing).right, lessThan(600));
+      // Evenly: as far from the glass as from each other.
+      final gap = caseOf(tester, Toy.rings).left;
+      expect(600 - caseOf(tester, Toy.fishing).right, closeTo(gap, 0.01));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('has free play alone: no daily tank, no Tank Lab and no '
+        'past tanks', (tester) async {
+      await tester.launch();
+      expect(find.byType(ToyCase), findsNWidgets(3));
+      expect(find.text(l10n.today), findsNWidgets(2));
+      expect(find.byType(LabButton), findsNWidgets(2));
+      expect(parsePastRoute(pastRoute(Toy.hoops, 20270203)), isNotNull);
+      expect(parsePastRoute(pastRoute(Toy.fishing, 20270203)), isNull);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a round is played to its result, with records of its own', (
+      tester,
+    ) async {
+      var store = await tester.launch();
+      await open(tester);
+      expect(json(tester.game.config), json(freeFishing));
+      expect(find.text('0 / 6'), findsOneWidget);
+
+      final sim = tester.game.sim
+        ..time = 42.34
+        ..presses = 31;
+      for (final piece in sim.pieces.skip(1)) {
+        piece.scored = piece.landed = true;
+      }
+      hook(tester);
+      // Hooked, but not at the lid yet.
+      await tester.play(0.7);
+      expect(sim.done, isTrue);
+      expect(find.byType(ResultCard), findsNothing);
+      await tester.play(2);
+      expect(find.text(l10n.resultStats(42.3, 31)), findsOneWidget);
+      expect(find.text(l10n.resultBestSeconds(42.3)), findsOneWidget);
+
+      await tester.tapAndWait(find.text(l10n.toShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      store = await tester.launch();
+      expect(store.records.bestSeconds, {'fishing.free': 42.3});
+      expect(store.records.bestPresses, {'fishing.free': 31});
+      expect(store.progress.roundsDone, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('closed in its round, the app opens in that round', (
+      tester,
+    ) async {
+      await tester.launch();
+      await open(tester);
+      hook(tester);
+      await tester.play(3);
+      expect(find.text('1 / 6'), findsOneWidget);
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+
+      final store = await tester.launch();
+      expect(store.rounds.playing, 'fishing.free');
+      expect(find.byType(PlayScreen), findsOneWidget);
+      expect(find.text('1 / 6'), findsOneWidget);
+      expect(tester.game.sim.pieces.first.landed, isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('its look is changed with the whole toy in view', (
+      tester,
+    ) async {
+      var store = await tester.launch();
+      // Far enough for the button, not for the whole toy.
+      row(tester).jumpTo(60);
+      await tester.pump();
+      expect(caseOf(tester, Toy.fishing).right, greaterThan(360));
+
+      await tester.tapAndWait(look);
+      expect(find.byType(BottomSheet), findsOneWidget);
+      expect(caseOf(tester, Toy.fishing).right, lessThanOrEqualTo(360));
+      expect(
+        tester.getRect(find.byType(BottomSheet)).top,
+        greaterThanOrEqualTo(caseOf(tester, Toy.fishing).bottom),
+      );
+      Skin worn() => tester
+          .widgetList<ToyCase>(find.byType(ToyCase))
+          .elementAt(Toy.fishing.index)
+          .skin;
+      expect(worn(), Skin.sunny);
+      await tester.tapAndWait(find.text(l10n.skinBubblegum));
+      expect(worn(), Skin.bubblegum);
+
+      // A toy that is in view stays where it is.
+      await tester.binding.handlePopRoute();
+      await tester.pump(const Duration(seconds: 1));
+      final before = row(tester).pixels;
+      await tester.tapAndWait(find.byTooltip(l10n.changeLook(l10n.toyHoops)));
+      expect(row(tester).pixels, before);
+
+      store = await tester.launch();
+      expect(store.settings.skins, {'fishing': 'bubblegum'});
+      await tester.pumpWidget(const SizedBox());
+    });
+  });
+
   group('the daily tank', () {
     late DateTime now;
     DateTime clock() => now;
@@ -840,7 +1006,7 @@ void main() {
       tester,
     ) async {
       await tester.launch(clock: clock);
-      for (final toy in Toy.values) {
+      for (final toy in fullToys) {
         await tester.tapAndWait(today(toy));
         expect(json(tester.game.config), json(dailyConfig(toy, 20270110)));
         await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
@@ -1620,7 +1786,7 @@ void main() {
       tester,
     ) async {
       final store = await tester.launch();
-      for (final toy in Toy.values) {
+      for (final toy in fullToys) {
         expect(
           find.descendant(of: button(toy), matching: find.text(l10n.pro)),
           findsOneWidget,
@@ -1942,7 +2108,7 @@ void main() {
       expect(find.text('Tuesday, February 9, 2027'), findsOneWidget);
       await tester.tapAndWait(find.text('3'));
       expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
-      for (final toy in Toy.values) {
+      for (final toy in fullToys) {
         await tester.tapAndWait(toyButton(toy));
         expect(json(tester.game.config), json(dailyConfig(toy, 20270203)));
         expect(
@@ -1966,7 +2132,7 @@ void main() {
       final store = await tester.launch(clock: clock, statistics: statistics);
       await tester.tapAndWait(wayIn);
       await tester.tapAndWait(find.text('3'));
-      for (final toy in Toy.values) {
+      for (final toy in fullToys) {
         expect(
           find.descendant(of: toyButton(toy), matching: find.text(l10n.pro)),
           findsOneWidget,
@@ -3043,7 +3209,7 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
       expect(find.text(l10n.skinBubblegum), findsNothing);
-      expect(find.byType(ToyCase), findsNWidgets(2));
+      expect(find.byType(ToyCase), findsNWidgets(Toy.values.length));
 
       store = await tester.launch();
       expect(store.settings.skins, {'rings': 'bubblegum'});

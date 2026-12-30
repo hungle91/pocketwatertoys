@@ -13,6 +13,10 @@ const _airRefill = 1 / 1.2;
 const _jetSpeed = 7.0; // water speed at the nozzle, m/s
 const _swirlGain = 8.0, _swirlTau = 1.8;
 const _ringHold = 0.4, _ballHold = 0.5; // seconds in place before it counts
+const _biteHold = 0.5, _biteReach = 0.35; // metres from the mouth to the hook
+const _noseUp = 0.4; // how hard a fish turns its mouth upwards, m²/s²
+const _reelSpeed = 4.0, _reelTurn = 6.0; // m/s and rad/s of a hooked fish
+const _rackDrop = 0.2; // from the lid to the mouth of a fish that hangs there
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
 const _hitGap = 0.08; // seconds between two hits of one kind
@@ -30,8 +34,12 @@ class Piece {
   final int color; // index into the piece palette
   bool scored = false;
 
-  /// Scored, and at the end of its fall down the peg or the net.
+  /// Scored, and at the end of its fall down the peg or the net, or of its way
+  /// up to the lid.
   bool landed = false;
+
+  /// The lure that pulls this fish up, until it has landed; -1 before.
+  int lure = -1;
   double _inPlace = 0;
 }
 
@@ -113,68 +121,96 @@ class TankSim {
       wall(_tank, x1, y1, x2, y2);
     }
 
-    if (toy == Toy.rings) {
-      for (final p in config.pegs) {
-        wall(_tank, p.x, p.base, p.x, p.top, pegR, _pegCategory);
-        wall(_tank, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
-      }
-    } else {
-      final rim = config.rimHalf;
-      for (final h in config.hoops) {
-        final bottom = h.y - netDepth;
-        wall(_tank, h.x - rim, h.y, h.x - netBottomHalf, bottom, 0.06);
-        wall(_tank, h.x + rim, h.y, h.x + netBottomHalf, bottom, 0.06);
-        wall(
-          _tank,
-          h.x - netBottomHalf,
-          bottom,
-          h.x + netBottomHalf,
-          bottom,
-          0.06,
-        );
-      }
+    switch (toy) {
+      case Toy.rings:
+        for (final p in config.pegs) {
+          wall(_tank, p.x, p.base, p.x, p.top, pegR, _pegCategory);
+          wall(_tank, p.x - 0.5, p.base, p.x + 0.5, p.base, 0.07);
+        }
+      case Toy.hoops:
+        final rim = config.rimHalf;
+        for (final h in config.hoops) {
+          final bottom = h.y - netDepth;
+          wall(_tank, h.x - rim, h.y, h.x - netBottomHalf, bottom, 0.06);
+          wall(_tank, h.x + rim, h.y, h.x + netBottomHalf, bottom, 0.06);
+          wall(
+            _tank,
+            h.x - netBottomHalf,
+            bottom,
+            h.x + netBottomHalf,
+            bottom,
+            0.06,
+          );
+        }
+      case Toy.fishing:
+        // A lure is no body: nothing in this tank can hold a fish back.
+        break;
     }
 
     // Stacked in three columns above the floor.
     const startX = [3.0, 1.3, 4.7];
-    final rowGap = toy == Toy.rings ? 0.28 : 0.55;
+    final rowGap = switch (toy) {
+      Toy.rings => 0.28,
+      Toy.hoops => 0.55,
+      Toy.fishing => 0.4,
+    };
     for (var i = 0; i < count; i++) {
       final was = placed.elementAtOrNull(i);
+      final scored = was?.scored ?? false;
+      // A fish that was hooked hangs below the lid, wherever it was saved.
+      final racked = scored && toy == Toy.fishing;
       final body = world.createBody(
         BodyDef(
           type: BodyType.dynamic,
-          position: was?.at ?? Vector2(startX[i % 3], 1.3 + rowGap * (i ~/ 3)),
-          rotation: Rot.fromAngle(was?.angle ?? 0),
+          position: racked
+              ? _rack(i)
+              : was?.at ?? Vector2(startX[i % 3], 1.3 + rowGap * (i ~/ 3)),
+          rotation: Rot.fromAngle(racked ? math.pi / 2 : was?.angle ?? 0),
           // Slightly denser than water: pieces sink slowly.
-          gravityScale: toy == Toy.rings ? 0.3 : 0.22,
+          gravityScale: switch (toy) {
+            Toy.rings => 0.3,
+            Toy.hoops => 0.22,
+            Toy.fishing => 0.25,
+          },
           angularDamping: 1.5,
         ),
       );
-      if (toy == Toy.rings) {
-        // A ring seen edge-on: two tube cross-sections with a hole between
-        // them, so a peg can pass through.
-        for (final x in [-ringHalf, ringHalf]) {
+      switch (toy) {
+        case Toy.rings:
+          // A ring seen edge-on: two tube cross-sections with a hole between
+          // them, so a peg can pass through.
+          for (final x in [-ringHalf, ringHalf]) {
+            body.createShape(
+              Circle(radius: ringTube, center: Vector2(x, 0)),
+              _surface(),
+            );
+          }
+          // Only a peg fits the hole: this bar stops other rings and the peg's
+          // base from passing through. No density, so the ring tumbles the
+          // same.
           body.createShape(
-            Circle(radius: ringTube, center: Vector2(x, 0)),
+            Capsule(
+              center1: Vector2(-ringHalf, 0),
+              center2: Vector2(ringHalf, 0),
+              radius: ringTube,
+            ),
+            _surface()
+              ..density = 0
+              ..filter = Filter(maskBits: ~_pegCategory),
+          );
+        case Toy.hoops:
+          body.createShape(Circle(radius: ballR), _surface());
+        case Toy.fishing:
+          body.createShape(
+            Capsule(
+              center1: Vector2(-fishHalf, 0),
+              center2: Vector2(fishHalf, 0),
+              radius: fishR,
+            ),
             _surface(),
           );
-        }
-        // Only a peg fits the hole: this bar stops other rings and the peg's
-        // base from passing through. No density, so the ring tumbles the same.
-        body.createShape(
-          Capsule(
-            center1: Vector2(-ringHalf, 0),
-            center2: Vector2(ringHalf, 0),
-            radius: ringTube,
-          ),
-          _surface()
-            ..density = 0
-            ..filter = Filter(maskBits: ~_pegCategory),
-        );
-      } else {
-        body.createShape(Circle(radius: ballR), _surface());
+          body.isEnabled = !racked;
       }
-      final scored = was?.scored ?? false;
       pieces.add(
         Piece(body, config.pieceColors[i])
           ..scored = scored
@@ -319,7 +355,11 @@ class TankSim {
     world.step(dt);
     if (_clockRuns && !done) time += dt;
     _checkHits(dt);
-    _checkLandings(falling, dt);
+    if (toy == Toy.fishing) {
+      _reel(dt);
+    } else {
+      _checkLandings(falling, dt);
+    }
     _checkScores(dt);
   }
 
@@ -332,8 +372,10 @@ class TankSim {
       b.applyForce(Vector2(drag * m * (wx - v.x), drag * m * (wy - v.y)));
       return;
     }
-    // Each end of a ring feels the water where it is, so uneven flow tumbles it.
-    for (final x in [-ringHalf, ringHalf]) {
+    // Each end of a ring or a fish feels the water where it is, so uneven flow
+    // tumbles it.
+    final half = toy == Toy.rings ? ringHalf : fishHalf;
+    for (final x in [-half, half]) {
       final p = b.worldPoint(Vector2(x, 0));
       final rx = p.x - c.x, ry = p.y - c.y;
       final (wx, wy) = water(p.x, p.y);
@@ -345,11 +387,26 @@ class TankSim {
         point: p,
       );
     }
+    // In still water a fish comes to stand on its tail.
+    if (toy == Toy.fishing) b.applyTorque(_noseUp * m * math.cos(b.angle));
   }
 
   /// The target that [piece] is in place on, or -1.
   int _target(Piece piece) {
     final c = piece.body.position;
+    if (toy == Toy.fishing) {
+      final mouth = piece.body.worldPoint(Vector2(fishMouth, 0));
+      return config.lures.indexed
+              .where(
+                (lure) =>
+                    _free(lure.$1) &&
+                    mouth.distanceTo(Vector2(lure.$2.x, lure.$2.y)) <
+                        _biteReach,
+              )
+              .firstOrNull
+              ?.$1 ??
+          -1;
+    }
     if (toy == Toy.hoops) {
       // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1` is
       // another double, and the rounds of trace_test must stay as they were.
@@ -405,8 +462,50 @@ class TankSim {
     }
   }
 
+  /// Where fish [i] hangs once it is caught: each has its own place in a row
+  /// below the lid, mouth up.
+  Vector2 _rack(int i) => Vector2(
+    tankW * (i + 0.5) / config.pieceCount,
+    tankH - _rackDrop - fishMouth,
+  );
+
+  /// Whether no fish is on its way up from [lure].
+  bool _free(int lure) =>
+      !pieces.any((p) => p.scored && !p.landed && p.lure == lure);
+
+  /// Pulls each hooked fish to its place below the lid. A fish there is out
+  /// of the physics, so it is in no other fish's way.
+  void _reel(double dt) {
+    _sinceLanding += dt;
+    for (final (i, piece) in pieces.indexed) {
+      if (!piece.scored || piece.landed) continue;
+      final body = piece.body, to = _rack(i);
+      final way = to - body.position, reach = _reelSpeed * dt;
+      final turn = math.pi / 2 - body.angle;
+      // The short way round.
+      final left = math.atan2(math.sin(turn), math.cos(turn));
+      if (way.length > reach) {
+        body.setTransform(
+          body.position + way.normalized() * reach,
+          Rot.fromAngle(
+            body.angle + left.clamp(-_reelTurn * dt, _reelTurn * dt),
+          ),
+        );
+      } else if (_sinceLanding >= _landGap) {
+        body.setTransform(to, Rot.fromAngle(math.pi / 2));
+        piece.landed = true;
+        _sinceLanding = 0;
+        onLand?.call(landed == pieces.length);
+      }
+    }
+  }
+
   void _checkScores(double dt) {
-    final hold = toy == Toy.rings ? _ringHold : _ballHold;
+    final hold = switch (toy) {
+      Toy.rings => _ringHold,
+      Toy.hoops => _ballHold,
+      Toy.fishing => _biteHold,
+    };
     var scoredNow = false;
     for (final piece in pieces) {
       if (piece.scored) continue;
@@ -414,10 +513,17 @@ class TankSim {
       piece._inPlace = target >= 0 ? piece._inPlace + dt : 0;
       if (piece._inPlace >= hold) {
         piece.scored = scoredNow = true;
-        final color = toy == Toy.rings
-            ? config.pegs[target].color
-            : config.hoops[target].color;
+        final color = switch (toy) {
+          Toy.rings => config.pegs[target].color,
+          Toy.hoops => config.hoops[target].color,
+          Toy.fishing => null,
+        };
         if (color != null && color != piece.color) _broken = true;
+        if (toy == Toy.fishing) {
+          piece
+            ..lure = target
+            ..body.isEnabled = false;
+        }
       }
     }
     // After the loop, so two rings that score in one step are judged as one.

@@ -32,6 +32,7 @@ String ruleText(AppLocalizations l10n, Challenge challenge) {
     Rule.color => switch (tank.toy) {
       Toy.rings => l10n.challengeColorRings,
       Toy.hoops => l10n.challengeColorHoops,
+      Toy.fishing => throw UnsupportedError('no challenge of ${tank.toy}'),
     },
     Rule.pressLimit => l10n.challengePressLimit(tank.pressLimit!),
     Rule.balance => l10n.challengeBalance(tank.balance!),

@@ -76,9 +76,20 @@ void main() {
   TankGame alone(Toy toy, int color, {double angle = 0, Decor? decor}) {
     final colors = [for (var i = 0; i < AppColors.pieces.length; i++) i];
     final game = TankGame(
-      toy == Toy.rings
-          ? TankConfig.rings(pegs: freeRings.pegs, pieceColors: colors)
-          : TankConfig.hoops(hoops: freeHoops.hoops, pieceColors: colors),
+      switch (toy) {
+        Toy.rings => TankConfig.rings(
+          pegs: freeRings.pegs,
+          pieceColors: colors,
+        ),
+        Toy.hoops => TankConfig.hoops(
+          hoops: freeHoops.hoops,
+          pieceColors: colors,
+        ),
+        Toy.fishing => TankConfig.fishing(
+          lures: freeFishing.lures,
+          pieceColors: colors,
+        ),
+      },
       skin: Skin.sunny,
       decor: decor ?? Decor.plain,
     )..onGameResize(Vector2(360, 592));
@@ -249,7 +260,8 @@ void main() {
     }
   });
 
-  for (final toy in Toy.values) {
+  // A lure is for every fish.
+  for (final toy in [Toy.rings, Toy.hoops]) {
     test('$toy: a target for one colour shows that colour and its symbol, '
         'a target for every colour is white', () async {
       for (var color = 0; color < AppColors.pieces.length; color++) {
@@ -285,6 +297,7 @@ void main() {
               pieceColors: const [0],
             ),
           ),
+          Toy.fishing => throw UnsupportedError('no colour on a lure'),
         };
         final game = TankGame(config, skin: Skin.sunny)
           ..onGameResize(Vector2(360, 592));

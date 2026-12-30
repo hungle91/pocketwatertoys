@@ -22,6 +22,7 @@ TankConfig? drawDaily(Toy toy, int day) {
   final salt = switch (toy) {
     Toy.rings => 1,
     Toy.hoops => 2,
+    Toy.fishing => throw UnsupportedError('no daily tank of $toy'),
   };
   // shortcut: this product needs 64-bit ints, so a web build would draw other
   // tanks; mix the seed in 32 bits before there is one.
@@ -31,6 +32,7 @@ TankConfig? drawDaily(Toy toy, int day) {
   final draw = switch (toy) {
     Toy.rings => _rings(random),
     Toy.hoops => _hoops(random),
+    Toy.fishing => throw UnsupportedError('no daily tank of $toy'),
   };
   for (var i = 0; i < 100; i++) {
     final tank = draw();
