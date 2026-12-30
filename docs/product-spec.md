@@ -68,7 +68,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 | 4 bộ trang trí cho vỏ, nút bơm, vật và đích: bộ trơn có sẵn, ba bộ mở theo mốc (25 ván xong, 32 sao, chuỗi 10 ngày). Ghép được với mọi vỏ | Không có bộ riêng, và Pro không mở sớm bộ nào |
 | Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo, dùng được cho cả hai món. Hết hạn giữa ván thì giữ vỏ tới khi về kệ, rồi trả lại vỏ trước đó | |
 
-Pro được giới thiệu ở ba chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba. Không dùng popup chặn màn hình.
+Pro được giới thiệu ở bốn chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba, nút Tank Lab trên mỗi món. Không dùng popup chặn màn hình.
 
 Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mục 6.1.
 
@@ -116,15 +116,15 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 |---|---|
 | Kệ | Các món đứng trên kệ, chạm để chơi. Thẻ "Thử thách" với tổng số sao nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
-| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
+| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Tank Lab cũng không có kỷ lục, và nút phụ về màn chỉnh. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
 | Vỏ máy, nền bể và trang trí | Một bảng với ba thẻ "Vỏ", "Nền" và "Trang trí", mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ. Mỗi món chọn riêng |
 | Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới mỗi món trên kệ mở thẳng ván, và có dấu tích khi đã xong. Chơi lại không giới hạn trong ngày |
 | Thử thách | Mở bằng thẻ "Thử thách" trên kệ. 16 ô xếp theo món; mỗi ô có số, biểu tượng và tên của luật, và số sao cao nhất đã đạt. Không khóa ô nào. Chạm ô là vào ván, chơi tiếp ván dở nếu có. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm |
-| Tank Lab | Vào từ món đồ, chỉ cho Pro (Phase 3) |
+| Tank Lab | Vào bằng nút ở góc mỗi món trên kệ, chỉ cho Pro; người chưa mua thấy nhãn "Pro" trên nút và được dẫn tới trang Pro. Mỗi món một bể: nước loãng, thường hoặc đặc; 3–10 vòng và 1–3 cọc, hoặc 3–8 bóng và 2–3 rổ (2 rổ thì nhiều nhất 4 bóng). Vị trí cọc và rổ có sẵn, không tự đặt. App nhớ bể đã chỉnh. Ván không có kỷ lục, vì bể thay đổi, nhưng được tính vào số ván đã xong |
 | Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; công tắc số liệu sử dụng, mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
 
-Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ. Ba ngoại lệ: hướng dẫn mở từ cài đặt thì Back về cài đặt; trang Pro thì Back về nơi đã mở nó (cài đặt, bảng chọn vỏ hoặc kệ); ván thử thách thì Back về màn chọn thử thách.
+Màn hình dọc. Điều hướng một tầng: nút Back luôn về kệ. Bốn ngoại lệ: hướng dẫn mở từ cài đặt thì Back về cài đặt; trang Pro thì Back về nơi đã mở nó (cài đặt, bảng chọn vỏ hoặc kệ); ván thử thách thì Back về màn chọn thử thách; ván Tank Lab thì Back về màn chỉnh.
 
 ## 7. Lộ trình
 
@@ -161,6 +161,10 @@ Thứ tự làm Phase 2:
 8. **Đã xong (27/12/2026).** Ảnh chia sẻ kết quả (#35): nút trên lớp kết quả ở cả ba chế độ, ảnh dọc 1080 × 1920, sự kiện `share`. Đã thử bản debug trên iOS Simulator (cả "Lưu hình ảnh") và emulator Android. Tác giả duyệt ảnh mẫu của cả ba chế độ và chia sẻ được ảnh từ bản release trên Xiaomi 13T. Trên iPhone thật, tác giả chia sẻ được ảnh và "Lưu hình ảnh" lưu được vào Photos (#36, 28/12/2026).
 9. **Đã xong (28/12/2026).** Tác giả đã duyệt ba ảnh nền và báo H6 đạt với bản release trên Xiaomi 13T. Nền bể (#56): bốn nền, ba nền mở theo mốc, chọn riêng từng món trong bảng chọn vỏ. Cách mở khóa theo mốc (`lib/app/milestones.dart`) dùng chung với vỏ `mint` và bộ trang trí (#57). Đã xem bản debug trên iOS Simulator bằng tiếng Việt. iPhone thật chưa đo.
 10. **Đã xong (28/12/2026).** Tác giả đã duyệt cả ba bộ và báo H6 đạt với bản release trên Xiaomi 13T. Bộ trang trí cho vỏ, nút bơm, vật và đích (#57): bốn bộ, ba bộ mở theo mốc, chọn riêng từng món ở thẻ thứ ba của bảng chọn, ghép được với mọi vỏ. Vẽ bằng mã, không thêm ảnh. Vật lý không đổi: mã băm của bảy ván bơm ngẫu nhiên giữ nguyên. Đã xem bản debug trên iOS Simulator. iPhone thật chưa đo.
+
+Thứ tự làm Phase 3:
+
+1. **Đã xong mã (30/12/2026).** Tank Lab (#37): nút trên mỗi món ở kệ, màn chỉnh nước, số vật, số cọc hoặc rổ, một dòng quyền lợi trên trang Pro. Người chơi giả lập xong cả 96 bể, 20 ván mỗi bể. Bể cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên giữ nguyên. Đã xem bản debug trên iOS Simulator bằng tiếng Việt. Chờ tác giả: cảm giác của nước loãng và nước đặc trên máy thật (hai số ở đầu `lib/game/tank_config.dart`), và câu chữ mới trong chính sách riêng tư.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 

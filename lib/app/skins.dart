@@ -335,18 +335,7 @@ class _SkinSheetState extends State<_SkinSheet> {
                 expandedInsets: EdgeInsets.zero,
                 // Its mark would leave no room for three names.
                 showSelectedIcon: false,
-                style: SegmentedButton.styleFrom(
-                  foregroundColor: AppColors.ink,
-                  selectedForegroundColor: AppColors.onAction,
-                  selectedBackgroundColor: AppColors.action,
-                  side: const BorderSide(
-                    color: AppColors.action,
-                    width: ButtonTokens.border,
-                  ),
-                  // Named, so that a test does not measure the wide test font.
-                  textStyle: TextTheme.of(context).labelLarge!
-                      .merge(AppText.label),
-                ),
+                style: segmentStyle(context),
                 segments: [
                   for (final (tab, name) in [
                     (_Tab.skins, l10n.tabSkins),
@@ -387,6 +376,16 @@ class _SkinSheetState extends State<_SkinSheet> {
     );
   }
 }
+
+/// The look of a [SegmentedButton].
+ButtonStyle segmentStyle(BuildContext context) => SegmentedButton.styleFrom(
+  foregroundColor: AppColors.ink,
+  selectedForegroundColor: AppColors.onAction,
+  selectedBackgroundColor: AppColors.action,
+  side: const BorderSide(color: AppColors.action, width: ButtonTokens.border),
+  // Named, so that a test does not measure the wide test font.
+  textStyle: TextTheme.of(context).labelLarge!.merge(AppText.label),
+);
 
 class ProBadge extends StatelessWidget {
   const ProBadge({super.key});

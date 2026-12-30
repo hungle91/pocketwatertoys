@@ -4,7 +4,8 @@ enum Toy { rings, hoops }
 enum Mode {
   free,
   daily,
-  challenge;
+  challenge,
+  lab;
 
   /// Names [toy] in this mode in storage and in routes, such as `rings.free`.
   /// A challenge goes by `Challenge.key` instead.
@@ -31,6 +32,14 @@ const floorLine = [
   (5.1, 0.15),
   (6.0, 0.35),
 ];
+
+/// How hard the water of a tank drags a piece along, 1/s, unless the tank says
+/// otherwise.
+const normalDrag = 2.0;
+
+/// The ends of what was measured. In thinner water the last piece may lie on
+/// the floor for more than an hour; thicker water holds pieces up below the lid.
+const thinnestDrag = 1.3, thickestDrag = 3.0;
 
 class Peg {
   const Peg(this.x, this.base, this.top, {this.color});
@@ -70,6 +79,7 @@ class TankConfig {
     required this.pieceColors,
     this.pressLimit,
     this.balance,
+    this.waterDrag = normalDrag,
   }) : toy = Toy.rings,
        hoops = const [],
        narrow = false;
@@ -79,6 +89,7 @@ class TankConfig {
     required this.pieceColors,
     this.pressLimit,
     this.narrow = false,
+    this.waterDrag = normalDrag,
   }) : toy = Toy.hoops,
        pegs = const [],
        balance = null;
@@ -109,12 +120,16 @@ class TankConfig {
   /// changes the tank and not only how a round is judged.
   final bool narrow;
 
+  /// How thick the water is: more of it carries a piece along better and lets
+  /// it sink more slowly. In 1/s.
+  final double waterDrag;
+
   /// Half the width of the rim of every hoop.
   double get rimHalf => narrow ? narrowHoopHalf : hoopHalf;
 
   /// Two tanks are the same tank when this is equal: a saved round keeps it.
-  /// A rule is written only when the tank has it, so a tank without rules
-  /// keeps the JSON it had before there were rules.
+  /// A rule is written only when the tank has it, and the drag only when it is
+  /// not the normal one, so other tanks keep the JSON they had before.
   Map<String, Object?> toJson() => {
     'toy': toy.name,
     'pegs': [for (final peg in pegs) peg.toJson()],
@@ -123,6 +138,7 @@ class TankConfig {
     'pressLimit': ?pressLimit,
     'balance': ?balance,
     if (narrow) 'narrow': true,
+    if (waterDrag != normalDrag) 'waterDrag': waterDrag,
   };
 
   /// Whether a round on this tank can always be finished, and without
@@ -132,9 +148,11 @@ class TankConfig {
   bool get valid {
     final limit = pressLimit;
     if (limit != null && limit < 1) return false;
+    // Written so that it also turns down a drag that is not a number.
+    if (!(waterDrag >= thinnestDrag && waterDrag <= thickestDrag)) return false;
     return switch (toy) {
       Toy.rings => _validRings(pieceColors, pegs, balance),
-      Toy.hoops => _validHoops(pieceColors, hoops, narrow),
+      Toy.hoops => _validHoops(pieceColors, hoops, narrow, waterDrag),
     };
   }
 }
@@ -188,8 +206,15 @@ bool _validRings(List<int> colors, List<Peg> pegs, int? balance) {
   return true;
 }
 
-bool _validHoops(List<int> colors, List<Hoop> hoops, bool narrow) {
+bool _validHoops(
+  List<int> colors,
+  List<Hoop> hoops,
+  bool narrow,
+  double waterDrag,
+) {
   final count = colors.length;
+  // Narrow rims were measured in normal water only.
+  if (narrow && waterDrag != normalDrag) return false;
   // A net holds four balls and sometimes counts only three: one net is spare.
   if (count < 3 || count > 8 || 4 * hoops.length < count + 4) return false;
   // So a net is good for three balls. Those of a colour that the nets for it
@@ -210,6 +235,8 @@ bool _validHoops(List<int> colors, List<Hoop> hoops, bool narrow) {
     // start.
     final byGlass = x >= 7 && x <= 9 || x >= 51 && x <= 53;
     if (!byGlass && (x < 12 || x > 48)) return false;
+    // Thin water hardly ever carries a ball into a net by the glass.
+    if (byGlass && waterDrag < normalDrag) return false;
     if (y < 46 || y > 80) return false;
     // A ball too many stays on a full net that is low in the middle.
     if (x >= 23 && x <= 37 && y < 60) return false;

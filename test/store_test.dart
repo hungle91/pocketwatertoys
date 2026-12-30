@@ -60,6 +60,7 @@ void main() {
       freeSkins: {'rings': 'mint'},
       backdrops: {'rings': 'reef'},
       decors: {'rings': 'dots'},
+      lab: {'rings': (water: 'thick', pieces: 6, targets: 3)},
     );
     store.progress = store.progress.copyWith(
       tutorialSeen: true,
@@ -85,6 +86,9 @@ void main() {
     expect(store.settings.freeSkins, {'rings': 'mint'});
     expect(store.settings.backdrops, {'rings': 'reef'});
     expect(store.settings.decors, {'rings': 'dots'});
+    expect(store.settings.lab, {
+      'rings': (water: 'thick', pieces: 6, targets: 3),
+    });
     expect(store.progress.tutorialSeen, isTrue);
     expect(store.progress.sessions, 3);
     expect(store.progress.roundsDone, 10);

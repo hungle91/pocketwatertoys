@@ -1,6 +1,6 @@
 # Privacy Policy - Pocket Water Toys
 
-Last updated: 28 December 2026
+Last updated: 30 December 2026
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). This policy says what the app keeps on your device, what it sends to other companies, and what you can do about it.
 
@@ -18,17 +18,17 @@ Contact for privacy questions: support@xocami.com
 
 The app stores these on your device only:
 
-- your settings: sound, vibration, reduced motion, the usage statistics switch, and the skin, the backdrop and the decor chosen for each toy;
+- your settings: sound, vibration, reduced motion, the usage statistics switch, the skin, the backdrop and the decor chosen for each toy, and the tank you have set up in Tank Lab for each toy;
 - your progress: whether you have seen the tutorial, how many sessions and rounds you have played, the most stars you have earned on each challenge, and a borrowed skin with the time its loan ends;
 - your records: best time and fewest pumps for each toy;
 - daily tanks: the days you have finished, for each toy;
-- the rounds you have not finished, including those of the daily tanks and of each challenge, so you can continue them;
+- the rounds you have not finished, including those of the daily tanks, of each challenge and of Tank Lab, so you can continue them;
 - whether you own Pro, as reported by the store, and, while a purchase waits for approval, where you opened the Pro page from;
 - when the last full-screen ad was shown, and how many full-screen ads were shown and how many skins were borrowed today.
 
 We have no server, so we cannot see this data.
 
-When you tap Share on a finished round, the app makes a picture of the result: the toy, your time and pumps, and whether you set a new record; for a daily tank its date and your streak; for a challenge its number, its rule and your stars. The app hands the picture to the share sheet of your phone, and it goes only where you choose to send it. We do not receive it. A copy stays in the app's temporary files until the system clears them.
+When you tap Share on a finished round, the app makes a picture of the result: the toy, your time and pumps, and whether you set a new record; for a daily tank its date and your streak; for a challenge its number, its rule and your stars; for Tank Lab its name. The app hands the picture to the share sheet of your phone, and it goes only where you choose to send it. We do not receive it. A copy stays in the app's temporary files until the system clears them.
 
 Your phone may copy it into its own backup. Android can back it up to your Google account. iOS includes it in the device backup, in iCloud or on your computer. Those backups belong to your Google or Apple account and you control them there. We have no access to them.
 

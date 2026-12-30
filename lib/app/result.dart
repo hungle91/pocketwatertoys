@@ -75,6 +75,7 @@ class ResultCard extends StatelessWidget {
     super.key,
     this.streak,
     this.challenge,
+    this.lab = false,
     this.opened = const {},
     required this.onShare,
     required this.onAgain,
@@ -89,6 +90,10 @@ class ResultCard extends StatelessWidget {
   /// Shown in place of the records, which a challenge does not have either:
   /// the challenge and the stars of this round.
   final (Challenge, int stars)? challenge;
+
+  /// A tank of Tank Lab changes, so it has no records and nothing in place of
+  /// them.
+  final bool lab;
 
   /// What this round has opened, of [openLooks].
   final Set<Enum> opened;
@@ -191,7 +196,7 @@ class ResultCard extends StatelessWidget {
           )
         else if (challenge case (final challenge, final stars)?)
           _stars(l10n, challenge, stars)
-        else ...[
+        else if (!lab) ...[
           _best(
             l10n.resultBestSeconds(result.bestSeconds),
             result.newBestSeconds ? l10n.newRecord : null,
@@ -213,7 +218,11 @@ class ResultCard extends StatelessWidget {
       ],
       playLabel: l10n.playAgain,
       onPlay: onAgain,
-      leaveLabel: challenge == null ? null : l10n.toChallenges,
+      leaveLabel: lab
+          ? l10n.backToLab
+          : challenge == null
+          ? null
+          : l10n.toChallenges,
       onLeave: onLeave,
     );
   }

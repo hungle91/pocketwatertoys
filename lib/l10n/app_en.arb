@@ -224,7 +224,7 @@
   },
   "tutorialPlay": "Play",
   "@tutorialPlay": {
-    "description": "Button after the tutorial: start a real round. Keep it short."
+    "description": "Button after the tutorial and in Tank Lab: start a real round. Keep it short."
   },
   "tutorialSkip": "Skip",
   "@tutorialSkip": {
@@ -527,5 +527,76 @@
         "type": "int"
       }
     }
+  },
+  "tankLab": "Tank Lab",
+  "@tankLab": {
+    "description": "Name of the Pro page where a player sets up a tank of their own, and of such a tank on the shared picture. A name: not translated."
+  },
+  "tankLabOf": "Tank Lab, {toy}",
+  "@tankLabOf": {
+    "description": "Name of the button on a toy of the shelf that opens its Tank Lab.",
+    "placeholders": {
+      "toy": {
+        "type": "String"
+      }
+    }
+  },
+  "backToLab": "Back to Tank Lab",
+  "@backToLab": {
+    "description": "Leaves a round on a tank of Tank Lab: the arrow of the play screen and the button of the result card."
+  },
+  "labWater": "Water",
+  "@labWater": {
+    "description": "In Tank Lab, above the choice between thin, normal and thick water."
+  },
+  "labThin": "Thin",
+  "@labThin": {
+    "description": "Thin water: pieces sink fast."
+  },
+  "labNormal": "Normal",
+  "@labNormal": {
+    "description": "The water of free play."
+  },
+  "labThick": "Thick",
+  "@labThick": {
+    "description": "Thick water, like syrup: pieces sink slowly."
+  },
+  "labRings": "Rings",
+  "@labRings": {
+    "description": "In Tank Lab, beside how many rings there are."
+  },
+  "labPegs": "Pegs",
+  "@labPegs": {
+    "description": "In Tank Lab, beside how many pegs there are."
+  },
+  "labBalls": "Balls",
+  "@labBalls": {
+    "description": "In Tank Lab, beside how many balls there are."
+  },
+  "labHoops": "Hoops",
+  "@labHoops": {
+    "description": "In Tank Lab, beside how many hoops there are."
+  },
+  "labFewer": "One fewer: {what}",
+  "@labFewer": {
+    "description": "Name of a minus button. {what} is labRings, labPegs, labBalls or labHoops.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "labMore": "One more: {what}",
+  "@labMore": {
+    "description": "Name of a plus button. {what} is labRings, labPegs, labBalls or labHoops.",
+    "placeholders": {
+      "what": {
+        "type": "String"
+      }
+    }
+  },
+  "proLab": "Tank Lab: choose how thick the water is and how many pieces, pegs and hoops are in it",
+  "@proLab": {
+    "description": "On the Pro page: one of the things that Pro gives."
   }
 }

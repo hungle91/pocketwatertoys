@@ -107,5 +107,19 @@
   "starMissed": "未達成",
   "shareResult": "共有",
   "shareFailed": "共有できませんでした。あとでもう一度お試しください。",
-  "challengeNumber": "チャレンジ{number}"
+  "challengeNumber": "チャレンジ{number}",
+  "tankLab": "Tank Lab",
+  "tankLabOf": "Tank Lab、{toy}",
+  "backToLab": "Tank Labに戻る",
+  "labWater": "水のとろみ",
+  "labThin": "さらさら",
+  "labNormal": "ふつう",
+  "labThick": "とろとろ",
+  "labRings": "輪",
+  "labPegs": "棒",
+  "labBalls": "ボール",
+  "labHoops": "ゴール",
+  "labFewer": "{what}を減らす",
+  "labMore": "{what}を増やす",
+  "proLab": "Tank Lab：水のとろみと、輪・ボール・棒・ゴールの数を選べる"
 }

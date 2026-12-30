@@ -107,5 +107,19 @@
   "starMissed": "Não conquistada",
   "shareResult": "Compartilhar",
   "shareFailed": "Não foi possível compartilhar. Tente mais tarde.",
-  "challengeNumber": "Desafio {number}"
+  "challengeNumber": "Desafio {number}",
+  "tankLab": "Tank Lab",
+  "tankLabOf": "Tank Lab, {toy}",
+  "backToLab": "Voltar ao Tank Lab",
+  "labWater": "Água",
+  "labThin": "Leve",
+  "labNormal": "Normal",
+  "labThick": "Densa",
+  "labRings": "Número de argolas",
+  "labPegs": "Número de pinos",
+  "labBalls": "Número de bolas",
+  "labHoops": "Número de cestas",
+  "labFewer": "Diminuir: {what}",
+  "labMore": "Aumentar: {what}",
+  "proLab": "Tank Lab: escolha a densidade da água e quantas argolas, bolas, pinos e cestas há"
 }

@@ -200,6 +200,8 @@ class _ProScreenState extends State<ProScreen> {
               const SizedBox(height: Space.md),
               _benefit(Icons.palette, l10n.proSkins),
               const SizedBox(height: Space.md),
+              _benefit(Icons.science, l10n.proLab),
+              const SizedBox(height: Space.md),
               Text(
                 l10n.proOnce,
                 style: AppText.caption.copyWith(color: AppColors.inkMuted),

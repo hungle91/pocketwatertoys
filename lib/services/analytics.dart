@@ -5,7 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'store.dart';
 
 /// Where the Pro page was opened from.
-enum ProSource { skin, settings, shelf }
+enum ProSource { skin, settings, shelf, lab }
 
 /// The statistics SDK of the phone. A call that throws has failed.
 abstract interface class AnalyticsSdk {

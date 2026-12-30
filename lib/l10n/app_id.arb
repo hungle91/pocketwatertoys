@@ -107,5 +107,19 @@
   "starMissed": "Belum didapat",
   "shareResult": "Bagikan",
   "shareFailed": "Tidak bisa membagikan. Coba lagi nanti.",
-  "challengeNumber": "Tantangan {number}"
+  "challengeNumber": "Tantangan {number}",
+  "tankLab": "Tank Lab",
+  "tankLabOf": "Tank Lab, {toy}",
+  "backToLab": "Kembali ke Tank Lab",
+  "labWater": "Air",
+  "labThin": "Encer",
+  "labNormal": "Normal",
+  "labThick": "Kental",
+  "labRings": "Gelang",
+  "labPegs": "Tiang",
+  "labBalls": "Bola",
+  "labHoops": "Ring",
+  "labFewer": "Kurangi: {what}",
+  "labMore": "Tambah: {what}",
+  "proLab": "Tank Lab: atur kekentalan air serta jumlah gelang, bola, tiang, dan ring"
 }
