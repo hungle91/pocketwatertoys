@@ -151,7 +151,13 @@ void main() {
 
         Future<void> tap(Finder finder) async {
           // The two tiers of the shelf push its cards below the screen.
-          if (finder.hitTestable().evaluate().isEmpty) {
+          // Only there: on another page a button out of view is a fault.
+          final onShelf = find.ancestor(
+            of: finder,
+            matching: find.byType(ShelfScreen),
+          );
+          if (finder.hitTestable().evaluate().isEmpty &&
+              onShelf.evaluate().isNotEmpty) {
             await tester.ensureVisible(finder);
             await tester.pump();
           }
@@ -237,6 +243,10 @@ void main() {
         // The shelf starts to move a frame after the sheet.
         await tester.pump(const Duration(seconds: 1));
         expect(clear(2), greaterThanOrEqualTo(0));
+        // With the offer of a locked skin, as for the toys above.
+        await tapSkin(l10n.skinGrape);
+        expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
+        expect(clear(2), greaterThanOrEqualTo(offerClear));
         await close();
         await tester.ensureVisible(find.byType(ToyCase).first);
         await tester.pump();
