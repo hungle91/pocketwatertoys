@@ -1,6 +1,6 @@
 # Giá `pro_lifetime` theo nước (#40)
 
-Soạn 30/12/2026. Tác giả đã duyệt bảng giá ngày 30/12/2026. **App Store Connect đã đặt giá (30/12/2026); Play Console chưa.**
+Soạn 30/12/2026. Tác giả đã duyệt bảng giá ngày 30/12/2026. **Cả hai store đã đặt giá (30/12/2026).**
 
 ## Bảng giá
 
@@ -40,11 +40,13 @@ Cần hồ sơ thanh toán (payments profile). Phải tải lên một APK hoặ
 4. Bấm biểu tượng sửa ở cột Price của Việt Nam, Indonesia, Brazil và nhập giá theo bảng.
 5. Activate.
 
+Đã làm ngày 30/12/2026: phát hành bản 1 (0.1.0) lên kênh thử nội bộ, tạo `pro_lifetime` (tên `Pro`, lựa chọn mua `buy`, loại Mua, tương thích ngược), đặt giá đúng bảng trên và kích hoạt cho 174 nước. Danh mục thuế để mặc định. Bản đã tải lên build với `--dart-define=TEST_ADS=true`: **không đưa bản này lên production**. Kênh thử chưa có người thử nào.
+
 Google quy đổi một lần, không nói là tự cập nhật theo tỷ giá.
 
 ## Kiểm sau khi đặt
 
-- [ ] App Store Connect và Play Console đều có giá cho mọi nước đang bán.
+- [x] App Store Connect và Play Console đều có giá cho mọi nước đang bán.
 - [ ] Trang Pro hiện đúng giá địa phương trên máy thật, với tài khoản thử của Việt Nam (làm cùng #41). Bản debug không thấy sản phẩm.
 
 Trang Pro hiện nguyên chuỗi giá cửa hàng trả về (`lib/app/pro.dart`, có test trong `test/purchases_test.dart`), nên không cần sửa mã.
