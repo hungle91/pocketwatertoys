@@ -127,8 +127,14 @@ extension on WidgetTester {
       widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>)).game!;
 
   Future<void> tapAndWait(Finder finder) async {
-    // The two tiers of the shelf push its cards below a phone's screen.
-    if (finder.hitTestable().evaluate().isEmpty) {
+    // The two tiers of the shelf push its cards below a phone's screen. Only
+    // there: on another page a button out of view is a fault.
+    final onShelf = find.ancestor(
+      of: finder,
+      matching: find.byType(ShelfScreen),
+    );
+    if (finder.hitTestable().evaluate().isEmpty &&
+        onShelf.evaluate().isNotEmpty) {
       await ensureVisible(finder);
       await pump();
     }
