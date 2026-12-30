@@ -98,6 +98,8 @@
   "rulePressLimit": "Bombeadas limitadas",
   "ruleBalance": "Manter o equilíbrio",
   "ruleNarrow": "Cestas estreitas",
+  "coinHint": "A moeda só entra em pé",
+  "coinHintHow": "Bombeie: ao afundar, ela fica em pé",
   "challengeColorRings": "Ponha cada argola no pino da sua cor",
   "challengeColorHoops": "Ponha cada bola na cesta da sua cor",
   "challengePressLimit": "Termine em até {limit} bombeadas",

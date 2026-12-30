@@ -67,6 +67,51 @@ class HintCard extends StatelessWidget {
   }
 }
 
+/// What to know before a round, until its first press.
+class StartCard extends StatelessWidget {
+  const StartCard(
+    this.game, {
+    super.key,
+    required this.title,
+    required this.line,
+    this.lineLabel,
+  });
+
+  final TankGame game;
+  final String title, line;
+
+  /// Read out in place of [line].
+  final String? lineLabel;
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: game.tally,
+    builder: (_, tally, _) => tally.presses > 0
+        ? const SizedBox.shrink()
+        : HintCard(
+            color: AppColors.action,
+            reduceMotion: game.reduceMotion,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              spacing: Space.xs,
+              children: [
+                Text(
+                  title,
+                  textAlign: TextAlign.center,
+                  style: AppText.heading.copyWith(color: AppColors.card),
+                ),
+                Text(
+                  line,
+                  textAlign: TextAlign.center,
+                  semanticsLabel: lineLabel,
+                  style: AppText.label.copyWith(color: AppColors.card),
+                ),
+              ],
+            ),
+          ),
+  );
+}
+
 /// Hands the image of [asset] to a game, and takes it back when disposed.
 class _GameImage {
   _GameImage(this.asset, this.give);

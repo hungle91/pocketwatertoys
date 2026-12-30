@@ -87,34 +87,11 @@ class RuleCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     const most = Challenge.maxStars;
-    return ValueListenableBuilder(
-      valueListenable: game.tally,
-      builder: (_, tally, _) => tally.presses > 0
-          ? const SizedBox.shrink()
-          : HintCard(
-              color: AppColors.action,
-              reduceMotion: game.reduceMotion,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                spacing: Space.xs,
-                children: [
-                  Text(
-                    ruleText(l10n, challenge),
-                    textAlign: TextAlign.center,
-                    style: AppText.heading.copyWith(color: AppColors.card),
-                  ),
-                  Text(
-                    l10n.challengeGoal('★' * most, challenge.goal),
-                    textAlign: TextAlign.center,
-                    semanticsLabel: l10n.challengeGoal(
-                      l10n.starsOf(most, most),
-                      challenge.goal,
-                    ),
-                    style: AppText.label.copyWith(color: AppColors.card),
-                  ),
-                ],
-              ),
-            ),
+    return StartCard(
+      game,
+      title: ruleText(l10n, challenge),
+      line: l10n.challengeGoal('★' * most, challenge.goal),
+      lineLabel: l10n.challengeGoal(l10n.starsOf(most, most), challenge.goal),
     );
   }
 }

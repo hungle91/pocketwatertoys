@@ -98,6 +98,8 @@
   "rulePressLimit": "Giới hạn lần bơm",
   "ruleBalance": "Giữ thăng bằng",
   "ruleNarrow": "Vành hẹp",
+  "coinHint": "Xu phải dựng đứng mới lọt khe",
+  "coinHintHow": "Bơm xu lên: khi chìm xuống xu tự đứng",
   "challengeColorRings": "Đưa mỗi vòng vào cọc cùng màu",
   "challengeColorHoops": "Đưa mỗi bóng vào rổ cùng màu",
   "challengePressLimit": "Xong trong {limit} lần bơm",

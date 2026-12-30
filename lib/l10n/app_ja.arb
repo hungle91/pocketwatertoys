@@ -98,6 +98,8 @@
   "rulePressLimit": "ポンプ回数制限",
   "ruleBalance": "バランス",
   "ruleNarrow": "せまいリング",
+  "coinHint": "立ったコインだけが入ります",
+  "coinHintHow": "上げると、沈むときに自然に立ちます",
   "challengeColorRings": "輪を同じ色の棒に通そう",
   "challengeColorHoops": "ボールを同じ色のゴールに入れよう",
   "challengePressLimit": "ポンプ{limit}回以内でクリア",

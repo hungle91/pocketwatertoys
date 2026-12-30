@@ -297,7 +297,7 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
-| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ và nút clay nảy lại khi nhả; vật vừa được tính và dấu hoàn thành **(chưa làm)** |
+| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa được tính và dấu hoàn thành **(chưa làm)** |
 
 Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
 
@@ -519,6 +519,8 @@ Mỗi ô là một thẻ clay (mục 5.1), `radius.clay`, nền `color.surface.c
 | Dòng dưới, mọi bài | "★★★ trong 75 lần bơm"; trình đọc màn hình đọc ba ngôi sao thành "3 trên 3 sao" |
 
 Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ giữa không màu, nhận mọi bóng.
+
+Món Thả xu dùng cùng thẻ này để nói cách ghi điểm, vì hình trên bể không cho biết xu phải đứng: "Xu phải dựng đứng mới lọt khe", dòng dưới "Bơm xu lên: khi chìm xuống xu tự đứng" (xu nằm dưới đáy thì không tự đứng). Thẻ hiện ở đầu mỗi ván cho tới lần bơm đầu, và không hiện nữa khi món đã có kỷ lục, tức là đã xong một ván. Câu phải ngắn: ở màn 360 × 640 với cỡ chữ thường, thẻ không được che khe của ống heo cao nhất (`test/l10n_test.dart` kiểm ở mọi ngôn ngữ). Với chữ lớn, thẻ có thể che khe đó cho tới lần bơm đầu.
 
 ### 9.16 Ảnh chia sẻ (`sharePicture`)
 

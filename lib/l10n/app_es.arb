@@ -98,6 +98,8 @@
   "rulePressLimit": "Bombeos limitados",
   "ruleBalance": "Mantener el equilibrio",
   "ruleNarrow": "Canastas estrechas",
+  "coinHint": "La moneda solo entra de pie",
+  "coinHintHow": "Súbela: al hundirse se endereza",
   "challengeColorRings": "Pon cada aro en el poste de su color",
   "challengeColorHoops": "Mete cada bola en la canasta de su color",
   "challengePressLimit": "Termina en {limit} bombeos o menos",

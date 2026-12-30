@@ -1330,6 +1330,14 @@ class _PlayScreenState extends State<PlayScreen> {
                       children: [
                         TankView(game, backdrop: _backdrop),
                         if (challenge != null) RuleCard(game, challenge),
+                        // Until the player has finished a round of it.
+                        if (widget.toy == Toy.coins &&
+                            !widget.store.records.bestSeconds.containsKey(_key))
+                          StartCard(
+                            game,
+                            title: l10n.coinHint,
+                            line: l10n.coinHintHow,
+                          ),
                       ],
                     ),
                   ),

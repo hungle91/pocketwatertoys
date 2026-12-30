@@ -811,6 +811,62 @@ void main() {
     }
   }
 
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final scale in [1.0, 1.4]) {
+      testWidgets('$locale: the hint of Coin Drop fits 360x640 at $scale', (
+        tester,
+      ) async {
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24);
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final analytics = Analytics(store, FakeAnalytics(), collect: true);
+        await tester.pumpWidget(
+          PocketWaterToysApp(
+            store: store,
+            feedback: app.Feedback(store, FakeOutput()),
+            purchases: Purchases(store, FakeBilling(), analytics),
+            ads: Ads(store, FakeAds(), analytics),
+            analytics: analytics,
+            share: (_, _) async {},
+          ),
+        );
+        await tester.pump();
+        final coins = find.byType(ToyCase).at(Toy.coins.index);
+        await tester.ensureVisible(coins);
+        await tester.pump();
+        await tester.tap(coins);
+        await tester.pump();
+        await tester.pump(const Duration(seconds: 1));
+
+        final l10n = lookupAppLocalizations(locale);
+        expect(find.text(l10n.coinHint), findsOneWidget);
+        final tank = find.byType(GameWidget<TankGame>);
+        final game = tester.widget<GameWidget<TankGame>>(tank).game!;
+        final slot = game.config.banks
+            .map((b) => game.toCanvas(b.x, b.y).dy)
+            .reduce(math.min);
+        final card = tester.getRect(
+          find
+              .ancestor(
+                of: find.text(l10n.coinHint),
+                matching: find.byType(DecoratedBox),
+              )
+              .first,
+        );
+        final below = card.bottom - tester.getTopLeft(tank).dy;
+        // The slot that it speaks of stays in view, but for large text.
+        if (scale == 1) expect(below, lessThan(slot));
+        await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
   testWidgets('an unsupported system language falls back to English', (
     tester,
   ) async {

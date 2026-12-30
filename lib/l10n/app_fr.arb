@@ -98,6 +98,8 @@
   "rulePressLimit": "Pompages comptés",
   "ruleBalance": "En équilibre",
   "ruleNarrow": "Paniers étroits",
+  "coinHint": "La pièce n’entre que debout",
+  "coinHintHow": "Pompe : en coulant, elle se redresse",
   "challengeColorRings": "Mets chaque anneau sur le piquet de sa couleur",
   "challengeColorHoops": "Mets chaque balle dans le panier de sa couleur",
   "challengePressLimit": "Termine en {limit} pompages au plus",

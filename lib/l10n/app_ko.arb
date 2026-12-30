@@ -98,6 +98,8 @@
   "rulePressLimit": "펌프 제한",
   "ruleBalance": "균형 잡기",
   "ruleNarrow": "좁은 골대",
+  "coinHint": "똑바로 선 동전만 들어가요",
+  "coinHintHow": "위로 올리면 가라앉으며 저절로 서요",
   "challengeColorRings": "링을 같은 색 고리대에 거세요",
   "challengeColorHoops": "공을 같은 색 골대에 넣으세요",
   "challengePressLimit": "펌프 {limit}번 안에 끝내세요",

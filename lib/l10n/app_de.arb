@@ -98,6 +98,8 @@
   "rulePressLimit": "Wenig pumpen",
   "ruleBalance": "Im Lot bleiben",
   "ruleNarrow": "Enge Körbe",
+  "coinHint": "Münzen passen nur hochkant",
+  "coinHintHow": "Pump sie hoch: Beim Sinken stehen sie",
   "challengeColorRings": "Bring jeden Ring auf den Stab seiner Farbe",
   "challengeColorHoops": "Bring jeden Ball in den Korb seiner Farbe",
   "challengePressLimit": "Schaffe es mit höchstens {limit} Pumpstößen",

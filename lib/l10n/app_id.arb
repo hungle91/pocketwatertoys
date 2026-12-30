@@ -98,6 +98,8 @@
   "rulePressLimit": "Pompa terbatas",
   "ruleBalance": "Seimbang",
   "ruleNarrow": "Ring sempit",
+  "coinHint": "Koin hanya masuk jika berdiri",
+  "coinHintHow": "Pompa ke atas: saat turun, koin berdiri",
   "challengeColorRings": "Masukkan tiap gelang ke tiang sewarna",
   "challengeColorHoops": "Masukkan tiap bola ke ring sewarna",
   "challengePressLimit": "Selesaikan dalam {limit} kali pompa",

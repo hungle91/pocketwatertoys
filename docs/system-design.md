@@ -63,7 +63,7 @@ lib/app/             settings.dart: màn cài đặt, cuối trang là số đo 
                      share.dart: ảnh chia sẻ kết quả: các dòng chữ và phần vẽ
                      tutorial.dart: màn hướng dẫn và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
-                     tank_view.dart: bể, phần nhận chạm, nhãn hai bơm và thẻ ở đầu bể (`HintCard`), dùng chung cho màn chơi và hướng dẫn
+                     tank_view.dart: bể, phần nhận chạm, nhãn hai bơm và thẻ ở đầu bể (`HintCard`, và `StartCard` hiện tới lần bơm đầu), dùng chung cho màn chơi và hướng dẫn
 lib/game/            tank_config.dart: `TankConfig` mô tả một bể và luật của nó; kích thước của bể và đích; hai bể Free; phần kiểm hợp lệ (`valid`)
                      tank_sim.dart: vật lý, mô hình nước và phần chấm luật (`broken`)
                      tank_game.dart: vẽ và chạm

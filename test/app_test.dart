@@ -1389,6 +1389,42 @@ void main() {
     });
   });
 
+  testWidgets('Coin Drop says how a coin gets in, until the first press and '
+      'only before its first finished round', (tester) async {
+    Future<void> open() async {
+      final coins = find.byType(ToyCase).at(Toy.coins.index);
+      await tester.ensureVisible(coins);
+      await tester.tapAndWait(coins);
+    }
+
+    final store = await tester.launch();
+    await open();
+    expect(find.text(l10n.coinHint), findsOneWidget);
+    expect(find.text(l10n.coinHintHow), findsOneWidget);
+    expect(find.byType(HintCard).hitTestable(), findsNothing);
+    tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+    await tester.pump(const Duration(milliseconds: 33));
+    tester.game.pointerUp(1);
+    await tester.pump(const Duration(milliseconds: 33));
+    expect(find.byType(HintCard), findsNothing);
+
+    // A new round says it again.
+    await tester.tapAndWait(find.byTooltip(l10n.startOver));
+    expect(find.text(l10n.coinHint), findsOneWidget);
+    await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+    store.records = store.records.copyWith(bestSeconds: {'coins.free': 60});
+    await open();
+    expect(find.byType(HintCard), findsNothing);
+    await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+    // The other toys have no such card.
+    await tester.ensureVisible(find.byType(ToyCase).first);
+    await tester.tapAndWait(find.byType(ToyCase).first);
+    expect(find.byType(HintCard), findsNothing);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   group('challenges:', () {
     Challenge byId(String id) => challenges.singleWhere((c) => c.id == id);
     int starsLeft(WidgetTester tester) =>

@@ -435,6 +435,14 @@
   "@ruleNarrow": {
     "description": "Name of a rule, on a tile about 100 dp wide and read out inside challengeOf: the hoops are narrower than usual."
   },
+  "coinHint": "Coins only fit standing up",
+  "@coinHint": {
+    "description": "Heading of a card at the start of a round of Coin Drop, until the first pump: a coin goes into the slot of a piggy bank only when it stands upright."
+  },
+  "coinHintHow": "Pump them up: they stand as they sink",
+  "@coinHintHow": {
+    "description": "Below coinHint: how to get a coin upright. One pumped up turns onto its edge by itself while it sinks; one on the floor stays flat."
+  },
   "challengeColorRings": "Put each ring on the peg of its color",
   "@challengeColorRings": {
     "description": "The rule at the start of a challenge of Ring Toss, and the condition of its second star."
