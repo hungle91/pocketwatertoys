@@ -19,7 +19,7 @@ final _firstDay = DateTime(2027);
 String pastRoute(Toy toy, int day) => '$archiveRoute/${toy.name}.$day';
 
 /// The toy and the day of a [pastRoute]; null for any other route.
-(Toy, int)? pastRound(String? route) {
+(Toy, int)? parsePastRoute(String? route) {
   final match = RegExp('^$archiveRoute/(\\w+)\\.(\\d+)\$')
       .firstMatch(route ?? '');
   final toy = Toy.values.asNameMap()[match?[1]];
@@ -49,7 +49,22 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   late final DateTime _today = widget.clock();
   late final _yesterday = DateTime(_today.year, _today.month, _today.day - 1);
 
-  late DateTime _picked = _yesterday;
+  /// A clock that has not reached [_firstDay] still leaves one day.
+  late final _first = _yesterday.isBefore(_firstDay) ? _yesterday : _firstDay;
+
+  late DateTime _picked = _lastPlayed ?? _yesterday;
+
+  /// The day of the unfinished round that was stored last: playing another day
+  /// would replace it.
+  DateTime? get _lastPlayed {
+    final day = [
+      for (final round in widget.store.rounds.unfinished.entries)
+        if (round.key.endsWith('.${Mode.archive.name}')) round.value['day'],
+    ].lastOrNull;
+    if (day is! int) return null;
+    final date = DateUtils.dateOnly(dateOf(day));
+    return date.isBefore(_first) || date.isAfter(_yesterday) ? null : date;
+  }
 
   void _play(Toy toy) {
     widget.feedback.tap();
@@ -90,13 +105,13 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                   onSurface: AppColors.ink,
                   onSurfaceVariant: AppColors.inkMuted,
                 ),
+                datePickerTheme: const DatePickerThemeData(
+                  subHeaderForegroundColor: AppColors.inkMuted,
+                ),
               ),
               child: CalendarDatePicker(
-                initialDate: _yesterday,
-                // A clock that is not there yet still leaves one day.
-                firstDate: _yesterday.isBefore(_firstDay)
-                    ? _yesterday
-                    : _firstDay,
+                initialDate: _picked,
+                firstDate: _first,
                 lastDate: _yesterday,
                 currentDate: _today,
                 onDateChanged: (day) {

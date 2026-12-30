@@ -2137,12 +2137,40 @@ void main() {
       expect(find.byType(ArchiveScreen), findsNothing);
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
 
-      // The page is below the round that the app opened on.
+      // The page is below the round that the app opened on, and has its day,
+      // also when it is opened again: another day would replace the round.
       await launchAsOwner(tester);
       await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
-      expect(find.byType(ArchiveScreen), findsOneWidget);
+      expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+      await tester.tapAndWait(wayIn);
+      expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
+      await tester.tapAndWait(toyButton(Toy.hoops));
+      expect(tester.game.sim.presses, 4);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a stored day that is not in the calendar gives yesterday', (
+      tester,
+    ) async {
+      for (final day in ['20270210', '20261231', '99999999', '"x"']) {
+        SharedPreferencesAsyncPlatform.instance =
+            InMemorySharedPreferencesAsync.withData({
+              'progress': seen,
+              'rounds':
+                  '{"v":1,"playing":null,'
+                  '"unfinished":{"rings.archive":{"day":$day}}}',
+            });
+        await launchAsOwner(tester);
+        await tester.tapAndWait(wayIn);
+        expect(
+          find.text('Tuesday, February 9, 2027'),
+          findsOneWidget,
+          reason: day,
+        );
+        await tester.pumpWidget(const SizedBox());
+      }
     });
 
     testWidgets('picking a day is felt only through the settings of the app', (
@@ -2169,9 +2197,7 @@ void main() {
       expect(platform, isNot(contains('HapticFeedback.vibrate')));
     });
 
-    testWidgets('the picture of a result has the day, and no streak', (
-      tester,
-    ) async {
+    testWidgets('a result can be shared', (tester) async {
       var shared = 0;
       await launchAsOwner(tester, share: (_, _) async => shared++);
       await tester.tapAndWait(wayIn);

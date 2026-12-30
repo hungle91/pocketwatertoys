@@ -22,9 +22,8 @@ const _site = 'pocketwatertoys.xocami.com';
 typedef ShareImage = Future<void> Function(Uint8List png, Rect origin);
 
 /// What the picture of a round says above the toy, from the top. [day] and
-/// [streak] belong to a daily tank, one of a day gone by has no [streak], and
-/// the stars belong to a challenge. [lab] is for a
-/// tank of Tank Lab.
+/// [streak] belong to a daily tank, without [streak] when its day has gone by,
+/// and the stars to a challenge. [lab] is for a tank of Tank Lab.
 List<(String, TextStyle)> shareLines(
   AppLocalizations l10n,
   MaterialLocalizations dates,

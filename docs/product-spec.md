@@ -52,7 +52,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
   - Xong ngay khi vòng đầu tiên lên cọc, kể cả khi chưa qua hết các bước. Không bắt móc đủ 3: người chơi giả lập bấm ngẫu nhiên móc vòng đầu ở giây 39 nhưng cần 243 giây để đủ 3 (trung vị của 60 lần); người thật chưa đo.
   - Tính là đã xem khi làm xong hoặc bỏ qua. App bị tắt giữa chừng thì lần sau hiện lại từ đầu.
 - Âm thanh và rung, tắt riêng từng thứ.
-- Tự lưu ván đang dở của từng món, riêng cho chơi tự do, bể hằng ngày và từng thử thách. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ, hoặc ván dở là bể của ngày đã qua, thì vào kệ.
+- Tự lưu ván đang dở của từng món, riêng cho chơi tự do, bể hằng ngày, từng thử thách, Tank Lab và kho bể đã qua. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ, hoặc ván dở là bể "Hôm nay" của một ngày trước, thì vào kệ.
 - Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
 - Bổ trợ: kỷ lục cá nhân, và chuỗi ngày chơi bể hằng ngày. Chuỗi chung cho cả hai món: xong bể của một món là ngày đó được tính. Lỡ một ngày thì đếm lại từ đầu; không nhắc nhở, không có cách cứu chuỗi.
 
@@ -116,7 +116,7 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 |---|---|
 | Kệ | Các món đứng trên kệ, chạm để chơi. Thẻ "Thử thách" với tổng số sao nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt, nút lịch ở góc bên kia mở kho bể đã qua. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
-| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Tank Lab cũng không có kỷ lục, và nút phụ về màn chỉnh. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
+| Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Tank Lab cũng không có kỷ lục, và nút phụ về màn chỉnh. Bể đã qua cũng vậy, và nút phụ về lịch. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
 | Vỏ máy, nền bể và trang trí | Một bảng với ba thẻ "Vỏ", "Nền" và "Trang trí", mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ. Mỗi món chọn riêng |
 | Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới mỗi món trên kệ mở thẳng ván, và có dấu tích khi đã xong. Chơi lại không giới hạn trong ngày |
 | Bể đã qua | Mở bằng nút lịch trên kệ. Một lịch để chọn ngày, từ 01/01/2027 tới hôm qua, và một nút chơi cho mỗi món. Ai cũng xem được lịch; người chưa có Pro thấy nhãn "Pro" trên hai nút và được dẫn tới trang Pro. Ván không có kỷ lục và không tính vào chuỗi ngày, vì không có cách cứu chuỗi và Pro không mở sớm nền hay bộ trang trí nào; vẫn được tính vào số ván đã xong |

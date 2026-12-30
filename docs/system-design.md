@@ -289,8 +289,8 @@ TankConfig? drawDaily(Toy toy, int day);   // null khi 100 lượt rút đều k
 - **Kho bể đã qua (#38).** `ArchiveScreen` (`lib/app/archive.dart`, route `/archive`, nút lịch trên kệ) chọn một ngày bằng `CalendarDatePicker` của Material rồi mở `PlayScreen(toy, Mode.archive, pastDay: ngày)`. Ai cũng mở được màn này; không có Pro thì hai nút chơi dẫn tới trang Pro.
   - Các ngày đi từ 01/01/2027, ngày đầu của khoảng mà `test/daily_test.dart` giữ mã băm, tới hôm qua theo giờ máy. Đồng hồ ở trước 02/01/2027 thì chỉ có đúng hôm qua. Màn chốt ngày lúc mở, như màn chơi.
   - Xong ván thì cộng vào `roundsDone`. Không ghi vào `daily`, nên không vá được chuỗi ngày và không mở sớm nền hay bộ trang trí theo mốc chuỗi; không gửi `daily_done`, để H5 vẫn chỉ đo bể của hôm nay. Không có kỷ lục.
-  - Route của ván là `/archive/rings.20270203`, do `onGenerateRoute` đọc (`pastRound`), nên màn lịch luôn nằm dưới ván, kể cả khi app mở thẳng vào ván.
-  - Mỗi món có một ván dở (`rings.archive`) kèm `day`. Mở ngày khác của món đó thì bắt đầu ván mới và ván dở cũ bị thay.
+  - Route của ván là `/archive/rings.20270203`, do `onGenerateRoute` đọc (`parsePastRoute`), nên màn lịch luôn nằm dưới ván, kể cả khi app mở thẳng vào ván.
+  - Mỗi món có một ván dở (`rings.archive`) kèm `day`. Mở ngày khác của món đó thì bắt đầu ván mới và ván dở cũ bị thay; vì vậy lịch mở ra ở ngày của ván dở được lưu gần nhất.
   - Mất Pro giữa ván thì như Tank Lab (mục 4.9).
   - Trên Android, lịch của Material tự rung khi chọn ngày mà không hỏi cài đặt của app. Màn này đặt `platform` của `Theme` quanh lịch thành iOS để tắt việc đó; `Feedback.tap` lo tín hiệu.
 - Đồng hồ vào app qua tham số `clock` của `PocketWaterToysApp`, để test đổi ngày.
@@ -356,7 +356,7 @@ Người chơi "cẩn thận" bấm ngẫu nhiên tới khi có vật được t
 
 ### 4.8 Ảnh chia sẻ kết quả
 
-Nút chia sẻ trên lớp kết quả tạo một ảnh PNG 1080 × 1920 rồi mở bảng chia sẻ của hệ thống. Có ở chơi tự do, bể hằng ngày và thử thách; hướng dẫn không có. Hình và chữ trên ảnh: `design-system.md` mục 9.16.
+Nút chia sẻ trên lớp kết quả tạo một ảnh PNG 1080 × 1920 rồi mở bảng chia sẻ của hệ thống. Có ở mọi chế độ chơi; hướng dẫn không có. Hình và chữ trên ảnh: `design-system.md` mục 9.16.
 
 - **Vẽ riêng, không chụp màn hình.** `drawShareImage` (`lib/app/share.dart`) ghi vào một `PictureRecorder`: các dòng chữ, hoa văn của bộ trang trí trải hết bề ngang, rồi gọi `TankGame.renderToy` (phần của `render` không có hoa văn trên vỏ) để vẽ món đồ như đang thấy, phóng cho vừa chỗ. Màn chơi không có quảng cáo và hàm chỉ vẽ những thứ trên, nên ảnh không thể có quảng cáo. Phần vẽ chạy xong trước lần `await` đầu tiên, nên rời màn chơi trong lúc nén ảnh không làm hỏng gì; rời hoặc chơi lại rồi thì bảng chia sẻ không mở.
 - **Plugin `share_plus`.** Flutter không có sẵn cách mở bảng chia sẻ với một file, và app không viết mã native khi đã có plugin (mục 1). Plugin tự ghi file tạm, có sẵn `FileProvider` cho Android và không thêm quyền nào. `lib/services/phone_share.dart` là file duy nhất import nó. Ở đây không có luật nào để giữ trong service, nên app chỉ nhận một hàm (`ShareImage`), và test đưa hàm giả.
@@ -528,7 +528,7 @@ Câu trả lời của một lần đối chiếu bắt đầu trước một l�
 - Chờ duyệt không lưu xuống máy.
 - Mọi lời gọi cửa hàng có hạn 10 giây, trừ hai lời gọi chờ người dùng thao tác trên hộp thoại của hệ thống: tờ mua của iOS và `AppStore.sync()`.
 - Bản debug mang ID `.dev` nên không thấy `pro_lifetime` trên cả hai cửa hàng: trang Pro của bản debug báo chưa kết nối được cửa hàng, trừ khi chạy từ Xcode với `Pro.storekit` (mục 11).
-- `Purchases` gửi `pro_view` và `pro_purchase` qua `Analytics` (mục 7). Bốn lối vào trang Pro truyền `ProSource` làm tham số của route.
+- `Purchases` gửi `pro_view` và `pro_purchase` qua `Analytics` (mục 7). Các lối vào trang Pro truyền `ProSource` làm tham số của route.
 
 ## 7. Đo lường
 

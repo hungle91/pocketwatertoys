@@ -68,7 +68,7 @@ Kết quả tốt nhất của một Toy trong một Mode. Daily không có Reco
 _Avoid_: high score, điểm cao
 
 **Streak** (chuỗi ngày):
-Số ngày liền nhau mà người chơi xong Tank Daily của ít nhất một Toy ngay trong ngày của Tank đó. Chung cho cả app. Hôm nay chưa chơi thì Streak tính tới hôm qua vẫn còn.
+Số ngày liền nhau mà người chơi xong Tank Daily của ít nhất một Toy khi đó còn là Tank của hôm nay (qua nửa đêm giữa Round vẫn tính cho ngày của Tank). Chung cho cả app. Hôm nay chưa chơi thì Streak tính tới hôm qua vẫn còn.
 _Avoid_: combo, chuỗi thắng
 
 **Tutorial** (hướng dẫn):

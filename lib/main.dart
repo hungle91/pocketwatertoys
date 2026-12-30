@@ -257,7 +257,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         return store.pro ? labPlayRoute(toy) : null;
       }
       if (playing == Mode.archive.keyOf(toy)) {
-        return store.pro ? pastRoute(toy, day! as int) : null;
+        return store.pro && day is int ? pastRoute(toy, day) : null;
       }
     }
     return day == null || day == dayKey(widget.clock()) ? '/$playing' : null;
@@ -383,7 +383,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
             ArchiveScreen(store: store, feedback: feedback, clock: clock),
       },
       // The rounds on past tanks: there are too many days to list them above.
-      onGenerateRoute: (settings) => switch (pastRound(settings.name)) {
+      onGenerateRoute: (settings) => switch (parsePastRoute(settings.name)) {
         (final toy, final day) => MaterialPageRoute<void>(
           settings: settings,
           builder: (_) => play(toy, Mode.archive, pastDay: day),
