@@ -135,6 +135,8 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - The past tanks on a real phone or with a screen reader. The shelf, the calendar and a round were looked at in a debug build with a fake store and a fake clock on the iOS Simulator, in Vietnamese (2026-12-30). The es, pt, id and ja texts are drafts.
 
+- The skins `lime` and `tangerine` on a real phone or with a screen reader. The sheet with the scrolling row was looked at in a debug build on the iOS Simulator, in English (2026-12-30). The owner has not approved the colours. The es, pt, id and ja names are drafts.
+
 - The daily tanks with a person. A player who pumps at random finished the tank of every day from 2027 to 2036 for both toys (2026-12-27), with four hours for a round: two Ring Toss rounds took more than one. Nobody has played one through. The owner reported that on a real phone the tank changes at local midnight in at least 3 time zones (#36, 2026-12-28).
 
 ## Agent skills
