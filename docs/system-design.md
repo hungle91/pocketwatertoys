@@ -18,7 +18,7 @@ Phần sản phẩm (làm gì, thứ tự nào) nằm trong `product-spec.md`. P
 
 ```
 ┌──────────────────────────── app (Flutter widgets) ───────────────────────────┐
-│  Shelf   Play   Result   Settings   Pro   Challenges   Tank Lab              │
+│  Shelf   Play   Result   Settings   Pro   Challenges   Tank Lab   Past tanks │
 └───────┬──────────────────────────┬───────────────────────────────┬───────────┘
         │                          │                               │
 ┌───────▼────────┐        ┌────────▼────────┐             ┌────────▼─────────┐
@@ -58,6 +58,7 @@ lib/app/             settings.dart: màn cài đặt, cuối trang là số đo 
                      daily.dart: luật chuỗi ngày
                      challenges.dart: màn chọn thử thách; thẻ luật, sao và số lần bơm của màn chơi; luật giữ sao cao nhất
                      tank_lab.dart: màn Tank Lab, nút vào từ món đồ, bể đã chỉnh của từng món
+                     archive.dart: màn kho bể hằng ngày đã qua, route của ván trên một ngày đã qua
                      share.dart: ảnh chia sẻ kết quả: các dòng chữ và phần vẽ
                      tutorial.dart: màn hướng dẫn và chấm tiến độ
                      tutorial_game.dart: luật chuyển bước (`Lesson`) và phần vẽ gợi ý lên bể
@@ -93,7 +94,7 @@ test/lab_test.dart   mọi bể mà các nút của Tank Lab dẫn tới đều 
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và bốn lối vào, bể hằng ngày, thử thách, Tank Lab, chia sẻ kết quả, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và các lối vào, bể hằng ngày, kho bể đã qua, thử thách, Tank Lab, chia sẻ kết quả, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
 test/result_test.dart  luật so kỷ lục
 test/share_test.dart  chữ trên ảnh chia sẻ ở bốn chế độ
 test/streak_test.dart  luật chuỗi ngày
@@ -285,6 +286,13 @@ TankConfig? drawDaily(Toy toy, int day);   // null khi 100 lượt rút đều k
 - Người dùng đổi ngày trên máy sẽ chơi được bể khác. Chấp nhận, vì không có phần thưởng nào đáng để gian lận.
 - **Ngày của ván.** `PlayScreen` chốt ngày lúc mở và giữ bể đó tới khi về kệ, kể cả khi đổ lại hoặc chơi lại sau nửa đêm. Ván xong được tính cho ngày của bể, không phải ngày lúc xong. Kệ tính lại ngày khi quay về và khi app trở lại foreground; không hẹn giờ, nên kệ để mở qua nửa đêm còn dấu tích cũ tới lúc đó, nhưng chạm vào thì vẫn mở bể của ngày mới.
 - **Chuỗi ngày.** `streakOn(day, done)` trong `lib/app/daily.dart` đếm các ngày liền nhau tới `day` có ít nhất một món xong bể. `day` chưa xong thì đếm tới hôm trước; ngày sau `day` bị bỏ qua. Lớp kết quả đếm tới ngày của bể, kệ đếm tới hôm nay. Chỉnh giờ máy hoặc bay qua đường đổi ngày có thể làm đứt hay kéo dài chuỗi; chấp nhận.
+- **Kho bể đã qua (#38).** `ArchiveScreen` (`lib/app/archive.dart`, route `/archive`, nút lịch trên kệ) chọn một ngày bằng `CalendarDatePicker` của Material rồi mở `PlayScreen(toy, Mode.archive, pastDay: ngày)`. Ai cũng mở được màn này; không có Pro thì hai nút chơi dẫn tới trang Pro.
+  - Các ngày đi từ 01/01/2027, ngày đầu của khoảng mà `test/daily_test.dart` giữ mã băm, tới hôm qua theo giờ máy. Đồng hồ ở trước 02/01/2027 thì chỉ có đúng hôm qua. Màn chốt ngày lúc mở, như màn chơi.
+  - Xong ván thì cộng vào `roundsDone`. Không ghi vào `daily`, nên không vá được chuỗi ngày và không mở sớm nền hay bộ trang trí theo mốc chuỗi; không gửi `daily_done`, để H5 vẫn chỉ đo bể của hôm nay. Không có kỷ lục.
+  - Route của ván là `/archive/rings.20270203`, do `onGenerateRoute` đọc (`pastRound`), nên màn lịch luôn nằm dưới ván, kể cả khi app mở thẳng vào ván.
+  - Mỗi món có một ván dở (`rings.archive`) kèm `day`. Mở ngày khác của món đó thì bắt đầu ván mới và ván dở cũ bị thay.
+  - Mất Pro giữa ván thì như Tank Lab (mục 4.9).
+  - Trên Android, lịch của Material tự rung khi chọn ngày mà không hỏi cài đặt của app. Màn này đặt `platform` của `Theme` quanh lịch thành iOS để tắt việc đó; `Feedback.tap` lo tín hiệu.
 - Đồng hồ vào app qua tham số `clock` của `PocketWaterToysApp`, để test đổi ngày.
 - Số đo (27/12/2026, máy phát triển): người chơi giả lập xong bể của cả 3653 ngày ở cả hai món, mỗi ván có 4 giờ mô phỏng. Ring Toss: trung vị 348 giây, p90 629, p99 1047; hai ván cần hơn một giờ (4476 và 5755 giây), đều là bể 3 cọc có vòng cuối đứng nghiêng cạnh cọc giữa, nơi nước yếu. Water Hoops: trung vị 136 giây, p90 259, p99 417, lâu nhất 858. Lần chạy đầu, khi hai cọc còn được cách nhau 2,0 và đứng ở x bất kỳ, có 2 ván Ring Toss kẹt hẳn; số đo nằm ở #31. Chưa có người thật chơi các bể này.
 
@@ -397,9 +405,9 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 |---|---|---|
 | `settings` | âm thanh, rung, giảm chuyển động; công tắc số liệu sử dụng; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món; `backdrops`: nền bể đã chọn của từng món; `decors`: bộ trang trí đã chọn của từng món; `lab`: bể Tank Lab của từng món (`water`, `pieces`, `targets`, mục 4.9) | đổi cài đặt, đổi skin, đổi nền, đổi bộ trang trí hoặc chỉnh Tank Lab |
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (cả hai món), skin đang mượn và hạn mượn (UTC); `stars`: số sao cao nhất của từng thử thách, theo `id` | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
-| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Bể hằng ngày, thử thách và Tank Lab không có kỷ lục. Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
+| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Bể hằng ngày, kể cả của ngày đã qua, thử thách và Tank Lab không có kỷ lục. Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
 | `daily` | `done`: các ngày đã xong (`yyyymmdd`), theo món. Khoảng 3 KB cho mỗi món mỗi năm. Chuỗi ngày được tính lại từ đây, không lưu riêng | lần đầu xong bể của một món trong ngày |
-| `rounds` | `unfinished`: ván đang dở theo món và chế độ (`rings.free`, `rings.daily`, `rings.lab`), hoặc theo thử thách (`challenge.rings.1`); ván của bể hằng ngày có thêm `day`, vì hai ngày có thể trùng bể. Ván gồm config của bể, vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm, đã phá luật hay chưa. `playing`: khóa của ván đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván đó, hoàn tác đổ lại thì ghi lại |
+| `rounds` | `unfinished`: ván đang dở theo món và chế độ (`rings.free`, `rings.daily`, `rings.lab`, `rings.archive`), hoặc theo thử thách (`challenge.rings.1`); ván của bể hằng ngày, kể cả của ngày đã qua, có thêm `day`, vì hai ngày có thể trùng bể. Ván gồm config của bể, vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm, đã phá luật hay chưa. `playing`: khóa của ván đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván đó, hoàn tác đổ lại thì ghi lại |
 | `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. `pendingSource`: lối vào trang Pro của lần mua đang chờ duyệt (mục 7). Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3); khi một lần mua chờ duyệt và khi nó xong |
 | `ads` | `lastFullScreen`: thời điểm quảng cáo toàn màn hình gần nhất, interstitial hoặc rewarded (UTC). `day`: ngày của hai bộ đếm, dạng `yyyymmdd` theo giờ máy. `interstitials`: số interstitial đã hiện trong ngày. `loans`: số lượt mượn đã nhận trong ngày. Chỉ `Ads` ghi | khi một quảng cáo toàn màn hình lên màn hình, khi nó đóng, khi nhận thưởng |
 
@@ -413,7 +421,7 @@ Nền của một món (`backdropOf` trong `lib/app/backdrops.dart`) là nền t
 
 Phiên: `Sessions` trong `lib/main.dart` tăng `progress.sessions`. Phiên 1 là lần mở app đầu tiên, kể cả khi app vào thẳng hướng dẫn. App quay lại sau ít nhất 30 phút rời foreground thì cộng một phiên. Mốc rời foreground chỉ nằm trong bộ nhớ, nên app bị tắt thì lần mở sau luôn là phiên mới. Luật dùng đồng hồ máy và nhận thời điểm làm tham số; chỉnh đồng hồ làm đếm lệch, chấp nhận như vỏ mượn. Thẻ Pro trên kệ và luật interstitial (mục 6.1) đọc số này. `Sessions` báo cho `Ads` mỗi lần mở phiên (`onStart`), để tính 3 phút từ đầu phiên.
 
-Mở app: `rounds.playing` có giá trị và khóa đó có ván dở thì vào thẳng màn chơi, trừ ván dở trên bể hằng ngày của ngày khác, ván dở của thử thách không còn trong danh sách và ván Tank Lab khi không còn Pro; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Ván thử thách có route `/challenges/<id>`, nên giữa nó và kệ còn có màn chọn; ván Tank Lab cũng vậy, với màn chỉnh (mục 4.9). Còn lại thì vào kệ. Chạm một món trên kệ hoặc một ô trên màn chọn mà có ván dở thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi ván, nên JSON hỏng làm mất mọi ván dở.
+Mở app: `rounds.playing` có giá trị và khóa đó có ván dở thì vào thẳng màn chơi, trừ ván dở trên bể hằng ngày của ngày khác, ván dở của thử thách không còn trong danh sách và ván Tank Lab hoặc ván trên bể đã qua khi không còn Pro; nếu không, và chưa xem hướng dẫn, thì vào hướng dẫn. Cả hai có kệ nằm bên dưới. Ván thử thách có route `/challenges/<id>`, nên giữa nó và kệ còn có màn chọn; ván Tank Lab cũng vậy, với màn chỉnh (mục 4.9), và ván trên bể đã qua, với màn lịch (mục 4.3). Còn lại thì vào kệ. Chạm một món trên kệ hoặc một ô trên màn chọn mà có ván dở thì chơi tiếp ván đó, không hỏi. Chỉ có một khóa `rounds` cho mọi ván, nên JSON hỏng làm mất mọi ván dở.
 
 ## 6. Kiếm tiền (Phase 1 và 3)
 
@@ -435,7 +443,7 @@ Plugin `google_mobile_ads` 9.3.0, kèm sẵn UMP. `Ads` (`lib/services/ads.dart`
 4. Chưa có Pro.
 
 - Đồng hồ bị chỉnh lùi thì coi như đã đủ 3 phút. Chỉnh sang ngày khác thì hai bộ đếm ngày bắt đầu lại; chấp nhận, như vỏ mượn.
-- Kích ở ba lối rời lớp kết quả: nút "Về kệ" (ở ván thử thách là "Về màn chọn"), mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi (ván xong nhưng chưa có lớp kết quả), ở thẻ xong của hướng dẫn, hay ở ván Tank Lab, kể cả khi Pro vừa bị tắt giữa ván.
+- Kích ở ba lối rời lớp kết quả: nút "Về kệ" (ở ván thử thách là "Về màn chọn"), mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi (ván xong nhưng chưa có lớp kết quả), ở thẻ xong của hướng dẫn, hay ở ván Tank Lab và ván trên bể đã qua, kể cả khi Pro vừa bị tắt giữa ván.
 - Màn chọn thử thách không có banner và không tải quảng cáo nào. Interstitial chỉ được tải khi kệ hiện, nên mỗi lần rời kệ có nhiều nhất một interstitial, dù người chơi xong bao nhiêu thử thách trước khi về kệ.
 - App gọi hiện rồi về kệ hoặc màn chọn ngay, không chờ. Chỉ hiện quảng cáo đã tải sẵn; bộ đếm tăng lúc quảng cáo lên màn hình.
 - Interstitial chỉ được tải sẵn khi nó còn có thể hiện: từ phiên 2 và khi chưa đủ 6 lần trong ngày. Quảng cáo tải sẵn quá 1 giờ thì không hiện nữa và được tải lại khi kệ hiện.
@@ -549,12 +557,12 @@ Plugin `firebase_analytics`, cùng `firebase_core` để gọi `initializeApp()`
 | `round_start` | toy, mode; ở thử thách thêm challenge | H3: tỷ lệ người chơi món thứ hai |
 | `round_done` | toy, mode, seconds, pumps; ở thử thách thêm challenge, stars | độ khó, thời lượng phiên; thử thách nào quá khó |
 | `daily_done` | toy, streak | H5: bể hằng ngày và D7 |
-| `pro_view` | source (skin, settings, shelf, lab) | phễu mua |
+| `pro_view` | source (skin, settings, shelf, lab, archive) | phễu mua |
 | `pro_purchase` | source | H4: tỷ lệ mua Pro |
 | `ad_shown` | type | tần suất quảng cáo thực tế |
 | `share` | toy, mode | có ai dùng ảnh kết quả không, và từ chế độ nào |
 
-Ở Tank Lab, `mode` là `lab`; không gửi mức nước, số vật hay số đích. Ở thử thách, `mode` là `challenge`, `challenge` là `id` (`rings.1`) và `stars` là số sao của chính ván đó, không phải số cao nhất đã lưu. Muốn thấy hai tham số này trong báo cáo Firebase thì tác giả phải khai chúng là custom dimension trong Firebase Console.
+Ở Tank Lab, `mode` là `lab`; không gửi mức nước, số vật hay số đích. Trên bể đã qua, `mode` là `archive`; không gửi ngày của bể. Ở thử thách, `mode` là `challenge`, `challenge` là `id` (`rings.1`) và `stars` là số sao của chính ván đó, không phải số cao nhất đã lưu. Muốn thấy hai tham số này trong báo cáo Firebase thì tác giả phải khai chúng là custom dimension trong Firebase Console.
 
 Retention D1 và D7 lấy từ báo cáo có sẵn của Firebase. Điểm dừng sau 90 ngày ở `product-spec.md` mục 8 dựa vào các số này.
 
@@ -624,6 +632,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
 | Bể hằng ngày trên màn hình | Test thuần cho chuỗi ngày (`streak_test.dart`); widget test với đồng hồ giả: vào từ kệ, dấu tích, chuỗi, `daily_done` một lần, ván qua nửa đêm, ván dở của hôm qua, ván dở riêng với chơi tự do (`app_test.dart`) | Có. Tác giả báo bể đổi đúng lúc nửa đêm ở ít nhất 3 múi giờ trên máy thật (#36, 28/12/2026) |
+| Kho bể đã qua | Widget test với đồng hồ giả (`app_test.dart`): chọn ngày và chơi đúng bể của ngày đó ở cả hai món; chưa có Pro thì tới trang Pro; ngày đầu và ngày cuối; đồng hồ trước 2027; không vá chuỗi ngày, không kỷ lục, không quảng cáo; ván dở của từng món; mở app vào đúng ván, và vào kệ khi không còn Pro; lịch không tự rung; nhãn và vùng chạm. Chữ trên ảnh chia sẻ ở `share_test.dart`, sáu ngôn ngữ ở `l10n_test.dart` | Có. Đã xem bản debug bằng tiếng Việt trên iOS Simulator với cửa hàng giả (30/12/2026). Chưa thử: máy thật, TalkBack, VoiceOver |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |
 | Nền bể | Test thuần cho ba mốc ở ngay dưới và đúng mốc, chuỗi dài nhất, nền của từng món (`backdrops_test.dart`); đọc điểm ảnh: nền phủ kín bể và nằm sau vật, viền vật đạt tương phản 5 trên từng file ảnh (`game_test.dart`); widget test cho thẻ "Nền", ổ khóa, lưu, dòng báo mở nền (`app_test.dart`) | Có. Ảnh tải lỗi chưa có test |
 | Bộ trang trí | Test thuần cho ba mốc ở ngay dưới và đúng mốc, bộ của từng món (`decors_test.dart`); đọc điểm ảnh: mực và viền nút trên hoa văn của mọi vỏ (`game_test.dart`), sáu loại vật khi bỏ màu, trang trí chỉ làm vật sẫm đi, hình trên đích mang màu của đích (`symbols_test.dart`); widget test cho thẻ "Trang trí", ổ khóa, lưu, dòng báo mở bộ, hoa văn trên ảnh chia sẻ (`app_test.dart`); ba thẻ vừa một dòng ở sáu ngôn ngữ (`l10n_test.dart`, tiếng Nhật không đo được vì thiếu phông) | Có |
@@ -631,7 +640,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Ảnh chia sẻ | Test thuần cho chữ trên ảnh (`share_test.dart`); widget test với hàm chia sẻ giả: ảnh đúng cỡ và đúng màu vỏ ở ba chế độ, vị trí nút, sự kiện `share`, chạm hai lần, lỗi, chữ mang kiểu của app, rời màn hoặc chơi lại trước khi ảnh xong, hướng dẫn không có nút (`app_test.dart`). Bảng chia sẻ thật: thủ công | Có. Đã thử bản debug 27/12/2026. iPhone 17e Simulator (iOS 27.3), tiếng Anh, chơi tự do và một thử thách: bảng chia sẻ mở, "Lưu hình ảnh" hỏi quyền rồi ảnh nằm trong Photos. Emulator Android 17, tiếng Việt, cả ba chế độ: bảng chia sẻ mở với ảnh xem trước, đóng bảng thì về lại lớp kết quả và chia sẻ lại được. Tác giả chia sẻ được ảnh từ bản release trên Xiaomi 13T, Android 16 (27/12/2026). Trên iPhone thật, tác giả chia sẻ được ảnh và lưu được vào Photos (#36, 28/12/2026). Chưa thử: iPad, từ chối quyền ảnh |
 | Hướng dẫn | Test luật chuyển bước trên `TankSim` thật (`tutorial_test.dart`); widget test cho bỏ qua, kết thúc, mở lại (`app_test.dart`) | Có |
 | Phản hồi | Test `Feedback` với `FakeOutput`; so file âm thanh với script. Nghe và cảm nhận rung thì thủ công trên máy thật | Có test; đã duyệt trên Xiaomi 13T, chưa thử trên iPhone |
-| Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, bốn lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |
+| Luật Pro | Test `Purchases` với `FakeBilling` (`purchases_test.dart`): mua, hủy, lỗi, chờ rồi duyệt, khôi phục, hoàn tiền, cửa hàng không trả lời, cờ `pro` từ bản sao lưu, cuộc đua giữa đối chiếu và mua. Widget test cho bốn trạng thái của trang Pro, các lối vào, nút Back, thẻ trên kệ theo số phiên (`app_test.dart`). Bộ đếm phiên với thời điểm truyền vào | Có. `PhoneBilling` không có test tự động |
 | Pro trên iOS Simulator | Thủ công, chạy app từ Xcode với `ios/Runner/Pro.storekit` (cửa hàng thử cục bộ, một sản phẩm `pro_lifetime`, đã gắn vào scheme Runner): mua, hủy, chờ duyệt, hoàn tiền, khôi phục. Hoàn tiền và duyệt nằm ở Debug ▸ StoreKit ▸ Manage Transactions… của Xcode. Chờ duyệt cần Ask to Buy: thêm `"_askToBuyEnabled": true` vào `settings` của file rồi chạy lại, và không commit dòng đó. Khôi phục mở hộp đăng nhập giả lập của Xcode; bấm Cancel ở đó thì app báo chưa kết nối được cửa hàng. `flutter run` không nạp file này và bản release không dùng nó | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator (iOS 27.3, Xcode 27.3): cả năm tình huống đúng, và Pro còn bật sau khi chạy lại app |
 | Luật đo lường | Test `Analytics` với `FakeAnalytics` (`analytics_test.dart`): đồng ý, công tắc, bản debug, SDK lỗi, bảy sự kiện. Đường UMP → `Analytics` và `ad_shown` ở `ads_test.dart`, `pro_purchase` ở `purchases_test.dart`, sự kiện từ màn hình ở `app_test.dart` | Có. `PhoneAnalytics` và phần đọc đồng ý trong `PhoneAds` không có test tự động |
 | Đo lường trên máy ảo | Thủ công, bản debug với `--dart-define=ANALYTICS=true --dart-define=UMP_DEBUG_EEA=true`, đọc log Firebase. iOS: mở app bằng `xcrun simctl launch` với `-FIRDebugEnabled`, đọc `log stream --level debug`. Android: `adb shell setprop log.tag.FA VERBOSE` và `log.tag.FA-SVC VERBOSE`, đọc `logcat` (sự kiện ở `FA-SVC`) | Đã thử 26/12/2026 trên iPhone 18 Pro Simulator và emulator Android 17: từ chối thì tắt (`2222`), đồng ý thì bật (`1111`) và ba mục quảng cáo vẫn bị từ chối, `round_start` và `pro_view` được ghi, tắt công tắc thì tắt thu thập và `reset`. Chưa thử: DebugView trên console, bản release, máy thật, `round_done`, `pro_purchase`, `ad_shown`, vùng không cần đồng ý |

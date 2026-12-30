@@ -6,6 +6,10 @@ int dayKey(DateTime time) {
   return local.year * 10000 + local.month * 100 + local.day;
 }
 
+/// [day] (see [dayKey]) as a date, at noon, which no change of the clocks skips.
+DateTime dateOf(int day) =>
+    DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100, 12);
+
 /// The tank of [toy] on [day] (see [dayKey]): the same on every phone, and
 /// from version 1.0 on the same for good.
 TankConfig dailyConfig(Toy toy, int day) =>

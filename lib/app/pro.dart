@@ -166,7 +166,7 @@ class _ProScreenState extends State<ProScreen> {
       appBar: AppBar(
         backgroundColor: AppColors.wall,
         leading: IconButton(
-          // Back leads to the settings, the skin sheet or the shelf.
+          // Back leads to wherever this page was opened from.
           tooltip: MaterialLocalizations.of(context).backButtonTooltip,
           icon: const Icon(Icons.arrow_back, color: AppColors.ink),
           onPressed: () {
@@ -195,18 +195,20 @@ class _ProScreenState extends State<ProScreen> {
                       ),
                 ],
               ),
-              const SizedBox(height: Space.xl),
+              const SizedBox(height: Space.lg),
               _benefit(Icons.block, l10n.proNoAds),
-              const SizedBox(height: Space.md),
+              const SizedBox(height: Space.sm),
               _benefit(Icons.palette, l10n.proSkins),
-              const SizedBox(height: Space.md),
+              const SizedBox(height: Space.sm),
               _benefit(Icons.science, l10n.proLab),
-              const SizedBox(height: Space.md),
+              const SizedBox(height: Space.sm),
+              _benefit(Icons.calendar_month, l10n.proArchive),
+              const SizedBox(height: Space.sm),
               Text(
                 l10n.proOnce,
                 style: AppText.caption.copyWith(color: AppColors.inkMuted),
               ),
-              const SizedBox(height: Space.xl),
+              const SizedBox(height: Space.lg),
               ..._offer(l10n),
             ],
           ),

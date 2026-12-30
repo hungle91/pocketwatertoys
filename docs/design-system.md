@@ -283,7 +283,7 @@ Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ th
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Ở Tank Lab, chỗ đó là biểu tượng `science`, đọc là "Tank Lab", và mũi tên có nhãn "Về Tank Lab". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ, không có điểm số trong lúc chơi.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Ở Tank Lab, chỗ đó là biểu tượng `science`, đọc là "Tank Lab", và mũi tên có nhãn "Về Tank Lab". Ở bể đã qua, chỗ đó là biểu tượng `calendar_month`, đọc là ngày của bể, và mũi tên có nhãn "Về bể đã qua". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ, không có điểm số trong lúc chơi.
 
 **Ngoại lệ: ván thử thách.** Sau bộ đếm, cách `space.md`, có thêm:
 
@@ -298,7 +298,7 @@ Thẻ `color.surface.card`, `radius.lg`, `shadow.md`, lệch lên trên giữa m
 
 Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
 
-Ở ván Tank Lab không có hai dòng kỷ lục và không có gì thay vào; nút phụ là "Về Tank Lab".
+Ở ván Tank Lab và ván trên bể đã qua không có hai dòng kỷ lục và không có gì thay vào; nút phụ là "Về Tank Lab" hoặc "Về bể đã qua".
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -320,7 +320,7 @@ Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể c�
 
 Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6) trên nền `color.surface.card`, lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
 
-Hiện có một tầng. Dưới hàng tên món là thẻ "Thử thách" (mục 9.14), rồi tới thẻ Pro (mục 9.12). Cả khối đặt giữa phần màn hình dưới dòng chữ đầu trang và phía trên ô banner (mục 9.7); chữ lớn trên màn nhỏ không đủ chỗ thì khối này cuộn được. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt, vùng chạm `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
+Hiện có một tầng. Dưới hàng tên món là thẻ "Thử thách" (mục 9.14), rồi tới thẻ Pro (mục 9.12). Cả khối đặt giữa phần màn hình dưới dòng chữ đầu trang và phía trên ô banner (mục 9.7); chữ lớn trên màn nhỏ không đủ chỗ thì khối này cuộn được. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt; đối xứng ở góc trên bên trái là nút lịch (`calendar_month`) 24 dp mở kho bể đã qua (mục 9.18). Vùng chạm của cả hai là `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
 
 Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 72/108 dp giữa và kéo dài pixel mép ra viền. Màn khởi động là màu `color.surface.wall`, không có ảnh riêng. Ảnh và icon do `tool/make_images.dart` làm ra; nguồn và quyền dùng ở `docs/asset-licenses.md`.
 
@@ -375,7 +375,7 @@ Bảng trượt từ dưới lên bằng `motion.base`, nền `color.surface.car
 Nền `color.surface.wall`. Thanh trên như cài đặt: mũi tên Back và tiêu đề "Pro" `text.title`. Nội dung cuộn được khi chữ lớn, lề `space.lg`. Từ trên xuống:
 
 1. Một hàng vỏ Pro ở giữa, mỗi vỏ là một vỏ máy thu nhỏ 56 × 64 như trong bảng chọn vỏ; trình đọc màn hình đọc tên vỏ. Thêm vỏ Pro vào `Skin` thì nó tự hiện ở đây.
-2. Ba dòng quyền lợi `text.body`, mỗi dòng một biểu tượng 24 dp `color.ink`: bỏ banner và quảng cáo toàn màn hình; mọi vỏ máy Pro, kể cả vỏ thêm sau; Tank Lab. Chỉ ghi quyền lợi đã có trong app, vì điều khoản viết "Pro mở những gì trang Pro trong app mô tả". Kho bể hằng ngày (#38) tự thêm dòng của mình.
+2. Bốn dòng quyền lợi `text.body`, mỗi dòng một biểu tượng 24 dp `color.ink`: bỏ banner và quảng cáo toàn màn hình; mọi vỏ máy Pro, kể cả vỏ thêm sau; Tank Lab; bể hằng ngày đã qua. Các dòng cách nhau `space.sm`. Chỉ ghi quyền lợi đã có trong app, vì điều khoản viết "Pro mở những gì trang Pro trong app mô tả". Câu phải ngắn: ở cỡ chữ 1,4 trên màn 360 × 800, hai nút ở cuối trang vẫn phải thấy được mà không cuộn (`test/l10n_test.dart`).
 3. Dòng "Mua một lần. Không phải gói thuê bao." `text.caption`, `color.ink.muted`.
 4. Nút chính "Mua Pro · {giá}", rồi nút phụ "Khôi phục mua". Hai nút rộng hết chiều ngang. Giá là chuỗi cửa hàng trả về, tải lại mỗi lần mở trang.
 
@@ -391,7 +391,7 @@ Chỗ của nút mua đổi theo trạng thái:
 - Nút "Khôi phục mua" có ở mọi trạng thái trừ "đã có Pro". Trong lúc một lần mua hoặc khôi phục đang chạy, cả hai nút tắt.
 - Mua xong thì trang đổi tại chỗ sang "đã có Pro". Không thêm tiếng hay rung ngoài `feedback.tap`.
 - Mua bị hủy: không hiện gì. Mua lỗi và kết quả khôi phục: thông báo ngắn (mục 9.13).
-- Nút Back về nơi đã mở trang: cài đặt, bảng chọn vỏ hoặc kệ.
+- Nút Back về nơi đã mở trang: cài đặt, bảng chọn vỏ, kho bể đã qua hoặc kệ.
 
 Trong cài đặt, mục "Bỏ quảng cáo" mở trang này. Khi đã có Pro, mục đó đổi thành "Bạn đã có Pro" với dấu tích `color.success` thay cho mũi tên, và vẫn mở trang Pro. Mục "Khôi phục mua" ngay dưới luôn hiện và chạy khôi phục tại chỗ.
 
@@ -447,7 +447,7 @@ Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ g
 | Dòng thêm | `text.label` | không có | "Chuỗi 5 ngày" | "Giữ thăng bằng · ★★☆" |
 | Kết quả | `text.body` | "42,3 giây · 31 lần bơm" | như bên | như bên |
 
-Ván Tank Lab có bố cục như chơi tự do, với dòng tên món là "Ném vòng · Tank Lab".
+Ván Tank Lab có bố cục như chơi tự do, với dòng tên món là "Ném vòng · Tank Lab". Ván trên bể đã qua có bố cục như bể hằng ngày, nhưng không có dòng chuỗi ngày.
 
 Dưới chữ là món đồ như trên màn hình (bể và hai nút bơm), to nhất có thể. Hoa văn của bộ trang trí (mục 3.6) phủ hết bề ngang ảnh phía sau món đồ và mờ dần ở trên và dưới; phần chữ giữ màu trơn. Dòng cuối là `pocketwatertoys.xocami.com`, `text.label`. Ngày viết đủ theo cách của ngôn ngữ, không viết "Hôm nay", vì ảnh còn được xem vào ngày khác. Sao là số sao của chính ván đó.
 
@@ -464,6 +464,18 @@ Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ v�
 - Nút tắt (`color.ink.disabled`) khi không bể hợp lệ nào có thêm hoặc bớt một thứ đó. Bớt còn 2 rổ thì số bóng tự về 4, thấy ngay trên cùng màn.
 - Trình đọc màn hình đọc nút là "Bớt: Số vòng" và "Thêm: Số vòng", con số là "Số vòng: 10", và tự đọc lại khi số đổi.
 - Không có hình xem trước: bể hiện ra khi chạm "Chơi luôn", và Back về lại đúng màn này.
+
+### 9.18 Màn bể đã qua (`archive`)
+
+Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Bể đã qua" `text.title`. Trang cuộn được khi chữ lớn. Một màn cho cả hai món. Từ trên xuống:
+
+1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Lúc mở, hôm qua được chọn sẵn.
+2. Ngày đang chọn, viết đủ theo cách của ngôn ngữ, `text.heading`, ở giữa.
+3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món. Chưa có Pro thì sau tên có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro.
+
+- Chọn ngày thì `feedback.tap`. Từ ván hoặc từ trang Pro quay lại thì ngày đang chọn còn nguyên.
+- Ở màn 360 × 640 và cỡ chữ thường, cả hai nút nằm trong màn hình mà không phải cuộn.
+- Không có dấu cho ngày đã xong: ván chơi từ kho không được ghi lại.
 
 ## 10. Trợ năng
 

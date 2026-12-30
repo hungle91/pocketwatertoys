@@ -3,3 +3,4 @@
 ## 0.1.1+2
 
 * Issues #37: Thêm Tank Lab cho người có Pro: chạm nút bình thí nghiệm trên mỗi món để chỉnh độ đặc của nước, số vật, số cọc hoặc số rổ rồi chơi trên bể của mình.
+* Issues #38: Thêm kho bể đã qua cho người có Pro: chạm nút lịch ở góc kệ, chọn một ngày trước hôm nay để chơi bể hằng ngày của ngày đó.

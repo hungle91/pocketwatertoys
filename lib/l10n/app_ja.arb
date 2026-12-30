@@ -121,5 +121,8 @@
   "labHoops": "ゴール",
   "labFewer": "{what}を減らす",
   "labMore": "{what}を増やす",
-  "proLab": "Tank Lab：水のとろみと、輪・ボール・棒・ゴールの数を選べる"
+  "proLab": "Tank Lab：水のとろみと、輪・ボール・棒・ゴールの数を選べる",
+  "archive": "過去の水槽",
+  "backToArchive": "過去の水槽に戻る",
+  "proArchive": "過去の日替わり水槽"
 }

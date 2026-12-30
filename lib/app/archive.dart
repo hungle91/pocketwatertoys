@@ -1,0 +1,150 @@
+import 'package:material_ui/material_ui.dart' hide Feedback;
+
+import '../game/daily.dart';
+import '../game/tank_config.dart';
+import '../l10n/app_localizations.dart';
+import '../services/analytics.dart';
+import '../services/feedback.dart';
+import '../services/store.dart';
+import '../theme/tokens.dart';
+import 'skins.dart';
+
+const archiveRoute = '/archive';
+
+/// The first day whose tank `test/daily_test.dart` keeps from changing.
+final _firstDay = DateTime(2027);
+
+/// Below [archiveRoute], so that Back leads there, also when the app opens on
+/// it.
+String pastRoute(Toy toy, int day) => '$archiveRoute/${toy.name}.$day';
+
+/// The toy and the day of a [pastRoute]; null for any other route.
+(Toy, int)? pastRound(String? route) {
+  final match = RegExp('^$archiveRoute/(\\w+)\\.(\\d+)\$')
+      .firstMatch(route ?? '');
+  final toy = Toy.values.asNameMap()[match?[1]];
+  return toy == null ? null : (toy, int.parse(match![2]!));
+}
+
+/// The daily tanks of the days gone by. Everyone can look; only an owner of Pro
+/// can play.
+class ArchiveScreen extends StatefulWidget {
+  const ArchiveScreen({
+    super.key,
+    required this.store,
+    required this.feedback,
+    required this.clock,
+  });
+
+  final Store store;
+  final Feedback feedback;
+  final DateTime Function() clock;
+
+  @override
+  State<ArchiveScreen> createState() => _ArchiveScreenState();
+}
+
+class _ArchiveScreenState extends State<ArchiveScreen> {
+  /// Both stay when midnight passes on this screen.
+  late final DateTime _today = widget.clock();
+  late final _yesterday = DateTime(_today.year, _today.month, _today.day - 1);
+
+  late DateTime _picked = _yesterday;
+
+  void _play(Toy toy) {
+    widget.feedback.tap();
+    final navigator = Navigator.of(context);
+    if (widget.store.pro) {
+      navigator.pushNamed(pastRoute(toy, dayKey(_picked)));
+    } else {
+      navigator.pushNamed('/pro', arguments: ProSource.archive);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    final theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: AppColors.wall,
+        leading: IconButton(
+          tooltip: l10n.backToShelf,
+          icon: const Icon(Icons.arrow_back, color: AppColors.ink),
+          onPressed: () {
+            widget.feedback.tap();
+            Navigator.of(context).pop();
+          },
+        ),
+        title: Text(l10n.archive, style: AppText.title),
+      ),
+      body: SafeArea(
+        child: ListView(
+          children: [
+            Theme(
+              // On Android the calendar vibrates by itself, whatever the
+              // settings of the app say.
+              data: theme.copyWith(
+                platform: TargetPlatform.iOS,
+                colorScheme: theme.colorScheme.copyWith(
+                  onSurface: AppColors.ink,
+                  onSurfaceVariant: AppColors.inkMuted,
+                ),
+              ),
+              child: CalendarDatePicker(
+                initialDate: _yesterday,
+                // A clock that is not there yet still leaves one day.
+                firstDate: _yesterday.isBefore(_firstDay)
+                    ? _yesterday
+                    : _firstDay,
+                lastDate: _yesterday,
+                currentDate: _today,
+                onDateChanged: (day) {
+                  widget.feedback.tap();
+                  setState(() => _picked = day);
+                },
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(
+                Space.lg,
+                0,
+                Space.lg,
+                Space.lg,
+              ),
+              child: ListenableBuilder(
+                listenable: widget.store,
+                builder: (context, _) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: Space.sm,
+                  children: [
+                    Text(
+                      MaterialLocalizations.of(context).formatFullDate(_picked),
+                      textAlign: TextAlign.center,
+                      style: AppText.heading,
+                    ),
+                    for (final (toy, name) in [
+                      (Toy.rings, l10n.toyRings),
+                      (Toy.hoops, l10n.toyHoops),
+                    ])
+                      FilledButton(
+                        onPressed: () => _play(toy),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: Space.sm,
+                          children: [
+                            Flexible(child: Text(name)),
+                            if (!widget.store.pro) const ProBadge(),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

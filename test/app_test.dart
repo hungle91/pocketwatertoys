@@ -1,12 +1,13 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
-import 'dart:typed_data';
 
 import 'package:flame/game.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/archive.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
@@ -1895,6 +1896,325 @@ void main() {
     });
   });
 
+  group('past tanks:', () {
+    late DateTime now;
+    DateTime clock() => now;
+    setUp(() => now = DateTime(2027, 2, 10, 20));
+
+    final names = {Toy.rings: l10n.toyRings, Toy.hoops: l10n.toyHoops};
+    final wayIn = find.byTooltip(l10n.archive);
+    Finder toyButton(Toy toy) => find.widgetWithText(FilledButton, names[toy]!);
+    String json(TankConfig tank) => jsonEncode(tank.toJson());
+
+    Future<Store> launchAsOwner(
+      WidgetTester tester, {
+      FakeAnalytics? statistics,
+      FakeAds? sdk,
+      FakeOutput? output,
+      ShareImage? share,
+    }) async {
+      final store = await tester.launch(
+        billing: FakeBilling()..owned = Ownership.owned,
+        statistics: statistics,
+        sdk: sdk,
+        output: output,
+        share: share,
+        clock: clock,
+      );
+      await tester.pump();
+      expect(store.pro, isTrue);
+      return store;
+    }
+
+    Future<void> leave(WidgetTester tester) async {
+      await tester.lifecycle(AppLifecycleState.inactive);
+      await tester.lifecycle(AppLifecycleState.resumed);
+    }
+
+    testWidgets('a day gone by is picked and played on its own tank', (
+      tester,
+    ) async {
+      await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      // Yesterday is picked from the start.
+      expect(find.text('Tuesday, February 9, 2027'), findsOneWidget);
+      await tester.tapAndWait(find.text('3'));
+      expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
+      for (final toy in Toy.values) {
+        await tester.tapAndWait(toyButton(toy));
+        expect(json(tester.game.config), json(dailyConfig(toy, 20270203)));
+        expect(
+          json(tester.game.config),
+          isNot(json(dailyConfig(toy, 20270210))),
+        );
+        // Starting over stays on that day.
+        await tester.tapAndWait(find.byTooltip(l10n.startOver));
+        expect(json(tester.game.config), json(dailyConfig(toy, 20270203)));
+        // Back leads to the calendar, with the day still picked.
+        await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+        expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
+      }
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+    });
+
+    testWidgets('without Pro the calendar can be seen, and playing leads to '
+        'the Pro page', (tester) async {
+      final statistics = FakeAnalytics();
+      final store = await tester.launch(clock: clock, statistics: statistics);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(find.text('3'));
+      for (final toy in Toy.values) {
+        expect(
+          find.descendant(of: toyButton(toy), matching: find.text(l10n.pro)),
+          findsOneWidget,
+        );
+        await tester.tapAndWait(toyButton(toy));
+        expect(find.byType(PlayScreen), findsNothing);
+        expect(find.byType(ProScreen), findsOneWidget);
+        expect(find.text(l10n.proArchive), findsOneWidget);
+        await tester.tapAndWait(find.byTooltip(back));
+        expect(find.byType(ArchiveScreen), findsOneWidget);
+      }
+      expect(statistics.lines, [
+        'pro_view {source: archive}',
+        'pro_view {source: archive}',
+      ]);
+
+      // Bought there, the same button plays the day that was picked.
+      await tester.tapAndWait(toyButton(Toy.hoops));
+      await tester.tapAndWait(find.text(l10n.proBuy(r'$3.99')));
+      expect(store.pro, isTrue);
+      await tester.tapAndWait(find.byTooltip(back));
+      expect(find.text(l10n.pro), findsNothing);
+      await tester.tapAndWait(toyButton(Toy.hoops));
+      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270203)));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('only the days from 2027 to yesterday can be picked', (
+      tester,
+    ) async {
+      await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      for (final day in ['10', '11']) {
+        await tester.tapAndWait(find.text(day));
+        expect(find.text('Tuesday, February 9, 2027'), findsOneWidget);
+      }
+      await tester.tapAndWait(find.byTooltip('Previous month'));
+      await tester.tapAndWait(find.text('1'));
+      expect(find.text('Friday, January 1, 2027'), findsOneWidget);
+      expect(find.byTooltip('Previous month'), findsNothing);
+    });
+
+    testWidgets('a clock from before 2027 still has yesterday', (tester) async {
+      now = DateTime(2026, 12, 30, 9);
+      await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      expect(find.text('Tuesday, December 29, 2026'), findsOneWidget);
+      await tester.tapAndWait(toyButton(Toy.rings));
+      expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20261229)));
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a finished round counts, but mends no streak, sets no record '
+        'and shows no ad', (tester) async {
+      // Only the 9th is missing between two streaks.
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'progress': '{"v":1,"tutorialSeen":true,"sessions":4}',
+            'daily': jsonEncode({
+              'v': 1,
+              'done': {
+                'rings': [20270207, 20270208, 20270210],
+              },
+            }),
+          });
+      final statistics = FakeAnalytics();
+      final sdk = FakeAds();
+      final store = await tester.launch(
+        statistics: statistics,
+        sdk: sdk,
+        clock: clock,
+      );
+      // An ad is there from before Pro.
+      now = now.add(const Duration(minutes: 4));
+      store.pro = true;
+      await tester.pump();
+      expect(find.text(l10n.streak(1)), findsOneWidget);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(toyButton(Toy.rings));
+      store.pro = false;
+      tester.game.onPress!();
+      tester.game.sim
+        ..time = 42.3
+        ..presses = 31;
+      tester.game.done.value = true;
+      await tester.play(1);
+
+      expect(find.text(l10n.resultStats(42.3, 31)), findsOneWidget);
+      expect(find.text(l10n.resultBestSeconds(42.3)), findsNothing);
+      expect(find.text(l10n.resultBestPresses(31)), findsNothing);
+      expect(find.textContaining('streak'), findsNothing);
+      expect(store.records.bestSeconds, isEmpty);
+      expect(store.records.bestPresses, isEmpty);
+      expect(store.progress.roundsDone, 1);
+      expect(store.daily.done, {
+        'rings': {20270207, 20270208, 20270210},
+      });
+      expect(statistics.lines, [
+        'round_start {toy: rings, mode: archive}',
+        'round_done {toy: rings, mode: archive, seconds: 42.3, pumps: 31}',
+      ]);
+
+      await tester.tapAndWait(find.text(l10n.backToArchive));
+      expect(find.byType(ArchiveScreen), findsOneWidget);
+      expect(sdk.shown, isEmpty);
+      expect(store.rounds.unfinished, isEmpty);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.streak(1)), findsOneWidget);
+    });
+
+    testWidgets('each toy keeps its last unfinished round, apart from that of '
+        'today', (tester) async {
+      final store = await launchAsOwner(tester);
+      await tester.tapAndWait(find.text(l10n.today).first);
+      tester.game.sim.presses = 2;
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      await tester.tapAndWait(wayIn);
+      for (final (toy, presses) in [(Toy.rings, 4), (Toy.hoops, 5)]) {
+        await tester.tapAndWait(toyButton(toy));
+        expect(tester.game.sim.presses, 0);
+        tester.game.sim.presses = presses;
+        await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+      }
+      expect(store.rounds.unfinished.keys, [
+        'rings.daily',
+        'rings.archive',
+        'hoops.archive',
+      ]);
+      for (final (toy, presses) in [(Toy.rings, 4), (Toy.hoops, 5)]) {
+        await tester.tapAndWait(toyButton(toy));
+        expect(tester.game.sim.presses, presses);
+        await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+      }
+
+      // Another day starts its own round.
+      await tester.tapAndWait(find.text('3'));
+      await tester.tapAndWait(toyButton(Toy.rings));
+      expect(tester.game.sim.presses, 0);
+      await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.tapAndWait(find.text(l10n.today).first);
+      expect(tester.game.sim.presses, 2);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('closed in its round, the app opens on it, also on a later '
+        'day, but not once Pro is gone', (tester) async {
+      addTearDown(
+        () => tester.binding.handleAppLifecycleStateChanged(
+          AppLifecycleState.resumed,
+        ),
+      );
+      await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(find.text('3'));
+      await tester.tapAndWait(toyButton(Toy.hoops));
+      tester.game.sim.presses = 4;
+      await leave(tester);
+
+      now = DateTime(2027, 2, 12, 9);
+      await launchAsOwner(tester);
+      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270203)));
+      expect(tester.game.sim.presses, 4);
+      await leave(tester);
+
+      await tester.launch(clock: clock);
+      expect(find.byType(PlayScreen), findsNothing);
+      expect(find.byType(ArchiveScreen), findsNothing);
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+
+      // The page is below the round that the app opened on.
+      await launchAsOwner(tester);
+      await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+      expect(find.byType(ArchiveScreen), findsOneWidget);
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(find.text(l10n.shelfSubtitle), findsOneWidget);
+    });
+
+    testWidgets('picking a day is felt only through the settings of the app', (
+      tester,
+    ) async {
+      final platform = <String>[];
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (call) async {
+          platform.add(call.method);
+          return null;
+        },
+      );
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(find.text('3'));
+      await tester.tapAndWait(find.text('February 2027'));
+      expect(platform, isNot(contains('HapticFeedback.vibrate')));
+    });
+
+    testWidgets('the picture of a result has the day, and no streak', (
+      tester,
+    ) async {
+      var shared = 0;
+      await launchAsOwner(tester, share: (_, _) async => shared++);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(toyButton(Toy.rings));
+      tester.game.done.value = true;
+      await tester.play(1);
+      await tester.runAsync(() async {
+        await tester.tap(find.byTooltip(l10n.shareResult));
+        while (shared == 0) {
+          await Future<void>.delayed(const Duration(milliseconds: 10));
+        }
+      });
+      expect(shared, 1);
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('every button is big enough and has a name to read out', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      Future<void> check() async {
+        await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
+        await expectLater(tester, meetsGuideline(labeledTapTargetGuideline));
+      }
+
+      await tester.launch(clock: clock);
+      await check();
+      await tester.tapAndWait(wayIn);
+      await check();
+
+      await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(toyButton(Toy.rings));
+      await check();
+      expect(
+        find.bySemanticsLabel('Tuesday, February 9, 2027'),
+        findsOneWidget,
+      );
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+    });
+  });
+
   group('sharing a result:', () {
     final button = find.byTooltip(l10n.shareResult);
     late List<(Uint8List, Rect)> shared;
@@ -3041,7 +3361,10 @@ void main() {
     testWidgets('without a network the page says so, asks again on request, '
         'and the game still plays', (tester) async {
       final billing = FakeBilling()..offline = true;
-      final store = await tester.launch(billing: billing);
+      final store = await tester.launch(
+        billing: billing,
+        size: const Size(360, 800),
+      );
       await openFromSettings(tester);
       expect(find.text(l10n.proUnavailable), findsOneWidget);
       expect(buy, findsNothing);
@@ -3114,7 +3437,10 @@ void main() {
     testWidgets('a purchase that waits for approval is said on the page, and '
         'Pro comes by itself', (tester) async {
       final billing = FakeBilling()..outcome = BillingEvent.pending;
-      final store = await tester.launch(billing: billing);
+      final store = await tester.launch(
+        billing: billing,
+        size: const Size(360, 800),
+      );
       await openFromSettings(tester);
       await tester.tapAndWait(buy);
       expect(find.text(l10n.proPending), findsOneWidget);

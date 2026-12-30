@@ -6,6 +6,7 @@ import 'package:flame/extensions.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../game/challenges.dart';
+import '../game/daily.dart';
 import '../game/tank_config.dart';
 import '../game/tank_game.dart';
 import '../l10n/app_localizations.dart';
@@ -21,7 +22,8 @@ const _site = 'pocketwatertoys.xocami.com';
 typedef ShareImage = Future<void> Function(Uint8List png, Rect origin);
 
 /// What the picture of a round says above the toy, from the top. [day] and
-/// [streak] belong to a daily tank, the stars to a challenge. [lab] is for a
+/// [streak] belong to a daily tank, one of a day gone by has no [streak], and
+/// the stars belong to a challenge. [lab] is for a
 /// tank of Tank Lab.
 List<(String, TextStyle)> shareLines(
   AppLocalizations l10n,
@@ -35,10 +37,8 @@ List<(String, TextStyle)> shareLines(
 }) {
   final (what, more) = switch ((day, challenge)) {
     (final day?, _) => (
-      dates.formatCompactDate(
-        DateTime(day ~/ 10000, day ~/ 100 % 100, day % 100),
-      ),
-      l10n.streak(streak!),
+      dates.formatCompactDate(dateOf(day)),
+      streak == null ? null : l10n.streak(streak),
     ),
     (_, (final challenge, final stars)) => (
       l10n.challengeNumber(challengesOf(toy).indexOf(challenge) + 1),

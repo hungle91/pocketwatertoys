@@ -5,7 +5,10 @@ enum Mode {
   free,
   daily,
   challenge,
-  lab;
+  lab,
+
+  /// The daily tank of a day gone by.
+  archive;
 
   /// Names [toy] in this mode in storage and in routes, such as `rings.free`.
   /// A challenge goes by `Challenge.key` instead.

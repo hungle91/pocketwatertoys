@@ -22,13 +22,13 @@ App chỉ lưu những thứ sau trên máy của bạn:
 - tiến độ: đã xem hướng dẫn hay chưa, số phiên và số ván đã chơi, số sao cao nhất bạn đạt ở từng thử thách, vỏ máy đang mượn cùng thời điểm hết hạn mượn;
 - kỷ lục: thời gian tốt nhất và số lần bơm ít nhất của từng món;
 - bể hằng ngày: những ngày bạn đã chơi xong, theo từng món;
-- các ván đang chơi dở, kể cả ván của bể hằng ngày, của từng thử thách và của Tank Lab, để bạn chơi tiếp;
+- các ván đang chơi dở, kể cả ván của bể hằng ngày, của bể đã qua, của từng thử thách và của Tank Lab, để bạn chơi tiếp;
 - bạn đã có Pro hay chưa, theo thông tin từ cửa hàng, và, trong lúc một lần mua chờ duyệt, nơi bạn đã mở trang Pro;
 - thời điểm quảng cáo toàn màn hình gần nhất, cùng số quảng cáo toàn màn hình đã hiện và số lượt mượn vỏ máy trong ngày.
 
 Chúng tôi không có máy chủ, nên không thấy được dữ liệu này.
 
-Khi bạn bấm Chia sẻ ở một ván đã xong, app tạo một ảnh kết quả: món đồ chơi, thời gian và số lần bơm của bạn, và bạn có phá kỷ lục không; với bể hằng ngày thì có ngày của bể và chuỗi ngày của bạn; với thử thách thì có số bài, luật và số sao của bạn; với Tank Lab thì có tên Tank Lab. App đưa ảnh cho bảng chia sẻ của điện thoại, và ảnh chỉ tới nơi bạn chọn gửi. Chúng tôi không nhận được ảnh. Một bản sao nằm trong file tạm của app cho tới khi hệ thống dọn đi.
+Khi bạn bấm Chia sẻ ở một ván đã xong, app tạo một ảnh kết quả: món đồ chơi, thời gian và số lần bơm của bạn, và bạn có phá kỷ lục không; với bể hằng ngày thì có ngày của bể và chuỗi ngày của bạn; với bể đã qua thì có ngày của bể; với thử thách thì có số bài, luật và số sao của bạn; với Tank Lab thì có tên Tank Lab. App đưa ảnh cho bảng chia sẻ của điện thoại, và ảnh chỉ tới nơi bạn chọn gửi. Chúng tôi không nhận được ảnh. Một bản sao nằm trong file tạm của app cho tới khi hệ thống dọn đi.
 
 Điện thoại của bạn có thể chép dữ liệu này vào bản sao lưu của nó. Android có thể sao lưu lên tài khoản Google của bạn. iOS đưa dữ liệu vào bản sao lưu của máy, trên iCloud hoặc trên máy tính. Các bản sao lưu đó thuộc tài khoản Google hoặc Apple của bạn và do bạn quản lý ở đó. Chúng tôi không truy cập được.
 

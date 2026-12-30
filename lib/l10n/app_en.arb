@@ -598,5 +598,17 @@
   "proLab": "Tank Lab: choose how thick the water is and how many pieces, pegs and hoops are in it",
   "@proLab": {
     "description": "On the Pro page: one of the things that Pro gives."
+  },
+  "archive": "Past tanks",
+  "@archive": {
+    "description": "The page with the daily tanks of the days gone by: its title, and the name of the calendar button on the shelf. Keep it short."
+  },
+  "backToArchive": "Back to past tanks",
+  "@backToArchive": {
+    "description": "Leaves a round on the daily tank of a day gone by: the arrow of the play screen and the button of the result card."
+  },
+  "proArchive": "The daily tanks of past days",
+  "@proArchive": {
+    "description": "On the Pro page: one of the things that Pro gives. Keep it short."
   }
 }
