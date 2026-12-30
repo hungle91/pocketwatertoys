@@ -15,7 +15,11 @@ const _swirlGain = 8.0, _swirlTau = 1.8;
 const _ringHold = 0.4, _ballHold = 0.5; // seconds in place before it counts
 const _biteHold = 0.5, _biteReach = 0.35; // metres from the mouth to the hook
 const _noseUp = 0.4; // how hard a fish turns its mouth upwards, m²/s²
-const _reelSpeed = 4.0, _reelTurn = 6.0; // m/s and rad/s of a hooked fish
+const _slotHold = 0.25, _slotReach = 0.3; // metres from a coin's tip to a slot
+const _upright = 0.9; // the sine of a coin's angle from which it stands
+const _edgeUp = 0.2; // how hard a coin turns onto its edge, m²/s²
+const _reelSpeed = 4.0,
+    _reelTurn = 6.0; // m/s and rad/s of a scored fish or coin
 const _rackDrop = 0.2; // from the lid to the mouth of a fish that hangs there
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
@@ -145,6 +149,21 @@ class TankSim {
       case Toy.fishing:
         // A lure is no body: nothing in this tank can hold a fish back.
         break;
+      case Toy.coins:
+        // Solid, and its slot is no gap: no coin gets in or wedges there.
+        for (final b in config.banks) {
+          final eaves = b.y - roofRise, bottom = b.y - bankDepth;
+          _tank.createShape(
+            Polygon([
+              Vector2(b.x, b.y),
+              Vector2(b.x + bankHalf, eaves),
+              Vector2(b.x + bankHalf, bottom),
+              Vector2(b.x - bankHalf, bottom),
+              Vector2(b.x - bankHalf, eaves),
+            ]),
+            _surface(),
+          );
+        }
     }
 
     // Stacked in three columns above the floor.
@@ -153,6 +172,7 @@ class TankSim {
       Toy.rings => 0.28,
       Toy.hoops => 0.55,
       Toy.fishing => 0.4,
+      Toy.coins => 0.2,
     };
     for (var i = 0; i < count; i++) {
       final was = placed.elementAtOrNull(i);
@@ -171,6 +191,7 @@ class TankSim {
             Toy.rings => 0.3,
             Toy.hoops => 0.22,
             Toy.fishing => 0.25,
+            Toy.coins => 0.3,
           },
           angularDamping: 1.5,
         ),
@@ -210,12 +231,34 @@ class TankSim {
             _surface(),
           );
           body.isEnabled = !racked;
+        case Toy.coins:
+          body.createShape(
+            Capsule(
+              center1: Vector2(-coinHalf, 0),
+              center2: Vector2(coinHalf, 0),
+              radius: coinR,
+            ),
+            _surface(),
+          );
+          body.isEnabled = !scored;
       }
       pieces.add(
         Piece(body, config.pieceColors[i])
           ..scored = scored
           ..landed = scored,
       );
+    }
+    if (toy == Toy.coins) {
+      // A coin that was on its way down lies in its bank, wherever it was
+      // saved. All the places first: each depends on where the others are.
+      final places = [
+        for (final (i, p) in pieces.indexed) p.scored ? _stack(i) : null,
+      ];
+      for (final (i, place) in places.indexed) {
+        if (place != null) {
+          pieces[i].body.setTransform(place, const Rot.identity());
+        }
+      }
     }
   }
 
@@ -355,7 +398,7 @@ class TankSim {
     world.step(dt);
     if (_clockRuns && !done) time += dt;
     _checkHits(dt);
-    if (toy == Toy.fishing) {
+    if (toy == Toy.fishing || toy == Toy.coins) {
       _reel(dt);
     } else {
       _checkLandings(falling, dt);
@@ -377,9 +420,11 @@ class TankSim {
         half = ringHalf;
       case Toy.fishing:
         half = fishHalf;
+      case Toy.coins:
+        half = coinHalf;
     }
-    // Each end of a ring or a fish feels the water where it is, so uneven flow
-    // tumbles it.
+    // Each end of a ring, a fish or a coin feels the water where it is, so
+    // uneven flow tumbles it.
     for (final x in [-half, half]) {
       final p = b.worldPoint(Vector2(x, 0));
       final rx = p.x - c.x, ry = p.y - c.y;
@@ -395,6 +440,8 @@ class TankSim {
     // In still water a fish comes to stand on its tail. After the water, as
     // the rounds of trace_test have it.
     if (toy == Toy.fishing) b.applyTorque(_noseUp * m * math.cos(b.angle));
+    // And a coin comes to stand on its edge, either end up.
+    if (toy == Toy.coins) b.applyTorque(_edgeUp * m * math.sin(2 * b.angle));
   }
 
   /// The target that [piece] is in place on, or -1.
@@ -410,6 +457,16 @@ class TankSim {
           }
         }
         return -1;
+      case Toy.coins:
+        // On edge, with its lower tip at the slot.
+        final up = math.sin(piece.body.angle);
+        if (up.abs() < _upright) return -1;
+        final tip = piece.body.worldPoint(
+          Vector2(up > 0 ? -coinTip : coinTip, 0),
+        );
+        return config.banks.indexWhere(
+          (b) => tip.distanceTo(Vector2(b.x, b.y)) < _slotReach,
+        );
       case Toy.hoops:
         // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1`
         // is another double, and the rounds of trace_test must stay as they
@@ -486,16 +543,47 @@ class TankSim {
     onLand?.call(landed == pieces.length);
   }
 
-  /// Pulls each hooked fish to its place below the lid. A fish there is out
-  /// of the physics, so it is in no other fish's way.
+  /// The bank that a scored [coin] went into, read from where it is, so a
+  /// restored round counts on from its scored coins.
+  int bankOf(Piece coin) {
+    final x = coin.body.position.x;
+    var nearest = 0;
+    for (final (b, bank) in config.banks.indexed) {
+      if ((x - bank.x).abs() < (x - config.banks[nearest].x).abs()) nearest = b;
+    }
+    return nearest;
+  }
+
+  /// Where coin [i] lies once it is in its bank: flat, on the coins that went
+  /// in before it. Those are the ones below it, also while it still drops.
+  Vector2 _stack(int i) {
+    final bank = bankOf(pieces[i]), y = pieces[i].body.position.y;
+    var below = 0;
+    for (final (j, other) in pieces.indexed) {
+      final otherY = other.body.position.y;
+      if (other.scored &&
+          bankOf(other) == bank &&
+          (otherY < y || otherY == y && j < i)) {
+        below++;
+      }
+    }
+    final Bank(:x, y: slot) = config.banks[bank];
+    return Vector2(x, slot - bankDepth + bankFloor + 2 * coinR * below);
+  }
+
+  /// Carries each hooked fish to its place below the lid, and each coin that
+  /// went into a slot to its place in the bank. Such a piece is out of the
+  /// physics, so it is in no other one's way.
   void _reel(double dt) {
     _sinceLanding += dt;
+    final fishing = toy == Toy.fishing;
     for (final (i, piece) in pieces.indexed) {
       if (!piece.scored || piece.landed) continue;
-      final body = piece.body, to = _rack(i);
+      final body = piece.body, to = fishing ? _rack(i) : _stack(i);
       final way = to - body.position, reach = _reelSpeed * dt;
-      final off = math.pi / 2 - body.angle;
-      // The short way round to mouth up.
+      final rest = fishing ? math.pi / 2 : 0.0;
+      final off = rest - body.angle;
+      // The short way round to mouth up, or to flat.
       final turn = math.atan2(math.sin(off), math.cos(off));
       if (way.length > reach) {
         body.setTransform(
@@ -505,7 +593,7 @@ class TankSim {
           ),
         );
       } else if (_sinceLanding >= _landGap) {
-        body.setTransform(to, Rot.fromAngle(math.pi / 2));
+        body.setTransform(to, Rot.fromAngle(rest));
         _land(piece);
       }
     }
@@ -516,6 +604,7 @@ class TankSim {
       Toy.rings => _ringHold,
       Toy.hoops => _ballHold,
       Toy.fishing => _biteHold,
+      Toy.coins => _slotHold,
     };
     var scoredNow = false;
     for (final piece in pieces) {
@@ -527,13 +616,12 @@ class TankSim {
         final color = switch (toy) {
           Toy.rings => config.pegs[target].color,
           Toy.hoops => config.hoops[target].color,
-          Toy.fishing => null,
+          Toy.fishing || Toy.coins => null,
         };
         if (color != null && color != piece.color) _broken = true;
-        if (toy == Toy.fishing) {
-          piece
-            ..lure = target
-            ..body.isEnabled = false;
+        if (toy == Toy.fishing) piece.lure = target;
+        if (toy == Toy.fishing || toy == Toy.coins) {
+          piece.body.isEnabled = false;
         }
       }
     }

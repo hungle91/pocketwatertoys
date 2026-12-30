@@ -7,7 +7,7 @@ Kệ đồ chơi nước cầm tay: người chơi bơm nước để đẩy v�
 ### Món và bể
 
 **Toy** (món):
-Một món đồ chơi nước trên kệ, có cách chơi riêng. Hiện có Ring Toss, Water Hoops và Câu cá (Go Fishing). Câu cá mới có Mode Free.
+Một món đồ chơi nước trên kệ, có cách chơi riêng. Hiện có Ring Toss, Water Hoops, Câu cá (Go Fishing) và Thả xu (Coin Drop). Câu cá và Thả xu mới có Mode Free.
 _Avoid_: game, trò chơi, chế độ
 
 **Tank** (bể):
@@ -15,11 +15,11 @@ Bố cục để chơi: các Target và các Piece của một Toy.
 _Avoid_: màn, level
 
 **Piece** (vật):
-Thứ trôi trong nước và phải đưa vào đích: vòng, bóng hoặc cá.
+Thứ trôi trong nước và phải đưa vào đích: vòng, bóng, cá hoặc xu.
 _Avoid_: item, object
 
 **Target** (đích):
-Nơi nhận Piece: cọc, rổ hoặc lưỡi câu. Lưỡi câu là `Lure` trong mã, không phải `Hook`, để không lẫn với `Hoop`.
+Nơi nhận Piece: cọc, rổ, lưỡi câu hoặc ống heo. Lưỡi câu là `Lure` trong mã, không phải `Hook`, để không lẫn với `Hoop`. Ống heo là `Bank`; khe của nó ở đỉnh mái.
 _Avoid_: goal
 
 ### Chơi

@@ -64,6 +64,15 @@ void main() {
     expect(white(lure.x - TankTokens.hookBend, lure.y + 1), greaterThan(0));
     final freeLure = freeFishing.lures[0];
     expect(white(freeLure.x - TankTokens.hookBend, freeLure.y + 1), 0);
+
+    // The roof of a bank.
+    const bank = Bank(3.0, 8.0);
+    white = await whiteIn(
+      TankConfig.coins(banks: const [bank], pieceColors: const [0]),
+    );
+    expect(white(bank.x, bank.y - 0.2), greaterThan(0));
+    final freeBank = freeCoins.banks[0];
+    expect(white(freeBank.x, freeBank.y - 0.2), 0);
   });
 
   test('a backdrop fills the tank, behind the pieces', () async {

@@ -7,7 +7,7 @@ Tài liệu này rút từ báo cáo nghiên cứu `APK_FEATURE_ANALYSIS.md` (ph
 
 ## 1. Sản phẩm
 
-Một kệ nhỏ gồm vài món đồ chơi nước cầm tay kiểu thập niên 90: bấm nút bơm, nước đẩy vòng, bóng và cá, người chơi canh cho chúng vào cọc, rổ hoặc lưỡi câu. Chơi offline, không đồng hồ, không thua.
+Một kệ nhỏ gồm vài món đồ chơi nước cầm tay kiểu thập niên 90: bấm nút bơm, nước đẩy vòng, bóng, cá và xu, người chơi canh cho chúng vào cọc, rổ, lưỡi câu hoặc ống heo. Chơi offline, không đồng hồ, không thua.
 
 | | |
 |---|---|
@@ -42,7 +42,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 ### 4.1 Cốt lõi
 
 - Hai nút bơm. Giữ càng lâu lực càng mạnh; bơm hết hơi thì phải nhả để hồi; bấm bên đối diện để dập dòng nước.
-- Món 1: Ring Toss. Món 2: Water Hoops. Món 3: Câu cá (tên tiếng Anh là Go Fishing), mới có chơi tự do: chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua (#42).
+- Món 1: Ring Toss. Món 2: Water Hoops. Món 3: Câu cá (tên tiếng Anh là Go Fishing), mới có chơi tự do: chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua (#42). Món 4: Thả xu (tên tiếng Anh là Coin Drop), cũng mới có chơi tự do (#43).
 - Chơi tự do, không giờ. Đổ lại từ đầu hoặc về kệ bất cứ lúc nào. Đổ lại có hiệu lực ngay, kèm nút hoàn tác trong 5 giây.
 
 ### 4.2 Trải nghiệm thiết yếu
@@ -60,7 +60,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 
 | Miễn phí | Pro (3,99 USD, mua một lần) |
 |---|---|
-| Cả ba món, chơi không giới hạn | Bỏ banner và interstitial |
+| Cả bốn món, chơi không giới hạn | Bỏ banner và interstitial |
 | Bể hằng ngày của hôm nay | Kho bể hằng ngày đã qua |
 | Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ |
 | 2 vỏ máy mặc định, 1 vỏ mở sau 10 ván xong, tính chung mọi món | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
@@ -87,18 +87,18 @@ Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mụ
 
 ## 5. Luật chơi
 
-Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 400 giây và Water Hoops trong khoảng 200 giây (trung vị của 60 ván), và Câu cá trong khoảng 320 giây (trung vị của 100 ván, lâu nhất 907 giây); người thật chưa đo.
+Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 400 giây và Water Hoops trong khoảng 200 giây (trung vị của 60 ván), Câu cá trong khoảng 320 giây (trung vị của 100 ván, lâu nhất 907 giây), và Thả xu trong khoảng 260 giây (trung vị của 400 ván, lâu nhất 767 giây); người thật chưa đo.
 
-| | Ring Toss | Water Hoops | Câu cá |
-|---|---|---|---|
-| Vật và đích | 10 vòng, 2 cọc | 8 bóng, 3 rổ có lưới ở ba độ cao | 6 cá, 3 lưỡi câu treo trên dây ở ba độ cao |
-| Được tính khi | Vòng nằm phẳng và lọt xuống cọc | Bóng qua vành từ trên xuống và nằm trong lưới 0,5 giây | Miệng cá ở sát một lưỡi câu trống (cách dưới 0,35) trong 0,5 giây |
-| Sau khi tính | Vòng ở yên trên cọc | Bóng ở yên trong lưới | Cá được kéo lên và treo yên dưới nắp bể, mỗi con một chỗ. Lưỡi câu trống trở lại khi cá của nó tới nơi |
-| Kỹ năng chính | Canh lúc vòng nằm phẳng | Bơm nhẹ và đúng lúc; bơm mạnh thì bóng bay quá rổ | Bơm vừa đủ để miệng cá dừng ở lưỡi câu. Nước lặng thì cá tự dựng đầu lên; dòng nước lệch làm nó xoay |
-| Tránh bị kẹt | Mỗi cọc đủ chỗ cho cả 10 vòng | Mỗi rổ chứa 4 bóng, tổng 12 chỗ cho 8 bóng | Trong bể không có vật cản nào ngoài đáy: dây và lưỡi câu không chặn cá, cá đã câu không cản cá còn bơi. Một lưỡi câu nhận lần lượt mọi con cá |
-| Ván xong | Móc đủ 10 vòng | Vào đủ 8 bóng | Câu đủ 6 cá |
-| Kết quả | Thời gian và số lần bơm, chỉ hiện sau ván | Như Ring Toss | Như Ring Toss |
-| Biến thể cho thử thách | Đúng màu, giới hạn lần bơm, giữ thăng bằng hai cọc | Đúng màu, giới hạn lần bơm, vành hẹp | Chưa có thử thách |
+| | Ring Toss | Water Hoops | Câu cá | Thả xu |
+|---|---|---|---|---|
+| Vật và đích | 10 vòng, 2 cọc | 8 bóng, 3 rổ có lưới ở ba độ cao | 6 cá, 3 lưỡi câu treo trên dây ở ba độ cao | 8 xu, 3 ống heo ở ba độ cao, đứng giữa hai vòi nước |
+| Được tính khi | Vòng nằm phẳng và lọt xuống cọc | Bóng qua vành từ trên xuống và nằm trong lưới 0,5 giây | Miệng cá ở sát một lưỡi câu trống (cách dưới 0,35) trong 0,5 giây | Xu dựng đứng (nghiêng dưới 26°) và đầu dưới của nó ở sát khe trên nóc ống heo (cách dưới 0,3) trong 0,25 giây |
+| Sau khi tính | Vòng ở yên trên cọc | Bóng ở yên trong lưới | Cá được kéo lên và treo yên dưới nắp bể, mỗi con một chỗ. Lưỡi câu trống trở lại khi cá của nó tới nơi | Xu rơi vào ống heo và nằm yên, chồng lên các xu vào trước |
+| Kỹ năng chính | Canh lúc vòng nằm phẳng | Bơm nhẹ và đúng lúc; bơm mạnh thì bóng bay quá rổ | Bơm vừa đủ để miệng cá dừng ở lưỡi câu. Nước lặng thì cá tự dựng đầu lên; dòng nước lệch làm nó xoay | Thả cho xu rơi dựng đứng đúng nóc ống heo. Nước lặng thì xu tự dựng đứng; dòng nước lệch làm nó lật. Xu nằm ngang trượt khỏi mái dốc |
+| Tránh bị kẹt | Mỗi cọc đủ chỗ cho cả 10 vòng | Mỗi rổ chứa 4 bóng, tổng 12 chỗ cho 8 bóng | Trong bể không có vật cản nào ngoài đáy: dây và lưỡi câu không chặn cá, cá đã câu không cản cá còn bơi. Một lưỡi câu nhận lần lượt mọi con cá | Ống heo là khối đặc và khe không phải lỗ thật, nên không xu nào kẹt trong khe. Xu đã vào không cản xu khác, và mỗi ống heo đủ chỗ cho cả 8 xu |
+| Ván xong | Móc đủ 10 vòng | Vào đủ 8 bóng | Câu đủ 6 cá | Vào đủ 8 xu |
+| Kết quả | Thời gian và số lần bơm, chỉ hiện sau ván | Như Ring Toss | Như Ring Toss | Như Ring Toss |
+| Biến thể cho thử thách | Đúng màu, giới hạn lần bơm, giữ thăng bằng hai cọc | Đúng màu, giới hạn lần bơm, vành hẹp | Chưa có thử thách | Chưa có thử thách |
 
 Có 16 thử thách, Ring Toss và Water Hoops mỗi món 8, mở hết từ đầu và xếp từ dễ đến khó. Mỗi thử thách có một luật chính (vành hẹp đi kèm giới hạn lần bơm) và ba sao cộng dồn:
 
@@ -114,7 +114,7 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 
 | Màn | Nội dung |
 |---|---|
-| Kệ | Các món đứng trên kệ, chạm để chơi. Trên điện thoại kệ có hai tầng: Ring Toss và Water Hoops ở tầng trên, Câu cá ở tầng dưới; màn hình đủ rộng thì cả ba đứng một tầng. Hai tầng cùng các thẻ bên dưới cao hơn màn hình của phần lớn điện thoại, nên kệ cuộn dọc: trên máy nhỏ, nút bảng màu của Câu cá và hai thẻ nằm dưới màn hình lúc mở app. Món Câu cá chỉ có nút bảng màu: chưa có nút "Hôm nay" và nút Tank Lab. Thẻ "Thử thách" với tổng số sao nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt, nút lịch ở góc bên kia mở kho bể đã qua. Là màn chính; không có menu riêng |
+| Kệ | Các món đứng trên kệ, chạm để chơi. Trên điện thoại kệ có hai tầng: Ring Toss và Water Hoops ở tầng trên, Câu cá và Thả xu ở tầng dưới; màn hình rộng hơn thì tầng trên có ba món, rồi cả bốn. Hai tầng cùng các thẻ bên dưới cao hơn màn hình của phần lớn điện thoại, nên kệ cuộn dọc: trên máy nhỏ, nút bảng màu của hai món tầng dưới và hai thẻ nằm dưới màn hình lúc mở app. Câu cá và Thả xu chỉ có nút bảng màu: chưa có nút "Hôm nay" và nút Tank Lab. Thẻ "Thử thách" với tổng số sao nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt, nút lịch ở góc bên kia mở kho bể đã qua. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại |
 | Kết quả | Lớp phủ trên màn chơi: kết quả ván này, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là chuỗi ngày. Tank Lab cũng không có kỷ lục, và nút phụ về màn chỉnh. Bể đã qua cũng vậy, và nút phụ về lịch. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
 | Vỏ máy, nền bể và trang trí | Một bảng với ba thẻ "Vỏ", "Nền" và "Trang trí", mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ. Mỗi món chọn riêng |
@@ -137,7 +137,7 @@ Mọi phase làm xong trước khi phát hành, nên điều kiện chuyển pha
 | **1. MVP nội bộ** | Đủ 10 vòng và 8 bóng với 3 rổ; kệ và vỏ máy; hướng dẫn; âm thanh, rung; cài đặt; tự lưu; token giao diện; 6 ngôn ngữ; quảng cáo có giới hạn và form đồng ý; mua Pro và khôi phục; đo sự kiện; kỷ lục; chạy trên cả hai nền tảng | Chơi hết ván ở cả hai món, không lỗi chặn, trên ít nhất một iPhone và một máy Android thật |
 | **2. Giữ chân** | Bể hằng ngày theo giờ máy người dùng, 12–20 thử thách, ảnh chia sẻ kết quả, nền bể và bộ trang trí mở theo mốc | Bể hằng ngày đúng ở nhiều múi giờ; mọi thử thách hoàn thành được. **Đạt (28/12/2026, #36)** |
 | **3. Kiếm tiền** | Tank Lab, kho bể đã qua, thêm vỏ Pro, giá theo từng nước | Mua, khôi phục, hoàn tiền và form đồng ý chạy đúng trên cả hai store |
-| **4. Mở rộng** | Món 3, Câu cá: tác giả quyết định làm (#42, 30/12/2026). Món 4, thả xu: chưa quyết. Thêm ngôn ngữ | Bản ứng viên phát hành ổn định |
+| **4. Mở rộng** | Món 3, Câu cá, và món 4, Thả xu: tác giả quyết định làm (#42 và #43, 30/12/2026). Thêm ngôn ngữ | Bản ứng viên phát hành ổn định |
 | **Phát hành 1.0** | Mục 9 | Cả hai store duyệt |
 | **Sau phát hành** | Đo H3, H4, H5; áp dụng điểm dừng ở mục 8 | – |
 
@@ -172,6 +172,7 @@ Thứ tự làm Phase 3:
 Thứ tự làm Phase 4:
 
 1. **Đã xong mã (30/12/2026).** Món 3, Câu cá (#42), mới có chơi tự do: 6 cá và 3 lưỡi câu, món thứ ba trên kệ, kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 100 ván trên bể tự do (trung vị 317 giây, lâu nhất 907), và cả 600 ván trên 200 bể có ba lưỡi câu đặt ngẫu nhiên. Vật lý của hai món cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Kệ có thêm tầng thứ hai cho món này (tác giả quyết định, 30/12/2026), nên trên máy nhỏ nút bảng màu của Câu cá, thẻ "Thử thách" và thẻ Pro nằm dưới màn hình và kệ phải cuộn dọc mới tới. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ hai tầng, cuộn tới hai thẻ, bảng chọn vỏ của Câu cá, và một ván câu được một con cá. Chờ tác giả: cảm giác của con cá và kệ hai tầng trên máy thật.
+2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Chờ tác giả: cảm giác của đồng xu, hình ống heo, và kệ bốn món trên máy thật.
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
@@ -199,7 +200,7 @@ Việc còn lại của Phase 0:
 | H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Đạt một phần: Xiaomi 13T đạt; iPhone 14 Pro Max không đo (tác giả bỏ qua, #8, 30/12/2026); máy Android giá rẻ chưa đo |
 
 - Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
-- H2 bị bỏ qua nên không đạt cũng không trượt. Tác giả quyết định vẫn làm món 3, Câu cá, trước bản 1.0 (#42, 30/12/2026): miễn phí như hai món đầu, và mới có chơi tự do. Món 4 (#43) thì tác giả chưa quyết.
+- H2 bị bỏ qua nên không đạt cũng không trượt. Tác giả quyết định vẫn làm món 3, Câu cá, trước bản 1.0 (#42, 30/12/2026): miễn phí như hai món đầu, và mới có chơi tự do. Tác giả cũng quyết định làm món 4, Thả xu, trước bản 1.0 (#43, 30/12/2026), với cùng hai điều đó.
 - Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.
 
 Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD mỗi lượt cài. App vòng nước trên một năm tuổi có trung vị khoảng 1.500 lượt cài mỗi năm, tương đương 26–212 USD. Vì vậy không mua người dùng; lượt cài đến từ tìm kiếm trên store, video ngắn và trang store đã dịch.

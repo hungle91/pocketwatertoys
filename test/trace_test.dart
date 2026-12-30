@@ -56,6 +56,8 @@ void main() {
     (threeRings, 7, '1686dc70f98a9259'),
     (freeFishing, 0, '-6b1d034c71645de7'),
     (freeFishing, 1, '5a3a66c389b9a0c'),
+    (freeCoins, 0, '187202c37cdf9de9'),
+    (freeCoins, 1, '4bc01ad145b01b9e'),
   ]) {
     test('${config.toy.name}, seed $seed: a round runs as it did before', () {
       expect(trace(config, seed), hash);

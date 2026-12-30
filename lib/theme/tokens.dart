@@ -403,6 +403,21 @@ abstract final class TankTokens {
   /// floats on the line, and half the size of that shape.
   static const hookBend = 0.09, floatLift = 0.55, floatDecorTop = 0.12;
 
+  /// A coin is drawn turned towards the viewer: half the height of that oval,
+  /// how much of it is the edge below the face, and half the size of its
+  /// symbol.
+  static const coinFace = 0.2, coinEdge = 0.04, coinSymbol = 0.09;
+
+  /// The dark parts of a decor on a coin: how far from its middle they are,
+  /// to each side of the symbol, half their size, and the width of a dark rim.
+  static const coinDecorX = 0.24, coinDecorHalf = 0.05, coinDecorRim = 0.035;
+
+  /// A bank: the width of its walls, half the width and the depth of the
+  /// mark of its slot, and the shape of a decor on its roof, half its size
+  /// and how far below the ridge.
+  static const bankWall = 0.12, slotHalf = 0.035, slotDepth = 0.14;
+  static const roofDecorTop = 0.09, roofDecorDrop = 0.26;
+
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;
   static const frameDp = 5.0;

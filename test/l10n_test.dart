@@ -248,6 +248,14 @@ void main() {
         expect(find.text(l10n.skinIsPro(l10n.skinGrape)), findsOneWidget);
         expect(clear(2), greaterThanOrEqualTo(offerClear));
         await close();
+
+        // And the fourth toy beside it.
+        expectWholeWords(l10n.toyCoins);
+        await tap(find.byTooltip(l10n.changeLook(l10n.toyCoins)));
+        expect(find.byType(BottomSheet), findsOneWidget);
+        await tester.pump(const Duration(seconds: 1));
+        expect(clear(3), greaterThanOrEqualTo(0));
+        await close();
         await tester.ensureVisible(find.byType(ToyCase).first);
         await tester.pump();
 

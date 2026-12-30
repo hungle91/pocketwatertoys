@@ -54,6 +54,7 @@ List<(String, TextStyle)> shareLines(
     Toy.rings => l10n.toyRings,
     Toy.hoops => l10n.toyHoops,
     Toy.fishing => l10n.toyFishing,
+    Toy.coins => l10n.toyCoins,
   };
   return [
     (l10n.appTitle, AppText.display),

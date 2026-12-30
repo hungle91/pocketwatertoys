@@ -21,6 +21,7 @@ void main() {
     expect(skinOf(Toy.rings, store, now), Skin.sunny);
     expect(skinOf(Toy.hoops, store, now), Skin.bubblegum);
     expect(skinOf(Toy.fishing, store, now), Skin.sunny);
+    expect(skinOf(Toy.coins, store, now), Skin.bubblegum);
 
     pickSkin(store, Toy.rings, Skin.bubblegum);
     expect(skinOf(Toy.rings, store, now), Skin.bubblegum);

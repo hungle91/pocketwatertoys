@@ -114,6 +114,8 @@ Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫ
 
 **Cá và lưỡi câu** (món Câu cá). Cá là một thân bầu dục liền với vây đuôi tam giác, nằm trong thanh vật lý của nó, tô màu của vật và viền `color.piece.outline`. Giữa thân là ký hiệu của màu, cùng sáu ký hiệu ở trên, luôn đứng thẳng dù cá xoay, như trên bóng. Mắt là một chấm màu viền, không trắng, để trên cá chỉ có ký hiệu là trắng. Dây câu và lưỡi câu dùng `color.target` có viền như cọc; chỗ cong của lưỡi câu là nơi cá cắn. Trong lúc một con cá được kéo lên, dây của lưỡi câu đó nối thẳng từ nắp bể tới miệng cá và lưỡi câu không vẽ; cá đã treo có một đoạn dây ngắn riêng. Lưỡi câu không mang màu của vật: bể câu cá chưa có luật "đúng màu". Bộ trang trí đặt hình của nó làm phao trên dây, phía trên lưỡi câu.
 
+**Xu và ống heo** (món Thả xu). Xu được vẽ nghiêng về phía người nhìn, như cái vòng: một hình bầu dục quanh thanh vật lý của nó, rộng 0,72 và cao 0,40, viền `color.piece.outline`. Mặt xu tô màu của vật; dưới mặt là cạnh xu, sẫm hơn 22% như nửa sau của vòng. Giữa mặt là ký hiệu của màu, luôn đứng thẳng dù xu xoay, như trên bóng. Ống heo dùng `color.target` có viền như cọc: mái tô kín, thân là khung kính (tường và đáy dày `bank.wall`, bên trong phủ trắng 18% như vệt sáng trên kính) để thấy chồng xu đã vào. Khe là một vạch màu viền ở đỉnh mái. Xu đang rơi vào khe chỉ được vẽ phía trên đỉnh mái và bên trong ống heo, không vẽ ở hai bên mái. Ống heo không mang màu của vật: bể thả xu chưa có luật "đúng màu". Bộ trang trí đặt hình của nó lên mặt mái.
+
 ### 3.4 Vỏ máy (skin)
 
 Một skin là một bộ token. Mọi món dùng được mọi skin.
@@ -129,7 +131,7 @@ Một skin là một bộ token. Mọi món dùng được mọi skin.
 
 Màu nút và màu vỏ không đủ tương phản với nhau (1,2–2,3), nên nút luôn có `skin.button.rim` bao quanh.
 
-Hai vỏ đầu miễn phí vì hai món đầu cần hai màu mặc định khác nhau để kệ dễ nhìn. Món Câu cá mặc `sunny` như Ring Toss: chỉ có hai vỏ mặc định, và trên điện thoại hai món này đứng ở hai tầng khác nhau. Có 3 vỏ Pro, đủ mức tối thiểu của bản 1.0 (`product-spec.md`, mục 4.3).
+Hai vỏ đầu miễn phí vì hai món đầu cần hai màu mặc định khác nhau để kệ dễ nhìn. Món Câu cá mặc `sunny` như Ring Toss: chỉ có hai vỏ mặc định, và trên điện thoại hai món này đứng ở hai tầng khác nhau. Món Thả xu mặc `bubblegum` như Water Hoops, nên tầng dưới cũng có hai màu như tầng trên. Có 3 vỏ Pro, đủ mức tối thiểu của bản 1.0 (`product-spec.md`, mục 4.3).
 
 Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3.
 
@@ -157,10 +159,11 @@ Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, v�
 | Tên | Trơn | Chấm bi | Sao đêm | Kẹo sọc |
 | Vỏ | – | chấm tròn so le | sao năm cánh, xen sao bốn cánh nhỏ | sọc chéo |
 | Nút bơm | – | tám chấm quanh một chấm | một ngôi sao | xoáy kẹo |
-| Chóp cọc, đầu vành rổ, phao trên dây câu | – | bông hoa | trăng khuyết | trái tim |
+| Chóp cọc, đầu vành rổ, phao trên dây câu, mặt mái ống heo | – | bông hoa | trăng khuyết | trái tim |
 | Vòng | – | mảng sẫm giữa các ký hiệu | dải sẫm dọc mép ngoài | hai đầu sẫm |
 | Bóng | – | viền sẫm | hai chỏm sẫm | múi bóng biển |
 | Cá | – | hai chấm sẫm, trước và sau ký hiệu | vây đuôi sẫm | hai sọc sẫm, trước và sau ký hiệu |
+| Xu | – | hai chấm sẫm, hai bên ký hiệu | viền sẫm quanh mặt xu | hai sọc sẫm, hai bên ký hiệu |
 | Cách có | mặc định của mọi món | 25 ván xong | 32 sao | chuỗi 10 ngày |
 
 Hoa văn trên vỏ và nút luôn **sáng hơn** nền của nó: pha 38% trắng trên vỏ, 34% trên nút. Nhờ vậy mực trên vỏ và viền nút so với vỏ chỉ tăng ở mọi vỏ, kể cả vỏ thêm sau này; pha đen 8% đã làm hỏng `bubblegum` (mực 4,15; viền 2,72) và `grape` (4,31; 2,73). `test/game_test.dart` đo từng điểm ảnh của bảng bơm với mọi vỏ và mọi bộ.
@@ -215,6 +218,11 @@ Trên màn chơi, hoa văn nằm quanh bể và ở bảng bơm, mờ dần tron
 | `fish.half` / `fish.radius` | 0,30 / 0,16 | thanh hai đầu tròn dài 0,92, dày 0,32; miệng ở mũi đầu trước |
 | `fish.symbol` / `fish.eye` | 0,09 / 0,025 | nửa cỡ ký hiệu trên thân cá; bán kính mắt |
 | `hook.bend` / `float.lift` / `float.decorTop` | 0,09 / 0,55 / 0,12 | bán kính chỗ cong của lưỡi câu; phao của bộ trang trí cao hơn lưỡi câu bấy nhiêu; nửa cỡ của phao |
+| `coin.half` / `coin.radius` | 0,30 / 0,06 | thanh hai đầu tròn dài 0,72, dày 0,12: đồng xu nhìn nghiêng |
+| `coin.face` / `coin.edge` / `coin.symbol` | 0,20 / 0,04 / 0,09 | nửa chiều cao hình bầu dục của xu; phần cạnh dưới mặt xu; nửa cỡ ký hiệu |
+| `bank.halfWidth` / `roof.rise` / `bank.depth` / `bank.floor` | 0,45 / 0,4 / 1,7 / 0,32 | ống heo: nửa bề rộng, mái cao bấy nhiêu trên mép mái, từ đỉnh mái tới đáy; xu đầu tiên nằm cách đáy bấy nhiêu, đủ chỗ cho 8 xu |
+| `bank.wall` / `slot.half` / `slot.depth` | 0,12 / 0,035 / 0,14 | bề dày tường kính; nửa bề rộng và chiều sâu của vạch khe |
+| `roof.decorTop` / `roof.decorDrop` | 0,09 / 0,26 | nửa cỡ hình trang trí trên mặt mái và khoảng cách từ đỉnh mái xuống nó |
 | `hoop.narrowHalfWidth` | 0,46 | vành của bể có luật "vành hẹp"; đáy lưới giữ nguyên 0,38 |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |
@@ -283,7 +291,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 
@@ -322,11 +330,11 @@ Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. L�
 
 ### 9.8 Kệ (`shelf`)
 
-Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Mỗi món chiếm một cột rộng tới 152 dp. Một tầng có bao nhiêu món là tùy chiều ngang, ít nhất hai: hai món mỗi tầng trên điện thoại, nên ba món đứng thành hai tầng (Ring Toss và Water Hoops ở trên, Câu cá đứng giữa tầng dưới); từ 488 dp thì cả ba đứng một tầng. Hai tầng cách nhau `space.xxl`, và tầng đầu cách dòng chữ phía trên `space.md`. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ, nền và trang trí (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng. Món chỉ có chơi tự do (Câu cá) không có nút "Hôm nay" và không có nút Tank Lab trên vỏ máy.
+Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Mỗi món chiếm một cột rộng tới 152 dp. Một tầng có bao nhiêu món là tùy chiều ngang, ít nhất hai: hai món mỗi tầng trên điện thoại, nên bốn món đứng thành hai tầng (Ring Toss và Water Hoops ở trên, Câu cá và Thả xu ở dưới); từ 488 dp thì tầng trên có ba món và Thả xu đứng giữa tầng dưới, từ 640 dp thì cả bốn đứng một tầng. Hai tầng cách nhau `space.xxl`, và tầng đầu cách dòng chữ phía trên `space.md`. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút bảng màu 24 dp mở bảng chọn vỏ, nền và trang trí (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng. Món chỉ có chơi tự do (Câu cá và Thả xu) không có nút "Hôm nay" và không có nút Tank Lab trên vỏ máy.
 
 Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6) trên nền `color.surface.card`, lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
 
-Dưới tầng cuối là thẻ "Thử thách" (mục 9.14), rồi tới thẻ Pro (mục 9.12). Cả khối đặt giữa phần màn hình dưới dòng chữ đầu trang và phía trên ô banner (mục 9.7), và cuộn dọc khi không đủ chỗ. Hai tầng cùng thẻ "Thử thách" cao khoảng 685 dp, thêm thẻ Pro là 745 dp, nên trên phần lớn điện thoại khối này cuộn. Ở màn 360 × 640 lúc mở app chỉ thấy tầng trên và phần trên của vỏ máy Câu cá; tên món, nút bảng màu của nó và hai thẻ nằm dưới màn hình, vuốt lên mới thấy. Máy đủ cao cho cả khối thì khối đứng giữa và không cuộn. Tác giả chọn cách này thay cho một hàng cuộn ngang (30/12/2026).
+Dưới tầng cuối là thẻ "Thử thách" (mục 9.14), rồi tới thẻ Pro (mục 9.12). Cả khối đặt giữa phần màn hình dưới dòng chữ đầu trang và phía trên ô banner (mục 9.7), và cuộn dọc khi không đủ chỗ. Hai tầng cùng thẻ "Thử thách" cao khoảng 685 dp, thêm thẻ Pro là 745 dp, nên trên phần lớn điện thoại khối này cuộn. Ở màn 360 × 640 lúc mở app chỉ thấy tầng trên và phần trên của hai vỏ máy tầng dưới; tên món, nút bảng màu của chúng và hai thẻ nằm dưới màn hình, vuốt lên mới thấy. Máy đủ cao cho cả khối thì khối đứng giữa và không cuộn. Tác giả chọn cách này thay cho một hàng cuộn ngang (30/12/2026).
 
 Bảng chọn vỏ không được che món đang đổi vỏ (mục 9.10). Vì vậy khi mở bảng của một món, kệ cuộn bằng `motion.base` cho vỏ máy của món đó lên sát mép trên của khối; món ở tầng dưới được thêm khoảng cuộn cho việc này trong lúc bảng mở. Đóng bảng thì kệ cuộn về đúng chỗ nó đứng trước khi mở. Trên máy đủ cao cho cả khối, khối vẫn đứng giữa trong lúc có thêm khoảng cuộn, nên không có gì giật lúc mở và đóng bảng. Món ở tầng trên đứng yên khi cả vỏ máy đang hiện; khi kệ đã cuộn quá nó thì nó được kéo xuống cho hiện đủ. Nút bánh răng 24 dp ở góc trên bên phải mở cài đặt; đối xứng ở góc trên bên trái là nút lịch (`calendar_month`) 24 dp mở kho bể đã qua (mục 9.18). Vùng chạm của cả hai là `touch.min`. Lời mời mua Pro là một thẻ nhỏ nằm trên kệ từ phiên thứ ba (mục 9.12), không phải popup.
 

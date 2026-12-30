@@ -624,6 +624,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
       (Toy.rings, l10n.toyRings, Icons.trip_origin),
       (Toy.hoops, l10n.toyHoops, Icons.sports_basketball),
       (Toy.fishing, l10n.toyFishing, Icons.phishing),
+      (Toy.coins, l10n.toyCoins, Icons.savings),
     ];
     // Two toys to a tier on a phone, however narrow.
     final perTier = math.max(2, width ~/ ToyCaseTokens.cell);
