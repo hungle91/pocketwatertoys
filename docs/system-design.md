@@ -290,7 +290,7 @@ TankConfig? drawDaily(Toy toy, int day);   // null khi 100 lượt rút đều k
   - Các ngày đi từ 01/01/2027, ngày đầu của khoảng mà `test/daily_test.dart` giữ mã băm, tới hôm qua theo giờ máy. Đồng hồ ở trước 02/01/2027 thì chỉ có đúng hôm qua. Màn chốt ngày lúc mở, như màn chơi.
   - Xong ván thì cộng vào `roundsDone`. Không ghi vào `daily`, nên không vá được chuỗi ngày và không mở sớm nền hay bộ trang trí theo mốc chuỗi; không gửi `daily_done`, để H5 vẫn chỉ đo bể của hôm nay. Không có kỷ lục.
   - Route của ván là `/archive/rings.20270203`, do `onGenerateRoute` đọc (`parsePastRoute`), nên màn lịch luôn nằm dưới ván, kể cả khi app mở thẳng vào ván.
-  - Mỗi món có một ván dở (`rings.archive`) kèm `day`. Mở ngày khác của món đó thì bắt đầu ván mới và ván dở cũ bị thay; vì vậy lịch mở ra ở ngày của ván dở được lưu gần nhất.
+  - Mỗi món có một ván dở (`rings.archive`) kèm `day`. Mở ngày khác của món đó thì bắt đầu ván mới và ván dở cũ bị thay; vì vậy lịch mở ra ở ngày của ván dở được lưu gần nhất, và nút của món nói trước ván nào sẽ bị thay.
   - Mất Pro giữa ván thì như Tank Lab (mục 4.9).
   - Trên Android, lịch của Material tự rung khi chọn ngày mà không hỏi cài đặt của app. Màn này đặt `platform` của `Theme` quanh lịch thành iOS để tắt việc đó; `Feedback.tap` lo tín hiệu.
 - Đồng hồ vào app qua tham số `clock` của `PocketWaterToysApp`, để test đổi ngày.

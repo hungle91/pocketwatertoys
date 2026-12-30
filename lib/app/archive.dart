@@ -66,6 +66,16 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
     return date.isBefore(_first) || date.isAfter(_yesterday) ? null : date;
   }
 
+  /// The day of the round of [toy] that playing the picked day would replace.
+  /// One that was never pumped is no loss.
+  int? _replaced(Toy toy) =>
+      switch (widget.store.rounds.unfinished[Mode.archive.keyOf(toy)]) {
+        {'day': final int day, 'presses': final int presses}
+            when widget.store.pro && presses > 0 && day != dayKey(_picked) =>
+          day,
+        _ => null,
+      };
+
   void _play(Toy toy) {
     widget.feedback.tap();
     final navigator = Navigator.of(context);
@@ -148,7 +158,25 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                           mainAxisSize: MainAxisSize.min,
                           spacing: Space.sm,
                           children: [
-                            Flexible(child: Text(name)),
+                            Flexible(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(name, textAlign: TextAlign.center),
+                                  if (_replaced(toy) case final day?)
+                                    Text(
+                                      l10n.archiveReplaces(
+                                        MaterialLocalizations.of(context)
+                                            .formatCompactDate(dateOf(day)),
+                                      ),
+                                      textAlign: TextAlign.center,
+                                      style: AppText.caption.copyWith(
+                                        color: AppColors.onAction,
+                                      ),
+                                    ),
+                                ],
+                              ),
+                            ),
                             if (!widget.store.pro) const ProBadge(),
                           ],
                         ),

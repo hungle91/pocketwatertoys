@@ -471,7 +471,7 @@ Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ v�
 
 1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
 2. Ngày đang chọn, viết đủ theo cách của ngôn ngữ, `text.heading`, ở giữa.
-3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món. Chưa có Pro thì sau tên có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro.
+3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món. Chưa có Pro thì sau tên có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro. Món có ván dở của ngày khác, đã bơm ít nhất một lần, thì dưới tên món trong nút có dòng `text.caption` màu trắng "Thay ván dở ngày 3/2/2027". Không hỏi bằng hộp thoại (mục 1, nguyên tắc 4).
 
 - Chọn ngày thì `feedback.tap`. Từ ván hoặc từ trang Pro quay lại thì ngày đang chọn còn nguyên.
 - Ở màn 360 × 640 và cỡ chữ thường, cả hai nút nằm trong màn hình mà không phải cuộn.

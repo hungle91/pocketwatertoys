@@ -2151,6 +2151,41 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('the button of a toy says when a day would replace its '
+        'unfinished round', (tester) async {
+      final store = await launchAsOwner(tester);
+      final note = find.text(l10n.archiveReplaces('2/9/2027'));
+      Finder noteOf(Toy toy) =>
+          find.descendant(of: toyButton(toy), matching: note);
+      await tester.tapAndWait(wayIn);
+      await tester.tapAndWait(toyButton(Toy.rings));
+      await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+      // Nothing is lost with a round that was never pumped.
+      await tester.tapAndWait(find.text('3'));
+      expect(note, findsNothing);
+
+      await tester.tapAndWait(find.text('9'));
+      await tester.tapAndWait(toyButton(Toy.rings));
+      tester.game.sim.presses = 4;
+      await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+      expect(note, findsNothing);
+      await tester.tapAndWait(find.text('3'));
+      expect(noteOf(Toy.rings), findsOneWidget);
+      expect(noteOf(Toy.hoops), findsNothing);
+
+      // Without Pro the button leads to the Pro page and replaces nothing.
+      store.pro = false;
+      await tester.pump();
+      expect(note, findsNothing);
+      store.pro = true;
+      await tester.pump();
+
+      await tester.tapAndWait(toyButton(Toy.rings));
+      expect(tester.game.sim.presses, 0);
+      await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
+      expect(note, findsNothing);
+    });
+
     testWidgets('a stored day that is not in the calendar gives yesterday', (
       tester,
     ) async {

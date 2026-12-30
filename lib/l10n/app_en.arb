@@ -610,5 +610,14 @@
   "proArchive": "The daily tanks of past days",
   "@proArchive": {
     "description": "On the Pro page: one of the things that Pro gives. Keep it short."
+  },
+  "archiveReplaces": "Replaces your unfinished round of {day}",
+  "@archiveReplaces": {
+    "description": "Small line in the button that plays a past day, below the name of the toy, while another day has an unfinished round: that round will be lost. {day} is a short date.",
+    "placeholders": {
+      "day": {
+        "type": "String"
+      }
+    }
   }
 }

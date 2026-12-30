@@ -124,5 +124,6 @@
   "proLab": "Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ",
   "archive": "Bể đã qua",
   "backToArchive": "Về bể đã qua",
-  "proArchive": "Bể hằng ngày của những ngày đã qua"
+  "proArchive": "Bể hằng ngày của những ngày đã qua",
+  "archiveReplaces": "Thay ván dở ngày {day}"
 }

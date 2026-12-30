@@ -698,6 +698,37 @@ void main() {
         await tester.pump();
         await tap(find.text(l10n.backToArchive));
         expect(find.byType(ArchiveScreen), findsOneWidget);
+
+        // An unfinished round of another day, on both toys.
+        for (final toy in [l10n.toyRings, l10n.toyHoops]) {
+          await tap(find.widgetWithText(FilledButton, toy));
+          tester
+                  .widget<GameWidget<TankGame>>(
+                    find.byType(GameWidget<TankGame>),
+                  )
+                  .game!
+                  .sim
+                  .presses =
+              4;
+          await tap(find.byTooltip(l10n.backToArchive));
+        }
+        await tap(find.text('3'));
+        expect(
+          find.text(
+            l10n.archiveReplaces(
+              MaterialLocalizations.of(
+                tester.element(find.byType(ArchiveScreen)),
+              ).formatCompactDate(DateTime(2027, 5, 30)),
+            ),
+          ),
+          findsNWidgets(2),
+        );
+        await tap(find.widgetWithText(FilledButton, l10n.toyHoops));
+        expect(find.byType(PlayScreen), findsOneWidget);
+        await tap(find.byTooltip(l10n.backToArchive));
+        store.rounds = store.rounds
+            .put('rings.archive', null)
+            .put('hoops.archive', null);
         await tester.pumpWidget(const SizedBox());
       });
     }
