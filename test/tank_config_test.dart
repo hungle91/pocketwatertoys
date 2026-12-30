@@ -439,44 +439,14 @@ void main() {
       hoops(const [left, Hoop(4.6, 5.5)], count: 4, narrow: true, drag: 2.1),
     ),
     (
-      'three lures, as a round with fewer can last more than an hour',
-      fishing(const [Lure(1.0, 4.0), Lure(3.0, 6.5), Lure(5.0, 4.0)]),
-      fishing(const [Lure(1.0, 4.0), Lure(3.0, 6.5)]),
+      'its lures where free play has them, the only places measured',
+      fishing(const [Lure(1.2, 5.0), Lure(3.0, 6.5), Lure(4.8, 4.0)]),
+      fishing(const [Lure(1.2, 5.0), Lure(3.0, 6.5), Lure(4.8, 4.1)]),
     ),
     (
-      'no more than three lures',
-      fishing(const [Lure(1.0, 4.0), Lure(3.0, 6.5), Lure(5.0, 4.0)]),
-      fishing(const [
-        Lure(1.0, 4.0),
-        Lure(3.0, 6.5),
-        Lure(5.0, 4.0),
-        Lure(2.0, 5.0),
-      ]),
-    ),
-    (
-      'no lure nearer than 1.0 to the left glass',
-      fishing(const [Lure(1.0, 5.0), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-      fishing(const [Lure(0.9, 5.0), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-    ),
-    (
-      'no lure nearer than 1.0 to the right glass',
-      fishing(const [Lure(2.0, 5.0), Lure(3.0, 5.0), Lure(5.0, 5.0)]),
-      fishing(const [Lure(2.0, 5.0), Lure(3.0, 5.0), Lure(5.1, 5.0)]),
-    ),
-    (
-      'no lure below 4.0, in the pile of fish',
-      fishing(const [Lure(2.0, 4.0), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-      fishing(const [Lure(2.0, 3.9), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-    ),
-    (
-      'no lure above 6.5, among the fish that hang below the lid',
-      fishing(const [Lure(2.0, 6.5), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-      fishing(const [Lure(2.0, 6.6), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-    ),
-    (
-      'its lures on the 0.1 grid',
-      fishing(const [Lure(2.0, 5.0), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
-      fishing(const [Lure(2.05, 5.0), Lure(3.0, 5.0), Lure(4.0, 5.0)]),
+      'all three of those lures',
+      fishing(freeFishing.lures),
+      fishing(freeFishing.lures.sublist(0, 2)),
     ),
     (
       'at least three fish',

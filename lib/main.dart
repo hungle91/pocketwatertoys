@@ -453,13 +453,12 @@ class _ShelfScreenState extends State<ShelfScreen> {
   void _intoView(BuildContext cell) {
     final row = Scrollable.of(cell).position;
     final (duration, curve) = Motion.base;
-    for (final (alignment, policy) in const [
-      (0.0, ScrollPositionAlignmentPolicy.keepVisibleAtStart),
-      (1.0, ScrollPositionAlignmentPolicy.keepVisibleAtEnd),
+    for (final policy in const [
+      ScrollPositionAlignmentPolicy.keepVisibleAtStart,
+      ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
     ]) {
       row.ensureVisible(
         cell.findRenderObject()!,
-        alignment: alignment,
         alignmentPolicy: policy,
         duration: duration,
         curve: curve,

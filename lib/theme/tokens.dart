@@ -383,9 +383,14 @@ abstract final class TankTokens {
   /// the angle of a cap.
   static const ballDecorRim = 0.24, ballDecorCap = 0.93;
 
-  /// A fish: half the size of its symbol and where that is along it, the
-  /// radius of its eye and where that is, towards the mouth and off the
-  /// middle.
+  /// A fish, along it from its middle towards the mouth: where its body ends
+  /// at the back, where its tail fin grows out of the body and where it ends,
+  /// and half the width of that end.
+  static const fishBodyBack = -0.24;
+  static const fishFinRoot = -0.16, fishFinEnd = -0.42, fishFinHalf = 0.13;
+
+  /// Half the size of its symbol and where that is along it, the radius of
+  /// its eye and where that is, towards the mouth and off the middle.
   static const fishSymbol = 0.09, fishSymbolX = 0.08;
   static const fishEye = 0.025, fishEyeX = 0.36, fishEyeY = 0.05;
 
@@ -394,9 +399,9 @@ abstract final class TankTokens {
   static const fishDecorBehind = -0.13, fishDecorBefore = 0.27;
   static const fishDecorHalf = 0.055;
 
-  /// The radius of the bend of a hook, and how far above it the shape of a
-  /// decor floats on the line.
-  static const hookBend = 0.09, floatLift = 0.55;
+  /// The radius of the bend of a hook, how far above it the shape of a decor
+  /// floats on the line, and half the size of that shape.
+  static const hookBend = 0.09, floatLift = 0.55, floatDecorTop = 0.12;
 
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;

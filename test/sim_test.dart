@@ -624,7 +624,8 @@ void main() {
       expect(piece.scored, isTrue, reason: 'piece $n');
     }
 
-    for (final toy in Toy.values) {
+    // A lure is for every fish.
+    for (final toy in fullToys) {
       test('$toy: a piece breaks the rule on a target of another colour, '
           'and the round still ends', () {
         var allDone = false;
@@ -1021,23 +1022,16 @@ void main() {
       expect(copy.pieces[1].scored, isTrue);
     });
 
-    // Wherever three lures may hang. The slowest of the 200 tanks that were
-    // measured took the player who pumps at random 2769 s.
-    test('random pumping finishes the round on any valid tank', () {
-      for (final lures in const [
-        [Lure(1.0, 4.0), Lure(1.0, 4.0), Lure(1.0, 4.0)],
-        [Lure(5.0, 6.5), Lure(5.0, 6.5), Lure(5.0, 6.5)],
-        [Lure(3.1, 4.5), Lure(3.5, 5.1), Lure(3.2, 4.1)],
-        [Lure(3.9, 4.0), Lure(2.4, 4.8), Lure(3.7, 4.2)],
-      ]) {
+    test('random pumping finishes the round with fewer fish too', () {
+      for (var count = 3; count < 6; count++) {
         final tank = TankConfig.fishing(
           lures: lures,
-          pieceColors: List.filled(6, 0),
+          pieceColors: List.filled(count, 0),
         );
         expect(tank.valid, isTrue);
-        for (var seed = 0; seed < 3; seed++) {
-          final sim = pumpAtRandom(tank, seed, limit: 4 * 3600);
-          expect(sim.done, isTrue, reason: '$lures, seed $seed');
+        for (var seed = 0; seed < 4; seed++) {
+          final sim = pumpAtRandom(tank, seed);
+          expect(sim.done, isTrue, reason: '$count fish, seed $seed');
           sim.dispose();
         }
       }

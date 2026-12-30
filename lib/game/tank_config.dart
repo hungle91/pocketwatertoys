@@ -295,15 +295,16 @@ bool _validHoops(
 
 bool _validFishing(List<int> colors, List<Lure> lures) {
   final count = colors.length;
-  // Nothing in the tank can hold a fish, and a lure takes one after another,
-  // so no round is stuck. With a single lure it can last more than an hour.
-  if (count < 3 || count > 6 || lures.length != 3) return false;
-  for (final lure in lures) {
-    final x = _tenths(lure.x), y = _tenths(lure.y);
-    if (x == null || y == null) return false;
-    // Where 200 tanks were measured. Lower, a lure is in the pile of fish at
-    // the start; higher, it is among the fish that hang below the lid.
-    if (x < 10 || x > 50 || y < 40 || y > 65) return false;
+  // There is a place below the lid for six fish.
+  if (count < 3 || count > 6 || lures.length != freeFishing.lures.length) {
+    return false;
+  }
+  // Nothing in the tank can hold a fish, so no round is stuck. But only with
+  // the lures of free play was every round over within the hour: with them
+  // in the still water of the middle, one in 600 took longer.
+  for (final (i, lure) in lures.indexed) {
+    final free = freeFishing.lures[i];
+    if (lure.x != free.x || lure.y != free.y) return false;
   }
   return true;
 }

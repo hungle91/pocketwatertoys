@@ -215,6 +215,26 @@ void main() {
     }
   });
 
+  test('a decor floats on the line of a lure, and only a decor', () async {
+    const lure = Lure(3.0, 5.0);
+    for (final decor in Decor.values) {
+      final game = TankGame(
+        TankConfig.fishing(lures: const [lure], pieceColors: const [0]),
+        skin: Skin.sunny,
+        decor: decor,
+      )..onGameResize(Vector2(360, 592));
+      addTearDown(() => game.sim.dispose());
+      // Beside the line, where only the float is white.
+      final white = (await look(
+        game,
+        lure.x - TankTokens.hookBend + 0.06,
+        lure.y + TankTokens.floatLift,
+        0.04,
+      ))(AppColors.target);
+      expect(white.isNotEmpty, decor != Decor.plain, reason: decor.name);
+    }
+  });
+
   test('a decor tops a target in the colour of that target', () async {
     const own = 2;
     for (final decor in Decor.values.skip(1)) {
