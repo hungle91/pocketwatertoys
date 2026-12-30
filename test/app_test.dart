@@ -2154,7 +2154,7 @@ void main() {
     testWidgets('the button of a toy says when a day would replace its '
         'unfinished round', (tester) async {
       final store = await launchAsOwner(tester);
-      final note = find.text(l10n.archiveReplaces('2/9/2027'));
+      final note = find.text(l10n.archiveReplaces('Feb 9, 2027'));
       Finder noteOf(Toy toy) =>
           find.descendant(of: toyButton(toy), matching: note);
       await tester.tapAndWait(wayIn);
@@ -2172,6 +2172,12 @@ void main() {
       await tester.tapAndWait(find.text('3'));
       expect(noteOf(Toy.rings), findsOneWidget);
       expect(noteOf(Toy.hoops), findsNothing);
+      // Above the name: a screen that cuts the button off never hides the note
+      // alone.
+      expect(
+        tester.getBottomLeft(note).dy,
+        lessThanOrEqualTo(tester.getTopLeft(find.text(l10n.toyRings)).dy),
+      );
 
       // Without Pro the button leads to the Pro page and replaces nothing.
       store.pro = false;

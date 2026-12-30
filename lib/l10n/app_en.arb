@@ -613,7 +613,7 @@
   },
   "archiveReplaces": "Replaces your unfinished round of {day}",
   "@archiveReplaces": {
-    "description": "Small line in the button that plays a past day, below the name of the toy, while another day has an unfinished round: that round will be lost. {day} is a short date.",
+    "description": "Small line in the button that plays a past day, above the name of the toy, while another day has an unfinished round: that round will be lost. {day} is a short date.",
     "placeholders": {
       "day": {
         "type": "String"

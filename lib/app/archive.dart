@@ -162,18 +162,19 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                               child: Column(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(name, textAlign: TextAlign.center),
+                                  // First, so that no screen cuts off the note alone.
                                   if (_replaced(toy) case final day?)
                                     Text(
                                       l10n.archiveReplaces(
                                         MaterialLocalizations.of(context)
-                                            .formatCompactDate(dateOf(day)),
+                                            .formatShortDate(dateOf(day)),
                                       ),
                                       textAlign: TextAlign.center,
                                       style: AppText.caption.copyWith(
                                         color: AppColors.onAction,
                                       ),
                                     ),
+                                  Text(name, textAlign: TextAlign.center),
                                 ],
                               ),
                             ),

@@ -125,5 +125,5 @@
   "archive": "過去の水槽",
   "backToArchive": "過去の水槽に戻る",
   "proArchive": "過去の日替わり水槽",
-  "archiveReplaces": "{day}の途中のプレイは消えます"
+  "archiveReplaces": "{day}の水槽の途中のプレイは消えます"
 }

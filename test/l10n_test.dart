@@ -718,7 +718,7 @@ void main() {
             l10n.archiveReplaces(
               MaterialLocalizations.of(
                 tester.element(find.byType(ArchiveScreen)),
-              ).formatCompactDate(DateTime(2027, 5, 30)),
+              ).formatShortDate(DateTime(2027, 5, 30)),
             ),
           ),
           findsNWidgets(2),
