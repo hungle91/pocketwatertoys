@@ -173,14 +173,14 @@ Việc còn lại của Phase 0:
 |---|---|
 | Build và chạy trên iOS | Đã chạy bản debug trên iOS Simulator (24/12/2026). Trên iPhone thật đã thử chia sẻ ảnh kết quả (#36, 28/12/2026). Tác giả báo bản release cài và mở được trên iPhone 14 Pro Max, chơi hết một ván Ring Toss và một ván Water Hoops không crash (#7, 30/12/2026) |
 | H6: đo độ mượt trên máy thật | Xiaomi 13T đạt (24/12/2026): 100% của 27.655 khung hình trong 16,7 ms, chậm nhất 21 ms. Chưa đo trên iPhone 14 Pro Max. Tác giả quyết định bỏ qua lần đo này (#8, 30/12/2026) |
-| H1: người chơi thử | Tác giả tự đánh giá |
+| H1: người chơi thử | Bỏ qua, không có kết quả (#9, 30/12/2026); tác giả tự đánh giá cảm giác nước |
 | H2: video so sánh hai cách giới thiệu | Chưa làm |
 
 ## 8. Giả thuyết và điểm dừng
 
 | Mã | Giả thuyết | Cách thử | Ngưỡng | Trạng thái |
 |---|---|---|---|---|
-| H1 | Cảm giác bơm khiến người ta muốn chơi lại | Tác giả và người quen chơi prototype | 60% tự chơi thêm | Chưa có kết quả |
+| H1 | Cảm giác bơm khiến người ta muốn chơi lại | Tác giả và người quen chơi prototype | 60% tự chơi thêm | Bỏ qua, không có kết quả (tác giả quyết định, #9, 30/12/2026) |
 | H2 | "Kệ đồ chơi nước" hút hơn "game vòng nước" | 5 video cho mỗi cách giới thiệu | Thời gian xem của nhóm kệ cao hơn 20% | Chưa làm |
 | H3 | Người dùng chơi cả món thứ hai | Đo sau phát hành | 40% trong 3 phiên đầu | – |
 | H4 | Người dùng chịu trả 3,99 USD | Đo sau phát hành | 0,5% lượt cài | – |

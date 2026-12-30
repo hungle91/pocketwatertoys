@@ -633,7 +633,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 
 ## 14. Điểm còn mở
 
-1. H6 mới đo trên Xiaomi 13T; H1 chưa thử với người chơi.
+1. H6 mới đo trên Xiaomi 13T; H1 chưa thử với người chơi (tác giả quyết định bỏ qua, #9, 30/12/2026).
 2. Cảm giác nước mới chỉnh bằng số liệu mô phỏng.
 3. Trên iPhone thật mới thử chia sẻ ảnh kết quả (#36, 28/12/2026); phần còn lại của iOS mới chạy bản debug trên Simulator.
 4. Chưa có phương án chống bẻ khóa Pro; chấp nhận cho đến khi có doanh thu đáng kể.
