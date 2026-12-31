@@ -3162,6 +3162,7 @@ void main() {
       await tester.loadPicture(hoopsArt);
       await tester.loadPicture(fishingArt);
       await tester.loadPicture(coinArt);
+      await tester.loadPicture(floorArt);
       for (final (toy, size) in [
         (Toy.rings, ringsArtSize),
         (Toy.hoops, hoopsArtSize),
@@ -3174,8 +3175,10 @@ void main() {
         final game = tester.game;
         expect(game.config.toy, toy);
         expect(game.art?.width, size.width);
+        expect(game.floorPicture?.width, floorArtSize.width);
         await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
         expect(game.art, isNull);
+        expect(game.floorPicture, isNull);
       }
     });
 

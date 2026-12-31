@@ -3,6 +3,11 @@ import 'dart:ui';
 // Made by tool/make_images.dart. A piece is grey there: the game gives it its
 // own colour.
 
+/// The floor of every tank, as wide as the tank and as high as the middle of
+/// `floorLine`. The game cuts it to that line.
+const floorArt = 'assets/images/floor.png';
+const floorArtSize = Size(1260, 147);
+
 /// The picture of a peg on its foot and of a ring. Both fill the size that the
 /// physics has, but for a small collar above the foot. The peg is 2.4 m high as
 /// in every tank; one of another height would be stretched. It is grey too: it

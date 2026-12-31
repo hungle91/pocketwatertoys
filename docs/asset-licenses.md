@@ -31,6 +31,8 @@ Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các 
 
 `art/ring.png` và `art/peg.png` (Ring Toss) tạo cùng ngày, cùng cách, seed 1, 8 bước, ở 1024 × 544 và 640 × 1312. Mô tả yêu cầu: vòng nhựa xám dày nhìn hơi từ trên, dải trước trơn; cọc nhựa trắng đầu tròn trên đế dẹt. Sau khi tách nền, script chạy một lần làm viền dày 0,03 m vào trong. `tool/make_images.dart` ghép thành `assets/images/rings.png`.
 
+`art/tank-floor.png` (đáy bể, chung cho bốn món) tạo ngày 31/12/2026, cùng cách, seed 2, 8 bước, ở 2048 × 512, sửa từ hình mẫu phẳng vẽ bằng mã theo `floorLine` đã bo góc. Mô tả yêu cầu: cát hoạt hình màu kem vài tông phẳng, dải sáng ở đỉnh, viền nâu tối ở mép trên, vỏ sò hồng, sao biển cam và vỏ sò trắng có viền nâu, nền xanh lá. Một script chạy một lần tách nền xanh và nén từng cột cho mép ảnh khớp đường đáy. `tool/make_images.dart` thu nhỏ thành `assets/images/floor.png`; game cắt ảnh theo `floorLine` bo góc (`TankTokens.floorRound`); vật lý không đổi.
+
 ## Dung lượng bản release khi thêm ảnh
 
 | Bản | Trước | Sau | Thêm |

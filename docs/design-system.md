@@ -44,6 +44,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.water.100` | `#D9F5FB` | mặt nước |
 | `color.water.300` | `#9BE0F2` | giữa bể |
 | `color.water.500` | `#5CC3E6` | đáy bể |
+| `color.slate.400` | `#8595A4` | vành vòi phun |
 | `color.slate.600` | `#4B5A68` | vòi phun |
 | `color.ice.50` | `#F4FBFD` | sàn bể |
 | `color.red.600` | `#D92B3A` | |
@@ -79,8 +80,9 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.piece.outline` | brown.800 | viền mọi vật trong nước | 10,2 / 7,9 / 5,8 trên ba mức nước |
 | `color.piece.symbol` | white | ký hiệu trên vật (mục 3.3) | 4,8–6,6 trên sáu màu vật |
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
-| `color.tank.floor` | ice.50 | sàn bể | – |
-| `color.nozzle` | slate.600 | vòi phun | – |
+| `color.tank.floor` | ice.50 | sàn bể, khi ảnh `floor.png` chưa nạp | – |
+| `color.nozzle` | slate.600 | thân vòi phun, có viền và lỗ `color.piece.outline` | – |
+| `color.nozzle.lip` | slate.400 | mặt vành quanh miệng vòi | – |
 | `color.shelf.board` | wood.500 | ván kệ (phía sau ảnh ván) | – |
 
 Ba màu nhạt là `AppColors.cardPeach`, `cardLilac` và `cardSky`. Chữ trên đó luôn dùng `color.ink`; riêng trên `sky` được dùng `color.action`. `test/clay_test.dart` đo các cặp này ở chỗ tối nhất của bề mặt, và chữ trắng ở chỗ sáng nhất của nút chính.

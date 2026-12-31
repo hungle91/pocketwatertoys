@@ -9,5 +9,6 @@
 * Issues #43: Thêm món thứ tư, Thả xu: bơm nước cho xu rơi dựng đứng vào khe trên nóc ống heo, bỏ đủ 8 xu. Ống heo có mặt heo, khe viền vàng và cửa sổ thấy xu bên trong; đầu ván có gợi ý xu phải dựng đứng, cho tới khi xong ván đầu tiên. Món này đứng cạnh Câu cá ở tầng kệ dưới.
 * Issues #44: Thêm tiếng Pháp, tiếng Đức và tiếng Hàn; app tự dùng theo ngôn ngữ của máy.
 * Fix: Giao diện quanh món đồ (thẻ, nút, bảng chọn, lớp kết quả, cài đặt và các trang) đổi sang kiểu đất sét mềm, màu nhạt; thẻ và nút co lại khi nhấn. Món đồ chơi và bể giữ nguyên.
+* Fix: Đáy bể của cả bốn món là đồi cát hoạt hình lượn tròn, có vỏ sò và sao biển; vòi phun là ống có vành nhô lên từ cát, bong bóng bay ra từ miệng vòi.
 * Fix: Ring Toss có vòng và cọc mới trông có khối hơn.
 * Fix: Water Hoops có bóng, vành rổ và lưới dây thừng mới trông thật hơn; đáy lưới kín.

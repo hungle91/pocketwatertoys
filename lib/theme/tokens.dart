@@ -12,6 +12,7 @@ const _black = Color(0xFF000000);
 const _water100 = Color(0xFFD9F5FB);
 const _water300 = Color(0xFF9BE0F2);
 const _water500 = Color(0xFF5CC3E6);
+const _slate400 = Color(0xFF8595A4);
 const _slate600 = Color(0xFF4B5A68);
 const _ice50 = Color(0xFFF4FBFD);
 const _red600 = Color(0xFFD92B3A);
@@ -51,6 +52,7 @@ abstract final class AppColors {
   static const waterStops = [0.0, 0.55, 1.0];
   static const tankFloor = _ice50;
   static const nozzle = _slate600;
+  static const nozzleLip = _slate400;
   static const target = _white;
   static const pieces = [
     _red600,
@@ -381,6 +383,20 @@ abstract final class PumpPanelTokens {
 /// Looks of the tank only; physical sizes live in `game/tank_config.dart`.
 /// Metres of the physics world, except the names ending in Dp.
 abstract final class TankTokens {
+  /// How far along x each corner of the drawn floor is rounded, to each side.
+  /// Only the look: the physics keeps the corners, a few hundredths above or
+  /// below.
+  static const floorRound = 0.55;
+
+  /// A nozzle: half the width of its pipe and of its lip, the height of its
+  /// mouth and of the lip, and how flat its mouth looks.
+  static const nozzleHalf = 0.13;
+  static const nozzleLipHalf = 0.2;
+  static const nozzleTop = 0.48;
+  static const nozzleFoot = 0.12; // in the floor
+  static const nozzleLip = 0.1;
+  static const nozzleTilt = 0.32;
+
   static const glassRadius = 0.35;
   static const outlineWidth = 0.035;
   static const outlineMinDp = 1.5;

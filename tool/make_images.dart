@@ -53,6 +53,11 @@ void main() {
     );
     _jpeg(pair, 'assets/images/shelf_board.jpg');
 
+    // The floor is at the bottom of its original, which is 2048 x 512.
+    await _drawArt(floorArt, floorArtSize, const [
+      ('art/tank-floor.png', Rect.fromLTWH(0, -168, 1260, 315), null),
+    ]);
+
     await _drawArt(ringsArt, ringsArtSize, const [
       ('art/peg.png', pegInArt, 235),
       ('art/ring.png', ringInArt, 227),
