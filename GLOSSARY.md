@@ -88,7 +88,7 @@ _Avoid_: premium, bản đầy đủ, VIP
 ### Giao diện
 
 **Backdrop** (nền bể):
-Hình phía sau nước của một Toy. Người chơi chọn riêng cho từng Toy; Backdrop đã mở dùng được cho mọi Toy. Không đổi Tank, Rule hay Record. Mặc định là nước trơn.
+Hình phía sau nước của một Toy. Người chơi chọn riêng cho từng Toy; Backdrop đã mở dùng được cho mọi Toy. Không đổi Tank, Rule hay Record. Mặc định là cảnh biển, tên `water`.
 _Avoid_: background, hình nền, phông
 
 **Decor** (bộ trang trí):

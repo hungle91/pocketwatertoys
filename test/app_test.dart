@@ -3203,8 +3203,11 @@ void main() {
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       expect(game.backdrop, isNull);
 
+      Backdrop inTank() =>
+          tester.widget<TankView>(find.byType(TankView)).backdrop;
       await tester.loadPicture(Backdrop.water.asset);
       await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+      expect(inTank(), Backdrop.water);
       expect(tester.game.backdrop, isNotNull);
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
 
@@ -3212,6 +3215,7 @@ void main() {
       await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
       await tester.tapAndWait(find.text(l10n.settingTutorial));
       expect(tester.game, isA<TutorialGame>());
+      expect(inTank(), Backdrop.reef);
       expect(tester.game.backdrop, isNotNull);
       await tester.pumpWidget(const SizedBox());
     });

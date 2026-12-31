@@ -50,7 +50,7 @@
   },
   "backdropWater": "Water",
   "@backdropWater": {
-    "description": "Name of the plain backdrop: only water. Keep the names of the backdrops short."
+    "description": "Name of the default backdrop: open water with a few faint waves, hills and seaweed. Keep the names of the backdrops short."
   },
   "backdropReef": "Reef",
   "backdropPond": "Lotus pond",
