@@ -120,6 +120,11 @@ abstract final class DecorTokens {
   static const star = 8.0, starStep = 38.0, firstStar = Offset(8, 12);
   static const stripe = 15.0;
 
+  /// The print of a skin: half the size of its large shape, the small one as a
+  /// share of it, and how far each is turned.
+  static const motif = 15.0, motifSmall = 0.62, motifTurn = 0.22;
+  static const motifStep = 58.0, motifTop = 20.0;
+
   /// Where the print fades into plain plastic: below the play bar, above the
   /// safe area, and above and below the toy of a shared picture.
   static const fade = 40.0;
@@ -404,6 +409,19 @@ abstract final class PumpButtonTokens {
   static const glossAngle = -0.6;
   static const glossRaised = 0.75;
   static const glossSunk = 0.25;
+}
+
+/// What is moulded into the case: the frame around the tank, the plate below it
+/// and a well around each pump. Lengths are dp, the others opacities.
+abstract final class MouldTokens {
+  static const frame = 5.0, frameLight = 0.55, frameDark = 0.16;
+  static const shadow = 0.22, shadowBlur = 2.0, shadowDrop = 2.0;
+  static const edge = 2.0, edgeLight = 0.7, edgeDark = 0.12;
+  static const plateInset = 4.0, plateRadius = 34.0, plateLight = 0.3;
+
+  /// A share of the radius of the pump.
+  static const well = 1.23;
+  static const wellLight = 0.6;
 }
 
 /// Looks of the tank only; physical sizes live in `game/tank_config.dart`.

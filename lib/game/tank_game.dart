@@ -66,7 +66,7 @@ class TankGame extends FlameGame {
   // Layout, recomputed on resize. _s is pixels per metre.
   var _tank = Rect.zero;
   var _s = 1.0;
-  Picture? _case;
+  Picture? _case, _mould;
   final _water = Paint();
   final _picture = Paint()..filterQuality = FilterQuality.medium;
   static final _tints = [for (final c in AppColors.pieces) _tint(c)];
@@ -163,14 +163,18 @@ class TankGame extends FlameGame {
       AppColors.water,
       AppColors.waterStops,
     );
-    // Recorded once: it stays the same from frame to frame.
+    // Recorded once: they stay the same from frame to frame.
+    final mould = PictureRecorder();
+    _paintMould(Canvas(mould));
+    _mould?.dispose();
+    _mould = mould.endRecording();
     final recorder = PictureRecorder();
     decor.paintCase(
       Canvas(recorder),
       size.toSize(),
       skin,
       fade: DecorTokens.fade,
-      cover: _tank,
+      cover: _tank.inflate(TankTokens.frameDp + MouldTokens.frame),
     );
     _case?.dispose();
     _case = recorder.endRecording();
@@ -189,7 +193,7 @@ class TankGame extends FlameGame {
     );
     return Rect.fromLTWH(
       (size.width - tankW * s) / 2,
-      pad / 2,
+      pad,
       tankW * s,
       tankH * s,
     );
@@ -303,6 +307,7 @@ class TankGame extends FlameGame {
       Radius.circular(TankTokens.glassRadius * s),
     );
 
+    canvas.drawPicture(_mould!);
     // Tank frame, then everything inside the glass.
     canvas.drawRRect(
       glass.inflate(TankTokens.frameDp),
@@ -397,6 +402,85 @@ class TankGame extends FlameGame {
     canvas.restore();
 
     _buttons(canvas);
+  }
+
+  /// The relief of the case: a raised frame around the tank, a plate below it
+  /// and a well around each pump, with the light from the upper left. Only the
+  /// frame, which has no text and no pump beside it, has dark sides.
+  void _paintMould(Canvas canvas) {
+    final light = AppColors.gloss, plastic = skin.caseColor;
+    Paint line(Rect box, double from, double to, [double width = 1]) => Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = width
+      ..shader = Gradient.linear(box.topCenter, box.bottomCenter, [
+        light.withValues(alpha: from),
+        light.withValues(alpha: to),
+      ]);
+
+    final frame = RRect.fromRectAndRadius(
+      _tank,
+      Radius.circular(TankTokens.glassRadius * _s),
+    ).inflate(TankTokens.frameDp + MouldTokens.frame);
+
+    final plate = RRect.fromLTRBR(
+      MouldTokens.plateInset,
+      frame.bottom + Space.xs,
+      size.x - MouldTokens.plateInset,
+      size.y,
+      const Radius.circular(MouldTokens.plateRadius),
+    );
+    // Gone where the print is, above the plain safe area.
+    final lit = Rect.fromLTRB(
+      plate.left,
+      plate.top,
+      plate.right,
+      plate.bottom - DecorTokens.fade / 2,
+    );
+    canvas.drawRRect(
+      plate,
+      line(lit, MouldTokens.plateLight, 0)..style = PaintingStyle.fill,
+    );
+    canvas.drawRRect(
+      plate,
+      line(lit, MouldTokens.edgeLight, 0, MouldTokens.edge),
+    );
+    for (var i = 0; i < 2; i++) {
+      final center =
+          pumpCenter(i) + Offset(0, pumpRadius * PumpButtonTokens.baseDrop);
+      final well = Rect.fromCircle(
+        center: center,
+        radius: pumpRadius * MouldTokens.well,
+      );
+      canvas.drawOval(well, Paint()..color = plastic);
+      canvas.drawOval(
+        well,
+        line(well, 0, MouldTokens.wellLight, MouldTokens.edge),
+      );
+    }
+
+    canvas.drawRRect(
+      frame.shift(const Offset(0, MouldTokens.shadowDrop)),
+      Paint()
+        ..color = AppColors.pieceOutline.withValues(alpha: MouldTokens.shadow)
+        ..maskFilter = const MaskFilter.blur(
+          BlurStyle.normal,
+          MouldTokens.shadowBlur,
+        ),
+    );
+    canvas.drawRRect(
+      frame,
+      Paint()
+        ..shader = Gradient.linear(
+          frame.outerRect.topLeft,
+          frame.outerRect.bottomRight,
+          [
+            Color.lerp(plastic, light, MouldTokens.frameLight)!,
+            plastic,
+            Color.lerp(plastic, AppColors.shade, MouldTokens.frameDark)!,
+          ],
+          [0, 0.5, 1],
+        ),
+    );
   }
 
   /// A short pipe with a lip around its mouth, seen a little from above.
@@ -1291,6 +1375,7 @@ class TankGame extends FlameGame {
   @override
   void onRemove() {
     _case?.dispose();
+    _mould?.dispose();
     sim.dispose();
     super.onRemove();
   }

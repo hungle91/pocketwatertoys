@@ -68,9 +68,9 @@
   "@tabDecors": {
     "description": "The tab with the decors of a toy: prints on its case and pumps, such as polka dots, and a shape on top of its pegs. Keep it to one short word."
   },
-  "decorPlain": "Plain",
+  "decorPlain": "Original",
   "@decorPlain": {
-    "description": "Name of the decor that prints nothing. Keep the names of the decors short."
+    "description": "Name of the decor that leaves a skin with its own print. Keep the names of the decors short."
   },
   "decorDots": "Polka dots",
   "decorStars": "Starry night",

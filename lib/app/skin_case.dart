@@ -38,12 +38,28 @@ class CasePlastic extends StatelessWidget {
       boxShadow: shadow,
     ),
     child: CustomPaint(
-      painter: _Print(
-        skin,
-        decor,
-        (canvas, size) =>
-            decor.paintCase(canvas, size, skin, scale: printScale),
-      ),
+      painter: _Print(skin, decor, (canvas, size) {
+        decor.paintCase(canvas, size, skin, scale: printScale);
+        final box = Offset.zero & size;
+        canvas.drawRRect(
+          RRect.fromRectAndRadius(
+            box,
+            Radius.circular(radius),
+          ).deflate(MouldTokens.edge / 2),
+          Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = MouldTokens.edge
+            ..shader = LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                AppColors.gloss.withValues(alpha: MouldTokens.edgeLight),
+                AppColors.gloss.withValues(alpha: 0),
+                AppColors.shade.withValues(alpha: MouldTokens.edgeDark),
+              ],
+            ).createShader(box),
+        );
+      }),
       child: Padding(padding: EdgeInsets.all(padding), child: child),
     ),
   );

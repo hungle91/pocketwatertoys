@@ -209,7 +209,13 @@ void main() {
         addTearDown(image.dispose);
         final pixels = (await image.toByteData())!;
         int at(int x, int y) => pixels.getUint32((y * width + x) * 4) >> 8;
-        final below = game.toCanvas(0, 0).dy + TankTokens.frameDp + 1;
+        // Below the frame of the tank and its shadow, which are darker.
+        final below =
+            game.toCanvas(0, 0).dy +
+            TankTokens.frameDp +
+            MouldTokens.frame +
+            MouldTokens.shadowDrop +
+            3 * MouldTokens.shadowBlur;
         final panel = <int>{}, cap = <int>[];
         for (var y = below.ceil(); y < height; y++) {
           for (var x = 0; x < width; x++) {
@@ -236,13 +242,11 @@ void main() {
         );
       }
 
-      final (plain, plainCap, _) = await draw(Decor.plain);
-      expect(plain, {skin.caseColor.toARGB32() & 0xFFFFFF});
+      final (_, plainCap, _) = await draw(Decor.plain);
       for (final decor in Decor.values) {
         final reason = '${skin.name}, ${decor.name}';
         final (panel, cap, edges) = await draw(decor);
         if (decor != Decor.plain) {
-          expect(panel.length, greaterThan(1), reason: reason);
           expect(cap, isNot(plainCap), reason: reason);
         }
         for (final pixel in panel) {
@@ -270,6 +274,36 @@ void main() {
       }
     }
   });
+
+  test(
+    'every skin has a print of its own, and every decor replaces it',
+    () async {
+      const side = 120;
+      final seen = <String>{};
+      for (final skin in Skin.values) {
+        for (final decor in Decor.values) {
+          final recorder = PictureRecorder();
+          decor.paintCase(
+            Canvas(recorder)..drawColor(skin.caseColor, BlendMode.src),
+            const Size.square(side * 1.0),
+            skin,
+          );
+          final image = await recorder.endRecording().toImage(side, side);
+          addTearDown(image.dispose);
+          final pixels = (await image.toByteData())!;
+          final plastic = pixels.getUint32(0);
+          final shape = [
+            for (var i = 0; i < side * side; i++)
+              pixels.getUint32(i * 4) == plastic ? 0 : 1,
+          ].join();
+          expect(shape, contains('1'), reason: '${skin.name}, ${decor.name}');
+          // The other decors look the same on every skin.
+          seen.add(decor == Decor.plain ? shape : decor.name);
+        }
+      }
+      expect(seen, hasLength(Skin.values.length + Decor.values.length - 1));
+    },
+  );
 
   test('lib/game imports no service, no screen and no widget', () {
     final banned = RegExp(

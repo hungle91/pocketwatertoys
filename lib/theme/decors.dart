@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
+import 'skin_prints.dart';
 import 'skins.dart';
 import 'tokens.dart';
 
 /// What is printed on the case and the pumps of a toy, and the shape on top of
-/// its targets. The names are storage keys, so renaming one loses saved data.
+/// its targets. [plain] leaves the case to the print of its skin. The names are storage keys, so renaming one loses saved data.
 enum Decor {
   plain,
   dots,
@@ -14,8 +15,8 @@ enum Decor {
 
   /// Prints on a case of [skin] that fills [size]. The print is lighter than the
   /// plastic, so that ink and rims stay as readable as without it. It fades out
-  /// over [fade] at the top and at the bottom. Dots and stars that lie under
-  /// [cover] are left out.
+  /// over [fade] at the top and at the bottom. Shapes that lie under [cover] are
+  /// left out.
   void paintCase(
     Canvas canvas,
     Size size,
@@ -24,13 +25,13 @@ enum Decor {
     double fade = 0,
     Rect cover = Rect.zero,
   }) {
-    if (this == plain) return;
     canvas.save();
     canvas.clipRect(Offset.zero & size);
     canvas.save();
     canvas.scale(scale);
     canvas.drawPath(
       _casePrint(
+        skin,
         size / scale,
         Rect.fromPoints(cover.topLeft / scale, cover.bottomRight / scale),
       ),
@@ -57,16 +58,17 @@ enum Decor {
     canvas.restore();
   }
 
-  Path _casePrint(Size size, Rect cover) {
+  Path _casePrint(Skin skin, Size size, Rect cover) {
     final path = Path();
-    // Rows of [step], every other one shifted by half of it.
+    // Rows of [step], every other one shifted by half of it. A shape is left out
+    // when it is [inside] the cover or deeper in it.
     void rows(
       double step,
       Offset first,
-      double radius,
+      double inside,
       void Function(Offset at, int row, int column) add,
     ) {
-      final hidden = cover.deflate(radius);
+      final hidden = cover.deflate(inside);
       for (var row = 0; first.dy + (row - 1) * step / 2 < size.height; row++) {
         final shift = row.isEven ? 0.0 : step / 2;
         for (
@@ -82,7 +84,31 @@ enum Decor {
 
     switch (this) {
       case plain:
-        break;
+        const r = DecorTokens.motif, step = DecorTokens.motifStep;
+        // The shapes have holes.
+        path.fillType = PathFillType.evenOdd;
+        // The same on the left as on the right.
+        final first = Offset(
+          size.width / 2 % step - step,
+          DecorTokens.motifTop,
+        );
+        final (large, small) = skinPrints[skin]!;
+        rows(step, first, -r, (at, row, column) {
+          final turn = column.isEven
+              ? -DecorTokens.motifTurn
+              : DecorTokens.motifTurn;
+          path.addPath(
+            row.isEven
+                ? placed(large, at, scale: r, turn: turn)
+                : placed(
+                    small,
+                    at,
+                    scale: r * DecorTokens.motifSmall,
+                    turn: -turn,
+                  ),
+            Offset.zero,
+          );
+        });
       case dots:
         const r = DecorTokens.dot;
         rows(DecorTokens.dotStep, DecorTokens.firstDot, r, (at, _, _) {

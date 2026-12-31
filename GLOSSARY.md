@@ -92,7 +92,7 @@ Hình phía sau nước của một Toy. Người chơi chọn riêng cho từng
 _Avoid_: background, hình nền, phông
 
 **Decor** (bộ trang trí):
-Hoa văn trên vỏ, nút bơm và Piece, cùng một hình trên Target của một Toy, mở và chọn cả bộ. Người chơi chọn riêng cho từng Toy; Decor đã mở dùng được cho mọi Toy và ghép được với mọi Skin. Không đổi Tank, Rule hay Record. Mặc định là bộ trơn.
+Hoa văn trên vỏ, nút bơm và Piece, cùng một hình trên Target của một Toy, mở và chọn cả bộ. Người chơi chọn riêng cho từng Toy; Decor đã mở dùng được cho mọi Toy và ghép được với mọi Skin. Không đổi Tank, Rule hay Record. Mặc định là bộ nguyên bản, giữ hoa văn riêng của Skin.
 _Avoid_: hoa văn (chỉ là một phần của bộ), pattern, theme, phụ kiện
 
 **Milestone** (mốc mở khóa):
@@ -100,7 +100,7 @@ _Avoid_: hoa văn (chỉ là một phần của bộ), pattern, theme, phụ ki�
 _Avoid_: thành tựu, achievement, cấp độ
 
 **Skin** (vỏ máy):
-Bộ màu vỏ và nút của một món. Skin nào cũng dùng được cho Toy nào.
+Bộ màu vỏ và nút của một món, cùng hoa văn riêng của vỏ. Skin nào cũng dùng được cho Toy nào.
 _Avoid_: theme, case color
 
 **Loan** (lượt mượn):

@@ -65,7 +65,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 | Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ |
 | 2 vỏ máy mặc định, 1 vỏ mở sau 10 ván xong, tính chung mọi món | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
 | 4 nền bể: cảnh biển có sẵn, ba nền mở theo mốc (3 ván xong, 16 sao, chuỗi 5 ngày) | Không có nền riêng, và Pro không mở sớm nền nào |
-| 4 bộ trang trí cho vỏ, nút bơm, vật và đích: bộ trơn có sẵn, ba bộ mở theo mốc (25 ván xong, 32 sao, chuỗi 10 ngày). Ghép được với mọi vỏ | Không có bộ riêng, và Pro không mở sớm bộ nào |
+| 4 bộ trang trí cho vỏ, nút bơm, vật và đích: bộ nguyên bản có sẵn, giữ hoa văn riêng của vỏ, ba bộ mở theo mốc (25 ván xong, 32 sao, chuỗi 10 ngày). Ghép được với mọi vỏ | Không có bộ riêng, và Pro không mở sớm bộ nào |
 | Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo, dùng được cho mọi món. Hết hạn giữa ván thì giữ vỏ tới khi về kệ, rồi trả lại vỏ trước đó | |
 
 Pro được giới thiệu ở năm chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba, nút Tank Lab trên Ring Toss và Water Hoops, hai nút chơi của kho bể đã qua. Không dùng popup chặn màn hình.

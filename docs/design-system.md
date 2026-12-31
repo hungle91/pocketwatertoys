@@ -172,7 +172,15 @@ Màu nút và màu vỏ không đủ tương phản với nhau (1,2–2,3), nên
 
 Hai vỏ đầu miễn phí vì hai món đầu cần hai màu mặc định khác nhau để kệ dễ nhìn. Món Câu cá mặc `sunny` như Ring Toss: chỉ có hai vỏ mặc định, và trên điện thoại hai món này đứng ở hai tầng khác nhau. Món Thả xu mặc `bubblegum` như Water Hoops, nên tầng dưới cũng có hai màu như tầng trên. Có 3 vỏ Pro, đủ mức tối thiểu của bản 1.0 (`product-spec.md`, mục 4.3).
 
-Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3.
+**Hoa văn của vỏ.** Mỗi vỏ in một cặp hình của riêng nó, to và nhỏ xen kẽ, khi món dùng bộ trang trí `plain`; bộ khác thay hoa văn này (mục 3.6). Hình vẽ bằng mã ở `lib/theme/skin_prints.dart`, cùng luật màu với hoa văn của bộ. Trên màn chơi, hình nào chạm khung bể thì bỏ.
+
+| `sunny` | `bubblegum` | `mint` | `grape` | `lime` | `tangerine` |
+|---|---|---|---|---|---|
+| mặt trời, mây | kẹo gói, bong bóng | nhánh ba lá, một lá | chùm nho, quả nho | lát chanh, nửa lát | quả quýt, hoa |
+
+**Khối nhựa.** Ánh sáng từ góc trên bên trái, các con số ở `MouldTokens`. Trên màn chơi và ảnh chia sẻ: khung nổi 5 dp quanh bể, có bóng; tấm sáng dưới bể, mờ dần xuống dưới; vành lõm quanh mỗi nút bơm. Chỉ khung bể có phần tối, vì cạnh nó không có chữ hay nút; hai phần kia chỉ sáng hơn vỏ. Vỏ thu nhỏ có mép sáng ở góc trên bên trái và tối ở góc dưới bên phải.
+
+Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3, và có cặp hình riêng.
 
 ### 3.5 Nền bể (backdrop)
 
@@ -195,8 +203,8 @@ Một bộ gồm hoa văn trên vỏ và nút bơm, mảng sẫm trên vật, v�
 
 | | `plain` | `dots` | `stars` | `candy` |
 |---|---|---|---|---|
-| Tên | Trơn | Chấm bi | Sao đêm | Kẹo sọc |
-| Vỏ | – | chấm tròn so le | sao năm cánh, xen sao bốn cánh nhỏ | sọc chéo |
+| Tên | Nguyên bản | Chấm bi | Sao đêm | Kẹo sọc |
+| Vỏ | hoa văn của vỏ (mục 3.4) | chấm tròn so le | sao năm cánh, xen sao bốn cánh nhỏ | sọc chéo |
 | Nút bơm | – | tám chấm quanh một chấm | một ngôi sao | xoáy kẹo |
 | Chóp cọc, đầu vành rổ, phao trên dây câu, đáy ống heo | – | bông hoa | trăng khuyết | trái tim |
 | Vòng | – | mảng sẫm giữa các ký hiệu | dải sẫm dọc mép ngoài | hai đầu sẫm |
@@ -364,7 +372,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 
