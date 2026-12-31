@@ -68,7 +68,7 @@ abstract final class AppColors {
   /// Around a target that a hint points at.
   static const targetGlow = _gold300;
 
-  /// Mixed into a colour to darken the far side of a ring or rim.
+  /// Darkens the far side of a ring, a rim or the dome of a pump.
   static const shade = _black;
 
   /// Highlight on glossy plastic; the caller sets the opacity.
@@ -380,14 +380,17 @@ abstract final class PumpPanelTokens {
   static const heightFraction = 0.2;
 }
 
-/// The dome of a pump and its base, as shares of the radius of the pump. A
-/// height is how far the dome is below the middle of the pump.
+/// The dome of a pump and its base. Lengths are shares of the radius of the
+/// pump. [shadow], [shade], [glossRaised] and [glossSunk] are opacities.
 abstract final class PumpButtonTokens {
   static const base = 1.08;
   static const baseDrop = 0.05;
   static const dome = 0.88;
+
+  /// How far the dome is below the middle of the pump.
   static const raised = -0.05;
   static const sunk = 0.08;
+
   static const outline = 0.045;
   static const shadow = 0.35;
   static const shadowDrop = 0.16;

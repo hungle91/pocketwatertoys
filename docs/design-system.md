@@ -40,7 +40,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.wood.500` | `#B07A4B` | ván kệ |
 | `color.cream.100` | `#F6E7CE` | tường sau kệ |
 | `color.white` | `#FFFFFF` | |
-| `color.black` | `#000000` | chỉ dùng cho bóng đổ, có độ trong suốt |
+| `color.black` | `#000000` | bóng đổ, vùng tối và hoa văn trên nhựa; luôn có độ trong suốt |
 | `color.water.100` | `#D9F5FB` | mặt nước |
 | `color.water.300` | `#9BE0F2` | giữa bể |
 | `color.water.500` | `#5CC3E6` | đáy bể |
@@ -77,7 +77,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
 | `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn | chỉ để trang trí, cọc đã có viền riêng |
-| `color.piece.outline` | brown.800 | viền mọi vật trong nước | 10,2 / 7,9 / 5,8 trên ba mức nước |
+| `color.piece.outline` | brown.800 | viền mọi vật trong nước, và viền vòm, đế của nút bơm trên vỏ máy (mục 9.2) | 10,2 / 7,9 / 5,8 trên ba mức nước |
 | `color.piece.symbol` | white | ký hiệu trên vật (mục 3.3) | 4,8–6,6 trên sáu màu vật |
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
 | `color.tank.floor` | ice.50 | sàn bể, khi ảnh `floor.png` chưa nạp | – |

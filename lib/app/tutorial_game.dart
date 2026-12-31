@@ -275,7 +275,7 @@ class TutorialGame extends TankGame {
     final air = sim.pumps[pump].air;
     final r = pumpRadius;
     final ring = Rect.fromCircle(
-      center: pumpCenter(pump) + Offset(0, r * 0.05),
+      center: pumpCenter(pump) + Offset(0, r * PumpButtonTokens.baseDrop),
       radius: r * TutorialTokens.airRadius,
     );
     _stroke
