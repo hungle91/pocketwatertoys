@@ -147,6 +147,8 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - The pictures of the ball and the hoop of Water Hoops on a real phone. The owner approved them (2026-12-30); H6 is unmeasured with them.
 
+- The picture of the default backdrop on a phone or a simulator. The owner approved it (2026-12-31). It was looked at behind all four toys in pictures drawn on the Mac (2026-12-31); H6 is unmeasured with it.
+
 - The cartoon sand floor and the nozzles on a real phone, or with the three backdrops. The owner approved them (2026-12-31). All four toys were looked at in a debug build on the iOS Simulator (2026-12-31); H6 is unmeasured with them.
 
 - Go Fishing with a person or on a real phone. A player who pumps at random finished 100 rounds on its free tank (median 317 s, longest 907 s) and 600 rounds on 200 tanks with three lures (2026-12-30). The size of a fish, how hard it turns its mouth up, the reach of a bite (0.35) and the speed of the way up are first numbers from simulation: how they feel has not been judged. The owner chose the shelf with two tiers (2026-12-30) and has not seen it on a phone: on a small one the button for the looks of Go Fishing and the cards of the challenges and of Pro are below the screen at launch. The shelf, its scrolling, the sheet of Go Fishing and a round with one fish hooked were looked at in a debug build on the iOS Simulator, in English (2026-12-30). The es, pt, id and ja names are drafts. The owner approved the pictures of the fish and the hook (2026-12-30); H6 is unmeasured with them.

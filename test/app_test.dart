@@ -2770,7 +2770,7 @@ void main() {
           stars: {for (final challenge in challenges) challenge.id: 1},
         )
         ..settings = store.settings.copyWith(backdrops: {'rings': 'pond'});
-      await tester.loadPicture(Backdrop.pond.asset!);
+      await tester.loadPicture(Backdrop.pond.asset);
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       await finish(tester);
       await tester.tap(button);
@@ -3194,7 +3194,7 @@ void main() {
       store = await tester.launch(size: size);
       expect(store.settings.backdrops, {'rings': 'reef'});
       expect(shown(tester, Toy.rings), Backdrop.reef);
-      await tester.loadPicture(Backdrop.reef.asset!);
+      await tester.loadPicture(Backdrop.reef.asset);
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       final game = tester.game;
       expect(game.backdrop, isNotNull);
@@ -3203,8 +3203,9 @@ void main() {
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       expect(game.backdrop, isNull);
 
+      await tester.loadPicture(Backdrop.water.asset);
       await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
-      expect(tester.game.backdrop, isNull);
+      expect(tester.game.backdrop, isNotNull);
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
 
       // The tutorial is played on the rings.

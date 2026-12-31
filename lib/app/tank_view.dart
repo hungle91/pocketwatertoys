@@ -158,8 +158,7 @@ class _TankViewState extends State<TankView> {
   // Without a picture the game draws that part itself.
   late final _pictures = [
     _GameImage(floorArt, (image) => game.floorPicture = image),
-    if (widget.backdrop.asset case final asset?)
-      _GameImage(asset, (image) => game.backdrop = image),
+    _GameImage(widget.backdrop.asset, (image) => game.backdrop = image),
     _GameImage(switch (game.config.toy) {
       Toy.rings => ringsArt,
       Toy.hoops => hoopsArt,

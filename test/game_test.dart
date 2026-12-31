@@ -166,7 +166,6 @@ void main() {
     final outline = AppColors.pieceOutline.computeLuminance() + 0.05;
     for (final backdrop in Backdrop.values) {
       final asset = backdrop.asset;
-      if (asset == null) continue;
       final codec = await instantiateImageCodec(File(asset).readAsBytesSync());
       final image = (await codec.getNextFrame()).image;
       addTearDown(image.dispose);

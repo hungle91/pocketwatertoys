@@ -42,7 +42,7 @@ String backdropName(AppLocalizations l10n, Backdrop backdrop) =>
     };
 
 /// A small window of a tank with [backdrop]: its lower part, where a picture
-/// has the most to see. The water stays below a picture that is not there yet.
+/// has the most to see. Plain water stays below a picture that is not there yet.
 BoxDecoration backdropWindow(Backdrop backdrop) => BoxDecoration(
   borderRadius: BorderRadius.circular(Radii.md),
   gradient: const LinearGradient(
@@ -51,14 +51,11 @@ BoxDecoration backdropWindow(Backdrop backdrop) => BoxDecoration(
     colors: AppColors.water,
     stops: AppColors.waterStops,
   ),
-  image: switch (backdrop.asset) {
-    null => null,
-    final asset => DecorationImage(
-      image: AssetImage(asset),
-      fit: BoxFit.cover,
-      alignment: Alignment.bottomCenter,
-    ),
-  },
+  image: DecorationImage(
+    image: AssetImage(backdrop.asset),
+    fit: BoxFit.cover,
+    alignment: Alignment.bottomCenter,
+  ),
 );
 
 /// The backdrops on the sheet of [toy].

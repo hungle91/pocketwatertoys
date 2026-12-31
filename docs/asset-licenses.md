@@ -23,6 +23,8 @@ Rủi ro: ảnh không chắc độc quyền, nên icon có thể khó đăng k�
 
 Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các gói trả phí mà không nhắc tới ngưỡng doanh thu trên; ở đây dựa vào văn bản giấy phép. Chưa đọc chính sách sử dụng của họ. Đây không phải tư vấn pháp lý.
 
+`art/tank-sea.png` (nền mặc định của bể) tạo ngày 31/12/2026, cùng cách, seed 3, 8 bước: bản nháp 832 × 1248 sửa từ hình mẫu phẳng vẽ bằng mã, rồi vẽ lại từ bản nháp đó ở 1280 × 1920. Mô tả yêu cầu: nước xanh nhạt gần như trống, hai lớp sóng ở mặt nước, ba lớp đồi mờ, rong bản to hai bên, vài tảng đá tròn, không viền, không san hô. Độ sáng sau đó được ánh xạ sang ba màu nước của game (`color.water.*`).
+
 `art/coin-bank.png` và `art/coin.png` (món Thả xu) tạo ngày 30/12/2026, cũng bằng FLUX 3 Image Klein qua `mflux`, seed 2, 8 bước, ở 1024 × 1824 và 1024 × 640. Mỗi ảnh sửa từ một hình mẫu phẳng vẽ bằng mã đúng tỉ lệ khung vật lý, trên nền xanh lá; nền sau đó được tách thành trong suốt. Mô tả yêu cầu nét viền nâu tối, tô bóng mềm, sáng từ góc trên bên trái, và với ống heo: đầu heo hình tam giác màu kem, tai hồng cụp, mõm hồng, khe viền vàng, thân có cửa sổ trống. `tool/make_images.dart` ghép hai ảnh thành `assets/images/coins.png`.
 
 `art/fish.png` và `art/fish-hook.png` (món Câu cá) tạo cùng ngày, cùng cách, seed 2, 8 bước, ở 1024 × 448 và 640 × 1024. Mô tả yêu cầu: cá đồ chơi thon màu xám nhìn ngang, đuôi chẻ, vây lưng và vây bụng thấp, mắt tròn sẫm; lưỡi câu nhựa trắng to bản có khoen và một ngạnh. Sau khi tách nền, một script chạy một lần (không lưu trong project) thu đuôi cá ngắn và thấp lại cho khớp thanh vật lý, làm viền cá dày 0,03 m vào trong và thêm viền 0,02 m quanh lưỡi câu. `tool/make_images.dart` ghép thành `assets/images/fishing.png`.

@@ -34,7 +34,7 @@ void main() {
     _jpeg('art/wall.png', 'assets/images/wall.jpg', height: 1600);
 
     // 1260 px is the width of the tank on the largest phones.
-    for (final name in ['reef', 'pond', 'sunset']) {
+    for (final name in ['sea', 'reef', 'pond', 'sunset']) {
       final to = 'assets/images/tank_$name.jpg';
       _jpeg('art/tank-$name.png', to, height: 1890);
     }

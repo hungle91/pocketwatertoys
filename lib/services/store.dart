@@ -215,7 +215,7 @@ class Settings {
   /// in [skins] can no longer be used.
   final Map<String, String> freeSkins;
 
-  /// Backdrop name by toy name. A toy without an entry has the plain water.
+  /// Backdrop name by toy name. A toy without an entry has `water`.
   final Map<String, String> backdrops;
 
   /// Decor name by toy name. A toy without an entry is plain.
