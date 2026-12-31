@@ -147,6 +147,8 @@ On this Mac (2026-12-24): `flutter test` passes, and debug builds run on the iOS
 
 - The pictures of the ball and the hoop of Water Hoops on a real phone. The owner approved them (2026-12-30); H6 is unmeasured with them.
 
+- The rubber domes of the pumps on a phone or a simulator, in the tutorial, or in motion. The owner approved them from pictures (2026-12-31). Every skin with every decor was looked at in pictures drawn on the Mac, at rest, held and half full (2026-12-31); H6 is unmeasured with them.
+
 - The picture of the default backdrop on an iPhone or a cheap Android phone. The owner approved it in a release build with test ads on a Xiaomi 13T (2026-12-31), without an H6 number. Whether a first launch, which opens on the tutorial, shows the plain water before the picture was not looked at.
 
 - The cartoon sand floor and the nozzles on an iPhone or a cheap Android phone, or with the reef, the pond and the sunset. The owner approved them in a release build on a Xiaomi 13T (2026-12-31), without an H6 number. All four toys were looked at in a debug build on the iOS Simulator (2026-12-31), before the default backdrop had a picture.

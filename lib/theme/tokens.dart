@@ -380,6 +380,29 @@ abstract final class PumpPanelTokens {
   static const heightFraction = 0.2;
 }
 
+/// The dome of a pump and its base, as shares of the radius of the pump. A
+/// height is how far the dome is below the middle of the pump.
+abstract final class PumpButtonTokens {
+  static const base = 1.08;
+  static const baseDrop = 0.05;
+  static const dome = 0.88;
+  static const raised = -0.05;
+  static const sunk = 0.08;
+  static const outline = 0.045;
+  static const shadow = 0.35;
+  static const shadowDrop = 0.16;
+
+  /// On a dome with the radius 1, with the light from the upper left.
+  static const light = Offset(-0.3, -0.35);
+  static const shadeRadius = 1.45;
+  static const shadeFrom = 0.55;
+  static const shade = 0.4;
+  static const gloss = Rect.fromLTRB(-0.45, -0.86, 0.45, -0.36);
+  static const glossAngle = -0.6;
+  static const glossRaised = 0.75;
+  static const glossSunk = 0.25;
+}
+
 /// Looks of the tank only; physical sizes live in `game/tank_config.dart`.
 /// Metres of the physics world, except the names ending in Dp.
 abstract final class TankTokens {

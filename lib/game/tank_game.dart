@@ -82,6 +82,24 @@ class TankGame extends FlameGame {
   final _fill = Paint();
   final _line = Paint()..style = PaintingStyle.stroke;
 
+  // On a dome with the radius 1.
+  late final _domeShade = Paint()
+    ..shader = Gradient.radial(
+      PumpButtonTokens.light,
+      PumpButtonTokens.shadeRadius,
+      [
+        AppColors.shade.withValues(alpha: 0),
+        AppColors.shade.withValues(alpha: PumpButtonTokens.shade),
+      ],
+      [PumpButtonTokens.shadeFrom, 1],
+    );
+  final _domeGloss = Paint()
+    ..shader = Gradient.linear(
+      PumpButtonTokens.gloss.topCenter,
+      PumpButtonTokens.gloss.bottomCenter,
+      [AppColors.gloss, AppColors.gloss.withValues(alpha: 0)],
+    );
+
   TankSim _newSim([Map<String, dynamic>? saved]) => TankSim(
     config,
     saved: saved,
@@ -1201,34 +1219,72 @@ class TankGame extends FlameGame {
     if (front) _decorateRim(canvas, h);
   }
 
+  /// A rubber dome on a plastic base.
   void _buttons(Canvas canvas) {
     final r = pumpRadius;
+    final outline = math.max(
+      TankTokens.outlineMinDp,
+      r * PumpButtonTokens.outline,
+    );
+    void disc(Offset center, double radius, Color color) {
+      canvas.drawCircle(center, radius, _fill..color = AppColors.pieceOutline);
+      canvas.drawCircle(center, radius - outline, _fill..color = color);
+    }
+
     for (var i = 0; i < 2; i++) {
       final pump = sim.pumps[i];
       final c = pumpCenter(i);
-      // The rubber cap sinks when held and stays flat until the air is back.
+      // The dome sinks when held and stays flat until the air is back.
       final up = pump.held ? 0.0 : pump.air;
-      final cap = c + Offset(0, r * 0.1 * (1 - up) - r * 0.06 * up);
-      final capRadius = r * (0.9 + 0.06 * up);
-      // The rim goes around the cap and stays put below it.
-      final rim = capRadius + r * 0.08;
-      canvas.drawRRect(
-        RRect.fromLTRBR(
-          c.dx - rim,
-          cap.dy - rim,
-          c.dx + rim,
-          c.dy + r * 1.1,
-          Radius.circular(rim),
+      final dome =
+          c +
+          Offset(
+            0,
+            r * lerpDouble(PumpButtonTokens.sunk, PumpButtonTokens.raised, up)!,
+          );
+      final domeRadius = r * PumpButtonTokens.dome;
+      final base = c + Offset(0, r * PumpButtonTokens.baseDrop);
+
+      disc(base, r * PumpButtonTokens.base, skin.buttonRim);
+      canvas.save();
+      canvas.clipPath(
+        Path()..addOval(
+          Rect.fromCircle(
+            center: base,
+            radius: r * PumpButtonTokens.base - outline,
+          ),
         ),
-        _fill..color = skin.buttonRim,
       );
-      canvas.drawCircle(cap, capRadius, _fill..color = skin.button);
-      decor.paintButton(canvas, cap, capRadius, skin);
       canvas.drawCircle(
-        cap + Offset(-r * 0.3, -r * 0.32),
-        r * 0.2,
-        _fill..color = AppColors.gloss.withValues(alpha: 0.15 + 0.3 * up),
+        dome + Offset(0, r * PumpButtonTokens.shadowDrop * up),
+        domeRadius,
+        _fill
+          ..color = AppColors.pieceOutline.withValues(
+            alpha: PumpButtonTokens.shadow,
+          ),
       );
+      canvas.restore();
+      disc(dome, domeRadius, skin.button);
+
+      final face = domeRadius - outline;
+      decor.paintButton(canvas, dome, face, skin);
+      canvas.save();
+      canvas.translate(dome.dx, dome.dy);
+      canvas.scale(face);
+      canvas.drawCircle(Offset.zero, 1, _domeShade);
+      canvas.rotate(PumpButtonTokens.glossAngle);
+      canvas.drawOval(
+        PumpButtonTokens.gloss,
+        _domeGloss
+          ..color = AppColors.gloss.withValues(
+            alpha: lerpDouble(
+              PumpButtonTokens.glossSunk,
+              PumpButtonTokens.glossRaised,
+              up,
+            ),
+          ),
+      );
+      canvas.restore();
     }
   }
 

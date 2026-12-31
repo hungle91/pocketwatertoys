@@ -350,12 +350,14 @@ Tên món và nút bảng màu nằm dưới ván kệ (mục 9.8). Trình đọ
 
 ### 9.2 Nút bơm (`pumpButton`)
 
+Một vòm cao su trên đế nhựa, vẽ bằng mã; cả hai có viền `color.piece.outline`. Kích thước ở `PumpButtonTokens`, tính theo bán kính nút. Từ dưới lên: đế, bóng của vòm trên đế, vòm, hoa văn của bộ, vùng tối mềm ở góc dưới bên phải (đen, tối đa 40%), vệt sáng mềm ở góc trên bên trái.
+
 | Thuộc tính | Nghỉ, đầy hơi | Đang giữ | Hết hơi, chưa nhả | Đang hồi |
 |---|---|---|---|---|
-| Mặt nút | `skin.button` với hoa văn của bộ (mục 3.6), nhô lên | lún hết | lún hết | nhô dần theo lượng hơi |
-| Bán kính | nhỏ hơn giữa 36% chiều cao bảng và 17% chiều rộng màn hình | 90% | 90% | 90–96% theo lượng hơi |
-| Viền | `skin.button.rim`, bao kín mặt nút | như nghỉ | như nghỉ | như nghỉ |
-| Điểm sáng | trắng 45% | trắng 15% | trắng 15% | 15–45% |
+| Vòm | `skin.button` với hoa văn của bộ (mục 3.6), nhô lên, có bóng trên đế | lún hết, không còn bóng | lún hết, không còn bóng | nhô dần theo lượng hơi |
+| Bán kính | nút: nhỏ hơn giữa 36% chiều cao bảng và 17% chiều rộng màn hình; vòm 88%, đế 108% | như nghỉ | như nghỉ | như nghỉ |
+| Đế | `skin.button.rim`, thấy được ở mọi phía của vòm | như nghỉ | như nghỉ | như nghỉ |
+| Vệt sáng, chỗ đậm nhất | trắng 75% | trắng 25% | trắng 25% | 25–75% |
 | Phản hồi | – | `feedback.pump` | `feedback.pumpEmpty` một lần | – |
 
 Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc màn hình: nhãn "Bơm trái" và "Bơm phải". Trình đọc màn hình và điều khiển bằng giọng nói không giữ nút được, nên một lần kích hoạt sẽ giữ bơm đến khi hết hơi rồi tự nhả, tính là một lần bơm.
