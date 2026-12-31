@@ -197,14 +197,17 @@ void main() {
     }
 
     for (final skin in Skin.values) {
-      Future<(Set<int> panel, List<int> cap, Set<int> edges)> draw(
-        Decor decor,
-      ) async {
+      Future<(List<int> panel, List<int> cap, Set<int> edges)> draw(
+        Decor decor, {
+        bool printed = true,
+      }) async {
         final game = TankGame(freeRings, skin: skin, decor: decor)
           ..onGameResize(Vector2(width * 1.0, height * 1.0));
         addTearDown(() => game.sim.dispose());
         final recorder = PictureRecorder();
-        game.render(Canvas(recorder)..drawColor(skin.caseColor, BlendMode.src));
+        final canvas = Canvas(recorder)
+          ..drawColor(skin.caseColor, BlendMode.src);
+        printed ? game.render(canvas) : game.renderToy(canvas);
         final image = await recorder.endRecording().toImage(width, height);
         addTearDown(image.dispose);
         final pixels = (await image.toByteData())!;
@@ -216,7 +219,7 @@ void main() {
             MouldTokens.frame +
             MouldTokens.shadowDrop +
             3 * MouldTokens.shadowBlur;
-        final panel = <int>{}, cap = <int>[];
+        final panel = <int>[], cap = <int>[];
         for (var y = below.ceil(); y < height; y++) {
           for (var x = 0; x < width; x++) {
             final away = [
@@ -246,10 +249,12 @@ void main() {
       for (final decor in Decor.values) {
         final reason = '${skin.name}, ${decor.name}';
         final (panel, cap, edges) = await draw(decor);
+        final (bare, _, _) = await draw(decor, printed: false);
+        expect(panel, isNot(bare), reason: '$reason: no print on the case');
         if (decor != Decor.plain) {
           expect(cap, isNot(plainCap), reason: reason);
         }
-        for (final pixel in panel) {
+        for (final pixel in panel.toSet()) {
           final color = Color(0xFF000000 | pixel);
           expect(
             contrast(AppColors.ink, color),
@@ -297,8 +302,8 @@ void main() {
               pixels.getUint32(i * 4) == plastic ? 0 : 1,
           ].join();
           expect(shape, contains('1'), reason: '${skin.name}, ${decor.name}');
-          // The other decors look the same on every skin.
-          seen.add(decor == Decor.plain ? shape : decor.name);
+          // The other decors look the same on every skin, so they add one each.
+          seen.add(shape);
         }
       }
       expect(seen, hasLength(Skin.values.length + Decor.values.length - 1));

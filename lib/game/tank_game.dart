@@ -405,8 +405,9 @@ class TankGame extends FlameGame {
   }
 
   /// The relief of the case: a raised frame around the tank, a plate below it
-  /// and a well around each pump, with the light from the upper left. Only the
-  /// frame, which has no text and no pump beside it, has dark sides.
+  /// and a well around each pump. The frame is lit from the upper left, the rest
+  /// from above. Only the frame, which has no text and no pump beside it, has
+  /// dark sides.
   void _paintMould(Canvas canvas) {
     final light = AppColors.gloss, plastic = skin.caseColor;
     Paint line(Rect box, double from, double to, [double width = 1]) => Paint()

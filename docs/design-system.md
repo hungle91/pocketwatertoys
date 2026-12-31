@@ -77,7 +77,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
 | `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn | chỉ để trang trí, cọc đã có viền riêng |
-| `color.piece.outline` | brown.800 | viền mọi vật trong nước, và viền vòm, đế của nút bơm trên vỏ máy (mục 9.2) | 10,2 / 7,9 / 5,8 trên ba mức nước |
+| `color.piece.outline` | brown.800 | viền mọi vật trong nước, và viền vòm, đế của nút bơm trên vỏ máy (mục 9.2); có độ trong suốt thì là bóng của khung bể và của vòm nút | 10,2 / 7,9 / 5,8 trên ba mức nước |
 | `color.piece.symbol` | white | ký hiệu trên vật (mục 3.3) | 4,8–6,6 trên sáu màu vật |
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
 | `color.tank.floor` | ice.50 | sàn bể, khi ảnh `floor.png` chưa nạp | – |
@@ -178,7 +178,7 @@ Hai vỏ đầu miễn phí vì hai món đầu cần hai màu mặc định kh�
 |---|---|---|---|---|---|
 | mặt trời, mây | kẹo gói, bong bóng | nhánh ba lá, một lá | chùm nho, quả nho | lát chanh, nửa lát | quả quýt, hoa |
 
-**Khối nhựa.** Ánh sáng từ góc trên bên trái, các con số ở `MouldTokens`. Trên màn chơi và ảnh chia sẻ: khung nổi 5 dp quanh bể, có bóng; tấm sáng dưới bể, mờ dần xuống dưới; vành lõm quanh mỗi nút bơm. Chỉ khung bể có phần tối, vì cạnh nó không có chữ hay nút; hai phần kia chỉ sáng hơn vỏ. Vỏ thu nhỏ có mép sáng ở góc trên bên trái và tối ở góc dưới bên phải.
+**Khối nhựa.** Khung bể và mép vỏ thu nhỏ được chiếu từ góc trên bên trái, tấm dưới bể và vành quanh nút từ trên xuống. Các con số ở `MouldTokens`. Trên màn chơi và ảnh chia sẻ: khung nổi 5 dp quanh bể, có bóng; tấm sáng dưới bể, mờ dần xuống dưới; vành lõm quanh mỗi nút bơm. Bể cách mép trên 12 dp để đủ chỗ cho khung, nên bảng bơm thấp hơn 6 dp so với khi chưa có khung, và nút nhỏ đi khoảng 4% ở máy mà chiều cao bảng quyết định cỡ nút (mục 9.2). Chỉ khung bể có phần tối, vì cạnh nó không có chữ hay nút; hai phần kia chỉ sáng hơn vỏ. Vỏ thu nhỏ có mép sáng ở góc trên bên trái và tối ở góc dưới bên phải.
 
 Skin mới phải đạt: mực trên vỏ ≥ 4,5 và viền nút so với vỏ ≥ 3, và có cặp hình riêng.
 

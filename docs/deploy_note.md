@@ -9,7 +9,7 @@
 * Issues #43: Thêm món thứ tư, Thả xu: bơm nước cho xu rơi dựng đứng vào khe trên nóc ống heo, bỏ đủ 8 xu. Ống heo có mặt heo, khe viền vàng và cửa sổ thấy xu bên trong; đầu ván có gợi ý xu phải dựng đứng, cho tới khi xong ván đầu tiên. Món này đứng cạnh Câu cá ở tầng kệ dưới.
 * Issues #44: Thêm tiếng Pháp, tiếng Đức và tiếng Hàn; app tự dùng theo ngôn ngữ của máy.
 * Fix: Giao diện quanh món đồ (thẻ, nút, bảng chọn, lớp kết quả, cài đặt và các trang) đổi sang kiểu đất sét mềm, màu nhạt; thẻ và nút co lại khi nhấn. Món đồ chơi và bể giữ nguyên.
-* Fix: Mỗi vỏ máy có hoa văn riêng (mặt trời, kẹo, lá, nho, chanh, quýt) thay cho màu trơn; quanh bể có khung nổi, bảng bơm có khối. Bộ trang trí "Trơn" đổi tên thành "Nguyên bản".
+* Fix: Mỗi vỏ máy có hoa văn riêng (mặt trời, kẹo, lá, nho, chanh, quýt) thay cho màu trơn; quanh bể có khung nổi, bảng bơm có khối; trên máy thấp hai nút bơm nhỏ đi một chút. Bộ trang trí "Trơn" đổi tên thành "Nguyên bản".
 * Fix: Hai nút bơm là vòm cao su nổi khối trên đế nhựa, nhấn thì lún xuống; màu vẫn theo vỏ máy.
 * Fix: Nền mặc định của bể là cảnh biển hoạt hình nhạt, có sóng, đồi xa và rong, thay cho màu nước trơn.
 * Fix: Đáy bể của cả bốn món là đồi cát hoạt hình lượn tròn, có vỏ sò và sao biển; vòi phun là ống có vành nhô lên từ cát, bong bóng bay ra từ miệng vòi.
