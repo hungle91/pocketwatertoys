@@ -229,7 +229,8 @@ class TankGame extends FlameGame {
         _spawn[i] -= 1;
         _bubbles.add(
           _Bubble(
-            nozzleX[i] + (_rnd.nextDouble() * 2 - 1) * TankTokens.nozzleHalf,
+            nozzleX[i] +
+                (_rnd.nextDouble() * 2 - 1) * TankTokens.nozzleHoleHalf,
             TankTokens.nozzleTop,
             lerpDouble(
               TankTokens.bubbleMin,
@@ -382,13 +383,15 @@ class TankGame extends FlameGame {
 
   /// A short pipe with a lip around its mouth, seen a little from above.
   void _nozzle(Canvas canvas, double x) {
-    const half = TankTokens.nozzleHalf, lip = TankTokens.nozzleLipHalf;
-    const top = TankTokens.nozzleTop, under = top - TankTokens.nozzleLip;
-    const tilt = TankTokens.nozzleTilt, foot = TankTokens.nozzleFoot;
+    const pipe = TankTokens.nozzlePipeHalf, lip = TankTokens.nozzleLipHalf;
+    const top = TankTokens.nozzleTop, foot = TankTokens.nozzleFoot;
+    const under = top - TankTokens.nozzleLipHeight;
+    const lipTilt = lip * TankTokens.nozzleTilt;
+    const gap = TankTokens.nozzleGlossGap;
     Rect oval(double y, double half) => Rect.fromCenter(
       center: _pt(x, y),
       width: 2 * half * _s,
-      height: 2 * half * tilt * _s,
+      height: 2 * half * TankTokens.nozzleTilt * _s,
     );
     Path tube(double from, double to, double half) => Path()
       ..addArc(oval(to, half), math.pi, math.pi)
@@ -403,20 +406,27 @@ class TankGame extends FlameGame {
       canvas.drawPath(path, _line);
     }
 
-    void gloss(double from, double to, double half) => canvas.drawRRect(
-      RRect.fromRectAndRadius(
-        Rect.fromPoints(_pt(x - half * 0.65, to), _pt(x - half * 0.35, from)),
-        Radius.circular(half * 0.15 * _s),
-      ),
-      _fill..color = AppColors.gloss.withValues(alpha: 0.45),
-    );
+    void gloss(double from, double to, double half) {
+      final middle = x - half * TankTokens.nozzleGlossX;
+      final side = half * TankTokens.nozzleGlossWidth / 2;
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromPoints(_pt(middle - side, to), _pt(middle + side, from)),
+          Radius.circular(side * _s),
+        ),
+        _fill..color = AppColors.gloss.withValues(alpha: 0.45),
+      );
+    }
 
-    part(tube(foot, under, half), AppColors.nozzle);
-    gloss(foot, under - lip * tilt - 0.02, half);
+    part(tube(foot, under, pipe), AppColors.nozzle);
+    gloss(foot, under - lipTilt - gap, pipe);
     part(tube(under, top, lip), AppColors.nozzle);
-    gloss(under - 0.02, top - lip * tilt, lip);
+    gloss(under - gap, top - lipTilt, lip);
     part(Path()..addOval(oval(top, lip)), AppColors.nozzleLip);
-    part(Path()..addOval(oval(top, half * 0.8)), AppColors.pieceOutline);
+    part(
+      Path()..addOval(oval(top, TankTokens.nozzleHoleHalf)),
+      AppColors.pieceOutline,
+    );
   }
 
   void _drawRings(Canvas canvas) {

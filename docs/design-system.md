@@ -125,6 +125,11 @@ Màu không đủ cho người mù màu, nên đích có màu treo thêm một *
 
 Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫn chạm nhau và lỗ vòng không bị hẹp.
 
+**Đáy bể và vòi phun** (chung cho bốn món).
+
+- Đáy: ảnh `assets/images/floor.png`, đồi cát hoạt hình vài tông kem phẳng, viền nâu tối ở mép trên, có hai vỏ sò và một sao biển ở đồi giữa, chỗ vòi phun không che. Game cắt ảnh theo `floorLine` đã bo góc; `test/game_test.dart` đo viền trong ảnh nằm sát mép đó. Vật lý vẫn giữ góc nhọn, nên vật trông hở khoảng 0,07 m ở đỉnh đồi và lún chừng ấy ở hai chỗ trũng. Khi ảnh chưa tải xong hoặc bị lỗi thì đáy là một màu `color.tank.floor`.
+- Vòi phun: vẽ bằng mã, một ống ngắn có vành và lỗ, viền `color.piece.outline`, vệt sáng ở bên trái. Vòi không va chạm: vật trôi qua phía trước và che nó.
+
 **Vòng và cọc** (Ring Toss). Hai thứ này là ảnh `assets/images/rings.png`; khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như các đoạn trên.
 
 - Vòng: ảnh nhựa màu xám, nhân với màu của vật, xoay theo vòng, có viền sẵn trong ảnh. Nửa sau nằm sau cọc và nhân với màu sẫm hơn 22%, nửa trước nằm trước cọc. Dải trước để trơn một màu cho ba ký hiệu. Ký hiệu và mảng sẫm của bộ trang trí vẽ bằng mã.
@@ -258,7 +263,7 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 
 ## 6. Kích thước trong bể
 
-Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật, huy hiệu và hình trang trí của đích) nằm ở `TankTokens`.
+Đơn vị là mét của thế giới vật lý, không phải dp. Kích thước vật lý nằm ở `lib/game/tank_config.dart` và dùng chung với phần vẽ. Kích thước thuần hình ảnh (`tank.glassRadius`, `piece.outlineWidth`, `bubble.radius`, ký hiệu và vệt bóng trên vật, huy hiệu và hình trang trí của đích, chỗ bo của đáy và vòi phun) nằm ở `TankTokens`.
 
 | Token | Giá trị | Ghi chú |
 |---|---|---|
@@ -288,6 +293,11 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |
 | `peg.decorTop` / `rim.decorTop` | 0,17 / 0,12 | nửa cỡ hình trang trí trên chóp cọc và ở đầu vành rổ; chỉ để nhìn, không va chạm |
+| `floor.round` | 0,55 | mỗi góc của đáy bo trên khoảng này sang mỗi bên, theo chiều ngang; chỉ để nhìn |
+| `nozzle.pipeHalf` / `nozzle.lipHalf` / `nozzle.holeHalf` | 0,13 / 0,2 / 0,104 | nửa bề rộng của ống, vành và lỗ vòi; bọt khí sinh ra trong bề rộng của lỗ |
+| `nozzle.top` / `nozzle.foot` / `nozzle.lipHeight` | 0,48 / 0,12 / 0,1 | độ cao của miệng và của chân vòi (chân nằm trong đáy); chiều cao của vành |
+| `nozzle.tilt` | 0,32 | miệng vòi nhìn dẹt bấy nhiêu |
+| `nozzle.glossX` / `nozzle.glossWidth` / `nozzle.glossGap` | 0,5 / 0,3 / 0,02 | vệt sáng trên ống và vành: lệch trái và bề rộng, tính theo nửa bề rộng của phần đó; cách hai đầu bấy nhiêu mét |
 | `bubble.radius` | 0,04–0,13 | |
 
 Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất 20% chiều cao và không dưới 130 dp.
@@ -352,7 +362,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → sàn và vòi → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`. Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 

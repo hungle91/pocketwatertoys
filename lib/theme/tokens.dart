@@ -388,14 +388,22 @@ abstract final class TankTokens {
   /// below.
   static const floorRound = 0.55;
 
-  /// A nozzle: half the width of its pipe and of its lip, the height of its
-  /// mouth and of the lip, and how flat its mouth looks.
-  static const nozzleHalf = 0.13;
+  /// A nozzle is a pipe with a lip: half their widths and that of the hole, how
+  /// high the mouth and the foot are (the foot is in the floor), how high the
+  /// lip is, and how flat the mouth looks.
+  static const nozzlePipeHalf = 0.13;
   static const nozzleLipHalf = 0.2;
+  static const nozzleHoleHalf = 0.104;
   static const nozzleTop = 0.48;
-  static const nozzleFoot = 0.12; // in the floor
-  static const nozzleLip = 0.1;
+  static const nozzleFoot = 0.12;
+  static const nozzleLipHeight = 0.1;
   static const nozzleTilt = 0.32;
+
+  /// The highlight on a pipe and on its lip: how far left of the middle and how
+  /// wide, as shares of half the width of that part, and how far from its ends.
+  static const nozzleGlossX = 0.5;
+  static const nozzleGlossWidth = 0.3;
+  static const nozzleGlossGap = 0.02;
 
   static const glassRadius = 0.35;
   static const outlineWidth = 0.035;

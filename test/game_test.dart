@@ -11,6 +11,7 @@ import 'package:pocketwatertoys/theme/backdrops.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
+import 'package:pocketwatertoys/theme/toy_art.dart';
 
 void main() {
   setUpAll(initializeForge2D);
@@ -38,6 +39,63 @@ void main() {
       return count;
     };
   }
+
+  test('the outline in the picture of the floor follows its edge', () async {
+    const zoom = 4;
+    final codec = await instantiateImageCodec(File(floorArt).readAsBytesSync());
+    final picture = (await codec.getNextFrame()).image;
+    expect(
+      Size(picture.width.toDouble(), picture.height.toDouble()),
+      floorArtSize,
+    );
+    final game = TankGame(TankConfig.free(Toy.fishing), skin: Skin.sunny)
+      ..onGameResize(Vector2(360, 592));
+    addTearDown(() => game.sim.dispose());
+    for (final p in game.sim.pieces) {
+      p.body.setTransform(Vector2(3, 7), p.body.rotation);
+    }
+    Future<Color Function(int x, int y)> draw() async {
+      final recorder = PictureRecorder();
+      game.render(Canvas(recorder)..scale(zoom.toDouble()));
+      final image = await recorder.endRecording().toImage(
+        360 * zoom,
+        592 * zoom,
+      );
+      final pixels = (await image.toByteData())!;
+      return (x, y) =>
+          Color(0xFF000000 | pixels.getUint32((y * 360 * zoom + x) * 4) >> 8);
+    }
+
+    // Without the picture the floor has one colour, so its edge is easy to find.
+    final plain = await draw();
+    game.floorPicture = picture;
+    final drawn = await draw();
+    final metre = game.metre * zoom;
+    for (var x = 0.4; x < 5.7; x += 0.05) {
+      if (nozzleX.any((n) => (x - n).abs() < 0.3)) continue;
+      final px = (game.toCanvas(x, 0).dx * zoom).round();
+      var edge = (game.toCanvas(x, 1).dy * zoom).round();
+      while (plain(px, edge) != AppColors.tankFloor) {
+        edge++;
+      }
+      bool dark(int y) => drawn(px, y).computeLuminance() < 0.12;
+      final near = (0.015 * metre).round();
+      final from = [
+        for (var y = edge - near; y <= edge + near; y++)
+          if (dark(y)) y,
+      ].firstOrNull;
+      expect(from, isNotNull, reason: 'no outline at the edge at x = $x');
+      var to = from!;
+      while (dark(to)) {
+        to++;
+      }
+      expect(
+        (to - from) / metre,
+        inInclusiveRange(0.018, 0.05),
+        reason: 'x = $x',
+      );
+    }
+  });
 
   test('targets are drawn where the tank has them, and nowhere else', () async {
     const peg = Peg(3.0, 3.0, 5.4);
