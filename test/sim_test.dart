@@ -32,9 +32,10 @@ void stand(Piece coin, Bank bank) => coin.body
   ..linearVelocity = Vector2.zero()
   ..angularVelocity = 0;
 
-void run(TankSim sim, double seconds) {
+void run(TankSim sim, double seconds, {void Function(TankSim sim)? onStep}) {
   for (var i = 0; i < seconds * 60; i++) {
     sim.step(1 / 60);
+    onStep?.call(sim);
   }
 }
 
@@ -98,15 +99,16 @@ TankSim pumpAtRandom(
   int seed, {
   double limit = 3600,
   void Function(bool allDone)? onLand,
+  void Function(TankSim sim)? onStep,
 }) {
   final rnd = Random(seed);
   final sim = TankSim(config, onLand: onLand);
   while (!sim.done && sim.time < limit) {
     final pump = rnd.nextInt(2);
     sim.press(pump);
-    run(sim, 0.2 + rnd.nextDouble() * 1.4);
+    run(sim, 0.2 + rnd.nextDouble() * 1.4, onStep: onStep);
     sim.release(pump);
-    run(sim, 0.2 + rnd.nextDouble() * 1.5);
+    run(sim, 0.2 + rnd.nextDouble() * 1.5, onStep: onStep);
   }
   return sim;
 }
@@ -597,12 +599,12 @@ void main() {
   }
 
   // The same player on the tank of each day from 1 January 2027. Free play
-  // takes it 375 s on rings and 177 s on hoops, in the middle of 100 rounds; a
+  // takes it 312 s on rings and 111 s on hoops, in the middle of 1000 rounds; a
   // daily tank may take half as long again. It has four hours for a round:
   // beside the middle one of three pegs, where the water is weak, the last
   // ring has stood for more than one hour and then gone on.
   const dailyDays = int.fromEnvironment('DAILY_DAYS', defaultValue: 60);
-  for (final (toy, median) in [(Toy.rings, 562), (Toy.hoops, 265)]) {
+  for (final (toy, median) in [(Toy.rings, 468), (Toy.hoops, 167)]) {
     test(
       '$toy: random pumping finishes the daily tanks, about as fast as free',
       () {
@@ -1193,6 +1195,161 @@ void main() {
           expect(sim.done, isTrue, reason: '$count fish, seed $seed');
           sim.dispose();
         }
+      }
+    });
+  });
+
+  group('the last two pieces:', () {
+    /// A round with [left] pieces to go. The others are done and out of the
+    /// way, at [place], which says what target they are on.
+    TankSim ending(TankConfig config, int left, {Vector2? place}) {
+      final sim = TankSim(config);
+      addTearDown(sim.dispose);
+      for (final piece in sim.pieces.skip(left)) {
+        piece
+          ..scored = true
+          ..landed = true
+          ..body.isEnabled = false;
+        if (place != null) piece.body.setTransform(place, const Rot.identity());
+      }
+      return sim;
+    }
+
+    /// Holds the first piece still, its mouth or its lower tip [off] beside
+    /// the last target.
+    void hold(TankSim sim, double seconds, {double off = 0}) {
+      final (x, y) = sim.toy == Toy.fishing
+          ? (lures.last.x, lures.last.y - fishMouth)
+          : (banks.last.x, banks.last.y + coinTip);
+      for (var i = 0; i < (seconds * 60).round(); i++) {
+        sim.pieces.first.body
+          ..setTransform(Vector2(x + off, y), Rot.fromAngle(pi / 2))
+          ..linearVelocity = Vector2.zero()
+          ..angularVelocity = 0;
+        sim.step(1 / 60);
+      }
+    }
+
+    // Half the time of docs/system-design.md, section 4.1, and 0.05 farther.
+    for (final (toy, time, reach) in [
+      (Toy.fishing, 0.25, 0.4),
+      (Toy.coins, 0.125, 0.35),
+    ]) {
+      test('$toy: score in half the time, the one before them does not', () {
+        for (final (left, scores) in [(3, false), (2, true), (1, true)]) {
+          final sim = ending(TankConfig.free(toy), left);
+          hold(sim, 0.7 * time);
+          expect(sim.pieces.first.scored, isFalse, reason: '$left left');
+          hold(sim, 0.6 * time);
+          expect(sim.pieces.first.scored, scores, reason: '$left left');
+        }
+      });
+
+      test('$toy: score from 0.05 farther away', () {
+        for (final (left, off, scores) in [
+          (3, reach - 0.01, false),
+          (2, reach - 0.01, true),
+          (2, reach + 0.01, false),
+        ]) {
+          final sim = ending(TankConfig.free(toy), left);
+          hold(sim, 1, off: off);
+          expect(
+            sim.pieces.first.scored,
+            scores,
+            reason: '$left left, $off away',
+          );
+        }
+      });
+    }
+
+    test('a target is never more than in place', () {
+      final sim = ending(freeFishing, 3);
+      hold(sim, 0.4);
+      expect(sim.holdOn(2), closeTo(0.8, 0.05));
+      // Now it has been there for longer than it has to.
+      sim.pieces[1]
+        ..scored = true
+        ..landed = true;
+      expect(sim.holdOn(2), 1);
+    });
+
+    /// Lets go of the first piece at rest in still water, above target [n]
+    /// and 0.6 to its right. Whether it scores there.
+    bool sinksIn(TankSim sim, int n) {
+      final (x, top) = sim.toy == Toy.rings
+          ? (sim.config.pegs[n].x, sim.config.pegs[n].top)
+          : (sim.config.hoops[n].x, sim.config.hoops[n].y);
+      final piece = sim.pieces.first;
+      piece.body
+        ..setTransform(Vector2(x + 0.6, top + 1.4), const Rot.identity())
+        ..linearVelocity = Vector2.zero()
+        ..angularVelocity = 0;
+      run(sim, 5);
+      return piece.scored;
+    }
+
+    for (final toy in fullToys) {
+      test('$toy: the water draws them to the target below, and not the one '
+          'before them', () {
+        for (var n = 0; n < TankConfig.free(toy).targetCount; n++) {
+          for (final (left, scores) in [(3, false), (2, true), (1, true)]) {
+            expect(
+              sinksIn(ending(TankConfig.free(toy), left), n),
+              scores,
+              reason: '$left left, target $n',
+            );
+          }
+        }
+      });
+    }
+
+    test('the water draws none to a target of another colour', () {
+      const tank = TankConfig.rings(
+        pegs: [Peg(1.6, 2.6, 5.0, color: 0), Peg(4.4, 2.6, 5.0, color: 1)],
+        pieceColors: [0, 1, 0, 1],
+      );
+      expect(sinksIn(ending(tank, 2), 0), isTrue);
+      expect(sinksIn(ending(tank, 2), 1), isFalse);
+    });
+
+    test('the water draws none to a net that is full', () {
+      // The balls that are done lie in the first net. A wide one is good for
+      // four, a narrow one for three.
+      for (final (narrow, inNet, scores) in [
+        (false, 3, true),
+        (false, 4, false),
+        (true, 2, true),
+        (true, 3, false),
+      ]) {
+        final tank = TankConfig.hoops(
+          hoops: const [Hoop(1.4, 5.4), Hoop(4.6, 5.4)],
+          pieceColors: List.filled(inNet + 2, 0),
+          narrow: narrow,
+        );
+        final sim = ending(tank, 2, place: Vector2(1.4, 4.2));
+        expect(
+          sinksIn(sim, 0),
+          scores,
+          reason: '${narrow ? 'narrow' : 'wide'} with $inNet',
+        );
+      }
+    });
+
+    test('the water draws none to a peg that would break the balance', () {
+      // Two rings on the first peg and none on the other.
+      const pegs = [Peg(1.6, 3.0, 5.4), Peg(4.4, 3.0, 5.4)];
+      for (final (balance, peg, scores) in [
+        (2, 0, false),
+        (3, 0, true),
+        (2, 1, true),
+      ]) {
+        final tank = TankConfig.rings(
+          pegs: pegs,
+          pieceColors: const [0, 1, 2, 3],
+          balance: balance,
+        );
+        final sim = ending(tank, 2, place: Vector2(1.6, 3.5));
+        expect(sinksIn(sim, peg), scores, reason: 'balance $balance, peg $peg');
       }
     });
   });

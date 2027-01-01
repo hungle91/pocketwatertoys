@@ -53,11 +53,11 @@ void main() {
     (freeHoops, 0, '-7cd802f06e36aeab'),
     (freeHoops, 1, 'b0fba5291cbe0de'),
     (freeHoops, 2, '502651e6dabed12e'),
-    (threeRings, 7, '1686dc70f98a9259'),
+    (threeRings, 7, '1f7c358b6eaca3a8'),
     (freeFishing, 0, '-6b1d034c71645de7'),
-    (freeFishing, 1, '5a3a66c389b9a0c'),
+    (freeFishing, 1, '-26d4dc5067e5dacb'),
     (freeCoins, 0, '187202c37cdf9de9'),
-    (freeCoins, 1, '4bc01ad145b01b9e'),
+    (freeCoins, 1, '7f91da4e17b6080f'),
   ]) {
     test('${config.toy.name}, seed $seed: a round runs as it did before', () {
       expect(trace(config, seed), hash);

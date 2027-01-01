@@ -28,6 +28,15 @@ const _nearMissShare =
     0.5; // the share of its time that a piece has to stay for one
 const _nearMissGap = 1.0; // seconds between two near misses
 
+// The last pieces of a round take the longest, so they get some help.
+const _lastPieces = 2;
+const _lastHold = 0.5; // the share of its time a fish or a coin has to stay
+const _lastReach = 0.05; // metres farther from a hook or a slot
+const _ringDraw = 1.5, _ballDraw = 2.5; // m/s² sideways, to a target below
+const _drawBeside = 1.0, _drawBelow = 0.3, _drawAbove = 1.5; // metres from it
+const _drawEase = 0.3; // metres from its middle, where the draw gets weaker
+const _netRoom = 4, _narrowNetRoom = 3; // balls that a net is good for
+
 const _pegCategory = 2; // collision category of the peg shafts
 
 class Pump {
@@ -315,6 +324,9 @@ class TankSim {
   int get landed => pieces.where((p) => p.landed).length;
   bool get done => scored == pieces.length;
 
+  /// Only the last pieces are left to score.
+  bool get _ending => pieces.length - scored <= _lastPieces;
+
   /// A rule of the tank was broken in this round. It stays so, and the round
   /// goes on as any other.
   bool get broken => _broken;
@@ -412,7 +424,9 @@ class TankSim {
 
     for (final piece in pieces) {
       // A scored piece stays put: water no longer moves it.
-      if (!piece.scored) _pushByWater(piece);
+      if (piece.scored) continue;
+      _pushByWater(piece);
+      if (_ending) _drawToTarget(piece);
     }
     final falling = [
       for (final p in pieces)
@@ -467,15 +481,60 @@ class TankSim {
     if (toy == Toy.coins) b.applyTorque(_edgeUp * m * math.sin(2 * b.angle));
   }
 
+  /// A ring or a ball does not score late for want of time in place, as a fish
+  /// or a coin does, but because it hardly ever gets to a target. So the water
+  /// draws a last one that is just above a target towards the middle of it.
+  void _drawToTarget(Piece piece) {
+    final List<(double, double)> tops;
+    final double draw;
+    switch (toy) {
+      case Toy.rings:
+        tops = [for (final peg in config.pegs) (peg.x, peg.top)];
+        draw = _ringDraw;
+      case Toy.hoops:
+        tops = [for (final hoop in config.hoops) (hoop.x, hoop.y)];
+        draw = _ballDraw;
+      case Toy.fishing || Toy.coins:
+        return;
+    }
+    final body = piece.body, c = body.position;
+    for (final (i, (x, top)) in tops.indexed) {
+      final way = x - c.x, above = c.y - top;
+      if (way.abs() < _drawBeside &&
+          above > -_drawBelow &&
+          above < _drawAbove &&
+          _takes(i, piece)) {
+        final pull = draw * (way / _drawEase).clamp(-1, 1);
+        body.applyForce(Vector2(pull * body.mass, 0));
+        return;
+      }
+    }
+  }
+
+  /// Whether [target], a peg or a hoop, has room for [piece], and [piece]
+  /// breaks no rule there.
+  bool _takes(int target, Piece piece) {
+    if (!_isFor(piece, target)) return false;
+    if (toy == Toy.hoops) {
+      final balls = _scoredOn([for (final hoop in config.hoops) hoop.x]);
+      return balls[target] < (config.narrow ? _narrowNetRoom : _netRoom);
+    }
+    final most = config.balance;
+    if (most == null) return true;
+    final rings = _scoredOn([for (final peg in config.pegs) peg.x]);
+    return rings[target] + 1 - rings.reduce(math.min) <= most;
+  }
+
   /// The target that [piece] is in place on, or -1.
   int _target(Piece piece) {
     final c = piece.body.position;
     switch (toy) {
       case Toy.fishing:
         final mouth = mouthOf(piece);
+        final reach = _biteReach + (_ending ? _lastReach : 0);
         for (final (i, lure) in config.lures.indexed) {
           if (pulledBy(i) == null &&
-              mouth.distanceTo(Vector2(lure.x, lure.y)) < _biteReach) {
+              mouth.distanceTo(Vector2(lure.x, lure.y)) < reach) {
             return i;
           }
         }
@@ -487,8 +546,9 @@ class TankSim {
         final tip = piece.body.worldPoint(
           Vector2(up > 0 ? -coinTip : coinTip, 0),
         );
+        final reach = _slotReach + (_ending ? _lastReach : 0);
         return config.banks.indexWhere(
-          (b) => tip.distanceTo(Vector2(b.x, b.y)) < _slotReach,
+          (b) => tip.distanceTo(Vector2(b.x, b.y)) < reach,
         );
       case Toy.hoops:
         // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1`
@@ -619,15 +679,17 @@ class TankSim {
   double get _hold => switch (toy) {
     Toy.rings => _ringHold,
     Toy.hoops => _ballHold,
-    Toy.fishing => _biteHold,
-    Toy.coins => _slotHold,
+    Toy.fishing => _ending ? _biteHold * _lastHold : _biteHold,
+    Toy.coins => _ending ? _slotHold * _lastHold : _slotHold,
   };
 
   /// How much of that time a piece has been in place on [target], from 0 to 1.
   /// 0 once it has scored, and for a piece of a colour the target is not for.
   double holdOn(int target) => pieces.fold(
     0,
-    (most, p) => p._on == target ? math.max(most, p._inPlace / _hold) : most,
+    (most, p) => p._on == target
+        ? math.max(most, math.min(1, p._inPlace / _hold))
+        : most,
   );
 
   bool _isFor(Piece piece, int target) {
@@ -670,20 +732,22 @@ class TankSim {
     }
     // After the loop, so two rings that score in one step are judged as one.
     if (config.balance case final most? when scoredNow) {
-      final rings = List.filled(config.pegs.length, 0);
-      for (final piece in pieces.where((p) => p.scored)) {
-        rings[_pegOf(piece)]++;
-      }
+      final rings = _scoredOn([for (final peg in config.pegs) peg.x]);
       if (rings.reduce(math.max) - rings.reduce(math.min) > most) {
         _broken = true;
       }
     }
   }
 
-  /// The peg a scored ring is on. Read from where the ring is, so a restored
-  /// round counts on from its scored rings.
-  int _pegOf(Piece ring) =>
-      _nearest([for (final peg in config.pegs) peg.x], ring.body.position.x);
+  /// How many scored pieces are on each of the targets at [xs]. Read from where
+  /// the pieces are, so a restored round counts on from them.
+  List<int> _scoredOn(List<double> xs) {
+    final on = List.filled(xs.length, 0);
+    for (final piece in pieces.where((p) => p.scored)) {
+      on[_nearest(xs, piece.body.position.x)]++;
+    }
+    return on;
+  }
 
   /// Which of [xs] is nearest to [x].
   static int _nearest(List<double> xs, double x) {
