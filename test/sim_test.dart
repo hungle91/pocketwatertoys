@@ -205,6 +205,37 @@ void main() {
     sim.dispose();
   });
 
+  test('a ring that counts stays on its peg when another lifts it', () {
+    final Peg(:x, :base, :top) = pegs[1];
+    final sim = TankSim(freeRings);
+    final [counted, lifting, ...] = sim.pieces;
+    counted.scored = true;
+    counted.body.setTransform(
+      Vector2(x + 0.24, top - 0.43),
+      const Rot.identity(),
+    );
+    // On edge beside the peg, below the other one, in water that flows up at
+    // 6 m/s.
+    lifting.body.setTransform(
+      Vector2(x + 0.21, top - 1.12),
+      Rot.fromAngle(pi / 2),
+    );
+    run(
+      sim,
+      3,
+      onStep: (_) => lifting.body.applyForce(
+        Vector2(0, normalDrag * 6 * lifting.body.mass),
+      ),
+    );
+    lifting.body.setTransform(Vector2(5.5, 1), const Rot.identity());
+    run(sim, 5);
+    final at = counted.body.position;
+    printOnFailure('$at');
+    expect((at.x - x).abs(), lessThan(0.35));
+    expect(at.y, inInclusiveRange(base, base + 0.5));
+    sim.dispose();
+  });
+
   for (final (n, hoop) in hoops.indexed) {
     test('balls dropped into hoop $n score, up to four', () {
       final sim = TankSim(freeHoops);
@@ -524,8 +555,9 @@ void main() {
   // piece can end up somewhere the water cannot free it from.
   for (final toy in Toy.values) {
     test('$toy: random pumping always finishes the round', () {
-      // Seed 6 wedged a ball between two nets of an earlier free hoops tank.
-      for (final seed in [0, 1, 2, 3, 4, 6]) {
+      // Seed 6 wedged a ball between two nets of an earlier free hoops tank. In
+      // Ring Toss, a ring that counted was lifted off its peg in the last three.
+      for (final seed in [0, 1, 2, 3, 4, 6, 336, 450, 599]) {
         var allDone = false;
         final sim = pumpAtRandom(
           TankConfig.free(toy),
@@ -536,6 +568,14 @@ void main() {
         expect(sim.broken, isFalse);
         run(sim, 5);
         expect(allDone, isTrue, reason: 'seed $seed landed ${sim.landed}');
+        for (final p in sim.pieces) {
+          final at = p.body.position;
+          expect(
+            onTarget(toy, at),
+            isTrue,
+            reason: 'seed $seed left one at $at',
+          );
+        }
         sim.dispose();
       }
     });

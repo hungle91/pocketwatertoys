@@ -21,6 +21,7 @@ const _edgeUp = 0.2; // how hard a coin turns onto its edge, m²/s²
 const _carrySpeed = 4.0,
     _carryTurn = 6.0; // m/s and rad/s of a scored fish or coin
 const _rackDrop = 0.2; // from the lid to the mouth of a fish that hangs there
+const _pullBack = 10.0; // m/s for each metre that a ring is over its peg
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
 const _hitGap = 0.08; // seconds between two hits of one kind
@@ -426,7 +427,10 @@ class TankSim {
 
     for (final piece in pieces) {
       // A scored piece stays put: water no longer moves it.
-      if (piece.scored) continue;
+      if (piece.scored) {
+        if (toy == Toy.rings) _keepOnPeg(piece);
+        continue;
+      }
       _pushByWater(piece);
       if (_ending) _nudgeToTarget(piece);
     }
@@ -481,6 +485,19 @@ class TankSim {
     if (toy == Toy.fishing) b.applyTorque(_noseUp * m * math.cos(b.angle));
     // And a coin comes to stand on its edge, either end up.
     if (toy == Toy.coins) b.applyTorque(_edgeUp * m * math.sin(2 * b.angle));
+  }
+
+  /// Holds a scored [ring] down whose higher side comes above the top of its
+  /// peg: the water still moves the other rings, and they would lift it off.
+  void _keepOnPeg(Piece ring) {
+    final body = ring.body, v = body.linearVelocity;
+    final high = body.position.y + ringHalf * math.sin(body.angle).abs();
+    final peg = _nearest([for (final p in config.pegs) p.x], body.position.x);
+    final over = high - config.pegs[peg].top;
+    if (over < 0) return;
+    body
+      ..linearVelocity = Vector2(v.x, math.min(v.y, -_pullBack * over))
+      ..angularVelocity = 0;
   }
 
   /// A ring or a ball does not score late for want of time in place, as a fish
@@ -597,9 +614,9 @@ class TankSim {
     }
   }
 
-  /// Nothing but gravity moves a scored piece, so one that does not gain speed
-  /// downwards is held up by something. [falling] has the speeds before the
-  /// step.
+  /// Nothing but gravity moves a scored piece during a step, so one that does
+  /// not gain speed downwards is held up by something. [falling] has the speeds
+  /// before the step.
   void _checkLandings(List<(Piece, double)> falling, double dt) {
     _sinceLanding += dt;
     for (final (piece, before) in falling) {
