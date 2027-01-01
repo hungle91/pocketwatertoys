@@ -317,9 +317,11 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
-| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa được tính và dấu hoàn thành **(chưa làm)** |
+| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới" và sao đạt được trên lớp kết quả (mục 9.5) |
+| `motion.finale` | 800 ms | từ lúc vật cuối chạm chỗ tới lúc lớp kết quả hiện; bọt nổi khắp bể trong lúc đó |
+| `motion.line` | 120 ms | từ một dòng của lớp kết quả tới dòng sau |
 
-Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa; không rung lắc màn hình. Vật lý trong bể không đổi.
+Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms; giảm số bọt khí còn một nửa, kể cả bọt khi vật vào đích và khi xong ván; không rung lắc màn hình. Các dòng của lớp kết quả vẫn mờ lên lần lượt, tiếng và rung giữ nguyên. Vật lý trong bể không đổi.
 
 ## 8. Rung và âm thanh
 
@@ -329,7 +331,7 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 |---|---|---|---|
 | `feedback.pump` | giữ bơm | nhẹ, 30–100 theo lực tia | tiếng bọt, âm lượng và cao độ theo lực; mỗi bơm một tiếng, lệch nhẹ về bên của nó |
 | `feedback.pumpEmpty` | bơm hết hơi | một nhịp ngắn: 120, 30 ms | tiếng xì nhỏ |
-| `feedback.score` | một vật được tính vừa chạm chỗ, trừ vật cuối; nhiều vật cùng lúc thì lần lượt, cách nhau 0,1 giây | vừa: 170, 40 ms | tiếng "tách" nhựa |
+| `feedback.score` | một vật được tính vừa chạm chỗ, trừ vật cuối; nhiều vật cùng lúc thì lần lượt, cách nhau 0,1 giây | vừa: 170, 40 ms | tiếng "tách" nhựa, cao dần theo phần ván đã xong, tối đa một quãng tám (`Sounds.scoreRise`); ở hướng dẫn thì giữ nguyên cao độ |
 | `feedback.done` | xong ván, lúc vật cuối chạm chỗ | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
 | `feedback.hit` | vật chạm vật, hoặc vật chạm cọc, rổ hay nền bể | không, để không lẫn với rung bơm và nhịp ghi điểm | tiếng nhựa nhẹ khi vật chạm vật, trầm và rỗng hơn khi chạm cọc, rổ hay nền; to theo lực va, luôn nhỏ hơn tiếng ghi điểm |
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
@@ -374,6 +376,14 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
+**Khi một vật chạm chỗ**, cùng lúc với bộ đếm và `feedback.score` hoặc `feedback.done`:
+
+- Vật bật từ 60% lên cỡ của nó theo `motion.pop`, quanh tâm của nó; cá thì quanh miệng, để dây câu không rời khỏi miệng.
+- 14 bọt bung ra mọi phía từ mép vật, tại chỗ nó nằm lại: trên cọc, trong lưới, trong ống heo; cá thì ở dưới nắp.
+- Là vật cuối thì thêm 120 bọt phụt từ sàn lên khắp bể trong `motion.finale`, rồi lớp kết quả mới hiện.
+
+Trong bể không bao giờ có quá 160 bọt, bằng lúc giữ cả hai bơm: hết chỗ thì bọt cũ nhất nhường. Số bọt và tốc độ ở `TankTokens`. Vật đã vào đích trong ván mở lại hoặc hoàn tác không nảy. Ảnh chia sẻ không có bọt của hiệu ứng, và vật ở đúng cỡ. Hướng dẫn cũng có hiệu ứng này. `TankSim` không biết gì về hiệu ứng.
+
 Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ theo `hoop.narrowHalfWidth`, đúng với kích thước vật lý. Không có dấu hiệu nào khác trên rổ: vành hẹp hơn 12% và người chơi nhận ra bằng mắt. Chữ mô tả luật nằm trên thẻ luật (mục 9.15).
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
@@ -389,7 +399,7 @@ Người chơi cần biết mình còn giữ được sao nào thì mới chơi 
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ clay `color.surface.card` (mục 5.1), `radius.lg`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, một nền bể hoặc một bộ trang trí, thêm cho mỗi thứ một dòng `text.label` "Đã mở vỏ Bạc hà", "Đã mở nền Rạn san hô", "Đã mở trang trí Chấm bi" (không tự đổi thứ nào); nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ". Góc trên phía cuối dòng chữ là nút chia sẻ: nút tròn (mục 9.6) màu `color.surface.card.sky`, biểu tượng `share`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ clay `color.surface.card` (mục 5.1), `radius.lg`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`, sau vật cuối một khoảng `motion.finale`; ván đã được lưu từ lúc vật cuối chạm chỗ. Thẻ có đủ chiều cao, tiêu đề và các nút ngay từ đầu; các dòng dưới tiêu đề mờ lên lần lượt bằng `motion.base`, cách nhau `motion.line`. Nhãn "Kỷ lục mới" và sao đạt được nảy theo `motion.pop` lúc dòng của nó hiện; giảm chuyển động thì chỉ mờ lên cùng dòng. Trình đọc màn hình đọc được mọi dòng ngay, không phải chờ. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, một nền bể hoặc một bộ trang trí, thêm cho mỗi thứ một dòng `text.label` "Đã mở vỏ Bạc hà", "Đã mở nền Rạn san hô", "Đã mở trang trí Chấm bi" (không tự đổi thứ nào); nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ". Góc trên phía cuối dòng chữ là nút chia sẻ: nút tròn (mục 9.6) màu `color.surface.card.sky`, biểu tượng `share`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
 Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
 

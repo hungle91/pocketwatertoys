@@ -35,6 +35,7 @@ import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/theme/backdrops.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
+import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:pocketwatertoys/theme/toy_art.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -305,7 +306,7 @@ void main() {
     await tester.lifecycle(AppLifecycleState.resumed);
     expect(store.rounds.unfinished, contains('rings.free'));
     tester.game.done.value = true;
-    await tester.pump();
+    await tester.pump(Motion.finale);
     expect(store.rounds.unfinished, isEmpty);
 
     // Nothing is stored for a finished round, and the shelf counts it.
@@ -507,6 +508,52 @@ void main() {
     expect(store.records.bestSeconds, {'hoops.free': 42.3});
     expect(store.records.bestPresses, {'hoops.free': 20});
     expect(store.progress.roundsDone, 2);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('the result card waits for the bubbles of the last piece', (
+    tester,
+  ) async {
+    final store = await tester.launch();
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    tester.game.done.value = true;
+    // Kept at once, whatever happens to the app meanwhile.
+    expect(store.progress.roundsDone, 1);
+    await tester.pump(const Duration(milliseconds: 750));
+    expect(find.byType(ResultCard), findsNothing);
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.byType(ResultCard), findsOneWidget);
+    await tester.tapAndWait(find.text(l10n.playAgain));
+
+    // A new round started meanwhile never gets the card of the old one.
+    tester.game.done.value = true;
+    await tester.pump(const Duration(milliseconds: 400));
+    await tester.tapAndWait(find.byTooltip(l10n.startOver));
+    await tester.play(1);
+    expect(find.byType(ResultCard), findsNothing);
+    expect(tester.game.done.value, isFalse);
+    expect(store.progress.roundsDone, 2);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('each score of a round sounds higher than the one before', (
+    tester,
+  ) async {
+    final output = FakeOutput();
+    await tester.launch(output: output);
+    await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+    for (var ball = 0; ball < 3; ball++) {
+      tester.game.sim.pieces[ball].body.setTransform(
+        Vector2(hoops[ball % hoops.length].x, hoops[ball % hoops.length].y - 1),
+        const Rot.identity(),
+      );
+      await tester.play(2);
+    }
+    final pitches = output.scorePitches;
+    expect(pitches, hasLength(3));
+    expect(pitches[0], greaterThan(1));
+    expect(pitches[1], greaterThan(pitches[0]));
+    expect(pitches[2], greaterThan(pitches[1]));
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -1183,7 +1230,7 @@ void main() {
         ..time = 12.34
         ..presses = 9;
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
     }
 
     testWidgets('opens from the shelf with one tap, for each toy', (
@@ -1474,7 +1521,7 @@ void main() {
         ..time = 12.34
         ..presses = presses;
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       expect(find.byType(ResultCard), findsOneWidget);
     }
 
@@ -3278,7 +3325,7 @@ void main() {
         (4, findsNothing),
       ]) {
         tester.game.done.value = true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         expect(
           find.text(l10n.backdropOpened(l10n.backdropReef)),
           says,
@@ -3300,7 +3347,7 @@ void main() {
       await tester.pump();
       await tester.tapAndWait(find.text(l10n.today).first);
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       expect(
         find.text(l10n.backdropOpened(l10n.backdropSunset)),
         findsOneWidget,
@@ -3416,7 +3463,7 @@ void main() {
         (26, findsNothing),
       ]) {
         tester.game.done.value = true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         expect(
           find.text(l10n.decorOpened(l10n.decorDots)),
           says,
@@ -3613,7 +3660,7 @@ void main() {
         (11, findsNothing),
       ]) {
         tester.game.done.value = true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         expect(store.progress.roundsDone, round);
         expect(find.byType(ResultCard), findsOneWidget);
         expect(opened, says, reason: 'round $round');
@@ -3701,7 +3748,7 @@ void main() {
         ..time = 12.34
         ..presses = 9;
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       expect(
         sent().last,
         'round_done {toy: rings, mode: free, seconds: 12.3, pumps: 9}',
@@ -4280,7 +4327,7 @@ void main() {
       now = now.add(const Duration(minutes: 5));
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       await tester.tapAndWait(find.text(l10n.toShelf));
       expect(later.calls, isNot(contains('start')));
       expect(later.shown, isEmpty);
@@ -4303,7 +4350,7 @@ void main() {
         now = now.add(const Duration(minutes: 3));
         await tester.tapAndWait(find.byIcon(Icons.trip_origin));
         tester.game.done.value = true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         expect(find.byType(ResultCard), findsOneWidget);
         expect(sdk.shown, isEmpty);
 
@@ -4329,7 +4376,7 @@ void main() {
       // Again from the result card, and then out of the new round.
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       await tester.tapAndWait(find.text(l10n.playAgain));
       await systemBack(tester);
 
@@ -4345,6 +4392,12 @@ void main() {
         const Rot.identity(),
       );
       await tester.pump(const Duration(milliseconds: 33));
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+
+      // While the bubbles rise, before the card has come.
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      tester.game.done.value = true;
+      await tester.pump(const Duration(milliseconds: 400));
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
 
       await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
@@ -4368,7 +4421,7 @@ void main() {
       expect(find.byType(PlayScreen), findsOneWidget);
       now = now.add(const Duration(minutes: 10));
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       expect(find.byType(ResultCard), findsOneWidget);
       expect(sdk.calls, isEmpty);
 
@@ -4500,7 +4553,7 @@ void main() {
 
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       tester.game.done.value = true;
-      await tester.pump();
+      await tester.pump(Motion.finale);
       await tester.tapAndWait(find.text(l10n.toShelf));
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
       expect(sdk.count('updateConsent'), 2);

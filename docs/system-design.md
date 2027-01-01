@@ -87,7 +87,7 @@ tool/make_sounds.dart  tổng hợp âm thanh
 tool/make_challenge_lines.dart  tìm chuỗi bơm đạt 3 sao cho từng thử thách, ghi vào test/challenge_lines.json
 test/sim_test.dart   luật vật lý; người chơi bấm bơm ngẫu nhiên trên bể Free, bể hằng ngày, thử thách và mọi bể của Tank Lab; luật của bể và cờ `broken`
 test/trace_test.dart  mã băm của chín ván bơm ngẫu nhiên: vật lý không đổi thì mã không đổi
-test/game_test.dart  đích được vẽ theo `TankConfig`; nền bể nằm sau vật và đủ sáng; hoa văn trên vỏ giữ đủ tương phản; `lib/game/` không import services, app hay widget
+test/game_test.dart  đích được vẽ theo `TankConfig`; nền bể nằm sau vật và đủ sáng; hoa văn trên vỏ giữ đủ tương phản; vật vừa chạm chỗ nảy, bọt bung ra và không quá 160, giảm chuyển động thì không nảy, ảnh chia sẻ không có hiệu ứng; `lib/game/` không import services, app hay widget
 test/tank_config_test.dart  từng luật của phần kiểm hợp lệ; hai bể Free và bể hướng dẫn hợp lệ
 test/daily_test.dart  khóa ngày; bể hằng ngày của 10 năm: hợp lệ, trong khoảng rút, mã băm
 test/challenges_test.dart  danh sách thử thách, luật tính sao, mốc đang đếm tới, phát lại chuỗi bơm mẫu
@@ -96,7 +96,7 @@ test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
 test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và các lối vào, bể hằng ngày, kho bể đã qua, thử thách, Tank Lab, chia sẻ kết quả, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
-test/result_test.dart  luật so kỷ lục
+test/result_test.dart  luật so kỷ lục; các dòng của lớp kết quả hiện lần lượt, nhãn kỷ lục và sao nảy
 test/share_test.dart  chữ trên ảnh chia sẻ ở bốn chế độ
 test/streak_test.dart  luật chuỗi ngày
 test/skins_test.dart  luật mở, mượn và trả vỏ
@@ -105,7 +105,7 @@ test/decors_test.dart  mốc mở của từng bộ trang trí, bộ của từn
 test/pump_test.dart  viền nút bơm ở mọi vỏ
 test/symbols_test.dart  ký hiệu trên vật khi bỏ màu, với mọi bộ trang trí; màu và huy hiệu của đích có màu; vành rổ vẽ theo cỡ của bể
 test/tutorial_test.dart  luật chuyển bước của hướng dẫn
-test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm
+test/feedback_test.dart  tắt âm, tắt rung, máy im lặng, rung theo lực bơm, tiếng ghi điểm cao dần
 test/sounds_test.dart  file âm thanh khớp với script
 test/fake_output.dart  loa và motor giả cho test
 test/purchases_test.dart  luật Pro: mua, hủy, lỗi, chờ duyệt, khôi phục, hoàn tiền, đối chiếu
@@ -347,7 +347,7 @@ TankConfig? drawDaily(Toy toy, int day);   // null khi 100 lượt rút đều k
 - Hoa văn trên vỏ là một `Path` cho mỗi bộ (bộ `plain`: cho mỗi vỏ), ghi một lần vào `Picture` khi đổi cỡ; chấm và sao nằm dưới bể hoặc khung thì bỏ qua, hình của vỏ thì bỏ cả khi chỉ chạm khung, sọc thì vẽ suốt; mỗi khung hình chỉ phát lại nó. Hoa văn trên nút và hình trên đích là `Path` dựng sẵn một lần, chỉ dời và phóng. Mảng sẫm trên vật thêm nhiều nhất tám cung cho mỗi vòng và ba cho mỗi bóng. Tác giả báo H6 vẫn đạt trên Xiaomi 13T với bản release có bộ trang trí (28/12/2026, không ghi lại con số); chưa đo trên iPhone và máy Android giá rẻ. Máy nào không đạt thì bỏ phần trên vật trước.
 - Flame gọi `update(dt)` rồi `render(canvas)` mỗi khung. `dt` bị chặn ở 1/30 giây.
 - Mục tiêu H6: ít nhất 95% khung hình xong trong 16,7 ms trên máy Android giá rẻ và iPhone (máy đo và lịch đo: `product-spec.md`, mục 7 và 8). Bản release trên Xiaomi 13T đạt 100% (24/12/2026), trung bình 1,6 ms phần mã và 4,1 ms phần GPU. **Chưa đo trên iPhone và máy Android giá rẻ.** Tác giả quyết định bỏ qua lần đo trên iPhone (#8, 30/12/2026). Emulator cho 2,3 ms phần mã và 15,5 ms phần GPU giả lập, không dùng làm kết luận.
-- Giới hạn để giữ ngân sách: tối đa 10 vật động, 160 bọt khí, không tạo `Paint` hay `Path` mới cho từng bọt.
+- Giới hạn để giữ ngân sách: tối đa 10 vật động, 160 bọt khí kể cả bọt của hiệu ứng, không tạo `Paint` hay `Path` mới cho từng bọt.
 - Nếu máy thật không đạt: giảm bọt trước, rồi mới xét phương án Unity (`product-spec.md`, mục 8).
 
 ### 4.5 Nhập liệu
@@ -402,7 +402,7 @@ Người chơi "cẩn thận" bấm ngẫu nhiên tới khi có vật được t
 
 Nút chia sẻ trên lớp kết quả tạo một ảnh PNG 1080 × 1920 rồi mở bảng chia sẻ của hệ thống. Có ở mọi chế độ chơi; hướng dẫn không có. Hình và chữ trên ảnh: `design-system.md` mục 9.16.
 
-- **Vẽ riêng, không chụp màn hình.** `drawShareImage` (`lib/app/share.dart`) ghi vào một `PictureRecorder`: các dòng chữ, hoa văn của bộ trang trí trải hết bề ngang, rồi gọi `TankGame.renderToy` (phần của `render` không có hoa văn trên vỏ) để vẽ món đồ như đang thấy, phóng cho vừa chỗ. Màn chơi không có quảng cáo và hàm chỉ vẽ những thứ trên, nên ảnh không thể có quảng cáo. Phần vẽ chạy xong trước lần `await` đầu tiên, nên rời màn chơi trong lúc nén ảnh không làm hỏng gì; rời hoặc chơi lại rồi thì bảng chia sẻ không mở.
+- **Vẽ riêng, không chụp màn hình.** `drawShareImage` (`lib/app/share.dart`) ghi vào một `PictureRecorder`: các dòng chữ, hoa văn của bộ trang trí trải hết bề ngang, rồi gọi `TankGame.renderToy` (phần của `render` không có hoa văn trên vỏ và không có hiệu ứng khi vật vào đích) để vẽ món đồ như đang thấy, phóng cho vừa chỗ. Màn chơi không có quảng cáo và hàm chỉ vẽ những thứ trên, nên ảnh không thể có quảng cáo. Phần vẽ chạy xong trước lần `await` đầu tiên, nên rời màn chơi trong lúc nén ảnh không làm hỏng gì; rời hoặc chơi lại rồi thì bảng chia sẻ không mở.
 - **Plugin `share_plus`.** Flutter không có sẵn cách mở bảng chia sẻ với một file, và app không viết mã native khi đã có plugin (mục 1). Plugin tự ghi file tạm, có sẵn `FileProvider` cho Android và không thêm quyền nào. `lib/services/phone_share.dart` là file duy nhất import nó. Ở đây không có luật nào để giữ trong service, nên app chỉ nhận một hàm (`ShareImage`), và test đưa hàm giả.
 - **Chỉ gửi ảnh, không kèm chữ.** README của `share_plus` cảnh báo một số app không nhận đúng khi gửi ảnh cùng chữ. Địa chỉ trang web được in lên ảnh.
 - **Lưu ảnh trên iOS.** Mục "Lưu hình ảnh" của bảng chia sẻ cần `NSPhotoLibraryAddUsageDescription`. Câu giải thích có chín bản trong `ios/Runner/<ngôn ngữ>.lproj/InfoPlist.strings`. Quyền này chỉ cho thêm ảnh, không cho xem ảnh. Người chơi từ chối quyền, hoặc iOS lưu lỗi, thì app không biết: `share_plus` 13.3.1 trả về cùng kết quả như khi đóng bảng.
@@ -487,7 +487,7 @@ Plugin `google_mobile_ads` 9.3.0, kèm sẵn UMP. `Ads` (`lib/services/ads.dart`
 4. Chưa có Pro.
 
 - Đồng hồ bị chỉnh lùi thì coi như đã đủ 3 phút. Chỉnh sang ngày khác thì hai bộ đếm ngày bắt đầu lại; chấp nhận, như vỏ mượn.
-- Kích ở ba lối rời lớp kết quả: nút "Về kệ" (ở ván thử thách là "Về màn chọn"), mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi (ván xong nhưng chưa có lớp kết quả), ở thẻ xong của hướng dẫn, hay ở ván Tank Lab và ván trên bể đã qua, kể cả khi Pro vừa bị tắt giữa ván.
+- Kích ở ba lối rời lớp kết quả: nút "Về kệ" (ở ván thử thách là "Về màn chọn"), mũi tên trên thanh, nút Back của hệ thống. Không kích ở "Chơi lại", khi rời giữa ván, khi vật cuối còn rơi hoặc bọt còn nổi khắp bể (ván xong nhưng chưa có lớp kết quả), ở thẻ xong của hướng dẫn, hay ở ván Tank Lab và ván trên bể đã qua, kể cả khi Pro vừa bị tắt giữa ván.
 - Màn chọn thử thách không có banner và không tải quảng cáo nào. Interstitial chỉ được tải khi kệ hiện, nên mỗi lần rời kệ có nhiều nhất một interstitial, dù người chơi xong bao nhiêu thử thách trước khi về kệ.
 - App gọi hiện rồi về kệ hoặc màn chọn ngay, không chờ. Chỉ hiện quảng cáo đã tải sẵn; bộ đếm tăng lúc quảng cáo lên màn hình.
 - Interstitial chỉ được tải sẵn khi nó còn có thể hiện: từ phiên 2 và khi chưa đủ 6 lần trong ngày. Quảng cáo tải sẵn quá 1 giờ thì không hiện nữa và được tải lại khi kệ hiện.
