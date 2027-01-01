@@ -40,6 +40,10 @@ _Avoid_: mode, biến thể
 Một Piece rời Target sau khi đã ở đúng chỗ ít nhất nửa thời gian phải giữ để được tính. Target dành cho màu khác thì không có Suýt vào. Không đổi kết quả của Round.
 _Avoid_: trượt, hụt, miss
 
+**Đoạn cuối** (ending):
+Phần của Round từ khi chỉ còn 2 Piece chưa được tính. Từ đó Piece dễ tới Target hoặc dễ được tính hơn, ở mọi Mode.
+_Avoid_: màn cuối, endgame
+
 **Phá luật** (break a rule):
 Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để hai cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
 _Avoid_: thua, thất bại, game over

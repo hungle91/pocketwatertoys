@@ -10,6 +10,7 @@
 * Issues #44: Thêm tiếng Pháp, tiếng Đức và tiếng Hàn; app tự dùng theo ngôn ngữ của máy.
 * Issues #80: Vật vào đích thì nảy lên và bọt bung ra quanh nó, tiếng ghi điểm cao dần tới cuối ván; vật cuối làm bọt nổi khắp bể rồi lớp kết quả mới hiện, từng dòng một, với nhãn "Kỷ lục mới" và sao nảy lên. Bật giảm chuyển động thì không có gì nảy và bọt còn một nửa.
 * Issues #81: Khi một vật đang ở đúng chỗ, đích sáng dần lên cho tới lúc vật được tính; vật tuột ra khi đã gần đủ thì đích lắc nhẹ và có một tiếng riêng. Bật giảm chuyển động thì đích không lắc.
+* Issues #82: Đoạn cuối của ván ngắn hơn: khi còn 2 vật, cá và xu được tính nhanh gấp đôi và từ xa hơn một chút; vòng và bóng ở ngay trên đích được nước đẩy nhẹ về phía đích.
 * Fix: Giao diện quanh món đồ (thẻ, nút, bảng chọn, lớp kết quả, cài đặt và các trang) đổi sang kiểu đất sét mềm, màu nhạt; thẻ và nút co lại khi nhấn. Món đồ chơi và bể giữ nguyên.
 * Fix: Mỗi vỏ máy có hoa văn riêng (mặt trời, kẹo, lá, nho, chanh, quýt) thay cho màu trơn; quanh bể có khung nổi, bảng bơm có khối; trên máy thấp hai nút bơm nhỏ đi một chút. Bộ trang trí "Trơn" đổi tên thành "Nguyên bản".
 * Fix: Hai nút bơm là vòm cao su nổi khối trên đế nhựa, nhấn thì lún xuống; màu vẫn theo vỏ máy.

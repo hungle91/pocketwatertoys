@@ -89,7 +89,9 @@ Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mụ
 
 ## 5. Luật chơi
 
-Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 400 giây và Water Hoops trong khoảng 200 giây (trung vị của 60 ván), Câu cá trong khoảng 320 giây (trung vị của 100 ván, lâu nhất 907 giây), và Thả xu trong khoảng 260 giây (trung vị của 400 ván, lâu nhất 767 giây); người thật chưa đo.
+Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 310 giây, Water Hoops 110, Câu cá 180 và Thả xu 190 (trung vị của 1000 ván, 01/01/2027); người thật chưa đo.
+
+Hai vật cuối của một ván được giúp, ở mọi chế độ (#82): Câu cá và Thả xu chỉ phải giữ nửa thời gian và được tính từ xa hơn một chút; ở Ring Toss và Water Hoops, nước đẩy nhẹ một vật đang ở ngay trên đích về phía đích. Nhờ vậy vật cuối chiếm 19–24% thời gian của một ván với người chơi giả lập, thay vì 34–41%; tác giả đặt đích là nhiều nhất 25%. Chi tiết ở `docs/system-design.md` mục 4.1.
 
 | | Ring Toss | Water Hoops | Câu cá | Thả xu |
 |---|---|---|---|---|
@@ -178,9 +180,9 @@ Thứ tự làm Phase 4:
 2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Ống heo và xu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của đồng xu và kệ bốn món trên máy thật.
 3. **Đã xong mã (30/12/2026).** Thêm tiếng Pháp, Đức và Hàn (#44). Bố cục không tràn ở 360 dp, tới cỡ chữ 2,0 ở các màn có test cỡ đó. Chưa xem trên máy; bản dịch chưa có người bản ngữ xem lại.
 
-Phase 5, đề xuất (01/01/2027). #80 đã xong (01/01/2027): tác giả duyệt trên Xiaomi 13T và báo H6 đạt với bản release, không kèm con số. #81 đã xong (01/01/2027): tác giả duyệt trên máy thật, H6 chưa đo lại với quầng sáng; chưa mục nào khác được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
+Phase 5, đề xuất (01/01/2027). #80 đã xong (01/01/2027): tác giả duyệt trên Xiaomi 13T và báo H6 đạt với bản release, không kèm con số. #81 đã xong (01/01/2027): tác giả duyệt trên máy thật, H6 chưa đo lại với quầng sáng. #82 đã xong mã (01/01/2027): tác giả chọn giúp hai vật cuối và giữ số vật, không làm chế độ "Nhanh"; chờ tác giả chơi thử trên máy thật. Chưa mục nào khác được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
 
-Lý do, từ mã và từ người chơi giả lập bấm bơm ngẫu nhiên (30 ván mỗi món trên bể tự do, trung vị giây mà vật thứ n vào đích; người thật chưa đo):
+Lý do, từ mã và từ người chơi giả lập bấm bơm ngẫu nhiên (30 ván mỗi món trên bể tự do, trung vị giây mà vật thứ n vào đích, trước #82; người thật chưa đo):
 
 | Món | Giây vào đích của từng vật | Vật cuối chiếm |
 |---|---|---|
@@ -201,7 +203,7 @@ Các issue, xếp theo thứ tự đề nghị làm:
 |---|---|---|---|
 | Vòng chơi | #80 | Hiệu ứng khi một vật vào đích và khi xong ván | – |
 | | #81 | Phản hồi khi một vật suýt vào đích | – |
-| | #82 | Rút ngắn đoạn cuối của ván: nới luật tính điểm cho các vật cuối, hoặc chế độ "Nhanh" ít vật hơn | Giữ 10 vòng và 8 bóng (24/12/2026) |
+| | #82 | Rút ngắn đoạn cuối của ván: giúp hai vật cuối tới đích và được tính | – (vẫn giữ 10 vòng và 8 bóng) |
 | | #83 | Huy chương theo số lần bơm ở chơi tự do | – |
 | Quay lại | #84 | Bể hằng ngày có luật và ba sao | – |
 | | #85 | Mốc dài hơn và bộ sưu tập | – |
