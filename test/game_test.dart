@@ -204,12 +204,22 @@ void main() {
       }
 
       expect(await light(), (0, 0));
+      if (toy == Toy.fishing) {
+        // Still in reach, but low enough not to hide the hook.
+        game.sim.pieces.first.body.setTransform(
+          Vector2(3, 4.75 - fishMouth),
+          Rot.fromAngle(math.pi / 2),
+        );
+        // Nothing is in front of this light to hide where it starts.
+        hold(game, 0.05);
+        expect((await light()).$1, lessThan(15));
+      }
       var before = 0;
       for (final share in [0.3, 0.6, 0.9]) {
         hold(game, share);
         final (changed, strong) = await light();
         expect(changed, greaterThan(before + 20), reason: '$share');
-        // Early on a fish hides most of the light around a hook.
+        // Small at first, and thin where the hook is in front of it.
         if (share > 0.5) expect(strong, greaterThan(40), reason: '$share');
         before = changed;
       }
@@ -276,6 +286,24 @@ void main() {
       }
     });
   }
+
+  test('no light stays behind when a fish takes the hook along', () async {
+    final game = inPlace(Toy.fishing);
+    Future<int> gold() async {
+      final bytes = ByteData(
+        4,
+      )..setUint32(0, AppColors.targetGlow.toARGB32() << 8 & 0xFFFFFFFF | 0xFF);
+      final color = bytes.buffer.asUint32List().single;
+      return (await pixelsOf(game.render)).where((p) => p == color).length;
+    }
+
+    hold(game, 0.9);
+    expect(await gold(), greaterThan(0));
+    while (game.sim.scored == 0) {
+      game.update(1 / 60);
+    }
+    expect(await gold(), 0);
+  });
 
   test('bubbles burst out where a piece lands, half as many with reduced '
       'motion', () async {

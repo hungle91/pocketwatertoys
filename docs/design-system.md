@@ -307,6 +307,7 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `nozzle.tilt` | 0,32 | miệng vòi nhìn dẹt bấy nhiêu |
 | `nozzle.glossX` / `nozzle.glossWidth` / `nozzle.glossGap` | 0,5 / 0,3 / 0,02 | vệt sáng trên ống và vành: lệch trái và bề rộng, tính theo nửa bề rộng của phần đó; cách hai đầu bấy nhiêu mét |
 | `bubble.radius` | 0,04–0,13 | |
+| `light.reach` / `hook.lightReach` / `shake.reach` | 0,14 / 0,28 / 0,07 | quầng sáng lan ra xa nhất bấy nhiêu từ mép đích, ở lưỡi câu thì từ giữa chỗ uốn; và đích lắc sang mỗi bên bấy nhiêu (mục 9.3) |
 
 Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất 20% chiều cao và không dưới 130 dp.
 
@@ -315,7 +316,7 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | Token | Giá trị | Dùng cho |
 |---|---|---|
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
-| `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang |
+| `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang; quầng sáng sau đích thu lại, đều theo thời gian (mục 9.3) |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
 | `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới" và sao đạt được trên lớp kết quả (mục 9.5) |
 | `motion.finale` | 800 ms | từ lúc vật cuối chạm chỗ tới lúc lớp kết quả hiện; bọt nổi khắp bể trong lúc đó |
@@ -335,7 +336,7 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 | `feedback.score` | một vật được tính vừa chạm chỗ, trừ vật cuối; nhiều vật cùng lúc thì lần lượt, cách nhau 0,1 giây | vừa: 170, 40 ms | tiếng "tách" nhựa, cao dần theo phần ván đã xong, tối đa một quãng tám (`Sounds.scoreRise`); ở hướng dẫn thì giữ nguyên cao độ |
 | `feedback.done` | xong ván, lúc vật cuối chạm chỗ | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
 | `feedback.hit` | vật chạm vật, hoặc vật chạm cọc, rổ hay nền bể | không, để không lẫn với rung bơm và nhịp ghi điểm | tiếng nhựa nhẹ khi vật chạm vật, trầm và rỗng hơn khi chạm cọc, rổ hay nền; to theo lực va, luôn nhỏ hơn tiếng ghi điểm |
-| `feedback.nearMiss` | một vật suýt vào đích: rời đi sau ít nhất nửa thời gian phải giữ; cách nhau ít nhất 1 giây | không, vì thường xảy ra lúc đang giữ bơm. Tắt tiếng thì vẫn thấy đích lắc | một giọt nước trượt xuống thấp, ngược với giai điệu đi lên khi xong ván; nhỏ hơn tiếng ghi điểm |
+| `feedback.nearMiss` | một vật suýt vào đích: rời đi sau ít nhất nửa thời gian phải giữ; cách nhau ít nhất 1 giây | không, vì thường xảy ra lúc đang giữ bơm. Tắt tiếng thì vẫn thấy đích lắc; tắt tiếng và giảm chuyển động thì còn quầng sáng thu lại (mục 9.3) | một giọt nước trượt xuống thấp, ngược với giai điệu đi lên khi xong ván; nhỏ hơn tiếng ghi điểm |
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
 | `feedback.locked` | chạm vào thứ bị khóa; mất một sao giữa ván thử thách | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 
@@ -376,14 +377,14 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → quầng sáng của đích → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: quầng sáng, dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: quầng sáng → lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
 **Khi một vật đang ở đúng chỗ** mà chưa được tính, sau đích có một quầng `color.target.glow`, viền `color.piece.outline`. Quầng dày dần theo phần thời gian vật đã giữ được, nên nhận ra bằng hình và độ dày, không chỉ bằng màu:
 
 - Cọc: quanh thân cọc. Rổ: quanh vành. Ống heo: dọc hai dốc mái. Cả ba lan ra tới 0,14 m.
-- Lưỡi câu: một đĩa tròn sau chỗ uốn, lan ra tới 0,19 m vì miệng cá che mất một phần.
-- Vật được tính hoặc rời đi thì quầng thu lại, lâu nhất bằng `motion.base`.
-- Đích dành cho màu khác thì không sáng: vật vào đó là phá luật, không phải gần đúng.
+- Lưỡi câu: một đĩa tròn sau chỗ uốn, lớn dần từ không tới bán kính 0,28 m.
+- Vật được tính hoặc rời đi thì quầng thu lại, lâu nhất bằng `motion.base`. Lưỡi câu đã đi theo cá thì quầng mất ngay.
+- Đích dành cho màu khác thì không sáng: vật vào đó là phá luật, không phải gần đúng. Ở bể giữ thăng bằng thì cọc nào cũng sáng, kể cả cọc đang nhiều vòng hơn.
 
 **Khi một vật suýt vào**, đích lắc ngang ba nhịp, mỗi bên 0,07 m và nhỏ dần, trong `motion.shake`, cùng lúc với `feedback.nearMiss`. Vật đã nằm trên đích đứng yên, trừ xu trong ống heo lắc theo ống. Giảm chuyển động thì không lắc; quầng sáng và tiếng vẫn có. Ảnh chia sẻ không có quầng sáng và không lắc. Hướng dẫn cũng có cả hai.
 
