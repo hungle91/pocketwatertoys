@@ -379,7 +379,7 @@ Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → s
 **Khi một vật chạm chỗ**, cùng lúc với bộ đếm và `feedback.score` hoặc `feedback.done`:
 
 - Vật bật từ 60% lên cỡ của nó theo `motion.pop`, quanh tâm của nó; cá thì quanh miệng, để dây câu không rời khỏi miệng.
-- 14 bọt bung ra mọi phía quanh vật (bắt đầu cách tâm 0,35 m, để không che nó), tại chỗ nó nằm lại: trên cọc, trong lưới, trong ống heo; cá thì ở dưới nắp.
+- 14 bọt bung ra mọi phía quanh vật (bắt đầu cách tâm 0,35 m, để khung hình đầu không thành một đốm trắng), tại chỗ nó nằm lại: trên cọc, trong lưới, trong ống heo; cá thì ở dưới nắp.
 - Là vật cuối thì thêm 120 bọt phụt từ sàn lên khắp bể trong `motion.finale`, rồi lớp kết quả mới hiện.
 
 Trong bể không bao giờ có quá 160 bọt, bằng lúc giữ cả hai bơm: hết chỗ thì bọt cũ nhất nhường. Số bọt và tốc độ ở `TankTokens`. Vật đã vào đích trong ván mở lại hoặc hoàn tác không nảy. Ảnh chia sẻ không có bọt của hiệu ứng, và vật ở đúng cỡ. Ở hướng dẫn, vòng đầu tiên cũng nảy và có bọt, nhưng thẻ xong hiện ngay vì đó không phải vật cuối. `TankSim` không biết gì về hiệu ứng.

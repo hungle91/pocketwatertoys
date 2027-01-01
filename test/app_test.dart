@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 
 import 'package:flame/game.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
@@ -752,6 +753,41 @@ void main() {
       final (fewEarly, fewMost) = await bubbles();
       expect(fewEarly, closeTo(early / 2, 2));
       expect(fewMost, lessThanOrEqualTo(80));
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
+  for (final (name, system, setting, pops) in [
+    ('no wish', FakeAccessibilityFeatures(), false, true),
+    ('the setting', FakeAccessibilityFeatures(), true, false),
+    (
+      'Android',
+      FakeAccessibilityFeatures(disableAnimations: true),
+      false,
+      false,
+    ),
+    ('iOS', FakeAccessibilityFeatures(reduceMotion: true), false, false),
+  ]) {
+    testWidgets('a new record pops on the result card unless motion is reduced '
+        '($name)', (tester) async {
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      tester.platformDispatcher.accessibilityFeaturesTestValue = system;
+      final store = await tester.launch();
+      store
+        ..settings = store.settings.copyWith(reduceMotion: setting)
+        ..records = store.records.copyWith(bestSeconds: {'rings.free': 99});
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      tester.game.sim.time = 10;
+      tester.game.done.value = true;
+      await tester.pump(Motion.finale);
+      final badge = find.text(l10n.newRecord);
+      final sizes = <double>[];
+      for (var i = 0; i < 40; i++) {
+        sizes.add(tester.getRect(badge).width / tester.getSize(badge).width);
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(sizes, pops ? contains(lessThan(0.5)) : everyElement(1));
+      expect(sizes.last, 1);
       await tester.pumpWidget(const SizedBox());
     });
   }
@@ -2841,6 +2877,40 @@ void main() {
         await tester.pumpWidget(const SizedBox());
       });
     }
+
+    testWidgets('the picture has none of the bubbles of the last piece', (
+      tester,
+    ) async {
+      await tester.launch(share: share);
+      await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+      final game = tester.game, sim = game.sim;
+      // The same for both pictures.
+      await waitFor(
+        tester,
+        () => ![game.art, game.backdrop, game.floorPicture].contains(null),
+      );
+      for (final piece in sim.pieces.skip(1)) {
+        piece.scored = piece.landed = true;
+      }
+      await tester.play(5);
+      sim.pieces.first.body.setTransform(
+        Vector2(hoops[0].x, hoops[0].y - 1.3),
+        const Rot.identity(),
+      );
+      while (find.byType(ResultCard).evaluate().isEmpty) {
+        await tester.pump(const Duration(milliseconds: 33));
+      }
+      expect(game.bubbleCount, greaterThan(50));
+      await tester.tap(button);
+      await waitFor(tester, () => shared.length == 1);
+      await tester.play(8);
+      expect(game.bubbleCount, 0);
+      await tester.tap(button);
+      await waitFor(tester, () => shared.length == 2);
+      // Not `expect(a, b)`: a mismatch would print the whole picture.
+      expect(listEquals(shared[0].$1, shared[1].$1), isTrue);
+      await tester.pumpWidget(const SizedBox());
+    });
 
     testWidgets('the picture has the backdrop of the toy', (tester) async {
       final store = await tester.launch(share: share);
