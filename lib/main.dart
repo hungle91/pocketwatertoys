@@ -1006,11 +1006,14 @@ class _PlayScreenState extends State<PlayScreen> {
     onLand: (allDone) => allDone
         ? _feedback.done()
         : _feedback.score(game.scored.value / game.sim.pieces.length),
-    onStep: (dt) => _feedback.pump(
-      dt,
-      jets: [for (final pump in game.sim.pumps) pump.jet],
-      push: game.sim.push,
-    ),
+    onStep: (dt) {
+      _feedback.pump(
+        dt,
+        jets: [for (final pump in game.sim.pumps) pump.jet],
+        push: game.sim.push,
+      );
+      _awaitResult(dt);
+    },
   );
 
   /// The unfinished round, unless it was played on another day: two days can
@@ -1024,8 +1027,10 @@ class _PlayScreenState extends State<PlayScreen> {
   final _result = ValueNotifier<RoundResult?>(null);
   Set<Enum> _opened = const {};
 
-  /// Runs while the bubbles after the last piece have the tank to themselves.
-  Timer? _resultTimer;
+  /// The result of a finished round while the bubbles after its last piece
+  /// still have the tank to themselves, and for how many seconds more.
+  RoundResult? _nextResult;
+  double _bubblesFor = 0;
 
   /// After the daily tank of today, the streak up to its day.
   int? _streak;
@@ -1103,7 +1108,21 @@ class _PlayScreenState extends State<PlayScreen> {
           : earnStars(store.progress.stars, challenge.id, _stars),
     );
     _opened = openLooks(store).difference(had);
-    _resultTimer = Timer(Motion.finale, () => _result.value = result);
+    _nextResult = result;
+    _bubblesFor = Motion.finale.inMilliseconds / 1000;
+  }
+
+  /// Brings the card up when it is time. Called with the frames of the tank,
+  /// which stand still while the app is away.
+  void _awaitResult(double dt) {
+    final sim = game.sim;
+    // Left with its last piece falling, a round is over before that lands.
+    final falling = sim.done && sim.landed < sim.pieces.length;
+    if (_nextResult == null || falling) return;
+    _bubblesFor -= dt;
+    if (_bubblesFor > 0) return;
+    _result.value = _nextResult;
+    _nextResult = null;
   }
 
   void _finishDay(int day) {
@@ -1160,8 +1179,7 @@ class _PlayScreenState extends State<PlayScreen> {
     _starsBefore = 0;
     game.restart(round);
     _starsBefore = _stars;
-    _resultTimer?.cancel();
-    _result.value = null;
+    _nextResult = _result.value = null;
     _keep(round);
   }
 
@@ -1224,7 +1242,6 @@ class _PlayScreenState extends State<PlayScreen> {
   void dispose() {
     _lifecycle.dispose();
     _undoTimer?.cancel();
-    _resultTimer?.cancel();
     Session.recording = false;
     debugPrint('H6 ${Session.frameSummary} · rounds ${Session.rounds}');
     super.dispose();
@@ -1324,6 +1341,8 @@ class _PlayScreenState extends State<PlayScreen> {
                       // still falls, and that is no time for an ad.
                       final onResult = _result.value != null;
                       _leave(playing: false);
+                      // Not on a screen that slides away.
+                      _nextResult = null;
                       // Two modes are for owners of Pro, also for one who has
                       // just lost it.
                       if (onResult &&

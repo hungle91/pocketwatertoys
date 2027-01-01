@@ -536,6 +536,38 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  testWidgets('away while the last piece falls, the player still sees it land '
+      'and the bubbles before the card', (tester) async {
+    final store = await tester.launch();
+    await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+    final game = tester.game, sim = game.sim;
+    for (final piece in sim.pieces) {
+      piece.scored = piece.landed = true;
+    }
+    sim.pieces.first.landed = false;
+    sim.pieces.first.body.setTransform(
+      Vector2(pegs[0].x, pegs[0].top - 0.5),
+      const Rot.identity(),
+    );
+    await tester.pump(const Duration(milliseconds: 33));
+    await tester.lifecycle(AppLifecycleState.inactive);
+    await tester.lifecycle(AppLifecycleState.hidden);
+    expect(store.progress.roundsDone, 1);
+    await tester.pump(const Duration(minutes: 1));
+    await tester.lifecycle(AppLifecycleState.inactive);
+    await tester.lifecycle(AppLifecycleState.resumed);
+    while (sim.landed < sim.pieces.length) {
+      expect(find.byType(ResultCard), findsNothing);
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+    expect(game.bubbleCount, greaterThan(100));
+    await tester.play(0.7);
+    expect(find.byType(ResultCard), findsNothing);
+    await tester.play(0.2);
+    expect(find.byType(ResultCard), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('each score of a round sounds higher than the one before', (
     tester,
   ) async {
@@ -4397,8 +4429,12 @@ void main() {
       // While the bubbles rise, before the card has come.
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       tester.game.done.value = true;
-      await tester.pump(const Duration(milliseconds: 400));
-      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      await tester.pump(const Duration(milliseconds: 750));
+      await tester.tap(find.byTooltip(l10n.backToShelf));
+      while (find.byType(PlayScreen).evaluate().isNotEmpty) {
+        await tester.pump(const Duration(milliseconds: 33));
+        expect(find.byType(ResultCard), findsNothing);
+      }
 
       await tester.tapAndWait(find.byTooltip(l10n.settingsTitle));
       await tester.tapAndWait(find.text(l10n.settingTutorial));

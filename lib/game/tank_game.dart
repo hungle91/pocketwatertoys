@@ -139,7 +139,7 @@ class TankGame extends FlameGame {
       if (_sinceLanding.containsKey(piece)) continue;
       _sinceLanding[piece] = 0;
       final Vector2(:x, :y) = piece.body.position;
-      _burst(TankTokens.burst, () {
+      _burst(TankTokens.burstBubbles, () {
         final way = Offset.fromDirection(2 * math.pi * _rnd.nextDouble());
         final speed = lerpDouble(
           TankTokens.burstSlow,
@@ -157,7 +157,7 @@ class TankGame extends FlameGame {
     }
     if (!allDone) return;
     _burst(
-      TankTokens.finale,
+      TankTokens.finaleBubbles,
       () => _bubble(
         tankW * _rnd.nextDouble(),
         TankTokens.nozzleTop,
@@ -192,7 +192,7 @@ class TankGame extends FlameGame {
     for (var i = 0; i < count * share; i++) {
       _bubbles.add(make());
     }
-    final over = _bubbles.length - (TankTokens.bubbles * share).round();
+    final over = _bubbles.length - (TankTokens.mostBubbles * share).round();
     if (over > 0) _bubbles.removeRange(0, over);
   }
 
@@ -340,7 +340,8 @@ class TankGame extends FlameGame {
     final share = _bubbleShare;
     for (var i = 0; i < 2; i++) {
       _spawn[i] += sim.pumps[i].jet * 70 * share * dt;
-      while (_spawn[i] >= 1 && _bubbles.length < TankTokens.bubbles * share) {
+      while (_spawn[i] >= 1 &&
+          _bubbles.length < TankTokens.mostBubbles * share) {
         _spawn[i] -= 1;
         _bubbles.add(
           _bubble(
@@ -624,8 +625,8 @@ class TankGame extends FlameGame {
     );
   }
 
-  /// Saves [canvas] and gives it the size of [piece], which pops when it lands.
-  void _savePop(Canvas canvas, Piece piece) {
+  /// `canvas.save()` with the size that [piece] has now: it pops when it lands.
+  void _saveSized(Canvas canvas, Piece piece) {
     canvas.save();
     final (duration, curve) = Motion.pop;
     final t =
@@ -698,7 +699,7 @@ class TankGame extends FlameGame {
     for (final p in sim.pieces) {
       final c = p.body.position;
       final o = _pt(c.x, c.y);
-      _savePop(canvas, p);
+      _saveSized(canvas, p);
       canvas.drawCircle(o, ballR * s, _fill..color = AppColors.pieceOutline);
       if (art case final art?) {
         // It has a thin outline of its own.
@@ -923,7 +924,7 @@ class TankGame extends FlameGame {
     final o = _pt(c.x, c.y);
     final color = AppColors.pieces[piece.color];
     const edge = TankTokens.coinEdge;
-    _savePop(canvas, piece);
+    _saveSized(canvas, piece);
     canvas.save();
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);
@@ -1009,7 +1010,7 @@ class TankGame extends FlameGame {
     final c = piece.body.position;
     final o = _pt(c.x, c.y);
     final color = AppColors.pieces[piece.color];
-    _savePop(canvas, piece);
+    _saveSized(canvas, piece);
     canvas.save();
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);
@@ -1086,7 +1087,7 @@ class TankGame extends FlameGame {
   void _ring(Canvas canvas, Piece piece, {required bool front}) {
     final c = piece.body.position;
     final s = _s;
-    _savePop(canvas, piece);
+    _saveSized(canvas, piece);
     final o = _pt(c.x, c.y);
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);

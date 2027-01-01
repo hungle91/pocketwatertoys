@@ -151,7 +151,7 @@ class ResultCard extends StatelessWidget {
     child: child,
   );
 
-  /// Something to be glad about on line [line].
+  /// A new record or an earned star, on line [line].
   Widget _pop(int line, Widget child) => reduceMotion
       ? child
       : _Turn(
@@ -195,42 +195,32 @@ class ResultCard extends StatelessWidget {
     ),
   );
 
-  /// The three stars, each with what it takes, from line [first].
-  Widget _stars(
+  /// One of the three stars, with what it takes.
+  Widget _starLine(
+    int line,
     AppLocalizations l10n,
-    Challenge challenge,
-    int stars,
-    int first,
-  ) => Column(
-    spacing: Space.xs,
-    children: [
-      for (final (i, condition) in [
-        l10n.starForFinish,
-        ruleText(l10n, challenge),
-        l10n.starForGoal(challenge.goal),
-      ].indexed)
-        _line(
-          first + i,
-          MergeSemantics(
-            child: Row(
-              spacing: Space.sm,
-              children: [
-                if (i < stars)
-                  _pop(first + i, _star(Icons.star))
-                else
-                  _star(Icons.star_border),
-                Expanded(child: Text(condition, style: AppText.label)),
-                Icon(
-                  i < stars ? Icons.check : Icons.close,
-                  size: ChallengeTokens.lineIcon,
-                  color: i < stars ? AppColors.success : AppColors.inkMuted,
-                  semanticLabel: i < stars ? l10n.starEarned : l10n.starMissed,
-                ),
-              ],
-            ),
+    String condition, {
+    required bool earned,
+  }) => _line(
+    line,
+    MergeSemantics(
+      child: Row(
+        spacing: Space.sm,
+        children: [
+          if (earned)
+            _pop(line, _star(Icons.star))
+          else
+            _star(Icons.star_border),
+          Expanded(child: Text(condition, style: AppText.label)),
+          Icon(
+            earned ? Icons.check : Icons.close,
+            size: ChallengeTokens.lineIcon,
+            color: earned ? AppColors.success : AppColors.inkMuted,
+            semanticLabel: earned ? l10n.starEarned : l10n.starMissed,
           ),
-        ),
-    ],
+        ],
+      ),
+    ),
   );
 
   static Widget _star(IconData icon) =>
@@ -239,12 +229,7 @@ class ResultCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    // The line before those about what was opened.
-    final last = switch ((streak, challenge)) {
-      (_?, _) => 2,
-      (_, _?) => 1 + Challenge.maxStars,
-      _ => mode == Mode.free ? 3 : 1,
-    };
+    var line = 0;
     return DoneCard(
       title: l10n.resultTitle,
       corner: Builder(
@@ -262,7 +247,7 @@ class ResultCard extends StatelessWidget {
       details: [
         const SizedBox(height: Space.xs),
         _line(
-          1,
+          ++line,
           Text(
             l10n.resultStats(result.seconds, result.presses),
             textAlign: TextAlign.center,
@@ -272,7 +257,7 @@ class ResultCard extends StatelessWidget {
         const SizedBox(height: Space.sm),
         if (streak case final streak?)
           _line(
-            2,
+            ++line,
             Text(
               l10n.streak(streak),
               textAlign: TextAlign.center,
@@ -280,24 +265,34 @@ class ResultCard extends StatelessWidget {
             ),
           )
         else if (challenge case (final challenge, final stars)?)
-          _stars(l10n, challenge, stars, 2)
+          Column(
+            spacing: Space.xs,
+            children: [
+              for (final (i, condition) in [
+                l10n.starForFinish,
+                ruleText(l10n, challenge),
+                l10n.starForGoal(challenge.goal),
+              ].indexed)
+                _starLine(++line, l10n, condition, earned: i < stars),
+            ],
+          )
         else if (mode == Mode.free) ...[
           _best(
-            2,
+            ++line,
             l10n.resultBestSeconds(result.bestSeconds),
             result.newBestSeconds ? l10n.newRecord : null,
           ),
           const SizedBox(height: Space.xs),
           _best(
-            3,
+            ++line,
             l10n.resultBestPresses(result.bestPresses),
             result.newBestPresses ? l10n.newRecord : null,
           ),
         ],
-        for (final (i, look) in opened.indexed) ...[
+        for (final look in opened) ...[
           const SizedBox(height: Space.sm),
           _line(
-            last + 1 + i,
+            ++line,
             Text(
               _openedText(l10n, look),
               textAlign: TextAlign.center,
