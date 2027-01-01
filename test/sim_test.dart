@@ -602,7 +602,8 @@ void main() {
   // takes it 312 s on rings and 111 s on hoops, in the middle of 1000 rounds; a
   // daily tank may take half as long again. It has four hours for a round:
   // beside the middle one of three pegs, where the water is weak, the last
-  // ring has stood for more than one hour and then gone on.
+  // ring has stood for more than one hour and then gone on. That was before the
+  // water nudged it; since then no round has taken 1000 s.
   const dailyDays = int.fromEnvironment('DAILY_DAYS', defaultValue: 60);
   for (final (toy, median) in [(Toy.rings, 468), (Toy.hoops, 167)]) {
     test(
@@ -1289,7 +1290,7 @@ void main() {
     }
 
     for (final toy in fullToys) {
-      test('$toy: the water draws them to the target below, and not the one '
+      test('$toy: the water nudges them to the target below, and not the one '
           'before them', () {
         for (var n = 0; n < TankConfig.free(toy).targetCount; n++) {
           for (final (left, scores) in [(3, false), (2, true), (1, true)]) {
@@ -1303,7 +1304,7 @@ void main() {
       });
     }
 
-    test('the water draws none to a target of another colour', () {
+    test('the water nudges none to a target of another colour', () {
       const tank = TankConfig.rings(
         pegs: [Peg(1.6, 2.6, 5.0, color: 0), Peg(4.4, 2.6, 5.0, color: 1)],
         pieceColors: [0, 1, 0, 1],
@@ -1312,7 +1313,7 @@ void main() {
       expect(sinksIn(ending(tank, 2), 1), isFalse);
     });
 
-    test('the water draws none to a net that is full', () {
+    test('the water nudges none to a net that is full', () {
       // The balls that are done lie in the first net. A wide one is good for
       // four, a narrow one for three.
       for (final (narrow, inNet, scores) in [
@@ -1335,7 +1336,7 @@ void main() {
       }
     });
 
-    test('the water draws none to a peg that would break the balance', () {
+    test('the water nudges none to a peg that would break the balance', () {
       // Two rings on the first peg and none on the other.
       const pegs = [Peg(1.6, 3.0, 5.4), Peg(4.4, 3.0, 5.4)];
       for (final (balance, peg, scores) in [
@@ -1350,6 +1351,46 @@ void main() {
         );
         final sim = ending(tank, 2, place: Vector2(1.6, 3.5));
         expect(sinksIn(sim, peg), scores, reason: 'balance $balance, peg $peg');
+      }
+    });
+
+    test('the water nudges one that is between two targets to the nearer', () {
+      // Above the rims of two hoops, 0.95 from the first and 0.85 from the
+      // second.
+      final sim = ending(freeHoops, 2);
+      final body = sim.pieces.first.body
+        ..setTransform(Vector2(3.95, 6.9), const Rot.identity());
+      run(sim, 0.3);
+      expect(body.position.x, greaterThan(3.97));
+    });
+
+    test('the water nudges none to a place that the other one is about to '
+        'take', () {
+      // Two are done, one on each peg, and a third is in place on the first.
+      final sim = ending(
+        const TankConfig.rings(
+          pegs: [Peg(1.6, 3.0, 5.4), Peg(4.4, 3.0, 5.4)],
+          pieceColors: [0, 1, 2, 3],
+          balance: 1,
+        ),
+        2,
+      );
+      final [first, second, third, fourth] = sim.pieces;
+      third.body.setTransform(Vector2(1.6, 3.3), const Rot.identity());
+      fourth.body.setTransform(Vector2(4.4, 3.3), const Rot.identity());
+      second.body.setTransform(Vector2(1.6, 3.8), const Rot.identity());
+      sim.step(1 / 60);
+      first.body.setTransform(Vector2(2.2, 6.8), const Rot.identity());
+      run(sim, 0.3);
+      expect(second.scored, isFalse);
+      expect(first.body.position.x, closeTo(2.2, 0.01));
+    });
+
+    test('a restored round goes on with the same help', () {
+      for (final (left, scores) in [(3, false), (2, true)]) {
+        final copy = restore(ending(freeHoops, left));
+        addTearDown(copy.dispose);
+        expect(sinksIn(copy, 0), scores, reason: '$left left');
       }
     });
   });

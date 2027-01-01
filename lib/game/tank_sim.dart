@@ -32,10 +32,12 @@ const _nearMissGap = 1.0; // seconds between two near misses
 const _lastPieces = 2;
 const _lastHold = 0.5; // the share of its time a fish or a coin has to stay
 const _lastReach = 0.05; // metres farther from a hook or a slot
-const _ringDraw = 1.5, _ballDraw = 2.5; // m/s² sideways, to a target below
-const _drawBeside = 1.0, _drawBelow = 0.3, _drawAbove = 1.5; // metres from it
-const _drawEase = 0.3; // metres from its middle, where the draw gets weaker
-const _netRoom = 4, _narrowNetRoom = 3; // balls that a net is good for
+const _ringNudge = 1.5, _ballNudge = 2.5; // m/s² sideways, to a target below
+const _nudgeBeside = 1.0,
+    _nudgeBelow = 0.3,
+    _nudgeAbove = 1.5; // metres from the top of the target
+const _nudgeEase = 0.3; // metres from its middle, where the nudge gets weaker
+const _netFull = 4, _narrowNetFull = 3; // balls in a net that counts no more
 
 const _pegCategory = 2; // collision category of the peg shafts
 
@@ -426,7 +428,7 @@ class TankSim {
       // A scored piece stays put: water no longer moves it.
       if (piece.scored) continue;
       _pushByWater(piece);
-      if (_ending) _drawToTarget(piece);
+      if (_ending) _nudgeToTarget(piece);
     }
     final falling = [
       for (final p in pieces)
@@ -483,46 +485,50 @@ class TankSim {
 
   /// A ring or a ball does not score late for want of time in place, as a fish
   /// or a coin does, but because it hardly ever gets to a target. So the water
-  /// draws a last one that is just above a target towards the middle of it.
-  void _drawToTarget(Piece piece) {
+  /// nudges a last one that is just above a target towards the middle of it, or
+  /// of the nearest of them.
+  void _nudgeToTarget(Piece piece) {
     final List<(double, double)> tops;
-    final double draw;
+    final double nudge;
     switch (toy) {
       case Toy.rings:
         tops = [for (final peg in config.pegs) (peg.x, peg.top)];
-        draw = _ringDraw;
+        nudge = _ringNudge;
       case Toy.hoops:
         tops = [for (final hoop in config.hoops) (hoop.x, hoop.y)];
-        draw = _ballDraw;
+        nudge = _ballNudge;
       case Toy.fishing || Toy.coins:
         return;
     }
     final body = piece.body, c = body.position;
+    double? way;
     for (final (i, (x, top)) in tops.indexed) {
-      final way = x - c.x, above = c.y - top;
-      if (way.abs() < _drawBeside &&
-          above > -_drawBelow &&
-          above < _drawAbove &&
+      final beside = x - c.x, above = c.y - top;
+      if (beside.abs() < (way?.abs() ?? _nudgeBeside) &&
+          above > -_nudgeBelow &&
+          above < _nudgeAbove &&
           _takes(i, piece)) {
-        final pull = draw * (way / _drawEase).clamp(-1, 1);
-        body.applyForce(Vector2(pull * body.mass, 0));
-        return;
+        way = beside;
       }
     }
+    if (way == null) return;
+    final push = nudge * (way / _nudgeEase).clamp(-1, 1);
+    body.applyForce(Vector2(push * body.mass, 0));
   }
 
   /// Whether [target], a peg or a hoop, has room for [piece], and [piece]
-  /// breaks no rule there.
+  /// breaks no rule there. One that is in place is as good as scored.
   bool _takes(int target, Piece piece) {
     if (!_isFor(piece, target)) return false;
+    final on = _scoredOn();
+    for (final other in pieces) {
+      if (other != piece && other._on >= 0) on[other._on]++;
+    }
     if (toy == Toy.hoops) {
-      final balls = _scoredOn([for (final hoop in config.hoops) hoop.x]);
-      return balls[target] < (config.narrow ? _narrowNetRoom : _netRoom);
+      return on[target] < (config.narrow ? _narrowNetFull : _netFull);
     }
     final most = config.balance;
-    if (most == null) return true;
-    final rings = _scoredOn([for (final peg in config.pegs) peg.x]);
-    return rings[target] + 1 - rings.reduce(math.min) <= most;
+    return most == null || on[target] + 1 - on.reduce(math.min) <= most;
   }
 
   /// The target that [piece] is in place on, or -1.
@@ -732,16 +738,20 @@ class TankSim {
     }
     // After the loop, so two rings that score in one step are judged as one.
     if (config.balance case final most? when scoredNow) {
-      final rings = _scoredOn([for (final peg in config.pegs) peg.x]);
+      final rings = _scoredOn();
       if (rings.reduce(math.max) - rings.reduce(math.min) > most) {
         _broken = true;
       }
     }
   }
 
-  /// How many scored pieces are on each of the targets at [xs]. Read from where
-  /// the pieces are, so a restored round counts on from them.
-  List<int> _scoredOn(List<double> xs) {
+  /// How many scored pieces are on each peg or hoop. Read from where the pieces
+  /// are, so a restored round counts on from them.
+  List<int> _scoredOn() {
+    final xs = [
+      for (final peg in config.pegs) peg.x,
+      for (final hoop in config.hoops) hoop.x,
+    ];
     final on = List.filled(xs.length, 0);
     for (final piece in pieces.where((p) => p.scored)) {
       on[_nearest(xs, piece.body.position.x)]++;

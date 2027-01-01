@@ -7,11 +7,12 @@ import 'sim_test.dart' show pumpAtRandom;
 void main() {
   setUpAll(initializeForge2D);
 
-  // A hundred rounds tell the share within a few hundredths, a thousand within
-  // about one.
+  // The last piece may take a quarter of a round. A hundred rounds tell its
+  // share within a few hundredths only, so they may come to 0.3; a thousand
+  // tell it within about one.
   const rounds = int.fromEnvironment('ROUNDS', defaultValue: 100);
   for (final toy in Toy.values) {
-    test('$toy: the last piece takes at most a quarter of a round', () {
+    test('$toy: the last piece takes about a quarter of a round at most', () {
       var last = 0.0, total = 0.0;
       for (var seed = 0; seed < rounds; seed++) {
         var before = 0.0;
