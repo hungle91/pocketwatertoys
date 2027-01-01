@@ -1,6 +1,7 @@
 import 'tank_config.dart';
 
-/// What a finished round of free play earns with few presses.
+/// What a finished round of free play earns with few presses. The best one
+/// comes first: its place gives its limit, its colour and the number on it.
 enum Medal { gold, silver, bronze }
 
 /// The most presses that still earn [medal] on [toy]. First numbers, from

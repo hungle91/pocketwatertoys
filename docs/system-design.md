@@ -99,8 +99,8 @@ test/lab_test.dart   mọi bể mà các nút của Tank Lab dẫn tới đều 
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
 test/store_test.dart lưu, đọc, dữ liệu hỏng, lỗi của máy
-test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và các lối vào, bể hằng ngày, kho bể đã qua, thử thách, Tank Lab, chia sẻ kết quả, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
-test/result_test.dart  luật so kỷ lục; các dòng của lớp kết quả hiện lần lượt, nhãn kỷ lục và sao nảy
+test/app_test.dart   lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, luồng tới lớp kết quả, tín hiệu khi chơi, cài đặt, giảm chuyển động, nhãn và vùng chạm, hướng dẫn, đổi vỏ, bộ đếm phiên, trang Pro và các lối vào, bể hằng ngày, kho bể đã qua, huy chương, thử thách, Tank Lab, chia sẻ kết quả, ô banner, interstitial khi rời lớp kết quả, mượn vỏ, mục mở lại form đồng ý
+test/result_test.dart  luật so kỷ lục; các dòng của lớp kết quả hiện lần lượt, nhãn kỷ lục, huy chương và sao nảy
 test/share_test.dart  chữ trên ảnh chia sẻ ở bốn chế độ
 test/streak_test.dart  luật chuỗi ngày
 test/skins_test.dart  luật mở, mượn và trả vỏ

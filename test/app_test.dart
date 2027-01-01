@@ -1672,15 +1672,51 @@ void main() {
       expect(store.records.bestPresses, {'hoops.free': 45});
       expect(shown(tester, ShelfScreen), Medal.gold);
       expect(
-        tester.getSemantics(find.bySemanticsLabel(l10n.toyHoops)),
-        isSemantics(value: l10n.medalGold, isButton: true),
+        tester.getSemantics(
+          find.bySemanticsLabel('${l10n.toyHoops}\n${l10n.medalGold}'),
+        ),
+        isSemantics(isButton: true),
       );
       expect(
         tester.getSemantics(find.bySemanticsLabel(l10n.toyRings)),
-        isSemantics(value: '', isButton: true),
+        isSemantics(isButton: true),
       );
       await tester.pumpWidget(const SizedBox());
       semantics.dispose();
+    });
+
+    testWidgets('a round goes on with its own medal after an undo and after '
+        'leaving, and keeps it when left while the last piece falls', (
+      tester,
+    ) async {
+      final store = await tester.launch();
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      tester.game.sim.presses = 100;
+      await press(tester);
+      expect(find.text('101 / 130'), findsOneWidget);
+
+      await tester.tapAndWait(find.byTooltip(l10n.startOver));
+      expect(find.text('0 / 100'), findsOneWidget);
+      expect(shown(tester, MedalTally), Medal.gold);
+      await tester.tapAndWait(find.byTooltip(l10n.undo));
+      expect(find.text('101 / 130'), findsOneWidget);
+      expect(shown(tester, MedalTally), Medal.silver);
+
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(shown(tester, ShelfScreen), isNull);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(find.text('101 / 130'), findsOneWidget);
+      expect(shown(tester, MedalTally), Medal.silver);
+
+      final sim = tester.game.sim;
+      for (final piece in sim.pieces) {
+        piece.scored = piece.landed = true;
+      }
+      sim.pieces.first.landed = false;
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(store.records.bestPresses, {'rings.free': 101});
+      expect(shown(tester, ShelfScreen), Medal.silver);
+      await tester.pumpWidget(const SizedBox());
     });
 
     testWidgets('the other modes have none', (tester) async {

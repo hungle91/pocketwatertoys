@@ -26,7 +26,7 @@ Component   dùng trong thành phần:  resultCard.title = color.ink
 
 Widget và mã vẽ chỉ dùng lớp semantic hoặc component. Không viết màu, cỡ chữ hay `Duration` thô ngoài `tokens.dart`; `test/tokens_test.dart` kiểm điều này.
 
-Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camelCase trong các lớp hằng: `color.ink` → `AppColors.ink`, `text.title` → `AppText.title`, `space.md` → `Space.md`, `radius.md` → `Radii.md`, `shadow.sm` → `Shadows.sm`, `motion.fast` → `Motion.fast`, `toyCase.width` → `ToyCaseTokens.width`. Ba màu nước là một danh sách `AppColors.water`, sáu màu vật là `AppColors.pieces` (`piece.1` ở chỉ số 0).
+Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camelCase trong các lớp hằng: `color.ink` → `AppColors.ink`, `text.title` → `AppText.title`, `space.md` → `Space.md`, `radius.md` → `Radii.md`, `shadow.sm` → `Shadows.sm`, `motion.fast` → `Motion.fast`, `toyCase.width` → `ToyCaseTokens.width`. Ba màu nước là một danh sách `AppColors.water`, sáu màu vật là `AppColors.pieces` (`piece.1` ở chỉ số 0), ba màu huy chương là `AppColors.medals` (vàng ở chỉ số 0).
 
 ## 3. Màu
 
@@ -77,7 +77,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.danger` | danger.700 | xóa dữ liệu, lỗi | 6,5 trên card |
 | `color.success` | green.700 | đã hoàn thành | 5,1 trên card |
 | `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
-| `color.medal` vàng / bạc / đồng | gold.300 / silver.200 / bronze.300 | mặt huy chương, luôn có viền `color.ink` và số hạng | mực 8,4 / 8,4 / 5,5 |
+| `color.medal` vàng / bạc / đồng | gold.300 / silver.200 / bronze.300 | mặt huy chương, luôn có viền `color.ink` và số thứ hạng | mực 8,4 / 8,4 / 5,5 |
 | `color.medal.ribbon` | red.600 | hai đuôi dây của huy chương, có viền `color.ink` | chỉ để trang trí |
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
 | `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn; quầng sau đích khi một vật đang ở đúng chỗ (mục 9.3) | trong hướng dẫn chỉ để trang trí, cọc đã có viền riêng; quầng sau đích có viền `color.piece.outline` |
@@ -91,7 +91,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 
 Ba màu nhạt là `AppColors.cardPeach`, `cardLilac` và `cardSky`. Chữ trên đó luôn dùng `color.ink`; riêng trên `sky` được dùng `color.action`. `test/clay_test.dart` đo các cặp này ở chỗ tối nhất của bề mặt, và chữ trắng ở chỗ sáng nhất của nút chính.
 
-Một số primitive dùng chung cho giao diện và game: `blue.700`, `brown.800`, `green.700`, `white`, `gold.300`. Muốn đổi màu giao diện thì trỏ token semantic sang primitive khác, không sửa giá trị ở đó.
+Một số primitive dùng chung cho giao diện và game: `blue.700`, `brown.800`, `green.700`, `red.600`, `white`, `gold.300`. Muốn đổi màu giao diện thì trỏ token semantic sang primitive khác, không sửa giá trị ở đó.
 
 `color.ink.muted` không dùng trên vỏ máy: trên vỏ hồng chỉ đạt 2,95. Chữ trên vỏ máy luôn dùng `color.ink`.
 
@@ -322,12 +322,12 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang; quầng sáng sau đích thu lại, đều theo thời gian (mục 9.3) |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
-| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới" và sao đạt được trên lớp kết quả (mục 9.5) |
+| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới", huy chương và sao đạt được trên lớp kết quả (mục 9.5) |
 | `motion.finale` | 800 ms | từ lúc vật cuối chạm chỗ tới lúc lớp kết quả hiện; bọt nổi khắp bể trong lúc đó |
 | `motion.line` | 120 ms | từ một dòng của lớp kết quả tới dòng sau |
 | `motion.shake` | 300 ms | đích lắc khi một vật suýt vào (mục 9.3) |
 
-Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms (riêng vật chạm chỗ thì đứng yên, nhãn kỷ lục và sao thì mờ lên cùng dòng của nó); giảm số bọt khí còn một nửa, kể cả bọt khi vật vào đích và khi xong ván; không rung lắc màn hình, đích không lắc khi một vật suýt vào. Các dòng của lớp kết quả vẫn mờ lên lần lượt, tiếng và rung giữ nguyên. Vật lý trong bể không đổi.
+Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms (riêng vật chạm chỗ thì đứng yên, nhãn kỷ lục, huy chương và sao thì mờ lên cùng dòng của nó); giảm số bọt khí còn một nửa, kể cả bọt khi vật vào đích và khi xong ván; không rung lắc màn hình, đích không lắc khi một vật suýt vào. Các dòng của lớp kết quả vẫn mờ lên lần lượt, tiếng và rung giữ nguyên. Vật lý trong bể không đổi.
 
 ## 8. Rung và âm thanh
 
@@ -408,7 +408,7 @@ Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `te
 
 **Chơi tự do.** Sau bộ đếm, cách `space.md`, là huy chương tốt nhất mà ván còn giữ được, rộng 20 dp, rồi cách `space.sm` là số lần bơm tới mốc của nó, "12 / 100", vẽ như ở ván thử thách bên dưới. Qua một mốc thì huy chương và số đổi sang mốc kế ngay; qua mốc đồng thì cả hai biến mất. Không có tiếng, không rung. Trình đọc màn hình tự đọc huy chương mới, "Huy chương bạc".
 
-**Huy chương** (`MedalMark`) là một đĩa tròn có viền `color.ink`, một vòng mảnh màu trắng bên trong, hai đuôi dây đỏ, và số hạng 1, 2 hoặc 3 (vàng, bạc, đồng) `color.ink`. Số hạng cho biết đó là huy chương nào khi không thấy màu. Cao 1,3 lần chiều rộng; số không lớn theo cỡ chữ của hệ thống, vì nó là một phần của hình.
+**Huy chương** (`MedalMark`) là một đĩa tròn có viền `color.ink`, một vòng mảnh màu trắng bên trong, hai đuôi dây đỏ, và số thứ hạng 1, 2 hoặc 3 (vàng, bạc, đồng) `color.ink`. Số thứ hạng cho biết đó là huy chương nào khi không thấy màu. Cao 1,3 lần chiều rộng; số không lớn theo cỡ chữ của hệ thống, vì nó là một phần của hình.
 
 **Ngoại lệ: ván thử thách.** Sau bộ đếm, cách `space.md`, có thêm:
 
@@ -452,7 +452,7 @@ Chỉ có ở kệ, ghim ở đáy màn hình và rộng hết chiều ngang. L�
 
 Nền là ảnh `assets/images/wall.jpg` phủ kín màn hình (`cover`, kể cả sau ô banner), dưới ảnh là `color.surface.wall`; cài đặt và trang Pro giữ màu trơn. Mỗi tầng: một hàng vỏ máy đứng trên ván cao 28 dp, `radius.sm`, `shadow.md`, là ảnh `assets/images/shelf_board.jpg` lặp theo chiều ngang (ảnh đã ghép bản gốc với bản lật nên không thấy mối nối), dưới ảnh là `color.shelf.board`. Mỗi món chiếm một cột rộng tới 152 dp. Một tầng có bao nhiêu món là tùy chiều ngang, ít nhất hai: hai món mỗi tầng trên điện thoại, nên bốn món đứng thành hai tầng (Ring Toss và Water Hoops ở trên, Câu cá và Thả xu ở dưới); từ 488 dp thì tầng trên có ba món và Thả xu đứng giữa tầng dưới, từ 640 dp thì cả bốn đứng một tầng. Hai tầng cách nhau `space.xxl`, và tầng đầu cách dòng chữ phía trên `space.md`. Dưới ván, thẳng với từng món: tên món (`text.label`, `color.ink`), rồi cách `space.xs` là một dòng gồm nút "Hôm nay" và nút tròn bảng màu (mục 9.6) mở bảng chọn vỏ, nền và trang trí (mục 9.10), vùng chạm `touch.min`. Chữ lớn không đủ chỗ thì nút bảng màu xuống dòng. Món chỉ có chơi tự do (Câu cá và Thả xu) không có nút "Hôm nay" và không có nút Tank Lab trên vỏ máy.
 
-Món đã có huy chương ở chơi tự do thì mang huy chương cao nhất (mục 9.4), rộng 36 dp, ở góc trên phía đầu dòng chữ của vỏ máy, đối diện nút Tank Lab: thấp hơn mép trên `space.xs` và nhô ra ngoài vỏ `space.sm`. Huy chương là một phần của vỏ máy: chạm vào đó cũng mở món, và nó thu nhỏ cùng vỏ khi nhấn. Trình đọc màn hình đọc "Ném vòng, Huy chương vàng". Món chưa có huy chương thì để trống góc đó.
+Món đã có huy chương ở chơi tự do thì mang huy chương cao nhất (mục 9.4), rộng 36 dp, ở góc trên phía đầu dòng chữ của vỏ máy, đối diện nút Tank Lab: thấp hơn mép trên `space.xs` và nhô ra ngoài vỏ `space.sm`. Huy chương là một phần của vỏ máy: chạm vào phần nằm trên vỏ cũng mở món, và nó thu nhỏ cùng vỏ khi nhấn. Trình đọc màn hình đọc "Ném vòng, Huy chương vàng". Món chưa có huy chương thì để trống góc đó.
 
 Nút "Hôm nay" mở bể hằng ngày của món. Đó là nút phụ (mục 9.6), lề ngang `space.sm`, có biểu tượng 16 dp trước chữ: lịch khi chưa xong, dấu tích `color.success` khi đã xong. Trình đọc màn hình đọc "Bể hôm nay, Ném vòng", thêm "đã xong" khi đã xong. Dòng `text.body` dưới tên app là "Chọn một món đồ chơi"; khi chuỗi ngày từ 1 thì là "Chuỗi 5 ngày". Chuỗi đứt thì câu cũ trở lại, không cảnh báo.
 
@@ -627,7 +627,7 @@ Nền `color.surface.wall`. Thanh trên (`clayAppBar`, dùng chung cho mọi tra
 - **Ngoại lệ của clay:** viền và nền của nút phụ và tab không đạt 3:1 với nền phía sau (nền `sky` so với trắng 1,2, so với wall 1,0). Chữ hoặc biểu tượng bên trong, đạt mức ở trên, cho biết đó là nút; tab đang chọn khác hẳn bằng nền `color.action` (5,4 so với `sky`).
 - Thẻ trên kệ, ô thử thách, vỏ máy và lựa chọn trong bảng chọn chưa nhận focus bàn phím.
 - Mọi vùng chạm tối thiểu 48 dp.
-- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên vỏ bị khóa, sao đặc và sao rỗng, số hạng trên huy chương).
+- Không truyền thông tin chỉ bằng màu (ký hiệu trên vật, ổ khóa trên vỏ bị khóa, sao đặc và sao rỗng, số thứ hạng trên huy chương).
 - Mọi nút có nhãn cho trình đọc màn hình, kể cả hai bơm (mục 9.2). Bộ đếm đọc thành "2 trên 3" (mục 9.4). `test/app_test.dart` kiểm nhãn và cỡ vùng chạm trên mọi màn.
 - Có chế độ giảm chuyển động (mục 7) và tắt riêng âm thanh, rung.
 - Chỉ có giao diện sáng. Chế độ tối không nằm trong bản 1.0.

@@ -511,8 +511,8 @@ void main() {
       (const Size(360, 640), 1.4),
       (const Size(360, 800), 1.4),
     ]) {
-      testWidgets('$locale: the challenges fit ${size.width}x${size.height} '
-          'at $scale', (tester) async {
+      testWidgets('$locale: the challenges and a medal fit '
+          '${size.width}x${size.height} at $scale', (tester) async {
         tester.view
           ..physicalSize = size
           ..devicePixelRatio = 1
@@ -662,6 +662,31 @@ void main() {
           await tap(find.text(l10n.toChallenges).last);
           expect(find.byType(ChallengesScreen), findsOneWidget);
         }
+
+        // The medal of free play, with two records and a skin.
+        store
+          ..records = store.records.copyWith(
+            bestSeconds: {'rings.free': 9999},
+            bestPresses: {'rings.free': 9999},
+          )
+          ..progress = store.progress.copyWith(
+            roundsDone: mintMilestone.count - 1,
+          );
+        await tap(find.byIcon(Icons.arrow_back));
+        await tap(find.byIcon(Icons.trip_origin));
+        final game = tester
+            .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+            .game!;
+        game.sim
+          ..time = 999.9
+          ..presses = medalPresses(Toy.rings, Medal.bronze);
+        game.done.value = true;
+        await tester.pump(Motion.finale);
+        expect(find.text(l10n.medalBronze), findsOneWidget);
+        expect(find.text(l10n.newRecord), findsNWidgets(2));
+        expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
+        await tap(find.text(l10n.toShelf));
+        expect(find.byType(MedalMark), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
       });
     }
