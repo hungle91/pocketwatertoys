@@ -65,7 +65,8 @@ abstract final class AppColors {
   static const pieceOutline = _brown800;
   static const pieceSymbol = _white;
 
-  /// Around a target that a hint points at.
+  /// Around a target that a hint points at, and behind one that a piece is in
+  /// place on.
   static const targetGlow = _gold300;
 
   /// Darkens the far side of a ring, a rim or the dome of a pump.
@@ -250,6 +251,9 @@ abstract final class Motion {
   /// How long the bubbles after the last piece have the tank to themselves,
   /// before the result card comes.
   static const finale = Duration(milliseconds: 800);
+
+  /// How long a target shakes after a near miss.
+  static const shake = Duration(milliseconds: 300);
 
   /// From one line of the result card to the next.
   static const line = Duration(milliseconds: 120);
@@ -550,6 +554,14 @@ abstract final class TankTokens {
 
   /// The same for the picture of a bank, where the shape is below the window.
   static const bankDecorTop = 0.07, bankDecorDrop = 1.6;
+
+  /// The light behind a target in which a piece is in place: how far it reaches
+  /// past the target when the piece is about to score. The fish hides part of
+  /// the one around a hook, so that one reaches further.
+  static const light = 0.14, hookLight = 0.19;
+
+  /// How far a target shakes to each side after a near miss, and how often.
+  static const shake = 0.07, shakes = 3;
 
   /// The size that a piece springs back from when it lands, as a share of its
   /// own.

@@ -9,6 +9,7 @@
 * Issues #43: Thêm món thứ tư, Thả xu: bơm nước cho xu rơi dựng đứng vào khe trên nóc ống heo, bỏ đủ 8 xu. Ống heo có mặt heo, khe viền vàng và cửa sổ thấy xu bên trong; đầu ván có gợi ý xu phải dựng đứng, cho tới khi xong ván đầu tiên. Món này đứng cạnh Câu cá ở tầng kệ dưới.
 * Issues #44: Thêm tiếng Pháp, tiếng Đức và tiếng Hàn; app tự dùng theo ngôn ngữ của máy.
 * Issues #80: Vật vào đích thì nảy lên và bọt bung ra quanh nó, tiếng ghi điểm cao dần tới cuối ván; vật cuối làm bọt nổi khắp bể rồi lớp kết quả mới hiện, từng dòng một, với nhãn "Kỷ lục mới" và sao nảy lên. Bật giảm chuyển động thì không có gì nảy và bọt còn một nửa.
+* Issues #81: Khi một vật đang ở đúng chỗ, đích sáng dần lên cho tới lúc vật được tính; vật tuột ra khi đã gần đủ thì đích lắc nhẹ và có một tiếng riêng. Bật giảm chuyển động thì đích không lắc.
 * Fix: Giao diện quanh món đồ (thẻ, nút, bảng chọn, lớp kết quả, cài đặt và các trang) đổi sang kiểu đất sét mềm, màu nhạt; thẻ và nút co lại khi nhấn. Món đồ chơi và bể giữ nguyên.
 * Fix: Mỗi vỏ máy có hoa văn riêng (mặt trời, kẹo, lá, nho, chanh, quýt) thay cho màu trơn; quanh bể có khung nổi, bảng bơm có khối; trên máy thấp hai nút bơm nhỏ đi một chút. Bộ trang trí "Trơn" đổi tên thành "Nguyên bản".
 * Fix: Hai nút bơm là vòm cao su nổi khối trên đế nhựa, nhấn thì lún xuống; màu vẫn theo vỏ máy.

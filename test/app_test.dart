@@ -569,6 +569,44 @@ void main() {
     await tester.pumpWidget(const SizedBox());
   });
 
+  for (final (name, open) in [
+    (
+      'a round',
+      (WidgetTester t) => t.tapAndWait(find.byIcon(Icons.trip_origin)),
+    ),
+    (
+      'the tutorial',
+      (WidgetTester t) async {
+        await t.tapAndWait(find.byTooltip(l10n.settingsTitle));
+        await t.tapAndWait(find.text(l10n.settingTutorial));
+      },
+    ),
+  ]) {
+    testWidgets('a near miss in $name is heard', (tester) async {
+      final output = FakeOutput();
+      await tester.launch(output: output);
+      await open(tester);
+      final sim = tester.game.sim;
+      final ring = sim.pieces.first.body;
+      output.beats.clear();
+      while (sim.holdOn(0) < 0.7) {
+        ring
+          ..setTransform(
+            Vector2(pegs[0].x, pegs[0].base + 0.5),
+            const Rot.identity(),
+          )
+          ..linearVelocity = Vector2.zero();
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(output.sounds, isEmpty);
+      ring.setTransform(Vector2(5.5, 8.3), const Rot.identity());
+      await tester.play(1);
+      expect(output.sounds, [app.Sound.nearMiss]);
+      expect(output.beats, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
+  }
+
   testWidgets('each score of a round sounds higher than the one before', (
     tester,
   ) async {

@@ -1003,6 +1003,7 @@ class _PlayScreenState extends State<PlayScreen> {
     },
     onEmpty: _feedback.pumpEmpty,
     onHit: _feedback.hit,
+    onNearMiss: _feedback.nearMiss,
     onLand: (allDone) => allDone
         ? _feedback.done()
         : _feedback.score(game.scored.value / game.sim.pieces.length),

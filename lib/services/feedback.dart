@@ -7,7 +7,7 @@ import '../theme/tokens.dart';
 import 'store.dart';
 
 /// The one-off sounds; each is the file `assets/sounds/<name>.wav`.
-enum Sound { pumpEmpty, score, done, locked, pieceHit, targetHit }
+enum Sound { pumpEmpty, score, done, locked, pieceHit, targetHit, nearMiss }
 
 /// The speaker and the vibration motor.
 abstract interface class FeedbackOutput {
@@ -125,6 +125,12 @@ class Feedback {
   void hit(bool onTank, double strength) {
     if (!_audible) return;
     _output.play(onTank ? Sound.targetHit : Sound.pieceHit, volume: strength);
+  }
+
+  /// A piece left a target just before it scored. Not felt, as [hit] is not:
+  /// it mostly happens while a pump is held.
+  void nearMiss() {
+    if (_audible) _output.play(Sound.nearMiss);
   }
 
   void _signal((List<int>, List<int>) beats, [Sound? sound, double pitch = 1]) {

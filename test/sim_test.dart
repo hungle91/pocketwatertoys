@@ -276,6 +276,148 @@ void main() {
     });
   }
 
+  group('a near miss', () {
+    late TankSim sim;
+    late List<int> misses;
+
+    void start(TankConfig config) {
+      misses = [];
+      sim = TankSim(config, onNearMiss: misses.add);
+      addTearDown(sim.dispose);
+    }
+
+    /// Holds [piece] still in place on target [n] for [seconds].
+    void hold(Piece piece, int n, double seconds) {
+      final (at, angle) = switch (sim.toy) {
+        Toy.rings => (
+          Vector2(sim.config.pegs[n].x, sim.config.pegs[n].base + 0.5),
+          0.0,
+        ),
+        Toy.hoops => (
+          Vector2(sim.config.hoops[n].x, sim.config.hoops[n].y - 1.2),
+          0.0,
+        ),
+        Toy.fishing => (
+          Vector2(sim.config.lures[n].x, sim.config.lures[n].y - fishMouth),
+          pi / 2,
+        ),
+        Toy.coins => (
+          Vector2(sim.config.banks[n].x, sim.config.banks[n].y + coinTip),
+          pi / 2,
+        ),
+      };
+      for (var i = 0; i < (seconds * 60).round(); i++) {
+        piece.body
+          ..setTransform(at, Rot.fromAngle(angle))
+          ..linearVelocity = Vector2.zero()
+          ..angularVelocity = 0;
+        sim.step(1 / 60);
+      }
+    }
+
+    /// Takes [piece] to open water below the lid, for [seconds].
+    void away(Piece piece, [double seconds = 0.1]) {
+      piece.body.setTransform(Vector2(5.6, 8.4), const Rot.identity());
+      run(sim, seconds);
+    }
+
+    // How long a piece has to stay, as docs/system-design.md, section 4.1, has
+    // it.
+    const needed = {
+      Toy.rings: 0.4,
+      Toy.hoops: 0.5,
+      Toy.fishing: 0.5,
+      Toy.coins: 0.25,
+    };
+    for (final MapEntry(key: toy, value: time) in needed.entries) {
+      test('$toy: is a piece that leaves after half of its time, not one that '
+          'leaves sooner or scores', () {
+        start(TankConfig.free(toy));
+        final last = sim.config.targetCount - 1;
+        hold(sim.pieces[0], last, 0.3 * time);
+        away(sim.pieces[0]);
+        expect(misses, isEmpty);
+
+        hold(sim.pieces[1], last, 0.7 * time);
+        expect(misses, isEmpty);
+        away(sim.pieces[1]);
+        expect(misses, [last]);
+
+        run(sim, 2);
+        hold(sim.pieces[2], last, 1.2 * time);
+        expect(sim.pieces[2].scored, isTrue);
+        run(sim, 3);
+        expect(misses, [last]);
+      });
+
+      test('$toy: the time in place shows on its target alone', () {
+        start(TankConfig.free(toy));
+        final last = sim.config.targetCount - 1;
+        List<double> held() => [for (var i = 0; i <= last; i++) sim.holdOn(i)];
+        expect(held(), everyElement(0));
+        for (final share in [0.25, 0.5, 0.75]) {
+          hold(sim.pieces.first, last, 0.25 * time);
+          expect(held().last, closeTo(share, 0.12));
+          expect(held().take(last), everyElement(0));
+        }
+        away(sim.pieces.first);
+        expect(held(), everyElement(0));
+
+        hold(sim.pieces.first, last, 1.2 * time);
+        expect(sim.scored, 1);
+        expect(held(), everyElement(0));
+      });
+    }
+
+    test('is told once a second at most', () {
+      start(freeFishing);
+      for (var i = 0; i < 3; i++) {
+        hold(sim.pieces.first, 0, 0.3);
+        away(sim.pieces.first, 0.05);
+      }
+      expect(misses, hasLength(1));
+      run(sim, 1);
+      hold(sim.pieces.first, 0, 0.3);
+      away(sim.pieces.first);
+      expect(misses, hasLength(2));
+    });
+
+    test('is none on a target for another colour', () {
+      start(
+        TankConfig.rings(
+          pegs: const [
+            Peg(2, 2.4, 4.8, color: 0),
+            Peg(4.1, 4.2, 6.6, color: 1),
+          ],
+          pieceColors: const [0, 0, 1, 1],
+        ),
+      );
+      hold(sim.pieces[0], 1, 0.3);
+      expect(sim.holdOn(1), 0);
+      away(sim.pieces[0]);
+      expect(misses, isEmpty);
+
+      hold(sim.pieces[0], 0, 0.3);
+      expect(sim.holdOn(0), greaterThan(0.5));
+      away(sim.pieces[0]);
+      expect(misses, [0]);
+    });
+
+    test('is none for a fish whose hook another fish has just taken', () {
+      start(freeFishing);
+      final [first, second, ...] = sim.pieces;
+      hold(first, 0, 0.1);
+      for (var i = 0; i < 27; i++) {
+        hold(second, 0, 1 / 60);
+        if (!first.scored) offer(first, lures[0]);
+      }
+      expect(first.scored, isTrue);
+      expect(second.scored, isFalse);
+      hold(second, 0, 0.1);
+      expect(misses, isEmpty);
+    });
+  });
+
   group('a hit', () {
     late TankSim sim;
     late Piece ball;

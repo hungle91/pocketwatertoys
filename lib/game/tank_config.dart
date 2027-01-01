@@ -184,6 +184,10 @@ class TankConfig {
 
   int get pieceCount => pieceColors.length;
 
+  /// A tank has the targets of one toy.
+  int get targetCount =>
+      pegs.length + hoops.length + lures.length + banks.length;
+
   /// Rule: the round may have this many presses.
   final int? pressLimit;
 
