@@ -1650,18 +1650,20 @@ void main() {
         tester.game.done.value = true;
         await tester.pump(Motion.finale);
         expect(shown(tester, ResultCard), medal, reason: '$presses presses');
-        for (final (i, name) in [
-          l10n.medalGold,
-          l10n.medalSilver,
-          l10n.medalBronze,
-        ].indexed) {
-          expect(
-            find.descendant(
-              of: find.byType(ResultCard),
-              matching: find.text(name),
-            ),
-            i == medal?.index ? findsOneWidget : findsNothing,
-          );
+        for (final (of, number, name) in [
+          (Medal.gold, '1', l10n.medalGold),
+          (Medal.silver, '2', l10n.medalSilver),
+          (Medal.bronze, '3', l10n.medalBronze),
+        ]) {
+          for (final text in [number, name]) {
+            expect(
+              find.descendant(
+                of: find.byType(ResultCard),
+                matching: find.text(text),
+              ),
+              of == medal ? findsOneWidget : findsNothing,
+            );
+          }
         }
         await tester.tapAndWait(find.text(l10n.toShelf));
         expect(shown(tester, ShelfScreen), best, reason: '$presses presses');
