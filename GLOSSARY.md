@@ -56,6 +56,10 @@ _Avoid_: màn, level, nhiệm vụ
 Kết quả của một Round trên một Challenge, từ 1 đến 3: xong Round; không phá Rule; không phá Rule và số Press không vượt mốc. App giữ số Star cao nhất của từng Challenge, nên chơi lại không làm mất Star. Giữa Round, đây là số Star mà Round đó còn đạt được.
 _Avoid_: điểm, huy chương
 
+**Medal** (huy chương):
+Kết quả của một Round Free có số Press không vượt một trong ba mốc của Toy: vàng, bạc hoặc đồng. Vượt mốc đồng thì không có Medal. Medal cao nhất của một Toy suy ra từ Record số Press của nó. Giữa Round, đây là Medal tốt nhất mà Round đó còn đạt được.
+_Avoid_: cúp, hạng, sao
+
 **Tank Lab**:
 Nơi người có Pro tự chỉnh một Tank cho từng Toy: độ đặc của nước, số Piece và số Target. Round trên Tank đó có Mode là Lab. Tên riêng, không dịch.
 _Avoid_: trình tạo màn, level editor, sandbox

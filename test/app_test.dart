@@ -10,6 +10,7 @@ import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/archive.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
+import 'package:pocketwatertoys/app/medals.dart';
 import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/share.dart';
@@ -23,6 +24,7 @@ import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/lab.dart';
+import 'package:pocketwatertoys/game/medals.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/game/tank_sim.dart';
@@ -820,7 +822,7 @@ void main() {
       await tester.pump(Motion.finale);
       final badge = find.text(l10n.newRecord);
       final sizes = <double>[];
-      for (var i = 0; i < 40; i++) {
+      for (var i = 0; i < 50; i++) {
         sizes.add(tester.getRect(badge).width / tester.getSize(badge).width);
         await tester.pump(const Duration(milliseconds: 16));
       }
@@ -1576,6 +1578,153 @@ void main() {
     await tester.tapAndWait(find.byType(ToyCase).first);
     expect(find.byType(HintCard), findsNothing);
     await tester.pumpWidget(const SizedBox());
+  });
+
+  group('medals:', () {
+    Medal? shown(WidgetTester tester, Type place) => tester
+        .widgetList<MedalMark>(
+          find.descendant(
+            of: find.byType(place),
+            matching: find.byType(MedalMark),
+          ),
+        )
+        .singleOrNull
+        ?.medal;
+
+    /// One short press.
+    Future<void> press(WidgetTester tester) async {
+      tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+      await tester.pump(const Duration(milliseconds: 33));
+      tester.game.pointerUp(1);
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+
+    testWidgets('the presses count up to the best medal the round can still '
+        'earn, and a lost one makes no sound', (tester) async {
+      final semantics = tester.ensureSemantics();
+      final output = FakeOutput();
+      await tester.launch(output: output);
+      await tester.tapAndWait(find.byIcon(Icons.trip_origin));
+      expect(find.text('0 / 100'), findsOneWidget);
+      for (final (most, next, medal, name) in [
+        (100, 130, Medal.gold, l10n.medalGold),
+        (130, 200, Medal.silver, l10n.medalSilver),
+        (200, null, Medal.bronze, l10n.medalBronze),
+      ]) {
+        tester.game.sim.presses = most - 1;
+        await press(tester);
+        expect(find.text('$most / $most'), findsOneWidget);
+        expect(shown(tester, MedalTally), medal);
+        expect(
+          tester.getSemantics(find.bySemanticsLabel(name)),
+          isSemantics(isLiveRegion: true),
+        );
+        await press(tester);
+        if (next != null) {
+          expect(find.text('${most + 1} / $next'), findsOneWidget);
+        }
+      }
+      expect(shown(tester, MedalTally), isNull);
+      expect(find.byIcon(Icons.touch_app), findsNothing);
+      expect(output.sounds, isNot(contains(app.Sound.locked)));
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+    });
+
+    testWidgets('the result card has the medal of the round, and the shelf the '
+        'best one of each toy', (tester) async {
+      final semantics = tester.ensureSemantics();
+      var store = await tester.launch();
+      ToyCase toyCase(int toy) =>
+          tester.widget<ToyCase>(find.byType(ToyCase).at(toy));
+      expect(shown(tester, ShelfScreen), isNull);
+      for (final (presses, medal, best) in [
+        (96, null, null),
+        (95, Medal.bronze, Medal.bronze),
+        (45, Medal.gold, Medal.gold),
+        (60, Medal.silver, Medal.gold),
+        (96, null, Medal.gold),
+      ]) {
+        await tester.tapAndWait(find.byIcon(Icons.sports_basketball));
+        tester.game.sim.presses = presses;
+        tester.game.done.value = true;
+        await tester.pump(Motion.finale);
+        expect(shown(tester, ResultCard), medal, reason: '$presses presses');
+        for (final (i, name) in [
+          l10n.medalGold,
+          l10n.medalSilver,
+          l10n.medalBronze,
+        ].indexed) {
+          expect(
+            find.descendant(
+              of: find.byType(ResultCard),
+              matching: find.text(name),
+            ),
+            i == medal?.index ? findsOneWidget : findsNothing,
+          );
+        }
+        await tester.tapAndWait(find.text(l10n.toShelf));
+        expect(shown(tester, ShelfScreen), best, reason: '$presses presses');
+        expect(toyCase(1).medal, best);
+      }
+      // It is kept.
+      store = await tester.launch();
+      expect(store.records.bestPresses, {'hoops.free': 45});
+      expect(shown(tester, ShelfScreen), Medal.gold);
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(l10n.toyHoops)),
+        isSemantics(value: l10n.medalGold, isButton: true),
+      );
+      expect(
+        tester.getSemantics(find.bySemanticsLabel(l10n.toyRings)),
+        isSemantics(value: '', isButton: true),
+      );
+      await tester.pumpWidget(const SizedBox());
+      semantics.dispose();
+    });
+
+    testWidgets('the other modes have none', (tester) async {
+      final now = DateTime(2027, 2, 10);
+      final store = await tester.launch(
+        billing: FakeBilling()..owned = Ownership.owned,
+        clock: () => now,
+      );
+      await tester.pump();
+      for (final (mode, way) in [
+        (Mode.daily, [find.text(l10n.today).first]),
+        (Mode.challenge, [find.text(l10n.challenges), find.text('1').first]),
+        (
+          Mode.lab,
+          [
+            find.byTooltip(l10n.tankLabOf(l10n.toyRings)),
+            find.widgetWithText(FilledButton, l10n.tutorialPlay),
+          ],
+        ),
+        (
+          Mode.archive,
+          [
+            find.byTooltip(l10n.archive),
+            find.widgetWithText(FilledButton, l10n.toyRings),
+          ],
+        ),
+      ]) {
+        for (final step in way) {
+          await tester.tapAndWait(step);
+        }
+        expect(tester.widget<PlayScreen>(find.byType(PlayScreen)).mode, mode);
+        expect(find.byType(MedalMark), findsNothing);
+        tester.game.done.value = true;
+        await tester.pump(Motion.finale);
+        expect(find.byType(ResultCard), findsOneWidget);
+        expect(find.byType(MedalMark), findsNothing);
+        for (var page = 0; page < way.length; page++) {
+          await tester.tapAndWait(find.byIcon(Icons.arrow_back));
+        }
+        expect(find.byType(MedalMark), findsNothing);
+      }
+      expect(store.records.bestPresses, isEmpty);
+      await tester.pumpWidget(const SizedBox());
+    });
   });
 
   group('challenges:', () {
