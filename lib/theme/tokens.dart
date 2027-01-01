@@ -562,8 +562,8 @@ abstract final class TankTokens {
   static const mostBubbles = 160;
 
   /// The bubbles that burst out where a piece lands: how many, how far from its
-  /// middle they start, so that they do not hide it, and how fast they are in
-  /// m/s. Every [bubbleCalm] seconds they lose about two thirds of that speed.
+  /// middle they start, or the first frame would show them all as one white
+  /// spot, and how fast they are in m/s. Every [bubbleCalm] seconds they lose about two thirds of that speed.
   static const burstBubbles = 14, burstFrom = 0.35;
   static const burstSlow = 0.8, burstFast = 3.5;
   static const bubbleCalm = 0.5;

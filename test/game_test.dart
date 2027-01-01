@@ -63,7 +63,8 @@ void main() {
         pieceColors: colors,
       ),
     };
-    final game = TankGame(config, skin: Skin.sunny)
+    // The same bubbles on every run.
+    final game = TankGame(config, skin: Skin.sunny, random: math.Random(1))
       ..onGameResize(Vector2(360, 592))
       ..reduceMotion = reduceMotion;
     addTearDown(() => game.sim.dispose());

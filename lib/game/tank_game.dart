@@ -34,7 +34,8 @@ class _Bubble {
 /// Draws one toy (case, tank, two pump buttons) and feeds touches to the sim.
 class TankGame extends FlameGame {
   /// [saved] is a round from [TankSim.save]. One that does not fit, such as a
-  /// round on another tank, is dropped and a new round starts.
+  /// round on another tank, is dropped and a new round starts. [random] places
+  /// the bubbles; a test seeds it.
   TankGame(
     this.config, {
     required this.skin,
@@ -45,7 +46,8 @@ class TankGame extends FlameGame {
     this.onLand,
     this.onHit,
     this.onStep,
-  }) {
+    math.Random? random,
+  }) : _rnd = random ?? math.Random() {
     _start(saved);
   }
 
@@ -81,7 +83,7 @@ class TankGame extends FlameGame {
   bool _effects = false;
   final _spawn = [0.0, 0.0];
   final _pointers = <int, int>{}; // pointer id -> pump index, see also [_auto]
-  final _rnd = math.Random();
+  final math.Random _rnd;
 
   // Layout, recomputed on resize. _s is pixels per metre.
   var _tank = Rect.zero;
