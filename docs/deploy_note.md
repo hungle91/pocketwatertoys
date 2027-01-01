@@ -18,3 +18,4 @@
 * Fix: Đáy bể của cả bốn món là đồi cát hoạt hình lượn tròn, có vỏ sò và sao biển; vòi phun là ống có vành nhô lên từ cát, bong bóng bay ra từ miệng vòi.
 * Fix: Ring Toss có vòng và cọc mới trông có khối hơn.
 * Fix: Water Hoops có bóng, vành rổ và lưới dây thừng mới trông thật hơn; đáy lưới kín.
+* Fix: Ring Toss: vòng đã được tính không còn bị các vòng khác hất khỏi cọc rồi rơi xuống đáy bể.
