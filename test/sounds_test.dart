@@ -40,6 +40,7 @@ void main() {
       'locked.wav',
       'pieceHit.wav',
       'targetHit.wav',
+      'nearMiss.wav',
     });
     expect(made.keys.toSet(), onDisk.keys.toSet());
     for (final name in made.keys) {
@@ -65,6 +66,7 @@ void main() {
       'locked',
       'pieceHit',
       'targetHit',
+      'nearMiss',
     ];
     for (final name in names) {
       final samples = read(name).samples;
@@ -75,11 +77,36 @@ void main() {
     }
   });
 
-  test('even the hardest hit is quieter than a score', () {
+  test('even the hardest hit, and a near miss, are quieter than a score', () {
     final score = loudest(read('score').samples);
-    for (final name in ['pieceHit', 'targetHit']) {
+    for (final name in ['pieceHit', 'targetHit', 'nearMiss']) {
       expect(loudest(read(name).samples), lessThan(score / 1.5), reason: name);
     }
+  });
+
+  test('a near miss sinks, while a finished round rises', () {
+    /// How often the sound swings in the part from [from] to [to], both shares
+    /// of its length.
+    int swings(List<double> samples, double from, double to) {
+      var count = 0;
+      for (
+        var i = (samples.length * from).round() + 1;
+        i < samples.length * to;
+        i++
+      ) {
+        if (samples[i - 1] < 0 && samples[i] >= 0) count++;
+      }
+      return count;
+    }
+
+    final miss = read('nearMiss');
+    expect(miss.seconds, lessThan(0.3));
+    expect(
+      swings(miss.samples, 0, 0.3),
+      greaterThan(1.5 * swings(miss.samples, 0.5, 0.8)),
+    );
+    final done = read('done').samples;
+    expect(swings(done, 0, 0.1), lessThan(swings(done, 0.45, 0.55)));
   });
 
   test('the pump sound loops without a jump', () {

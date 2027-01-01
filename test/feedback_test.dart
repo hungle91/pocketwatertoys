@@ -85,6 +85,18 @@ void main() {
     expect(output.beats.toSet().map((b) => b.single).toSet(), {(40, 170)});
   });
 
+  test('a near miss is heard and never felt', () async {
+    final output = FakeOutput();
+    final feedback = await on(output);
+    feedback.nearMiss();
+    expect(output.sounds, [Sound.nearMiss]);
+    expect(output.beats, isEmpty);
+
+    store.settings = store.settings.copyWith(sound: false);
+    feedback.nearMiss();
+    expect(output.sounds, hasLength(1));
+  });
+
   test('a phone set to silent vibrates but makes no sound', () async {
     final output = FakeOutput(silent: true);
     final feedback = await on(output);

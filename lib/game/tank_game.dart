@@ -45,6 +45,7 @@ class TankGame extends FlameGame {
     this.onEmpty,
     this.onLand,
     this.onHit,
+    this.onNearMiss,
     this.onStep,
     math.Random? random,
   }) : _rnd = random ?? math.Random() {
@@ -61,6 +62,7 @@ class TankGame extends FlameGame {
   final void Function()? onPress, onEmpty;
   final void Function(bool allDone)? onLand;
   final void Function(bool onTank, double strength)? onHit;
+  final void Function()? onNearMiss;
 
   /// Called every frame, before the water moves on by [dt] seconds.
   final void Function(double dt)? onStep;
@@ -79,7 +81,13 @@ class TankGame extends FlameGame {
   /// The pieces that have landed, and for how many seconds.
   final _sinceLanding = <Piece, double>{};
 
-  /// Whether what is being drawn shows the effects of a landing.
+  /// How bright the light behind each target is, from 0 to 1, and how many
+  /// seconds ago a near miss shook it.
+  late final _lights = List.filled(config.targetCount, 0.0);
+  late final _sinceShaken = List.filled(config.targetCount, double.infinity);
+
+  /// Whether what is being drawn shows the effects of a landing, the lights and
+  /// the shaking.
   bool _effects = false;
   final _spawn = [0.0, 0.0];
   final _pointers = <int, int>{}; // pointer id -> pump index, see also [_auto]
@@ -103,6 +111,10 @@ class TankGame extends FlameGame {
     ..colorFilter = ColorFilter.mode(color, BlendMode.modulate);
   final _fill = Paint();
   final _line = Paint()..style = PaintingStyle.stroke;
+  final _glow = Paint()
+    ..style = PaintingStyle.stroke
+    ..strokeCap = StrokeCap.round
+    ..strokeJoin = StrokeJoin.round;
 
   // On a dome with the radius 1.
   late final _domeShade = Paint()
@@ -127,6 +139,10 @@ class TankGame extends FlameGame {
     saved: saved,
     onEmpty: onEmpty,
     onHit: onHit,
+    onNearMiss: (target) {
+      _sinceShaken[target] = 0;
+      onNearMiss?.call();
+    },
     onLand: (allDone) {
       _celebrate(allDone);
       scored.value = sim.landed;
@@ -198,8 +214,8 @@ class TankGame extends FlameGame {
     if (over > 0) _bubbles.removeRange(0, over);
   }
 
-  /// Halves the bubbles, and no piece pops; the water and the physics stay as
-  /// they are.
+  /// Halves the bubbles, and no piece pops and no target shakes; the water and
+  /// the physics stay as they are.
   bool reduceMotion = false;
 
   /// Drawn in place of the plain water, once it is there. It has the shape of
@@ -240,6 +256,8 @@ class TankGame extends FlameGame {
     sim.dispose();
     _bubbles.clear();
     _pointers.clear();
+    _lights.fillRange(0, _lights.length, 0);
+    _sinceShaken.fillRange(0, _sinceShaken.length, double.infinity);
     _start(saved);
   }
 
@@ -337,6 +355,11 @@ class TankGame extends FlameGame {
     _publish();
     for (var i = 0; i < 2; i++) {
       if (sim.pumps[i].air == 0) pointerUp(_auto(i));
+    }
+    final dimmed = dt / _seconds(Motion.base.$1);
+    for (var i = 0; i < _lights.length; i++) {
+      _lights[i] = math.max(sim.holdOn(i), _lights[i] - dimmed);
+      _sinceShaken[i] += dt;
     }
 
     final share = _bubbleShare;
@@ -631,10 +654,7 @@ class TankGame extends FlameGame {
   void _saveSized(Canvas canvas, Piece piece) {
     canvas.save();
     final (duration, curve) = Motion.pop;
-    final t =
-        (_sinceLanding[piece] ?? double.infinity) *
-        Duration.millisecondsPerSecond /
-        duration.inMilliseconds;
+    final t = (_sinceLanding[piece] ?? double.infinity) / _seconds(duration);
     if (!_effects || reduceMotion || t >= 1) return;
     // A fish hangs by its mouth.
     final at = config.toy == Toy.fishing
@@ -647,16 +667,68 @@ class TankGame extends FlameGame {
       ..translate(-o.dx, -o.dy);
   }
 
+  static double _seconds(Duration duration) =>
+      duration.inMilliseconds / Duration.millisecondsPerSecond;
+
+  /// `canvas.save()` with target [i] where a near miss has shaken it to.
+  void _saveShaken(Canvas canvas, int i) {
+    canvas.save();
+    final t = _sinceShaken[i] / _seconds(Motion.shake);
+    if (!_effects || reduceMotion || t >= 1) return;
+    final swing = math.sin(2 * math.pi * TankTokens.shakes * t) * (1 - t);
+    canvas.translate(TankTokens.shake * swing * _s, 0);
+  }
+
+  /// The light behind target [i], around [line] of it, which is [width] metres
+  /// wide. It grows with the time that a piece has been in place, and has an
+  /// outline as the pieces have, so that it is not only told by its colour.
+  void _light(
+    Canvas canvas,
+    int i,
+    Path line, {
+    double width = 0,
+    double reach = TankTokens.light,
+  }) {
+    if (!_effects || _lights[i] == 0) return;
+    final wide = (width + 2 * reach * _lights[i]) * _s;
+    for (final (color, inset) in [
+      (AppColors.pieceOutline, 0.0),
+      (AppColors.targetGlow, 2 * _outline),
+    ]) {
+      if (wide <= inset) return;
+      canvas.drawPath(
+        line,
+        _glow
+          ..color = color
+          ..strokeWidth = wide - inset,
+      );
+    }
+  }
+
   void _drawRings(Canvas canvas) {
     final s = _s;
-    for (final p in config.pegs) {
+    for (final (i, p) in config.pegs.indexed) {
+      _saveShaken(canvas, i);
+      // Its round end stays behind the foot of the peg.
+      final foot = _pt(p.x, p.base + TankTokens.light);
+      final top = _pt(p.x, p.top);
+      _light(
+        canvas,
+        i,
+        Path()
+          ..moveTo(foot.dx, foot.dy)
+          ..lineTo(top.dx, top.dy),
+        width: 2 * pegR,
+      );
       _badge(canvas, p.color, p.x, p.base);
+      canvas.restore();
     }
     for (final p in sim.pieces) {
       _ring(canvas, p, front: false);
     }
     _line.strokeCap = StrokeCap.round;
-    for (final p in config.pegs) {
+    for (final (i, p) in config.pegs.indexed) {
+      _saveShaken(canvas, i);
       if (art case final art?) {
         const half = pegFootHalf + pegFootR;
         final to = Rect.fromPoints(
@@ -687,6 +759,7 @@ class TankGame extends FlameGame {
         TankTokens.pegDecorTop,
         p.color,
       );
+      canvas.restore();
     }
     for (final p in sim.pieces) {
       _ring(canvas, p, front: true);
@@ -695,8 +768,11 @@ class TankGame extends FlameGame {
 
   void _drawHoops(Canvas canvas) {
     final s = _s;
-    for (final h in config.hoops) {
+    for (final (i, h) in config.hoops.indexed) {
+      _saveShaken(canvas, i);
+      _light(canvas, i, Path()..addOval(_rim(h)), width: TankTokens.rimThick);
       _hoop(canvas, h, front: false);
+      canvas.restore();
     }
     for (final p in sim.pieces) {
       final c = p.body.position;
@@ -727,8 +803,10 @@ class TankGame extends FlameGame {
       );
       canvas.restore();
     }
-    for (final h in config.hoops) {
+    for (final (i, h) in config.hoops.indexed) {
+      _saveShaken(canvas, i);
       _hoop(canvas, h, front: true);
+      canvas.restore();
     }
   }
 
@@ -774,9 +852,21 @@ class TankGame extends FlameGame {
       final art = this.art;
       final x =
           lure.x - (art == null ? TankTokens.hookBend : TankTokens.hookRingX);
+      _saveShaken(canvas, i);
+      final bend = _pt(lure.x, lure.y);
+      _light(
+        canvas,
+        i,
+        Path()
+          ..moveTo(bend.dx, bend.dy)
+          ..lineTo(bend.dx, bend.dy),
+        width: 2 * TankTokens.hookBend,
+        reach: TankTokens.hookLight,
+      );
       final pulled = sim.pulledBy(i);
       if (pulled != null) {
         line(_pt(x, tankH), mouth(pulled));
+        canvas.restore();
         continue;
       }
       if (art == null) {
@@ -796,6 +886,7 @@ class TankGame extends FlameGame {
         TankTokens.floatDecorTop,
         null,
       );
+      canvas.restore();
     }
     for (final landed in [true, false]) {
       for (final p in pieces.where((p) => p.landed == landed)) {
@@ -823,6 +914,8 @@ class TankGame extends FlameGame {
       final box = Rect.fromPoints(left, _pt(x + bankHalf, bottom));
       // The picture of a bank has round corners.
       final glass = art == null ? box : box.deflate(wall / 2 * s);
+      _saveShaken(canvas, i);
+      _light(canvas, i, Path()..addPolygon([left, ridge, right], false));
       canvas.drawRect(glass, _fill..color = AppColors.glassShine);
 
       // From the bottom up, as they lie on each other.
@@ -865,6 +958,7 @@ class TankGame extends FlameGame {
           TankTokens.bankDecorTop,
           null,
         );
+        canvas.restore();
         continue;
       }
 
@@ -913,6 +1007,7 @@ class TankGame extends FlameGame {
         TankTokens.roofDecorTop,
         null,
       );
+      canvas.restore();
     }
     for (final p in sim.pieces) {
       if (!p.scored) _coin(canvas, p);
@@ -1313,13 +1408,15 @@ class TankGame extends FlameGame {
   static Color _side(Color color, {required bool front}) =>
       front ? color : Color.lerp(color, AppColors.shade, 0.22)!;
 
+  Rect _rim(Hoop h) => Rect.fromCenter(
+    center: _pt(h.x, h.y),
+    width: 2 * config.rimHalf * _s,
+    height: 0.3 * _s,
+  );
+
   void _hoop(Canvas canvas, Hoop h, {required bool front}) {
     final s = _s, rim = config.rimHalf;
-    final oval = Rect.fromCenter(
-      center: _pt(h.x, h.y),
-      width: 2 * rim * s,
-      height: 0.3 * s,
-    );
+    final oval = _rim(h);
     if (!front) _badge(canvas, h.color, h.x, h.y - netDepth);
     if (art case final art?) {
       _hoopPicture(canvas, art, h, front: front);

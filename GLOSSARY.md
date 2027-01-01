@@ -36,6 +36,10 @@ _Avoid_: loại chơi
 Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng hai cọc, hoặc vành hẹp. Một Tank có thể có nhiều Rule; mặc định là không có. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
 _Avoid_: mode, biến thể
 
+**Suýt vào** (near miss):
+Một Piece rời Target sau khi đã ở đúng chỗ ít nhất nửa thời gian phải giữ để được tính. Target dành cho màu khác thì không có Suýt vào. Không đổi kết quả của Round.
+_Avoid_: trượt, hụt, miss
+
 **Phá luật** (break a rule):
 Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để hai cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
 _Avoid_: thua, thất bại, game over

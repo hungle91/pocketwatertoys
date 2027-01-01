@@ -24,6 +24,8 @@ const _rackDrop = 0.2; // from the lid to the mouth of a fish that hangs there
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
 const _hitGap = 0.08; // seconds between two hits of one kind
+const _nearMiss = 0.5; // the share of its time that a piece has to stay for one
+const _nearMissGap = 1.0; // seconds between two near misses
 
 const _pegCategory = 2; // collision category of the peg shafts
 
@@ -48,6 +50,9 @@ class Piece {
   /// The bank that this coin went into; -1 before.
   int bank = -1;
   double _inPlace = 0;
+
+  /// The target for its colour that this piece is in place on; -1 without one.
+  int _on = -1;
 }
 
 /// One sealed water tank: rigid pieces in Box2D, water as a velocity field
@@ -59,6 +64,7 @@ class TankSim {
     this.config, {
     this.onLand,
     this.onHit,
+    this.onNearMiss,
     this.onEmpty,
     Map<String, dynamic>? saved,
   }) {
@@ -279,6 +285,10 @@ class TankSim {
   /// still falls is left out: [onLand] reports it.
   final void Function(bool onTank, double strength)? onHit;
 
+  /// Called when a piece leaves [target] after at least half of the time it
+  /// has to stay there to score.
+  final void Function(int target)? onNearMiss;
+
   /// Called once per press, when a held pump runs out of air.
   final void Function()? onEmpty;
   // Late, so a rejected `saved` leaves no native world behind.
@@ -298,6 +308,7 @@ class TankSim {
   bool _clockRuns = false;
   double _sinceLanding = _landGap;
   final _sinceHit = {true: _hitGap, false: _hitGap}; // by onTank
+  double _sinceNearMiss = _nearMissGap;
 
   int get scored => pieces.where((p) => p.scored).length;
   int get landed => pieces.where((p) => p.landed).length;
@@ -603,26 +614,54 @@ class TankSim {
     }
   }
 
-  void _checkScores(double dt) {
-    final hold = switch (toy) {
-      Toy.rings => _ringHold,
-      Toy.hoops => _ballHold,
-      Toy.fishing => _biteHold,
-      Toy.coins => _slotHold,
+  /// Seconds that a piece has to stay in place to score.
+  double get _hold => switch (toy) {
+    Toy.rings => _ringHold,
+    Toy.hoops => _ballHold,
+    Toy.fishing => _biteHold,
+    Toy.coins => _slotHold,
+  };
+
+  /// How much of that time a piece has been in place on [target], from 0 to 1.
+  /// 0 once it has scored, and for a piece of a colour the target is not for.
+  double holdOn(int target) => pieces.fold(
+    0,
+    (most, p) => p._on == target ? math.max(most, p._inPlace / _hold) : most,
+  );
+
+  bool _isFor(Piece piece, int target) {
+    final color = switch (toy) {
+      Toy.rings => config.pegs[target].color,
+      Toy.hoops => config.hoops[target].color,
+      Toy.fishing || Toy.coins => null,
     };
+    return color == null || color == piece.color;
+  }
+
+  /// [piece] is in place on no target any more.
+  void _checkNearMiss(Piece piece) {
+    final target = piece._on;
+    if (target < 0 || piece._inPlace < _nearMiss * _hold) return;
+    // It did not leave: another fish took the hook.
+    if (pulledBy(target) != null) return;
+    if (_sinceNearMiss < _nearMissGap) return;
+    _sinceNearMiss = 0;
+    onNearMiss?.call(target);
+  }
+
+  void _checkScores(double dt) {
+    _sinceNearMiss += dt;
     var scoredNow = false;
     for (final piece in pieces) {
       if (piece.scored) continue;
       final target = _target(piece);
+      if (target < 0) _checkNearMiss(piece);
+      piece._on = target >= 0 && _isFor(piece, target) ? target : -1;
       piece._inPlace = target >= 0 ? piece._inPlace + dt : 0;
-      if (piece._inPlace >= hold) {
+      if (piece._inPlace >= _hold) {
         piece.scored = scoredNow = true;
-        final color = switch (toy) {
-          Toy.rings => config.pegs[target].color,
-          Toy.hoops => config.hoops[target].color,
-          Toy.fishing || Toy.coins => null,
-        };
-        if (color != null && color != piece.color) _broken = true;
+        piece._on = -1;
+        if (!_isFor(piece, target)) _broken = true;
         if (toy == Toy.fishing) piece.lure = target;
         if (toy == Toy.coins) piece.bank = target;
         if (_carried) piece.body.isEnabled = false;

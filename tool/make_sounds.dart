@@ -17,6 +17,7 @@ Map<String, Uint8List> makeSounds() => {
   'locked.wav': _wav(_locked(), peak: 0.6),
   'pieceHit.wav': _wav(_pieceHit(), peak: 0.45),
   'targetHit.wav': _wav(_targetHit(), peak: 0.5),
+  'nearMiss.wav': _wav(_nearMiss(), peak: 0.5),
 };
 
 void main() {
@@ -116,6 +117,21 @@ Float64List _targetHit() => _plastic(0.08, const [
   (1690, 1.2),
   (2380, 1.1),
 ], contact: 0.0004);
+
+/// A drop that sinks: a soft tone that slides down by more than an octave.
+Float64List _nearMiss() {
+  final out = _silence(0.26);
+  var phase = 0.0;
+  for (var i = 0; i < out.length; i++) {
+    final t = i / _rate;
+    phase += 2 * pi * (340 + 560 * exp(-t / 0.06)) / _rate;
+    out[i] =
+        _attack(t, 0.004) *
+        exp(-t / 0.07) *
+        (sin(phase) + 0.25 * sin(2 * phase));
+  }
+  return out;
+}
 
 /// A knock on plastic. [modes] are the pitches the part rings at, with their
 /// levels; [contact] is how long the two parts touch, in seconds.

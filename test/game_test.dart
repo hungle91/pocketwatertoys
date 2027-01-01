@@ -41,9 +41,14 @@ void main() {
     };
   }
 
-  /// A round of [toy] whose first piece has just landed, with [others] still in
-  /// the water.
-  TankGame landed(Toy toy, {int others = 1, bool reduceMotion = false}) {
+  /// A round of [toy] on a tank with one target in the middle, its first piece
+  /// in place there and [others] more.
+  TankGame inPlace(
+    Toy toy, {
+    int others = 1,
+    bool reduceMotion = false,
+    void Function()? onNearMiss,
+  }) {
     final colors = [for (var i = 0; i <= others; i++) i];
     final config = switch (toy) {
       Toy.rings => TankConfig.rings(
@@ -64,9 +69,15 @@ void main() {
       ),
     };
     // The same bubbles on every run.
-    final game = TankGame(config, skin: Skin.sunny, random: math.Random(1))
-      ..onGameResize(Vector2(360, 592))
-      ..reduceMotion = reduceMotion;
+    final game =
+        TankGame(
+            config,
+            skin: Skin.sunny,
+            random: math.Random(1),
+            onNearMiss: onNearMiss,
+          )
+          ..onGameResize(Vector2(360, 592))
+          ..reduceMotion = reduceMotion;
     addTearDown(() => game.sim.dispose());
     final (at, angle) = switch (toy) {
       Toy.rings => (Vector2(3, 3.5), 0.0),
@@ -75,11 +86,31 @@ void main() {
       Toy.coins => (Vector2(3, 5 + coinTip), math.pi / 2),
     };
     game.sim.pieces.first.body.setTransform(at, Rot.fromAngle(angle));
+    return game;
+  }
+
+  /// The same round when that piece has just landed.
+  TankGame landed(Toy toy, {int others = 1, bool reduceMotion = false}) {
+    final game = inPlace(toy, others: others, reduceMotion: reduceMotion);
     for (var i = 0; game.scored.value == 0; i++) {
       expect(i, lessThan(300), reason: '${toy.name}: nothing landed');
       game.update(1 / 60);
     }
     return game;
+  }
+
+  /// Keeps the first piece of [game] still for [share] of the time it has to
+  /// stay in place.
+  void hold(TankGame game, double share) {
+    final body = game.sim.pieces.first.body;
+    final at = body.position.clone(), turn = body.rotation;
+    while (game.sim.holdOn(0) < share) {
+      game.update(1 / 60);
+      body
+        ..setTransform(at, turn)
+        ..linearVelocity = Vector2.zero()
+        ..angularVelocity = 0;
+    }
   }
 
   /// The pixels that [draw] makes, [zoom] times as large as on the screen.
@@ -137,6 +168,112 @@ void main() {
       expect(sizes.first, closeTo(0.6, 0.06));
       expect(sizes.reduce(math.max), greaterThan(1.005));
       expect(sizes.last, itsOwn);
+    });
+  }
+
+  for (final toy in Toy.values) {
+    test('${toy.name}: a light grows around the target while a piece is in '
+        'place, seen without colours too', () async {
+      final game = inPlace(toy);
+
+      /// The pixels above the pumps that the light changes, and how many of
+      /// them it makes at least three times as dark or as bright.
+      Future<(int, int)> light() async {
+        final lit = await pixelsOf(game.render);
+        final plain = await pixelsOf(game.renderToy);
+        double luminance(int pixel) => Color.fromARGB(
+          255,
+          pixel & 0xFF,
+          pixel >> 8 & 0xFF,
+          pixel >> 16 & 0xFF,
+        ).computeLuminance();
+        final end = game.toCanvas(0, 0).dy.floor() * 360;
+        final start = (game.toCanvas(0, tankH).dy.ceil() + 1) * 360;
+        var changed = 0, strong = 0;
+        for (var i = start; i < end; i++) {
+          final x = i % 360;
+          if (x < game.toCanvas(0.1, 0).dx || x > game.toCanvas(5.9, 0).dx) {
+            continue;
+          }
+          if (lit[i] == plain[i]) continue;
+          changed++;
+          final (a, b) = (luminance(lit[i]) + 0.05, luminance(plain[i]) + 0.05);
+          if (math.max(a / b, b / a) >= 3) strong++;
+        }
+        return (changed, strong);
+      }
+
+      expect(await light(), (0, 0));
+      var before = 0;
+      for (final share in [0.3, 0.6, 0.9]) {
+        hold(game, share);
+        final (changed, strong) = await light();
+        expect(changed, greaterThan(before + 20), reason: '$share');
+        // Early on a fish hides most of the light around a hook.
+        if (share > 0.5) expect(strong, greaterThan(40), reason: '$share');
+        before = changed;
+      }
+
+      // It goes out again.
+      game.sim.pieces.first.body.setTransform(
+        Vector2(5.5, 8.3),
+        Rot.identity(),
+      );
+      for (var i = 0; i < 30; i++) {
+        game.update(1 / 60);
+      }
+      expect(await light(), (0, 0));
+    });
+
+    test('${toy.name}: a near miss shakes the target, but not with reduced '
+        'motion', () async {
+      for (final reduceMotion in [false, true]) {
+        var told = 0;
+        final game = inPlace(
+          toy,
+          reduceMotion: reduceMotion,
+          onNearMiss: () => told++,
+        );
+
+        /// Where the middle of the white target is, in pixels.
+        Future<double> middle(void Function(Canvas canvas) draw) async {
+          const zoom = 2, width = 360 * zoom;
+          final pixels = await pixelsOf(draw, zoom: zoom);
+          final from = game.toCanvas(2.2, 7), to = game.toCanvas(3.8, 3);
+          var sum = 0, count = 0;
+          for (var y = (from.dy * zoom).round(); y < to.dy * zoom; y++) {
+            for (var x = (from.dx * zoom).round(); x < to.dx * zoom; x++) {
+              if (pixels[y * width + x] != 0xFFFFFFFF) continue;
+              sum += x;
+              count++;
+            }
+          }
+          expect(count, greaterThan(20));
+          return sum / count;
+        }
+
+        hold(game, 0.7);
+        expect(told, 0);
+        game.sim.pieces.first.body.setTransform(
+          Vector2(5.5, 8.3),
+          Rot.identity(),
+        );
+        final still = await middle(game.renderToy);
+        final moved = <double>[];
+        for (var i = 0; i < 24; i++) {
+          game.update(1 / 60);
+          moved.add(await middle(game.render) - still);
+          expect(await middle(game.renderToy), closeTo(still, 0.01));
+        }
+        expect(told, 1);
+        if (reduceMotion) {
+          expect(moved, everyElement(closeTo(0, 0.01)));
+        } else {
+          expect(moved.reduce(math.min), lessThan(-1));
+          expect(moved.reduce(math.max), greaterThan(1));
+        }
+        expect(moved.last, closeTo(0, 0.01));
+      }
     });
   }
 

@@ -99,6 +99,7 @@ class TutorialGame extends TankGame {
     super.onEmpty,
     super.onLand,
     super.onHit,
+    super.onNearMiss,
     super.onStep,
   }) : super(tank);
 

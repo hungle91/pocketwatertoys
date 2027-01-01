@@ -37,6 +37,7 @@ class _TutorialScreenState extends State<TutorialScreen> {
     onPress: _feedback.press,
     onEmpty: _feedback.pumpEmpty,
     onHit: _feedback.hit,
+    onNearMiss: _feedback.nearMiss,
     onLand: (_) {
       _feedback.score();
       _finish();

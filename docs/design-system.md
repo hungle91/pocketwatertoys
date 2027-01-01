@@ -76,7 +76,7 @@ Tên token trong tài liệu dùng dấu chấm. Trong Dart, đổi thành camel
 | `color.success` | green.700 | đã hoàn thành | 5,1 trên card |
 | `color.pro` | gold.300 | nhãn và viền Pro | mực 8,4 trên nền này |
 | `color.water.top` / `.mid` / `.bottom` | water.100 / 300 / 500 | dải màu nước, điểm dừng 0 / 0,55 / 1 | – |
-| `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn | chỉ để trang trí, cọc đã có viền riêng |
+| `color.target.glow` | gold.300 | viền sáng quanh cọc trong hướng dẫn; quầng sau đích khi một vật đang ở đúng chỗ (mục 9.3) | trong hướng dẫn chỉ để trang trí, cọc đã có viền riêng; quầng sau đích có viền `color.piece.outline` |
 | `color.piece.outline` | brown.800 | viền mọi vật trong nước, và viền vòm, đế của nút bơm trên vỏ máy (mục 9.2); có độ trong suốt thì là bóng của khung bể và của vòm nút | 10,2 / 7,9 / 5,8 trên ba mức nước |
 | `color.piece.symbol` | white | ký hiệu trên vật (mục 3.3) | 4,8–6,6 trên sáu màu vật |
 | `color.target` | white | cọc, vành rổ, lưới; luôn có viền | 1,1 / 1,5 / 2,0 trên ba mức nước |
@@ -320,12 +320,13 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới" và sao đạt được trên lớp kết quả (mục 9.5) |
 | `motion.finale` | 800 ms | từ lúc vật cuối chạm chỗ tới lúc lớp kết quả hiện; bọt nổi khắp bể trong lúc đó |
 | `motion.line` | 120 ms | từ một dòng của lớp kết quả tới dòng sau |
+| `motion.shake` | 300 ms | đích lắc khi một vật suýt vào (mục 9.3) |
 
-Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms (riêng vật chạm chỗ thì đứng yên, nhãn kỷ lục và sao thì mờ lên cùng dòng của nó); giảm số bọt khí còn một nửa, kể cả bọt khi vật vào đích và khi xong ván; không rung lắc màn hình. Các dòng của lớp kết quả vẫn mờ lên lần lượt, tiếng và rung giữ nguyên. Vật lý trong bể không đổi.
+Khi hệ thống bật giảm chuyển động ("Remove animations" trên Android, "Reduce Motion" trên iOS) hoặc người dùng bật trong cài đặt: bỏ `motion.pop` và `motion.slow`, thay bằng mờ dần 120 ms (riêng vật chạm chỗ thì đứng yên, nhãn kỷ lục và sao thì mờ lên cùng dòng của nó); giảm số bọt khí còn một nửa, kể cả bọt khi vật vào đích và khi xong ván; không rung lắc màn hình, đích không lắc khi một vật suýt vào. Các dòng của lớp kết quả vẫn mờ lên lần lượt, tiếng và rung giữ nguyên. Vật lý trong bể không đổi.
 
 ## 8. Rung và âm thanh
 
-Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung và `feedback.hit` chỉ có tiếng. Mọi tín hiệu phải dùng được khi tắt một trong hai.
+Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung, `feedback.hit` và `feedback.nearMiss` chỉ có tiếng. Mọi tín hiệu phải dùng được khi tắt một trong hai.
 
 | Token | Khi nào | Rung (độ mạnh trên thang 255) | Tiếng |
 |---|---|---|---|
@@ -334,6 +335,7 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 | `feedback.score` | một vật được tính vừa chạm chỗ, trừ vật cuối; nhiều vật cùng lúc thì lần lượt, cách nhau 0,1 giây | vừa: 170, 40 ms | tiếng "tách" nhựa, cao dần theo phần ván đã xong, tối đa một quãng tám (`Sounds.scoreRise`); ở hướng dẫn thì giữ nguyên cao độ |
 | `feedback.done` | xong ván, lúc vật cuối chạm chỗ | mạnh, hai nhịp: 255, 80 ms | giai điệu bốn nốt đi lên, dưới 1 giây |
 | `feedback.hit` | vật chạm vật, hoặc vật chạm cọc, rổ hay nền bể | không, để không lẫn với rung bơm và nhịp ghi điểm | tiếng nhựa nhẹ khi vật chạm vật, trầm và rỗng hơn khi chạm cọc, rổ hay nền; to theo lực va, luôn nhỏ hơn tiếng ghi điểm |
+| `feedback.nearMiss` | một vật suýt vào đích: rời đi sau ít nhất nửa thời gian phải giữ; cách nhau ít nhất 1 giây | không, vì thường xảy ra lúc đang giữ bơm. Tắt tiếng thì vẫn thấy đích lắc | một giọt nước trượt xuống thấp, ngược với giai điệu đi lên khi xong ván; nhỏ hơn tiếng ghi điểm |
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
 | `feedback.locked` | chạm vào thứ bị khóa; mất một sao giữa ván thử thách | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 
@@ -375,6 +377,15 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 ### 9.3 Bể (`tank`)
 
 Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
+
+**Khi một vật đang ở đúng chỗ** mà chưa được tính, sau đích có một quầng `color.target.glow`, viền `color.piece.outline`. Quầng dày dần theo phần thời gian vật đã giữ được, nên nhận ra bằng hình và độ dày, không chỉ bằng màu:
+
+- Cọc: quanh thân cọc. Rổ: quanh vành. Ống heo: dọc hai dốc mái. Cả ba lan ra tới 0,14 m.
+- Lưỡi câu: một đĩa tròn sau chỗ uốn, lan ra tới 0,19 m vì miệng cá che mất một phần.
+- Vật được tính hoặc rời đi thì quầng thu lại, lâu nhất bằng `motion.base`.
+- Đích dành cho màu khác thì không sáng: vật vào đó là phá luật, không phải gần đúng.
+
+**Khi một vật suýt vào**, đích lắc ngang ba nhịp, mỗi bên 0,07 m và nhỏ dần, trong `motion.shake`, cùng lúc với `feedback.nearMiss`. Vật đã nằm trên đích đứng yên, trừ xu trong ống heo lắc theo ống. Giảm chuyển động thì không lắc; quầng sáng và tiếng vẫn có. Ảnh chia sẻ không có quầng sáng và không lắc. Hướng dẫn cũng có cả hai.
 
 **Khi một vật chạm chỗ**, cùng lúc với bộ đếm và `feedback.score` hoặc `feedback.done`:
 
