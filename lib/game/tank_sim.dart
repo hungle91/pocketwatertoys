@@ -24,7 +24,8 @@ const _rackDrop = 0.2; // from the lid to the mouth of a fish that hangs there
 const _landGap = 0.1; // seconds between landings, so each one is heard
 const _softHit = 0.5, _hardHit = 3.0; // m/s: the first that counts, the loudest
 const _hitGap = 0.08; // seconds between two hits of one kind
-const _nearMiss = 0.5; // the share of its time that a piece has to stay for one
+const _nearMissShare =
+    0.5; // the share of its time that a piece has to stay for one
 const _nearMissGap = 1.0; // seconds between two near misses
 
 const _pegCategory = 2; // collision category of the peg shafts
@@ -641,7 +642,7 @@ class TankSim {
   /// [piece] is in place on no target any more.
   void _checkNearMiss(Piece piece) {
     final target = piece._on;
-    if (target < 0 || piece._inPlace < _nearMiss * _hold) return;
+    if (target < 0 || piece._inPlace < _nearMissShare * _hold) return;
     // It did not leave: another fish took the hook.
     if (pulledBy(target) != null) return;
     if (_sinceNearMiss < _nearMissGap) return;

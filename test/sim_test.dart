@@ -278,11 +278,11 @@ void main() {
 
   group('a near miss', () {
     late TankSim sim;
-    late List<int> misses;
+    late List<int> nearMisses;
 
     void start(TankConfig config) {
-      misses = [];
-      sim = TankSim(config, onNearMiss: misses.add);
+      nearMisses = [];
+      sim = TankSim(config, onNearMiss: nearMisses.add);
       addTearDown(sim.dispose);
     }
 
@@ -336,18 +336,18 @@ void main() {
         final last = sim.config.targetCount - 1;
         hold(sim.pieces[0], last, 0.3 * time);
         away(sim.pieces[0]);
-        expect(misses, isEmpty);
+        expect(nearMisses, isEmpty);
 
         hold(sim.pieces[1], last, 0.7 * time);
-        expect(misses, isEmpty);
+        expect(nearMisses, isEmpty);
         away(sim.pieces[1]);
-        expect(misses, [last]);
+        expect(nearMisses, [last]);
 
         run(sim, 2);
         hold(sim.pieces[2], last, 1.2 * time);
         expect(sim.pieces[2].scored, isTrue);
         run(sim, 3);
-        expect(misses, [last]);
+        expect(nearMisses, [last]);
       });
 
       test('$toy: the time in place shows on its target alone', () {
@@ -375,11 +375,11 @@ void main() {
         hold(sim.pieces.first, 0, 0.3);
         away(sim.pieces.first, 0.05);
       }
-      expect(misses, hasLength(1));
+      expect(nearMisses, hasLength(1));
       run(sim, 1);
       hold(sim.pieces.first, 0, 0.3);
       away(sim.pieces.first);
-      expect(misses, hasLength(2));
+      expect(nearMisses, hasLength(2));
     });
 
     test('is none on a target for another colour', () {
@@ -395,12 +395,12 @@ void main() {
       hold(sim.pieces[0], 1, 0.3);
       expect(sim.holdOn(1), 0);
       away(sim.pieces[0]);
-      expect(misses, isEmpty);
+      expect(nearMisses, isEmpty);
 
       hold(sim.pieces[0], 0, 0.3);
       expect(sim.holdOn(0), greaterThan(0.5));
       away(sim.pieces[0]);
-      expect(misses, [0]);
+      expect(nearMisses, [0]);
     });
 
     test('is none for a fish whose hook another fish has just taken', () {
@@ -414,7 +414,7 @@ void main() {
       expect(first.scored, isTrue);
       expect(second.scored, isFalse);
       hold(second, 0, 0.1);
-      expect(misses, isEmpty);
+      expect(nearMisses, isEmpty);
     });
   });
 

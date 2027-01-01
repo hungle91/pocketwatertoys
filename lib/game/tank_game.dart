@@ -676,7 +676,7 @@ class TankGame extends FlameGame {
     final t = _sinceShaken[i] / _seconds(Motion.shake);
     if (!_effects || reduceMotion || t >= 1) return;
     final swing = math.sin(2 * math.pi * TankTokens.shakes * t) * (1 - t);
-    canvas.translate(TankTokens.shake * swing * _s, 0);
+    canvas.translate(TankTokens.shakeReach * swing * _s, 0);
   }
 
   /// The light behind target [i], around [line] of it, which is [width] metres
@@ -687,7 +687,7 @@ class TankGame extends FlameGame {
     int i,
     Path line, {
     double width = 0,
-    double reach = TankTokens.light,
+    double reach = TankTokens.lightReach,
   }) {
     if (!_effects || _lights[i] == 0) return;
     final wide = (width + 2 * reach * _lights[i]) * _s;
@@ -710,7 +710,7 @@ class TankGame extends FlameGame {
     for (final (i, p) in config.pegs.indexed) {
       _saveShaken(canvas, i);
       // Its round end stays behind the foot of the peg.
-      final foot = _pt(p.x, p.base + TankTokens.light);
+      final foot = _pt(p.x, p.base + TankTokens.lightReach);
       final top = _pt(p.x, p.top);
       _light(
         canvas,
@@ -852,6 +852,11 @@ class TankGame extends FlameGame {
       final art = this.art;
       final x =
           lure.x - (art == null ? TankTokens.hookBend : TankTokens.hookRingX);
+      final pulled = sim.pulledBy(i);
+      if (pulled != null) {
+        line(_pt(x, tankH), mouth(pulled));
+        continue;
+      }
       _saveShaken(canvas, i);
       final bend = _pt(lure.x, lure.y);
       _light(
@@ -860,15 +865,8 @@ class TankGame extends FlameGame {
         Path()
           ..moveTo(bend.dx, bend.dy)
           ..lineTo(bend.dx, bend.dy),
-        width: 2 * TankTokens.hookBend,
-        reach: TankTokens.hookLight,
+        reach: TankTokens.hookLightReach,
       );
-      final pulled = sim.pulledBy(i);
-      if (pulled != null) {
-        line(_pt(x, tankH), mouth(pulled));
-        canvas.restore();
-        continue;
-      }
       if (art == null) {
         line(_pt(x, tankH), _pt(x, lure.y), hook: true);
       } else {

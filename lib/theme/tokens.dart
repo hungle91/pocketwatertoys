@@ -556,12 +556,12 @@ abstract final class TankTokens {
   static const bankDecorTop = 0.07, bankDecorDrop = 1.6;
 
   /// The light behind a target in which a piece is in place: how far it reaches
-  /// past the target when the piece is about to score. The fish hides part of
-  /// the one around a hook, so that one reaches further.
-  static const light = 0.14, hookLight = 0.19;
+  /// past the target when the piece is about to score. Around a hook it starts
+  /// at the middle of the bend.
+  static const lightReach = 0.14, hookLightReach = 0.28;
 
   /// How far a target shakes to each side after a near miss, and how often.
-  static const shake = 0.07, shakes = 3;
+  static const shakeReach = 0.07, shakes = 3;
 
   /// The size that a piece springs back from when it lands, as a share of its
   /// own.

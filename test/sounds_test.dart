@@ -99,11 +99,11 @@ void main() {
       return count;
     }
 
-    final miss = read('nearMiss');
-    expect(miss.seconds, lessThan(0.3));
+    final nearMiss = read('nearMiss');
+    expect(nearMiss.seconds, lessThan(0.3));
     expect(
-      swings(miss.samples, 0, 0.3),
-      greaterThan(1.5 * swings(miss.samples, 0.5, 0.8)),
+      swings(nearMiss.samples, 0, 0.3),
+      greaterThan(1.5 * swings(nearMiss.samples, 0.5, 0.8)),
     );
     final done = read('done').samples;
     expect(swings(done, 0, 0.1), lessThan(swings(done, 0.45, 0.55)));
