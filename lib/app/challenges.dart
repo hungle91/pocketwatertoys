@@ -124,25 +124,40 @@ class ChallengeTally extends StatelessWidget {
             ),
             if (most != null) ...[
               const SizedBox(width: Space.md),
-              const Icon(
-                Icons.touch_app,
-                size: ChallengeTokens.pressIcon,
-                color: AppColors.ink,
-              ),
-              const SizedBox(width: Space.xs),
-              Text(
-                '$presses / $most',
-                semanticsLabel: l10n.pressesOf(presses, most),
-                style: AppText.label.copyWith(
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
+              PressCount(presses, most: most),
             ],
           ],
         );
       },
     );
   }
+}
+
+/// In the play bar: the presses of a round out of the [most] that keep what it
+/// can still earn.
+class PressCount extends StatelessWidget {
+  const PressCount(this.presses, {super.key, required this.most});
+
+  final int presses, most;
+
+  @override
+  Widget build(BuildContext context) => Row(
+    children: [
+      const Icon(
+        Icons.touch_app,
+        size: ChallengeTokens.pressIcon,
+        color: AppColors.ink,
+      ),
+      const SizedBox(width: Space.xs),
+      Text(
+        '$presses / $most',
+        semanticsLabel: AppLocalizations.of(context).pressesOf(presses, most),
+        style: AppText.label.copyWith(
+          fontFeatures: const [FontFeature.tabularFigures()],
+        ),
+      ),
+    ],
+  );
 }
 
 /// The stars earned on the challenges [of], such as "12 / 48". Stars stored

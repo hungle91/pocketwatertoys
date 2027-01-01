@@ -58,6 +58,7 @@ lib/app/             settings.dart: màn cài đặt, cuối trang là số đo 
                      sheet_choice.dart: một ô của bảng chọn, và hàng các ô mở theo mốc (`MilestoneChoices`) của nền và trang trí
                      daily.dart: luật chuỗi ngày
                      challenges.dart: màn chọn thử thách; thẻ luật, sao và số lần bơm của màn chơi; luật giữ sao cao nhất
+                     medals.dart: hình huy chương, phần huy chương trên thanh của màn chơi, huy chương cao nhất của một món
                      tank_lab.dart: màn Tank Lab, nút vào từ món đồ, bể đã chỉnh của từng món
                      archive.dart: màn kho bể hằng ngày đã qua, route của ván trên một ngày đã qua
                      share.dart: ảnh chia sẻ kết quả: các dòng chữ và phần vẽ
@@ -70,6 +71,7 @@ lib/game/            tank_config.dart: `TankConfig` mô tả một bể và lu�
                      daily.dart: khóa ngày theo giờ máy và bể hằng ngày của từng món
                      challenges.dart: 16 thử thách (`Challenge`): bể, mốc và luật tính sao
                      lab.dart: bể của Tank Lab, dựng từ mức nước, số vật và số đích
+                     medals.dart: mốc số lần bơm của ba huy chương ở chơi tự do và luật tính huy chương
 lib/services/        store.dart: lưu cài đặt, tiến độ, kỷ lục, ván dở, các ngày đã xong, Pro, bộ đếm quảng cáo
                      feedback.dart: các tín hiệu rung và tiếng
                      phone_output.dart: loa và motor thật (plugin)
@@ -92,6 +94,7 @@ test/game_test.dart  đích được vẽ theo `TankConfig`; nền bể nằm sa
 test/tank_config_test.dart  từng luật của phần kiểm hợp lệ; hai bể Free và bể hướng dẫn hợp lệ
 test/daily_test.dart  khóa ngày; bể hằng ngày của 10 năm: hợp lệ, trong khoảng rút, mã băm
 test/challenges_test.dart  danh sách thử thách, luật tính sao, mốc đang đếm tới, phát lại chuỗi bơm mẫu
+test/medals_test.dart  huy chương ở ngay dưới, đúng và ngay trên từng mốc; số trên huy chương đủ tương phản
 test/lab_test.dart   mọi bể mà các nút của Tank Lab dẫn tới đều hợp lệ và không quá 10 vật
 test/tokens_test.dart  không viết cứng giá trị giao diện
 test/l10n_test.dart  bộ khóa, chuỗi viết cứng, tràn chữ
@@ -455,6 +458,23 @@ LabSetup? fitLab(Toy toy, LabSetup setup); // bớt vật tới khi vừa; null 
 
 Số đo (30/12/2026): 20 ván trên mỗi bể trong 96 bể, 1920 ván, đều xong trong 3600 giây; lâu nhất 2430 giây (1 cọc, 10 vòng, nước loãng); với đoạn cuối của #82 thì lâu nhất 1818 giây (01/01/2027). Trung vị của từng bể là 72–428 giây ở Water Hoops và 181–1167 ở Ring Toss; bể 1 cọc chậm nhất. Ba mức nước chưa có người thật nào chơi.
 
+### 4.10 Huy chương
+
+`lib/game/medals.dart` giữ ba mốc của mỗi món (`medalPresses`) và luật tính (`medalFor`): huy chương tốt nhất có mốc không nhỏ hơn số lần bơm, `null` khi vượt mốc đồng. Gọi giữa ván thì được huy chương ván đó còn đạt được. Chỉ chơi tự do có huy chương: bể của nó không đổi, còn thử thách đã có sao. Phần giao diện ở `lib/app/medals.dart`.
+
+- **Không lưu gì về huy chương.** Huy chương cao nhất của một món (`bestMedal`) suy ra từ số lần bơm ít nhất ở chơi tự do, `records.bestPresses`. Số đó chỉ giảm, nên huy chương chỉ tăng, và người chơi đã có kỷ lục thì có huy chương ngay. Vì vậy từ bản 1.0 không hạ mốc nào, nếu không sẽ lấy lại huy chương đã đạt; nâng mốc thì được.
+- **Tụt mốc giữa ván** không gọi `Feedback.locked()`, khác với mất sao ở thử thách (mục 4.7): chơi tự do là để thư giãn.
+- **Mốc là số khởi đầu.** Vàng bằng 1,5 lần trung vị số lần bơm của người chơi "cẩn thận" (mục 4.7), như `goal` của thử thách; bạc 2 lần, đồng 3 lần; làm tròn đến 5. Chưa có số đo nào của người thật.
+
+Số lần bơm của người chơi giả lập trên bể tự do (01/01/2027, với đoạn cuối của #82):
+
+| Món | "Cẩn thận", 20 ván: ít nhất / trung vị / nhiều nhất | Ngẫu nhiên, 300 ván: p10 / p25 / trung vị / p75 / p90 |
+|---|---|---|
+| Ring Toss | 37 / 66 / 114 | 100 / 130 / 162 / 209 / 262 |
+| Water Hoops | 19 / 31 / 50 | 34 / 46 / 60 / 77 / 110 |
+| Câu cá | 18 / 38 / 49 | 51 / 71 / 96 / 130 / 169 |
+| Thả xu | 19 / 34 / 59 | 62 / 80 / 105 / 132 / 166 |
+
 ## 5. Trạng thái và lưu trữ
 
 Không dùng thư viện quản lý trạng thái. Mỗi service tạo một lần trong `main()` và truyền qua constructor. Service có dữ liệu để màn hình nghe thì là `ChangeNotifier`, màn hình nghe bằng `ListenableBuilder`.
@@ -467,7 +487,7 @@ Lưu bằng `SharedPreferencesAsync` của gói `shared_preferences` (`SharedPre
 |---|---|---|
 | `settings` | âm thanh, rung, giảm chuyển động; công tắc số liệu sử dụng; `skins`: skin đã chọn của từng món; `freeSkins`: skin không phải Pro được chọn gần nhất của từng món; `backdrops`: nền bể đã chọn của từng món; `decors`: bộ trang trí đã chọn của từng món; `lab`: bể Tank Lab của từng món (`water`, `pieces`, `targets`, mục 4.9) | đổi cài đặt, đổi skin, đổi nền, đổi bộ trang trí hoặc chỉnh Tank Lab |
 | `progress` | đã xem hướng dẫn, số phiên, số ván xong (mọi món), skin đang mượn và hạn mượn (UTC); `stars`: số sao cao nhất của từng thử thách, theo `id` | xong ván, xong hoặc bỏ qua hướng dẫn, mở phiên mới, mượn skin |
-| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Bể hằng ngày, kể cả của ngày đã qua, thử thách và Tank Lab không có kỷ lục. Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá | xong ván |
+| `records` | thời gian tốt nhất và số lần bơm tốt nhất, lưu riêng nhau, theo món và chế độ (khóa dạng `rings.free`). Bể hằng ngày, kể cả của ngày đã qua, thử thách và Tank Lab không có kỷ lục. Thời gian làm tròn đến 0,1 giây như trên lớp kết quả; bằng kỷ lục cũ thì không tính là phá. Huy chương cao nhất của mỗi món suy ra từ số lần bơm tốt nhất, không lưu riêng (mục 4.10) | xong ván |
 | `daily` | `done`: các ngày đã xong (`yyyymmdd`), theo món. Khoảng 3 KB cho mỗi món mỗi năm. Chuỗi ngày được tính lại từ đây, không lưu riêng | lần đầu xong bể của một món trong ngày |
 | `rounds` | `unfinished`: ván đang dở theo món và chế độ (`rings.free`, `rings.daily`, `rings.lab`, `rings.archive`), hoặc theo thử thách (`challenge.rings.1`); ván của bể hằng ngày, kể cả của ngày đã qua, có thêm `day`, vì hai ngày có thể trùng bể. Ván gồm config của bể, vị trí, góc và đã tính điểm hay chưa của từng vật, thời gian, số lần bơm, đã phá luật hay chưa. `playing`: khóa của ván đang chơi lúc app rời foreground, trống khi ở kệ. Không lưu vận tốc và trạng thái nước | rời màn chơi giữa ván, app rời foreground (`inactive`, `hidden`, `paused`); xong ván hoặc đổ lại thì xóa ván đó, hoàn tác đổ lại thì ghi lại |
 | `pro` | `owned`: tài khoản cửa hàng có Pro hay không, theo câu trả lời gần nhất của cửa hàng. `pendingSource`: lối vào trang Pro của lần mua đang chờ duyệt (mục 7). Chỉ `Purchases` ghi | khi câu trả lời của cửa hàng khác bản lưu (mục 6.3); khi một lần mua chờ duyệt và khi nó xong |
@@ -693,6 +713,7 @@ App rời foreground hoặc đóng màn chơi thì tiếng bọt và rung bơm d
 | Lưu và đọc | Test với `InMemorySharedPreferencesAsync`, gồm dữ liệu hỏng và lỗi của máy | Có cho `settings`, `progress` (gồm sao thử thách), `records`, `daily`, `rounds`, `pro`, `ads` |
 | Luồng màn hình | Widget test: kệ → chơi → kết quả → kệ | Có, cùng với lưu ván dở, mở app vào đúng màn, hoàn tác đổ lại, tín hiệu, cài đặt (`app_test.dart`) |
 | Kỷ lục | Test thuần cho luật so (`result_test.dart`) | Có |
+| Huy chương | Test thuần cho từng mốc ở ngay dưới, đúng và ngay trên mốc (`medals_test.dart`); widget test: số lần bơm đếm tới từng mốc và tụt mốc không có tiếng, huy chương của ván trên lớp kết quả, huy chương cao nhất trên kệ chỉ tăng và còn sau khi mở lại app, bốn chế độ kia không có (`app_test.dart`); bố cục ở 9 ngôn ngữ (`l10n_test.dart`) | Có. Chưa xem trên máy thật |
 | Bể hằng ngày trên màn hình | Test thuần cho chuỗi ngày (`streak_test.dart`); widget test với đồng hồ giả: vào từ kệ, dấu tích, chuỗi, `daily_done` một lần, ván qua nửa đêm, ván dở của hôm qua, ván dở riêng với chơi tự do (`app_test.dart`) | Có. Tác giả báo bể đổi đúng lúc nửa đêm ở ít nhất 3 múi giờ trên máy thật (#36, 28/12/2026) |
 | Kho bể đã qua | Widget test với đồng hồ giả (`app_test.dart`): chọn ngày và chơi đúng bể của ngày đó ở cả hai món; chưa có Pro thì tới trang Pro; ngày đầu và ngày cuối; đồng hồ trước 2027; không vá chuỗi ngày, không kỷ lục, không quảng cáo; ván dở của từng món, và lời báo trước khi ngày khác thay nó; mở app vào đúng ván, và vào kệ khi không còn Pro; lịch không tự rung; nhãn và vùng chạm. Chữ trên ảnh chia sẻ ở `share_test.dart`, mọi ngôn ngữ ở `l10n_test.dart` | Có. Đã xem bản debug bằng tiếng Việt trên iOS Simulator với cửa hàng giả (30/12/2026). Chưa thử: máy thật, TalkBack, VoiceOver |
 | Vỏ máy | Test thuần cho luật mở và mượn, thời điểm truyền vào hàm (`skins_test.dart`); widget test cho bảng chọn, hết hạn giữa ván, dòng mở `mint` (`app_test.dart`); đọc điểm ảnh của viền nút bơm (`pump_test.dart`) | Có |

@@ -23,6 +23,8 @@ const _blue700 = Color(0xFF1F4FD8);
 const _pink700 = Color(0xFFC2247A);
 const _danger700 = Color(0xFFB3261E);
 const _gold300 = Color(0xFFFFD76A);
+const _silver200 = Color(0xFFD5DCE3);
+const _bronze300 = Color(0xFFE5A571);
 const _peach100 = Color(0xFFFFDCCB);
 const _lilac100 = Color(0xFFE6DEFB);
 const _sky100 = Color(0xFFDCE8FF);
@@ -43,6 +45,10 @@ abstract final class AppColors {
   static const danger = _danger700;
   static const success = _green700;
   static const pro = _gold300;
+
+  /// Gold, silver and bronze, in the order of `Medal`.
+  static const medals = [_gold300, _silver200, _bronze300];
+  static const medalRibbon = _red600;
   static const shelfBoard = _wood500;
 
   /// Lets the wall image behind the shelf show through.
@@ -321,6 +327,21 @@ abstract final class ChallengeTokens {
 
   /// Challenges in a row.
   static const columns = 3;
+}
+
+/// A medal. Its parts are shares of [bar], [line] or [shelf], which is how wide
+/// it is.
+abstract final class MedalTokens {
+  static const bar = 20.0, line = 28.0, shelf = 36.0;
+  static const height = 1.3;
+  static const outline = 0.07;
+
+  /// How far the two ends of the ribbon stand from the middle, and how wide
+  /// each one is.
+  static const ribbonOut = 0.22, ribbonWidth = 0.3;
+
+  /// The line inside the edge, and how high the number is.
+  static const rim = 0.78, number = 0.62;
 }
 
 abstract final class SkinSheetTokens {

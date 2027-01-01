@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 
 import '../game/challenges.dart';
+import '../game/medals.dart';
 import '../game/tank_config.dart';
 import '../l10n/app_localizations.dart';
 import '../services/store.dart';
@@ -14,6 +15,7 @@ import 'backdrops.dart';
 import 'challenges.dart';
 import 'clay.dart';
 import 'decors.dart';
+import 'medals.dart';
 import 'skins.dart';
 
 /// A finished round next to the best values, which already include it.
@@ -111,6 +113,7 @@ class ResultCard extends StatelessWidget {
     required this.mode,
     this.streak,
     this.challenge,
+    this.medal,
     this.opened = const {},
     required this.reduceMotion,
     required this.onShare,
@@ -130,6 +133,9 @@ class ResultCard extends StatelessWidget {
   /// Shown in place of the records, which a challenge does not have either:
   /// the challenge and the stars of this round.
   final (Challenge, int stars)? challenge;
+
+  /// What the presses of a round of free play have earned, if anything.
+  final Medal? medal;
 
   /// What this round has opened, of [openLooks].
   final Set<Enum> opened;
@@ -151,7 +157,7 @@ class ResultCard extends StatelessWidget {
     child: child,
   );
 
-  /// A new record or an earned star, on line [line].
+  /// A new record, an earned star or the medal, on line [line].
   Widget _pop(int line, Widget child) => reduceMotion
       ? child
       : _Turn(
@@ -255,6 +261,22 @@ class ResultCard extends StatelessWidget {
           ),
         ),
         const SizedBox(height: Space.sm),
+        if (medal case final medal?) ...[
+          _line(
+            ++line,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              spacing: Space.sm,
+              children: [
+                _pop(line, MedalMark(medal, width: MedalTokens.line)),
+                Flexible(
+                  child: Text(medalName(l10n, medal), style: AppText.label),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: Space.sm),
+        ],
         if (streak case final streak?)
           _line(
             ++line,

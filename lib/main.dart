@@ -14,6 +14,7 @@ import 'app/challenges.dart';
 import 'app/clay.dart';
 import 'app/daily.dart';
 import 'app/decors.dart';
+import 'app/medals.dart';
 import 'app/pro.dart';
 import 'app/result.dart';
 import 'app/settings.dart';
@@ -26,6 +27,7 @@ import 'app/tutorial.dart';
 import 'game/challenges.dart';
 import 'game/daily.dart';
 import 'game/lab.dart';
+import 'game/medals.dart';
 import 'game/tank_config.dart';
 import 'game/tank_game.dart';
 import 'l10n/app_localizations.dart';
@@ -537,6 +539,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                       backdrop: backdropOf(toy, widget.store),
                       decor: decorOf(toy, widget.store),
                       icon: icon,
+                      medal: bestMedal(toy, widget.store),
                       onTap: () => _open('/${Mode.free.keyOf(toy)}'),
                     ),
                     if (!toy.freeOnly)
@@ -845,6 +848,7 @@ class ToyCase extends StatefulWidget {
     required this.backdrop,
     required this.decor,
     required this.icon,
+    this.medal,
     required this.onTap,
   });
 
@@ -853,6 +857,9 @@ class ToyCase extends StatefulWidget {
   final Backdrop backdrop;
   final Decor decor;
   final IconData icon;
+
+  /// The best one of the toy.
+  final Medal? medal;
   final VoidCallback onTap;
 
   @override
@@ -870,6 +877,10 @@ class _ToyCaseState extends State<ToyCase> {
     return Semantics(
       button: true,
       label: widget.label,
+      value: switch (widget.medal) {
+        null => null,
+        final medal => medalName(AppLocalizations.of(context), medal),
+      },
       child: GestureDetector(
         onTapDown: (_) => _press(true),
         onTapUp: (_) => _press(false),
@@ -880,47 +891,58 @@ class _ToyCaseState extends State<ToyCase> {
           alignment: Alignment.bottomCenter,
           duration: duration,
           curve: curve,
-          child: CasePlastic(
-            skin: widget.skin,
-            decor: widget.decor,
-            printScale: DecorTokens.shelfScale,
-            size: const Size(ToyCaseTokens.width, ToyCaseTokens.height),
-            padding: Space.md,
-            radius: Radii.lg,
-            shadow: _pressed ? null : Shadows.sm,
-            child: Column(
-              children: [
-                Expanded(
-                  child: Container(
-                    decoration: backdropWindow(widget.backdrop),
-                    child: Center(
-                      child: Icon(
-                        widget.icon,
-                        size: ToyCaseTokens.icon,
-                        color: AppColors.target,
-                        // An outline, as white does not stand out on water.
-                        shadows: [
-                          for (var i = 0; i < 8; i++)
-                            Shadow(
-                              color: AppColors.pieceOutline,
-                              offset: Offset.fromDirection(
-                                i * math.pi / 4,
-                                ToyCaseTokens.iconOutline,
-                              ),
-                            ),
-                        ],
+          child: Stack(
+            clipBehavior: Clip.none,
+            children: [
+              CasePlastic(
+                skin: widget.skin,
+                decor: widget.decor,
+                printScale: DecorTokens.shelfScale,
+                size: const Size(ToyCaseTokens.width, ToyCaseTokens.height),
+                padding: Space.md,
+                radius: Radii.lg,
+                shadow: _pressed ? null : Shadows.sm,
+                child: Column(
+                  children: [
+                    Expanded(
+                      child: Container(
+                        decoration: backdropWindow(widget.backdrop),
+                        child: Center(
+                          child: Icon(
+                            widget.icon,
+                            size: ToyCaseTokens.icon,
+                            color: AppColors.target,
+                            // An outline, as white does not stand out on water.
+                            shadows: [
+                              for (var i = 0; i < 8; i++)
+                                Shadow(
+                                  color: AppColors.pieceOutline,
+                                  offset: Offset.fromDirection(
+                                    i * math.pi / 4,
+                                    ToyCaseTokens.iconOutline,
+                                  ),
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
+                    const SizedBox(height: Space.sm),
+                    SkinButtons(
+                      widget.skin,
+                      decor: widget.decor,
+                      size: ToyCaseTokens.button,
+                    ),
+                  ],
                 ),
-                const SizedBox(height: Space.sm),
-                SkinButtons(
-                  widget.skin,
-                  decor: widget.decor,
-                  size: ToyCaseTokens.button,
+              ),
+              if (widget.medal case final medal?)
+                PositionedDirectional(
+                  top: Space.xs,
+                  start: -Space.sm,
+                  child: MedalMark(medal, width: MedalTokens.shelf),
                 ),
-              ],
-            ),
+            ],
           ),
         ),
       ),
@@ -1319,6 +1341,8 @@ class _PlayScreenState extends State<PlayScreen> {
                               ),
                               if (challenge != null)
                                 ChallengeTally(game, challenge),
+                              if (widget.mode == Mode.free)
+                                MedalTally(game, widget.toy),
                             ],
                           ),
                         ),
@@ -1382,6 +1406,9 @@ class _PlayScreenState extends State<PlayScreen> {
                         mode: widget.mode,
                         streak: _streak,
                         challenge: _earned,
+                        medal: widget.mode == Mode.free
+                            ? medalFor(widget.toy, result.presses)
+                            : null,
                         opened: _opened,
                         reduceMotion: game.reduceMotion,
                         onShare: (origin) => _share(result, origin),

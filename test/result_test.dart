@@ -1,7 +1,9 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/medals.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
+import 'package:pocketwatertoys/game/medals.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
 import 'package:pocketwatertoys/l10n/app_localizations_en.dart';
@@ -90,6 +92,7 @@ void main() {
               ),
               mode: challenge == null ? Mode.free : Mode.challenge,
               challenge: challenge,
+              medal: challenge == null ? Medal.silver : null,
               opened: const {Skin.mint, Decor.dots},
               reduceMotion: reduceMotion,
               onShare: (_) {},
@@ -134,6 +137,7 @@ void main() {
         null,
         [
           find.text(l10n.resultStats(40, 20)),
+          find.text(l10n.medalSilver),
           find.text(l10n.resultBestSeconds(40)),
           find.text(l10n.resultBestPresses(20)),
           ...opened,
@@ -170,7 +174,9 @@ void main() {
       }
     }
 
-    testWidgets('a new record and the stars of the round pop', (tester) async {
+    testWidgets('a new record, the medal and the stars of the round pop', (
+      tester,
+    ) async {
       Future<List<double>> sizes(Finder finder) async => [
         for (final frame in await watch(tester, [finder], sizeOf)) frame.single,
       ];
@@ -179,6 +185,7 @@ void main() {
       final missed = find.byIcon(Icons.star_border);
       for (final (finder, challenge, pops) in [
         (badge, null, true),
+        (find.byType(MedalMark), null, true),
         (star, (challenges.first, 2), true),
         (missed, (challenges.first, 2), false),
       ]) {

@@ -11,12 +11,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/archive.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/decors.dart';
+import 'package:pocketwatertoys/app/medals.dart';
 import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tank_lab.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
+import 'package:pocketwatertoys/game/medals.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
@@ -427,6 +429,16 @@ void main() {
 
         // The shelf was scrolled down to its cards.
         await tap(find.byIcon(Icons.trip_origin));
+        void expectAbovePumps() => expect(
+          tester.getBottomLeft(find.byType(ResultCard)).dy,
+          lessThan(
+            size.height -
+                math.max(
+                  PumpPanelTokens.minHeight,
+                  size.height * PumpPanelTokens.heightFraction,
+                ),
+          ),
+        );
         final game = tester
             .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
             .game!;
@@ -437,20 +449,43 @@ void main() {
         await tester.pump(Motion.finale);
         expect(find.text(l10n.newRecord), findsNWidgets(2));
         expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
-        expect(
-          tester.getBottomLeft(find.byType(ResultCard)).dy,
-          lessThan(
-            size.height -
-                math.max(
-                  PumpPanelTokens.minHeight,
-                  size.height * PumpPanelTokens.heightFraction,
-                ),
-          ),
-        );
+        expectAbovePumps();
         expect(find.text(l10n.playAgain), findsOneWidget);
         expect(find.byTooltip(l10n.startOver), findsOneWidget);
 
+        // The widest presses that earn a medal, in the play bar and then on
+        // the card with the most lines.
+        await tap(find.text(l10n.playAgain));
+        final most = medalPresses(Toy.rings, Medal.bronze);
+        store.progress = store.progress.copyWith(
+          roundsDone: mintMilestone.count - 1,
+        );
+        game.sim
+          ..time = 999.9
+          ..presses = most;
+        await tester.pump();
+        expect(find.text('$most / $most'), findsOneWidget);
+        final bar = find.ancestor(
+          of: find.byType(MedalTally),
+          matching: find.byType(FittedBox),
+        );
+        expect(
+          tester
+              .getSize(
+                find.descendant(of: bar, matching: find.byType(Row)).first,
+              )
+              .width,
+          lessThanOrEqualTo(tester.getSize(bar).width),
+        );
+        game.done.value = true;
+        await tester.pump(Motion.finale);
+        expect(find.text(l10n.newRecord), findsNWidgets(2));
+        expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
+        expect(find.text(l10n.medalBronze), findsOneWidget);
+        expectAbovePumps();
+
         await tap(find.text(l10n.toShelf));
+        expect(find.byType(MedalMark), findsOneWidget);
         await tap(find.text(l10n.today).first);
         tester
                 .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
