@@ -1,6 +1,6 @@
 # Pocket Water Toys — Product Spec
 
-Cập nhật: 30/12/2026. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
+Cập nhật: 01/01/2027. Đây là nguồn sự thật về **sản phẩm**: làm gì, cho ai, theo thứ tự nào.
 Kiến trúc nằm ở `system-design.md`. Giao diện và token nằm ở `design-system.md`.
 
 Tài liệu này rút từ báo cáo nghiên cứu `APK_FEATURE_ANALYSIS.md` (phân tích 3 APK đối thủ và thị trường, 24/12/2026). Báo cáo đó nằm ngoài thư mục project và không được cập nhật nữa; khi hai bên khác nhau thì theo tài liệu này.
@@ -27,6 +27,8 @@ Một kệ nhỏ gồm vài món đồ chơi nước cầm tay kiểu thập ni�
 5. Ván xong khi móc hết vòng hoặc vào hết bóng.
 6. Tác giả tự đánh giá cảm giác nước trên project này. Không cần so với app đối thủ và không cần chờ thử trên máy thật mới làm tiếp.
 7. Công nghệ: Flutter + Flame + Forge2D. Chỉ xét Unity nếu Flutter không đủ mượt.
+
+Phase 5 (mục 7) có các đề xuất đụng tới quyết định ở mục này, mục 4.2, 4.4 và 8. Chúng chưa đổi gì: các quyết định ở đây còn nguyên cho tới khi tác giả quyết từng issue.
 
 ## 3. Định vị
 
@@ -138,6 +140,7 @@ Mọi phase làm xong trước khi phát hành, nên điều kiện chuyển pha
 | **2. Giữ chân** | Bể hằng ngày theo giờ máy người dùng, 12–20 thử thách, ảnh chia sẻ kết quả, nền bể và bộ trang trí mở theo mốc | Bể hằng ngày đúng ở nhiều múi giờ; mọi thử thách hoàn thành được. **Đạt (28/12/2026, #36)** |
 | **3. Kiếm tiền** | Tank Lab, kho bể đã qua, thêm vỏ Pro, giá theo từng nước | Mua, khôi phục, hoàn tiền và form đồng ý chạy đúng trên cả hai store |
 | **4. Mở rộng** | Món 3, Câu cá, và món 4, Thả xu: tác giả quyết định làm (#42 và #43, 30/12/2026). Thêm ngôn ngữ | Bản ứng viên phát hành ổn định |
+| **5. Hấp dẫn và giữ chân** | Đề xuất ngày 01/01/2027, chưa duyệt (#79): làm vòng chơi đã tay hơn, thêm lý do quay lại, thêm cách lan đi, và đo chỗ người chơi bỏ | Tác giả đã quyết từng issue (làm, hoãn sau 1.0 hoặc `wontfix`), và các mục được chọn đã xong |
 | **Phát hành 1.0** | Mục 9 | Cả hai store duyệt |
 | **Sau phát hành** | Đo H3, H4, H5; áp dụng điểm dừng ở mục 8 | – |
 
@@ -174,6 +177,46 @@ Thứ tự làm Phase 4:
 1. **Đã xong mã (30/12/2026).** Món 3, Câu cá (#42), mới có chơi tự do: 6 cá và 3 lưỡi câu, món thứ ba trên kệ, kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 100 ván trên bể tự do (trung vị 317 giây, lâu nhất 907), và cả 600 ván trên 200 bể có ba lưỡi câu đặt ngẫu nhiên. Vật lý của hai món cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Kệ có thêm tầng thứ hai cho món này (tác giả quyết định, 30/12/2026), nên trên máy nhỏ nút bảng màu của Câu cá, thẻ "Thử thách" và thẻ Pro nằm dưới màn hình và kệ phải cuộn dọc mới tới. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ hai tầng, cuộn tới hai thẻ, bảng chọn vỏ của Câu cá, và một ván câu được một con cá. Cá và lưỡi câu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Bóng và rổ của Water Hoops cũng đổi sang ảnh, tác giả đã duyệt (30/12/2026). Vòng và cọc của Ring Toss cũng đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của con cá và kệ hai tầng trên máy thật.
 2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Ống heo và xu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của đồng xu và kệ bốn món trên máy thật.
 3. **Đã xong mã (30/12/2026).** Thêm tiếng Pháp, Đức và Hàn (#44). Bố cục không tràn ở 360 dp, tới cỡ chữ 2,0 ở các màn có test cỡ đó. Chưa xem trên máy; bản dịch chưa có người bản ngữ xem lại.
+
+Phase 5, đề xuất (01/01/2027), chưa mục nào được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
+
+Lý do, từ mã và từ người chơi giả lập bấm bơm ngẫu nhiên (30 ván mỗi món trên bể tự do, trung vị giây mà vật thứ n vào đích; người thật chưa đo):
+
+| Món | Giây vào đích của từng vật | Vật cuối chiếm |
+|---|---|---|
+| Ring Toss | 21, 33, 62, 82, 110, 130, 168, 198, 269, 361 | 25% ván |
+| Water Hoops | 16, 23, 29, 35, 41, 66, 106, 185 | 43% ván |
+| Câu cá | 25, 45, 88, 137, 197, 257 | 23% ván |
+| Thả xu | 21, 31, 47, 57, 104, 135, 179, 271 | 34% ván |
+
+- Ván kết thúc ở đoạn chậm nhất.
+- Một vật vào đích chỉ có một tiếng và một nhịp rung; trên màn hình không có gì xảy ra.
+- Mốc cao nhất là 25 ván, 32 sao và chuỗi 10 ngày; sau đó không còn gì để mở.
+- Bể hằng ngày chỉ khác vị trí đích và số vật, và phần thưởng là một dấu tích.
+- Không có số đo nào về chỗ người chơi bỏ ván.
+
+Các issue, xếp theo thứ tự đề nghị làm:
+
+| Nhóm | Issue | Việc | Đụng quyết định đã chốt |
+|---|---|---|---|
+| Vòng chơi | #80 | Hiệu ứng khi một vật vào đích và khi xong ván | – |
+| | #81 | Phản hồi khi một vật suýt vào đích | – |
+| | #82 | Rút ngắn đoạn cuối của ván: nới luật tính điểm cho các vật cuối, hoặc chế độ "Nhanh" ít vật hơn | Giữ 10 vòng và 8 bóng (24/12/2026) |
+| | #83 | Huy chương theo số lần bơm ở chơi tự do | – |
+| Quay lại | #84 | Bể hằng ngày có luật và ba sao | – |
+| | #85 | Mốc dài hơn và bộ sưu tập | – |
+| | #86 | Câu cá và Thả xu: bể hằng ngày, thử thách, Tank Lab và bể đã qua | – |
+| | #87 | Luật mới cho bể và thêm thử thách, tổng khoảng 48 | – |
+| | #88 | Cứu chuỗi ngày | Mục 4.2: không có cách cứu chuỗi |
+| | #89 | Thông báo nhắc bể hôm nay | Mục 4.2: không nhắc nhở |
+| Lan đi | #90 | Chia sẻ kết quả bể hằng ngày bằng một dòng chữ | – |
+| | #91 | Thách bạn bằng một đường link | – |
+| | #92 | Đoạn phim ngắn của khoảnh khắc vào đích (tìm hiểu trước) | – |
+| | #93 | Xin đánh giá trong app | Mục 4.3: không dùng popup chặn màn hình (cần xác nhận) |
+| | #94 | Bảng xếp hạng cho bể hằng ngày qua Game Center và Play Games | Mục 4.4: không làm bảng xếp hạng |
+| | #95 | Chạy quảng cáo nhỏ ở một hoặc hai nước để đo D1 và D7 | Quyết định 1; mục 8: không mua người dùng |
+| Đo | #96 | Đo chỗ người chơi bỏ ván và trải nghiệm đầu tiên | – |
+| | #97 | Cho 5–8 người chơi thử và ghi lại | H1 đã bỏ qua (#9) |
 
 Máy thật: Xiaomi 13T (thử hằng ngày) và iPhone 14 Pro Max (không có sẵn thường xuyên). iPhone được thử hai lần; giữa hai lần dùng iOS Simulator:
 
