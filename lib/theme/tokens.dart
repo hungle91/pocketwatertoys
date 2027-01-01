@@ -246,11 +246,21 @@ abstract final class Motion {
   static const base = (Duration(milliseconds: 220), Curves.easeOutCubic);
   static const slow = (Duration(milliseconds: 400), Curves.easeInOut);
   static const pop = (Duration(milliseconds: 300), Curves.easeOutBack);
+
+  /// How long the bubbles after the last piece have the tank to themselves,
+  /// before the result card comes.
+  static const finale = Duration(milliseconds: 800);
+
+  /// From one line of the result card to the next.
+  static const line = Duration(milliseconds: 120);
 }
 
 abstract final class Sounds {
   /// Ends a running sound without a click.
   static const fadeOut = Duration(milliseconds: 20);
+
+  /// How much higher a score sounds at the end of a round than at its start.
+  static const scoreRise = 2.0;
 }
 
 /// Vibrations as (steps in ms, strength of each step from 0 to 255). Steps
@@ -541,8 +551,26 @@ abstract final class TankTokens {
   /// The same for the picture of a bank, where the shape is below the window.
   static const bankDecorTop = 0.07, bankDecorDrop = 1.6;
 
+  /// The size that a piece springs back from when it lands, as a share of its
+  /// own.
+  static const popFrom = 0.6;
+
   static const bubbleMin = 0.04;
   static const bubbleMax = 0.13;
+
+  /// The most bubbles there are at once.
+  static const bubbles = 160;
+
+  /// The bubbles that burst out where a piece lands: how many, how far from its
+  /// middle they start, so that they do not hide it, and how fast they are in
+  /// m/s. They calm down within about [bubbleCalm] seconds.
+  static const burst = 14, burstFrom = 0.35;
+  static const burstSlow = 0.8, burstFast = 3.5;
+  static const bubbleCalm = 0.5;
+
+  /// Those that shoot up from the floor after the last piece, and the speed of
+  /// the fastest one, which takes it to the lid while the result card waits.
+  static const finale = 120, finaleFast = 16.0;
   static const frameDp = 5.0;
   static const strandDp = 1.6;
   static const bubbleRimDp = 1.2;

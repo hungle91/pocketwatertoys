@@ -12,9 +12,23 @@ import 'tank_config.dart';
 import 'tank_sim.dart';
 
 class _Bubble {
-  _Bubble(this.x, this.y, this.r, this.phase);
+  _Bubble(
+    this.x,
+    this.y,
+    this.r,
+    this.phase, {
+    this.effect = false,
+    this.vx = 0,
+    this.vy = 0,
+  });
   double x, y, age = 0;
   final double r, phase;
+
+  /// Not from a pump.
+  final bool effect;
+
+  /// A speed of its own, which it soon loses.
+  double vx, vy;
 }
 
 /// Draws one toy (case, tank, two pump buttons) and feeds touches to the sim.
@@ -59,6 +73,12 @@ class TankGame extends FlameGame {
   void _publish() => tally.value = (presses: sim.presses, broken: sim.broken);
 
   final _bubbles = <_Bubble>[];
+
+  /// The pieces that have landed, and for how many seconds.
+  final _sinceLanding = <Piece, double>{};
+
+  /// Whether what is being drawn shows the effects of a landing.
+  bool _effects = false;
   final _spawn = [0.0, 0.0];
   final _pointers = <int, int>{}; // pointer id -> pump index, see also [_auto]
   final _rnd = math.Random();
@@ -106,13 +126,78 @@ class TankGame extends FlameGame {
     onEmpty: onEmpty,
     onHit: onHit,
     onLand: (allDone) {
+      _celebrate(allDone);
       scored.value = sim.landed;
       if (allDone) done.value = true;
       onLand?.call(allDone);
     },
   );
 
-  /// Halves the bubbles; the water and the physics stay as they are.
+  /// The effects of a landing. The sim does not say which piece it was.
+  void _celebrate(bool allDone) {
+    for (final piece in sim.pieces.where((p) => p.landed)) {
+      if (_sinceLanding.containsKey(piece)) continue;
+      _sinceLanding[piece] = 0;
+      final Vector2(:x, :y) = piece.body.position;
+      _burst(TankTokens.burst, () {
+        final way = Offset.fromDirection(2 * math.pi * _rnd.nextDouble());
+        final speed = lerpDouble(
+          TankTokens.burstSlow,
+          TankTokens.burstFast,
+          _rnd.nextDouble(),
+        )!;
+        return _bubble(
+          x + way.dx * TankTokens.burstFrom,
+          y + way.dy * TankTokens.burstFrom,
+          effect: true,
+          vx: way.dx * speed,
+          vy: way.dy * speed,
+        );
+      });
+    }
+    if (!allDone) return;
+    _burst(
+      TankTokens.finale,
+      () => _bubble(
+        tankW * _rnd.nextDouble(),
+        TankTokens.nozzleTop,
+        effect: true,
+        vy: TankTokens.finaleFast * _rnd.nextDouble(),
+      ),
+    );
+  }
+
+  double get _bubbleShare => reduceMotion ? 0.5 : 1;
+
+  _Bubble _bubble(
+    double x,
+    double y, {
+    bool effect = false,
+    double vx = 0,
+    double vy = 0,
+  }) => _Bubble(
+    x,
+    y,
+    lerpDouble(TankTokens.bubbleMin, TankTokens.bubbleMax, _rnd.nextDouble())!,
+    _rnd.nextDouble() * 6,
+    effect: effect,
+    vx: vx,
+    vy: vy,
+  );
+
+  /// Adds [count] bubbles at once. The oldest ones make room for them, so that
+  /// there is never more to draw than while both pumps run.
+  void _burst(int count, _Bubble Function() make) {
+    final share = _bubbleShare;
+    for (var i = 0; i < count * share; i++) {
+      _bubbles.add(make());
+    }
+    final over = _bubbles.length - (TankTokens.bubbles * share).round();
+    if (over > 0) _bubbles.removeRange(0, over);
+  }
+
+  /// Halves the bubbles, and no piece pops; the water and the physics stay as
+  /// they are.
   bool reduceMotion = false;
 
   /// Drawn in place of the plain water, once it is there. It has the shape of
@@ -136,6 +221,13 @@ class TankGame extends FlameGame {
       debugPrint('TankGame: the saved round was dropped: $e');
       sim = _newSim();
     }
+    // Those of a saved round landed long ago.
+    _sinceLanding
+      ..clear()
+      ..addEntries([
+        for (final p in sim.pieces)
+          if (p.landed) MapEntry(p, double.infinity),
+      ]);
     scored.value = sim.landed;
     done.value = sim.done;
     _publish();
@@ -238,37 +330,35 @@ class TankGame extends FlameGame {
     super.update(dt);
     // First, so that `dt` is not counted against what this step reports.
     onStep?.call(dt);
+    _sinceLanding.updateAll((_, since) => since + dt);
     sim.step(dt);
     _publish();
     for (var i = 0; i < 2; i++) {
       if (sim.pumps[i].air == 0) pointerUp(_auto(i));
     }
 
-    final share = reduceMotion ? 0.5 : 1.0;
+    final share = _bubbleShare;
     for (var i = 0; i < 2; i++) {
       _spawn[i] += sim.pumps[i].jet * 70 * share * dt;
-      while (_spawn[i] >= 1 && _bubbles.length < 160 * share) {
+      while (_spawn[i] >= 1 && _bubbles.length < TankTokens.bubbles * share) {
         _spawn[i] -= 1;
         _bubbles.add(
-          _Bubble(
+          _bubble(
             nozzleX[i] +
                 (_rnd.nextDouble() * 2 - 1) * TankTokens.nozzleHoleHalf,
             TankTokens.nozzleTop,
-            lerpDouble(
-              TankTokens.bubbleMin,
-              TankTokens.bubbleMax,
-              _rnd.nextDouble(),
-            )!,
-            _rnd.nextDouble() * 6,
           ),
         );
       }
     }
+    final calm = math.exp(-dt / TankTokens.bubbleCalm);
     for (final b in _bubbles) {
       final (wx, wy) = sim.water(b.x, b.y);
       b.age += dt;
-      b.x += (wx + math.sin(b.age * 9 + b.phase) * 0.4) * dt;
-      b.y += (wy * 0.9 + 1.2 + b.r * 6) * dt;
+      b.x += (wx + b.vx + math.sin(b.age * 9 + b.phase) * 0.4) * dt;
+      b.y += (wy * 0.9 + b.vy + 1.2 + b.r * 6) * dt;
+      b.vx *= calm;
+      b.vy *= calm;
       b.x = b.x.clamp(0.1, tankW - 0.1);
     }
     _bubbles.removeWhere((b) => b.y > tankH - 0.12 || b.age > 7);
@@ -295,12 +385,13 @@ class TankGame extends FlameGame {
   void render(Canvas canvas) {
     super.render(canvas);
     canvas.drawPicture(_case!);
-    renderToy(canvas);
+    renderToy(canvas, effects: true);
   }
 
-  /// [render] without the print on the case, for a picture that has the case to
-  /// itself.
-  void renderToy(Canvas canvas) {
+  /// [render] without the print on the case and without [effects], for a
+  /// picture that has the case to itself.
+  void renderToy(Canvas canvas, {bool effects = false}) {
+    _effects = effects;
     final s = _s;
     final glass = RRect.fromRectAndRadius(
       _tank,
@@ -386,6 +477,7 @@ class TankGame extends FlameGame {
       ..color = AppColors.bubbleRim;
     _fill.color = AppColors.bubble;
     for (final b in _bubbles) {
+      if (b.effect && !effects) continue;
       final o = _pt(b.x, b.y);
       canvas.drawCircle(o, b.r * s, _fill);
       canvas.drawCircle(o, b.r * s, _line);
@@ -532,6 +624,26 @@ class TankGame extends FlameGame {
     );
   }
 
+  /// Saves [canvas] and gives it the size of [piece], which pops when it lands.
+  void _savePop(Canvas canvas, Piece piece) {
+    canvas.save();
+    final (duration, curve) = Motion.pop;
+    final t =
+        (_sinceLanding[piece] ?? double.infinity) *
+        Duration.millisecondsPerSecond /
+        duration.inMilliseconds;
+    if (!_effects || reduceMotion || t >= 1) return;
+    // A fish hangs by its mouth.
+    final at = config.toy == Toy.fishing
+        ? sim.mouthOf(piece)
+        : piece.body.position;
+    final o = _pt(at.x, at.y);
+    canvas
+      ..translate(o.dx, o.dy)
+      ..scale(lerpDouble(TankTokens.popFrom, 1, curve.transform(t))!)
+      ..translate(-o.dx, -o.dy);
+  }
+
   void _drawRings(Canvas canvas) {
     final s = _s;
     for (final p in config.pegs) {
@@ -586,6 +698,7 @@ class TankGame extends FlameGame {
     for (final p in sim.pieces) {
       final c = p.body.position;
       final o = _pt(c.x, c.y);
+      _savePop(canvas, p);
       canvas.drawCircle(o, ballR * s, _fill..color = AppColors.pieceOutline);
       if (art case final art?) {
         // It has a thin outline of its own.
@@ -609,6 +722,7 @@ class TankGame extends FlameGame {
         TankTokens.ballGloss * s,
         _fill..color = AppColors.ballGloss,
       );
+      canvas.restore();
     }
     for (final h in config.hoops) {
       _hoop(canvas, h, front: true);
@@ -809,6 +923,7 @@ class TankGame extends FlameGame {
     final o = _pt(c.x, c.y);
     final color = AppColors.pieces[piece.color];
     const edge = TankTokens.coinEdge;
+    _savePop(canvas, piece);
     canvas.save();
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);
@@ -838,6 +953,7 @@ class TankGame extends FlameGame {
     // Upright however the coin turns, as on a ball.
     final at = piece.body.worldPoint(Vector2(0, edge / 2));
     _symbol(canvas, piece.color, _pt(at.x, at.y), TankTokens.coinSymbol * _s);
+    canvas.restore();
   }
 
   /// Darkens parts of the [face] of a coin, in its own metres.
@@ -893,6 +1009,7 @@ class TankGame extends FlameGame {
     final c = piece.body.position;
     final o = _pt(c.x, c.y);
     final color = AppColors.pieces[piece.color];
+    _savePop(canvas, piece);
     canvas.save();
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);
@@ -920,6 +1037,7 @@ class TankGame extends FlameGame {
     // Upright however the fish turns, as on a ball.
     final at = piece.body.worldPoint(Vector2(TankTokens.fishSymbolX, 0));
     _symbol(canvas, piece.color, _pt(at.x, at.y), TankTokens.fishSymbol * _s);
+    canvas.restore();
   }
 
   /// Darkens parts of a fish, in its own metres, clear of its symbol.
@@ -968,7 +1086,7 @@ class TankGame extends FlameGame {
   void _ring(Canvas canvas, Piece piece, {required bool front}) {
     final c = piece.body.position;
     final s = _s;
-    canvas.save();
+    _savePop(canvas, piece);
     final o = _pt(c.x, c.y);
     canvas.translate(o.dx, o.dy);
     canvas.rotate(-piece.body.angle);

@@ -1,10 +1,11 @@
 import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 import 'dart:ui';
 
 import 'package:flame/game.dart' show Vector2;
 import 'package:flutter_test/flutter_test.dart';
-import 'package:forge2d/forge2d.dart' show initializeForge2D;
+import 'package:forge2d/forge2d.dart' show Rot, initializeForge2D;
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/theme/backdrops.dart';
@@ -39,6 +40,213 @@ void main() {
       return count;
     };
   }
+
+  /// A round of [toy] whose first piece has just landed, with [others] still in
+  /// the water.
+  TankGame landed(Toy toy, {int others = 1, bool reduceMotion = false}) {
+    final colors = [for (var i = 0; i <= others; i++) i];
+    final config = switch (toy) {
+      Toy.rings => TankConfig.rings(
+        pegs: const [Peg(3, 3, 5.4)],
+        pieceColors: colors,
+      ),
+      Toy.hoops => TankConfig.hoops(
+        hoops: const [Hoop(3, 5)],
+        pieceColors: colors,
+      ),
+      Toy.fishing => TankConfig.fishing(
+        lures: const [Lure(3, 5)],
+        pieceColors: colors,
+      ),
+      Toy.coins => TankConfig.coins(
+        banks: const [Bank(3, 5)],
+        pieceColors: colors,
+      ),
+    };
+    final game = TankGame(config, skin: Skin.sunny)
+      ..onGameResize(Vector2(360, 592))
+      ..reduceMotion = reduceMotion;
+    addTearDown(() => game.sim.dispose());
+    final (at, angle) = switch (toy) {
+      Toy.rings => (Vector2(3, 3.5), 0.0),
+      Toy.hoops => (Vector2(3, 3.7), 0.0),
+      Toy.fishing => (Vector2(3, 5 - fishMouth), math.pi / 2),
+      Toy.coins => (Vector2(3, 5 + coinTip), math.pi / 2),
+    };
+    game.sim.pieces.first.body.setTransform(at, Rot.fromAngle(angle));
+    for (var i = 0; game.scored.value == 0; i++) {
+      expect(i, lessThan(300), reason: '${toy.name}: nothing landed');
+      game.update(1 / 60);
+    }
+    return game;
+  }
+
+  /// The pixels that [draw] makes, [zoom] times as large as on the screen.
+  Future<Uint32List> pixelsOf(
+    void Function(Canvas canvas) draw, {
+    int zoom = 1,
+  }) async {
+    final recorder = PictureRecorder();
+    draw(Canvas(recorder)..scale(zoom.toDouble()));
+    final image = await recorder.endRecording().toImage(360 * zoom, 592 * zoom);
+    addTearDown(image.dispose);
+    return (await image.toByteData())!.buffer.asUint32List();
+  }
+
+  /// The width and the height together of the red piece, the first one. What is
+  /// red stays so under a bubble, but for the thin rim of the bubble.
+  Future<int> sizeOfFirst(
+    TankGame game,
+    void Function(Canvas canvas) draw,
+  ) async {
+    const zoom = 2, width = 360 * zoom;
+    final pixels = (await pixelsOf(draw, zoom: zoom)).buffer.asUint8List();
+    // The pumps are red too.
+    final end = (game.toCanvas(0, 0).dy * zoom).floor() * width;
+    var left = width, top = end, right = 0, bottom = 0;
+    for (var i = 0; i < end; i++) {
+      final red = pixels[4 * i];
+      final other = math.max(pixels[4 * i + 1], pixels[4 * i + 2]);
+      if (red - other < 80) continue;
+      left = math.min(left, i % width);
+      right = math.max(right, i % width);
+      top = math.min(top, i ~/ width);
+      bottom = math.max(bottom, i ~/ width);
+    }
+    return right - left + bottom - top;
+  }
+
+  /// The size of the first piece on the screen as a share of its own, every
+  /// [every] frames from its landing to the end of the pop.
+  Future<List<double>> sizesAfterLanding(TankGame game, {int every = 2}) async {
+    final still = await sizeOfFirst(game, game.renderToy);
+    expect(still, greaterThan(40));
+    return [
+      for (var i = 0; i <= 18; i++, game.update(1 / 60))
+        if (i % every == 0) await sizeOfFirst(game, game.render) / still,
+    ];
+  }
+
+  // A rim hides a few hundredths of a piece at most, and adds nothing.
+  final itsOwn = inInclusiveRange(0.9, 1.005);
+
+  for (final toy in Toy.values) {
+    test('${toy.name}: a piece that has landed pops, and only then', () async {
+      final sizes = await sizesAfterLanding(landed(toy));
+      expect(sizes.first, closeTo(0.6, 0.06));
+      expect(sizes.reduce(math.max), greaterThan(1.005));
+      expect(sizes.last, itsOwn);
+    });
+  }
+
+  test('bubbles burst out where a piece lands, half as many with reduced '
+      'motion', () async {
+    final game = landed(Toy.rings);
+    final few = landed(Toy.rings, reduceMotion: true);
+    // No pump was pressed, so there are no others.
+    expect(game.bubbleCount, greaterThan(8));
+    expect(few.bubbleCount, game.bubbleCount / 2);
+
+    for (var i = 0; i < 6; i++) {
+      game.update(1 / 60);
+    }
+    final seen = await pixelsOf(game.render);
+    final without = await pixelsOf(game.renderToy);
+    final at = game.toCanvas(3, game.sim.pieces.first.body.position.y);
+    var left = 0, right = 0;
+    for (var i = 0; i < seen.length; i++) {
+      // Above the pumps, as the print of the case is not in [without].
+      final x = i % 360 - at.dx, y = i ~/ 360 - at.dy;
+      if (x.abs() > 1.5 * game.metre || y.abs() > 1.5 * game.metre) continue;
+      if (seen[i] != without[i]) x < 0 ? left++ : right++;
+    }
+    expect(left, greaterThan(50));
+    expect(right, greaterThan(50));
+  });
+
+  test('with reduced motion no piece pops', () async {
+    for (final toy in Toy.values) {
+      final sizes = await sizesAfterLanding(
+        landed(toy, reduceMotion: true),
+        every: 3,
+      );
+      expect(sizes, everyElement(itsOwn), reason: toy.name);
+    }
+  });
+
+  test('after the last piece bubbles rise all over the tank before the result '
+      'card comes', () async {
+    final game = landed(Toy.rings, others: 0);
+    expect(game.done.value, isTrue);
+    final few = landed(Toy.rings, others: 0, reduceMotion: true);
+    expect(few.bubbleCount, game.bubbleCount / 2);
+
+    // Ninths of the tank in which a bubble was seen by then.
+    final seen = <(int, int)>{};
+    final wait = Motion.finale.inMilliseconds * 60 ~/ 1000;
+    for (var i = 0; i <= wait; i++) {
+      if (i % 8 == 0) {
+        final now = await pixelsOf(game.render);
+        final without = await pixelsOf(game.renderToy);
+        final corner = game.toCanvas(0, tankH), metre = game.metre;
+        for (var p = 0; p < now.length; p++) {
+          final x = (p % 360 - corner.dx) / metre * 3 / tankW;
+          final y = (p ~/ 360 - corner.dy) / metre * 3 / tankH;
+          if (x < 0 || x >= 3 || y < 0 || y >= 3) continue;
+          if (now[p] != without[p]) seen.add((x.floor(), y.floor()));
+        }
+      }
+      game.update(1 / 60);
+    }
+    expect(seen, hasLength(9));
+  });
+
+  test('the effects never draw more bubbles than both pumps do', () {
+    for (final reduceMotion in [false, true]) {
+      final game = landed(Toy.hoops, others: 1, reduceMotion: reduceMotion);
+      final most = reduceMotion ? 80 : 160;
+      game.sim.pieces.last.body.setTransform(Vector2(3, 3.7), Rot.identity());
+      for (var i = 0; i < 300; i++) {
+        for (final pump in game.sim.pumps) {
+          pump
+            ..held = true
+            ..air = 1;
+        }
+        game.update(1 / 60);
+        expect(game.bubbleCount, lessThanOrEqualTo(most));
+      }
+      expect(game.done.value, isTrue);
+    }
+  });
+
+  test('the picture of a round has no effects', () async {
+    for (final toy in Toy.values) {
+      for (final others in [0, 1]) {
+        final game = landed(toy, others: others);
+        // The same round without a landing, as it is restored.
+        final again = TankGame(
+          game.config,
+          skin: Skin.sunny,
+          saved: game.sim.save(),
+        )..onGameResize(Vector2(360, 592));
+        addTearDown(() => again.sim.dispose());
+        final reason = '${toy.name}, $others others';
+        expect(
+          await pixelsOf(again.render),
+          isNot(await pixelsOf(game.render)),
+        );
+        expect(again.bubbleCount, 0, reason: reason);
+        final plain = await pixelsOf(again.renderToy);
+        expect(await pixelsOf(game.renderToy), plain, reason: reason);
+        // Nothing pops in it either.
+        expect(
+          await sizeOfFirst(again, again.render),
+          await sizeOfFirst(again, again.renderToy),
+          reason: reason,
+        );
+      }
+    }
+  });
 
   test('the outline in the picture of the floor follows its edge', () async {
     const zoom = 4;

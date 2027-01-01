@@ -71,6 +71,39 @@ String _openedText(AppLocalizations l10n, Enum look) => switch (look) {
   _ => throw ArgumentError.value(look),
 };
 
+/// Plays [motion] once, when the turn of line [line] of the card comes. Line 1
+/// follows the card itself.
+class _Turn extends StatelessWidget {
+  const _Turn(
+    this.line, {
+    required this.motion,
+    required this.builder,
+    required this.child,
+  });
+
+  final int line;
+  final (Duration, Curve) motion;
+  final ValueWidgetBuilder<double> builder;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final (duration, curve) = motion;
+    final wait = Motion.line * line, all = wait + duration;
+    return TweenAnimationBuilder(
+      tween: Tween(begin: 0.0, end: 1.0),
+      duration: all,
+      curve: Interval(
+        wait.inMilliseconds / all.inMilliseconds,
+        1,
+        curve: curve,
+      ),
+      builder: builder,
+      child: child,
+    );
+  }
+}
+
 class ResultCard extends StatelessWidget {
   const ResultCard(
     this.result, {
@@ -108,70 +141,110 @@ class ResultCard extends StatelessWidget {
 
   static const _digits = [FontFeature.tabularFigures()];
 
-  Widget _best(String text, String? badge) => Wrap(
-    alignment: WrapAlignment.center,
-    crossAxisAlignment: WrapCrossAlignment.center,
-    spacing: Space.sm,
-    children: [
-      Text(
-        text,
-        style: AppText.caption.copyWith(
-          color: AppColors.inkMuted,
-          fontFeatures: _digits,
-        ),
-      ),
-      if (badge != null)
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: Space.sm),
-          decoration: BoxDecoration(
-            color: AppColors.success,
-            borderRadius: BorderRadius.circular(Radii.full),
+  /// [child] as line [line], which has its place on the card from the start and
+  /// is read out before it is seen.
+  Widget _line(int line, Widget child) => _Turn(
+    line,
+    motion: Motion.base,
+    builder: (_, opacity, child) =>
+        Opacity(opacity: opacity, alwaysIncludeSemantics: true, child: child),
+    child: child,
+  );
+
+  /// Something to be glad about on line [line].
+  Widget _pop(int line, Widget child) => reduceMotion
+      ? child
+      : _Turn(
+          line,
+          motion: Motion.pop,
+          builder: (_, scale, child) =>
+              Transform.scale(scale: scale, child: child),
+          child: child,
+        );
+
+  Widget _best(int line, String text, String? badge) => _line(
+    line,
+    Wrap(
+      alignment: WrapAlignment.center,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      spacing: Space.sm,
+      children: [
+        Text(
+          text,
+          style: AppText.caption.copyWith(
+            color: AppColors.inkMuted,
+            fontFeatures: _digits,
           ),
-          child: Text(
-            badge,
-            style: AppText.caption.copyWith(color: AppColors.card),
+        ),
+        if (badge != null)
+          _pop(
+            line,
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+              decoration: BoxDecoration(
+                color: AppColors.success,
+                borderRadius: BorderRadius.circular(Radii.full),
+              ),
+              child: Text(
+                badge,
+                style: AppText.caption.copyWith(color: AppColors.card),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+
+  /// The three stars, each with what it takes, from line [first].
+  Widget _stars(
+    AppLocalizations l10n,
+    Challenge challenge,
+    int stars,
+    int first,
+  ) => Column(
+    spacing: Space.xs,
+    children: [
+      for (final (i, condition) in [
+        l10n.starForFinish,
+        ruleText(l10n, challenge),
+        l10n.starForGoal(challenge.goal),
+      ].indexed)
+        _line(
+          first + i,
+          MergeSemantics(
+            child: Row(
+              spacing: Space.sm,
+              children: [
+                if (i < stars)
+                  _pop(first + i, _star(Icons.star))
+                else
+                  _star(Icons.star_border),
+                Expanded(child: Text(condition, style: AppText.label)),
+                Icon(
+                  i < stars ? Icons.check : Icons.close,
+                  size: ChallengeTokens.lineIcon,
+                  color: i < stars ? AppColors.success : AppColors.inkMuted,
+                  semanticLabel: i < stars ? l10n.starEarned : l10n.starMissed,
+                ),
+              ],
+            ),
           ),
         ),
     ],
   );
 
-  /// The three stars, each with what it takes.
-  Widget _stars(AppLocalizations l10n, Challenge challenge, int stars) =>
-      Column(
-        spacing: Space.xs,
-        children: [
-          for (final (i, condition) in [
-            l10n.starForFinish,
-            ruleText(l10n, challenge),
-            l10n.starForGoal(challenge.goal),
-          ].indexed)
-            MergeSemantics(
-              child: Row(
-                spacing: Space.sm,
-                children: [
-                  Icon(
-                    i < stars ? Icons.star : Icons.star_border,
-                    size: ChallengeTokens.lineIcon,
-                    color: AppColors.ink,
-                  ),
-                  Expanded(child: Text(condition, style: AppText.label)),
-                  Icon(
-                    i < stars ? Icons.check : Icons.close,
-                    size: ChallengeTokens.lineIcon,
-                    color: i < stars ? AppColors.success : AppColors.inkMuted,
-                    semanticLabel: i < stars
-                        ? l10n.starEarned
-                        : l10n.starMissed,
-                  ),
-                ],
-              ),
-            ),
-        ],
-      );
+  static Widget _star(IconData icon) =>
+      Icon(icon, size: ChallengeTokens.lineIcon, color: AppColors.ink);
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
+    // The line before those about what was opened.
+    final last = switch ((streak, challenge)) {
+      (_?, _) => 2,
+      (_, _?) => 1 + Challenge.maxStars,
+      _ => mode == Mode.free ? 3 : 1,
+    };
     return DoneCard(
       title: l10n.resultTitle,
       corner: Builder(
@@ -188,37 +261,48 @@ class ResultCard extends StatelessWidget {
       ),
       details: [
         const SizedBox(height: Space.xs),
-        Text(
-          l10n.resultStats(result.seconds, result.presses),
-          textAlign: TextAlign.center,
-          style: AppText.body.copyWith(fontFeatures: _digits),
+        _line(
+          1,
+          Text(
+            l10n.resultStats(result.seconds, result.presses),
+            textAlign: TextAlign.center,
+            style: AppText.body.copyWith(fontFeatures: _digits),
+          ),
         ),
         const SizedBox(height: Space.sm),
         if (streak case final streak?)
-          Text(
-            l10n.streak(streak),
-            textAlign: TextAlign.center,
-            style: AppText.label,
+          _line(
+            2,
+            Text(
+              l10n.streak(streak),
+              textAlign: TextAlign.center,
+              style: AppText.label,
+            ),
           )
         else if (challenge case (final challenge, final stars)?)
-          _stars(l10n, challenge, stars)
+          _stars(l10n, challenge, stars, 2)
         else if (mode == Mode.free) ...[
           _best(
+            2,
             l10n.resultBestSeconds(result.bestSeconds),
             result.newBestSeconds ? l10n.newRecord : null,
           ),
           const SizedBox(height: Space.xs),
           _best(
+            3,
             l10n.resultBestPresses(result.bestPresses),
             result.newBestPresses ? l10n.newRecord : null,
           ),
         ],
-        for (final look in opened) ...[
+        for (final (i, look) in opened.indexed) ...[
           const SizedBox(height: Space.sm),
-          Text(
-            _openedText(l10n, look),
-            textAlign: TextAlign.center,
-            style: AppText.label,
+          _line(
+            last + 1 + i,
+            Text(
+              _openedText(l10n, look),
+              textAlign: TextAlign.center,
+              style: AppText.label,
+            ),
           ),
         ],
       ],

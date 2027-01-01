@@ -1003,7 +1003,9 @@ class _PlayScreenState extends State<PlayScreen> {
     },
     onEmpty: _feedback.pumpEmpty,
     onHit: _feedback.hit,
-    onLand: (allDone) => allDone ? _feedback.done() : _feedback.score(),
+    onLand: (allDone) => allDone
+        ? _feedback.done()
+        : _feedback.score(game.scored.value / game.sim.pieces.length),
     onStep: (dt) => _feedback.pump(
       dt,
       jets: [for (final pump in game.sim.pumps) pump.jet],
@@ -1021,6 +1023,9 @@ class _PlayScreenState extends State<PlayScreen> {
   late final AppLifecycleListener _lifecycle;
   final _result = ValueNotifier<RoundResult?>(null);
   Set<Enum> _opened = const {};
+
+  /// Runs while the bubbles after the last piece have the tank to themselves.
+  Timer? _resultTimer;
 
   /// After the daily tank of today, the streak up to its day.
   int? _streak;
@@ -1098,7 +1103,7 @@ class _PlayScreenState extends State<PlayScreen> {
           : earnStars(store.progress.stars, challenge.id, _stars),
     );
     _opened = openLooks(store).difference(had);
-    _result.value = result;
+    _resultTimer = Timer(Motion.finale, () => _result.value = result);
   }
 
   void _finishDay(int day) {
@@ -1155,6 +1160,7 @@ class _PlayScreenState extends State<PlayScreen> {
     _starsBefore = 0;
     game.restart(round);
     _starsBefore = _stars;
+    _resultTimer?.cancel();
     _result.value = null;
     _keep(round);
   }
@@ -1218,6 +1224,7 @@ class _PlayScreenState extends State<PlayScreen> {
   void dispose() {
     _lifecycle.dispose();
     _undoTimer?.cancel();
+    _resultTimer?.cancel();
     Session.recording = false;
     debugPrint('H6 ${Session.frameSummary} · rounds ${Session.rounds}');
     super.dispose();

@@ -62,11 +62,15 @@ class PhoneOutput implements FeedbackOutput {
       await AndroidAudioManager().getRingerMode() != AndroidRingerMode.normal;
 
   @override
-  void play(Sound sound, {double volume = 1}) {
+  void play(Sound sound, {double volume = 1, double pitch = 1}) {
     final source = _sounds[sound];
     if (source == null) return;
     _try(() {
-      _soloud.play(source, volume: volume);
+      // Paused, so that it does not start before it has its pitch.
+      final handle = _soloud.play(source, volume: volume, paused: true);
+      _soloud
+        ..setRelativePlaySpeed(handle, pitch)
+        ..setPause(handle, false);
     });
   }
 

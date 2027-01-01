@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' show AppLifecycleListener;
 
@@ -15,7 +17,8 @@ abstract interface class FeedbackOutput {
   /// Whether the phone is set to silent and does not mute the app by itself.
   Future<bool> isSilent();
 
-  void play(Sound sound, {double volume = 1});
+  /// [pitch] is 1 for the file as it is, 2 for an octave above it.
+  void play(Sound sound, {double volume = 1, double pitch = 1});
 
   /// The running bubble sound of [pump]; [strength] is 0 (off) to 1.
   void bubble(int pump, double strength);
@@ -104,7 +107,14 @@ class Feedback {
   }
 
   void pumpEmpty() => _signal(Haptics.pumpEmpty, Sound.pumpEmpty);
-  void score() => _signal(Haptics.score, Sound.score);
+
+  /// [share] is how much of the round is done, from 0 to 1.
+  void score([double share = 0]) => _signal(
+    Haptics.score,
+    Sound.score,
+    math.pow(Sounds.scoreRise, share).toDouble(),
+  );
+
   void done() => _signal(Haptics.done, Sound.done);
   void tap() => _signal(Haptics.tap);
   void locked() => _signal(Haptics.locked, Sound.locked);
@@ -117,9 +127,9 @@ class Feedback {
     _output.play(onTank ? Sound.targetHit : Sound.pieceHit, volume: strength);
   }
 
-  void _signal((List<int>, List<int>) beats, [Sound? sound]) {
+  void _signal((List<int>, List<int>) beats, [Sound? sound, double pitch = 1]) {
     _vibrate(beats);
-    if (sound != null && _audible) _output.play(sound);
+    if (sound != null && _audible) _output.play(sound, pitch: pitch);
   }
 
   void _vibrate((List<int>, List<int>) beats) {

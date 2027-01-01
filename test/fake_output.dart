@@ -14,6 +14,9 @@ class FakeOutput implements FeedbackOutput {
   /// The sounds of pieces that hit something, with their volume.
   final hits = <(Sound, double)>[];
 
+  /// How high each score sounded; 1 is the file as it is.
+  final scorePitches = <double>[];
+
   /// Vibrations so far, each as (milliseconds, strength) beats.
   final beats = <List<(int, int)>>[];
 
@@ -25,10 +28,14 @@ class FakeOutput implements FeedbackOutput {
   Future<bool> isSilent() async => silent;
 
   @override
-  void play(Sound sound, {double volume = 1}) => switch (sound) {
-    Sound.pieceHit || Sound.targetHit => hits.add((sound, volume)),
-    _ => sounds.add(sound),
-  };
+  void play(Sound sound, {double volume = 1, double pitch = 1}) {
+    if (sound == Sound.pieceHit || sound == Sound.targetHit) {
+      hits.add((sound, volume));
+      return;
+    }
+    sounds.add(sound);
+    if (sound == Sound.score) scorePitches.add(pitch);
+  }
 
   @override
   void bubble(int pump, double strength) => bubbling[pump] = strength;

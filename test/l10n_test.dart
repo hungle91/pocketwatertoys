@@ -434,7 +434,7 @@ void main() {
           ..time = 1234.5
           ..presses = 1234;
         game.done.value = true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         expect(find.text(l10n.newRecord), findsNWidgets(2));
         expect(find.text(l10n.skinOpened(l10n.skinMint)), findsOneWidget);
         expect(
@@ -458,7 +458,7 @@ void main() {
                 .done
                 .value =
             true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         expect(find.text(l10n.streak(1)), findsOneWidget);
         await tap(find.text(l10n.toShelf));
         expect(find.text(l10n.streak(1)), findsOneWidget);
@@ -598,7 +598,7 @@ void main() {
             },
           );
           game.done.value = true;
-          await tester.pump();
+          await tester.pump(Motion.finale);
           for (final opened in [
             if (decors) ...[
               l10n.decorOpened(l10n.decorDots),
@@ -703,7 +703,7 @@ void main() {
                   .done
                   .value =
               true;
-          await tester.pump();
+          await tester.pump(Motion.finale);
           await tap(find.text(l10n.backToLab));
           await tap(find.byTooltip(l10n.backToShelf));
         }
@@ -772,7 +772,7 @@ void main() {
                 .done
                 .value =
             true;
-        await tester.pump();
+        await tester.pump(Motion.finale);
         await tap(find.text(l10n.backToArchive));
         expect(find.byType(ArchiveScreen), findsOneWidget);
 

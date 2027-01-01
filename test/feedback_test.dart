@@ -67,6 +67,24 @@ void main() {
     expect(output.hits, hasLength(2));
   });
 
+  test('a score sounds higher the more of the round is done', () async {
+    final output = FakeOutput();
+    final feedback = await on(output);
+    feedback.score();
+    for (var landed = 1; landed < 8; landed++) {
+      feedback.score(landed / 8);
+    }
+    final pitches = output.scorePitches;
+    expect(pitches.first, 1);
+    for (var i = 1; i < pitches.length; i++) {
+      // At least a semitone, or nobody would hear it.
+      expect(pitches[i] / pitches[i - 1], greaterThan(1.059));
+    }
+    // An octave: more would turn the knock into a tick.
+    expect(pitches.last, lessThan(2));
+    expect(output.beats.toSet().map((b) => b.single).toSet(), {(40, 170)});
+  });
+
   test('a phone set to silent vibrates but makes no sound', () async {
     final output = FakeOutput(silent: true);
     final feedback = await on(output);
