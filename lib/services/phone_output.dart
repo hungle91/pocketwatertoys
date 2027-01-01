@@ -66,11 +66,7 @@ class PhoneOutput implements FeedbackOutput {
     final source = _sounds[sound];
     if (source == null) return;
     _try(() {
-      // Paused, so that it does not start before it has its pitch.
-      final handle = _soloud.play(source, volume: volume, paused: true);
-      _soloud
-        ..setRelativePlaySpeed(handle, pitch)
-        ..setPause(handle, false);
+      _soloud.play(source, volume: volume, scale: pitch);
     });
   }
 

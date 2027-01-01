@@ -559,18 +559,18 @@ abstract final class TankTokens {
   static const bubbleMax = 0.13;
 
   /// The most bubbles there are at once.
-  static const bubbles = 160;
+  static const mostBubbles = 160;
 
   /// The bubbles that burst out where a piece lands: how many, how far from its
   /// middle they start, so that they do not hide it, and how fast they are in
-  /// m/s. They calm down within about [bubbleCalm] seconds.
-  static const burst = 14, burstFrom = 0.35;
+  /// m/s. Every [bubbleCalm] seconds they lose about two thirds of that speed.
+  static const burstBubbles = 14, burstFrom = 0.35;
   static const burstSlow = 0.8, burstFast = 3.5;
   static const bubbleCalm = 0.5;
 
   /// Those that shoot up from the floor after the last piece, and the speed of
   /// the fastest one, which takes it to the lid while the result card waits.
-  static const finale = 120, finaleFast = 16.0;
+  static const finaleBubbles = 120, finaleFast = 16.0;
   static const frameDp = 5.0;
   static const strandDp = 1.6;
   static const bubbleRimDp = 1.2;
