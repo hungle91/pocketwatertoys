@@ -876,11 +876,12 @@ class _ToyCaseState extends State<ToyCase> {
     final (duration, curve) = Motion.fast;
     return Semantics(
       button: true,
-      label: widget.label,
-      value: switch (widget.medal) {
-        null => null,
-        final medal => medalName(AppLocalizations.of(context), medal),
-      },
+      // Not as the value, which Android reads out before the label.
+      label: [
+        widget.label,
+        if (widget.medal case final medal?)
+          medalName(AppLocalizations.of(context), medal),
+      ].join('\n'),
       child: GestureDetector(
         onTapDown: (_) => _press(true),
         onTapUp: (_) => _press(false),
