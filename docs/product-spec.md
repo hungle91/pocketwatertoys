@@ -178,7 +178,7 @@ Thứ tự làm Phase 4:
 2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Ống heo và xu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của đồng xu và kệ bốn món trên máy thật.
 3. **Đã xong mã (30/12/2026).** Thêm tiếng Pháp, Đức và Hàn (#44). Bố cục không tràn ở 360 dp, tới cỡ chữ 2,0 ở các màn có test cỡ đó. Chưa xem trên máy; bản dịch chưa có người bản ngữ xem lại.
 
-Phase 5, đề xuất (01/01/2027). #80 đã xong (01/01/2027): tác giả duyệt trên Xiaomi 13T và báo H6 đạt với bản release, không kèm con số. #81 đã xong mã (01/01/2027) và chờ tác giả duyệt trên máy thật; chưa mục nào khác được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
+Phase 5, đề xuất (01/01/2027). #80 đã xong (01/01/2027): tác giả duyệt trên Xiaomi 13T và báo H6 đạt với bản release, không kèm con số. #81 đã xong (01/01/2027): tác giả duyệt trên máy thật, H6 chưa đo lại với quầng sáng; chưa mục nào khác được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
 
 Lý do, từ mã và từ người chơi giả lập bấm bơm ngẫu nhiên (30 ván mỗi món trên bể tự do, trung vị giây mà vật thứ n vào đích; người thật chưa đo):
 
