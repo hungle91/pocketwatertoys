@@ -96,7 +96,7 @@ Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mụ
 
 Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 310 giây, Water Hoops 110, Câu cá 180 và Thả xu 190 (trung vị của 1000 ván, 01/01/2027); người thật chưa đo.
 
-Hai vật cuối của một ván được giúp, ở mọi chế độ (#82): Câu cá và Thả xu chỉ phải giữ nửa thời gian và được tính từ xa hơn một chút; ở Ring Toss và Water Hoops, nước đẩy nhẹ một vật đang ở ngay trên đích về phía đích. Nhờ vậy vật cuối chiếm 19–24% thời gian của một ván với người chơi giả lập, thay vì 34–41%; tác giả đặt đích là nhiều nhất 25%. Chi tiết ở `docs/system-design.md` mục 4.1.
+Hai vật cuối của một ván được giúp, ở mọi chế độ, trừ ở đích làm phá luật (#82): Câu cá và Thả xu chỉ phải giữ nửa thời gian và được tính từ xa hơn một chút; ở Ring Toss và Water Hoops, nước đẩy nhẹ một vật đang ở ngay trên đích về phía đích. Nhờ vậy vật cuối chiếm 19–24% thời gian của một ván với người chơi giả lập, thay vì 34–41%; tác giả đặt đích là nhiều nhất 25%. Chi tiết ở `docs/system-design.md` mục 4.1.
 
 | | Ring Toss | Water Hoops | Câu cá | Thả xu |
 |---|---|---|---|---|
