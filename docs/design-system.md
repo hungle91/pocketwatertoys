@@ -322,7 +322,7 @@ Bố cục màn chơi: bể chiếm phần trên, bảng bơm chiếm ít nhất
 | `motion.fast` | 120 ms, easeOut | nút lún, biểu tượng đổi trạng thái (trừ nút đổ lại, mục 9.4) |
 | `motion.base` | 220 ms, easeOutCubic | lớp kết quả và bảng chọn vỏ hiện ra, chuyển trang; quầng sáng sau đích thu lại, đều theo thời gian (mục 9.3) |
 | `motion.slow` | 400 ms, easeInOut | món đồ được "cầm lên" từ kệ **(chưa làm)** |
-| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của thử thách, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới", huy chương và sao đạt được trên lớp kết quả (mục 9.5) |
+| `motion.pop` | 300 ms, easeOutBack | thẻ gợi ý của hướng dẫn, thẻ luật của ván có sao, thẻ đầu ván của Thả xu, thẻ và nút clay nảy lại khi nhả; vật vừa chạm chỗ (mục 9.3); nhãn "Kỷ lục mới", huy chương và sao đạt được trên lớp kết quả (mục 9.5) |
 | `motion.finale` | 800 ms | từ lúc vật cuối chạm chỗ tới lúc lớp kết quả hiện; bọt nổi khắp bể trong lúc đó |
 | `motion.line` | 120 ms | từ một dòng của lớp kết quả tới dòng sau |
 | `motion.shake` | 300 ms | đích lắc khi một vật suýt vào (mục 9.3) |
@@ -342,7 +342,7 @@ Mỗi tín hiệu có cả rung và tiếng, trừ `feedback.tap` chỉ có rung
 | `feedback.hit` | vật chạm vật, hoặc vật chạm cọc, rổ hay nền bể | không, để không lẫn với rung bơm và nhịp ghi điểm | tiếng nhựa nhẹ khi vật chạm vật, trầm và rỗng hơn khi chạm cọc, rổ hay nền; to theo lực va, luôn nhỏ hơn tiếng ghi điểm |
 | `feedback.nearMiss` | một vật suýt vào đích: rời đi sau ít nhất nửa thời gian phải giữ; cách nhau ít nhất 1 giây | không, vì thường xảy ra lúc đang giữ bơm. Tắt tiếng thì vẫn thấy đích lắc; tắt tiếng và giảm chuyển động thì còn quầng sáng thu lại (mục 9.3) | một giọt nước trượt xuống thấp, ngược với giai điệu đi lên khi xong ván; nhỏ hơn tiếng ghi điểm |
 | `feedback.tap` | chạm nút giao diện (nút Back của hệ thống thì không) | rất nhẹ: 60, 15 ms | không |
-| `feedback.locked` | chạm vào thứ bị khóa; mất một sao giữa ván thử thách | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
+| `feedback.locked` | chạm vào thứ bị khóa; mất một sao giữa ván có sao (mục 9.4) | hai nhịp nhẹ: 90, 20 ms | tiếng "cộc" |
 
 Rung bơm dừng ở khoảng 40% sức motor để nhịp ghi điểm nổi lên được. Tác giả đã duyệt trên Xiaomi 13T (24/12/2026), chưa thử trên iPhone.
 
@@ -467,7 +467,7 @@ Icon app là `art/icon-ring.png`; adaptive icon của Android đặt ảnh vào 
 Màn chơi Ring Toss với 3 vòng `piece.1`–`piece.3`, trong vỏ, nền và bộ trang trí đang chọn của Ring Toss. Thanh trên có bốn chấm tiến độ ở giữa và nút chữ "Bỏ qua" ở cuối dòng (`text.label`, `color.ink`), không có nút về kệ, bộ đếm và nút đổ lại.
 
 - **Chấm tiến độ:** mỗi bước một chấm 10 dp, bước đang làm 14 dp. Bước đã xong `color.success`, bước đang làm `color.action`, còn lại `color.surface.card`; viền `color.ink`.
-- **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền clay `color.action` không có góc sáng (mục 5.1), `radius.clay`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới. Thẻ luật của thử thách (mục 9.15) dùng cùng thẻ này.
+- **Thẻ gợi ý:** một câu ngắn `text.heading` màu trắng trên nền clay `color.action` không có góc sáng (mục 5.1), `radius.clay`, nằm ở đầu bể và phía trên cọc cao nhất. Không nhận chạm. Hiện bằng `motion.pop`; khi giảm chuyển động thì mờ dần theo `motion.fast`. Trình đọc màn hình tự đọc câu mới. Thẻ luật (mục 9.15) dùng cùng thẻ này.
 - **Lời khen:** xong mỗi bước trong ba bước đầu, thẻ đổi sang nền `color.success` kèm dấu tích trong 1 giây rồi mới sang bước sau.
 - **Bàn tay:** bàn tay trắng viền `color.piece.outline` diễn động tác nhấn, hoặc nhả ở bước 2, lặp lại mỗi 2,2 giây trên nút bơm mà gợi ý đang nói tới. Chỉ hiện khi người chơi chưa làm theo.
 - **Vòng hơi:** cung `color.action` quanh nút bơm đó, vơi và đầy theo hơi thật, trên nền vòng trắng; dưới 25% hơi thì chuyển `color.danger`. Bán kính 1,2 lần nút, dày 7 dp.
@@ -609,7 +609,7 @@ Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ v�
 
 Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Bể đã qua" `text.title`. Trang cuộn được khi chữ lớn. Một màn cho cả hai món. Từ trên xuống:
 
-1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Vì vậy lịch nằm thẳng trên nền, không có tấm clay: lề của tấm sẽ làm ô ngày hẹp hơn 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Ngày đã có sao thì dưới số ngày, sát đáy ô, có tổng số sao của hai món, `text.caption` cùng màu với số ngày: "★5", nhiều nhất là 6; hôm nay cũng có. Trình đọc màn hình đọc thêm "5 trên 6 sao" sau ngày. Ngày chưa có sao thì không có gì. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
+1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Vì vậy lịch nằm thẳng trên nền, không có tấm clay: lề của tấm sẽ làm ô ngày hẹp hơn 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Ngày đã có sao thì dưới số ngày, sát đáy ô, có tổng số sao của hai món, `text.caption` màu `color.ink` (trắng ở ngày đang chọn): "★5", nhiều nhất là 6. Hôm nay cũng có; riêng ngày 1 thì lịch chưa mở tới tháng mới. Ở ô có sao, số ngày nằm cao hơn một chút, và dòng sao không lớn quá 1,2 lần theo cỡ chữ của máy để không che số ngày. Trình đọc màn hình đọc thêm "5 trên 6 sao" sau ngày. Ngày chưa có sao thì không có gì. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
 2. Ngày đang chọn, viết đủ theo cách của ngôn ngữ, `text.heading`, ở giữa.
 3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món, sau tên là ba sao 16 dp màu trắng của món đó trong ngày đang chọn, đặc là đã đạt; trình đọc màn hình đọc "2 trên 3 sao". Chưa có Pro thì sau ba sao có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro. Món có ván dở của ngày khác, đã bơm ít nhất một lần, thì phía trên tên món trong nút có dòng `text.caption` màu trắng "Thay ván dở ngày 3 thg 2, 2027". Dòng này nằm trên để màn hình thấp không cắt mất riêng nó. Không hỏi bằng hộp thoại (mục 1, nguyên tắc 4).
 

@@ -107,8 +107,15 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
             '★$stars',
             semanticsLabel: AppLocalizations.of(context)
                 .starsOf(stars, toys.length * RuledTank.maxStars),
+            // Larger, they would cover the number. Those of the picked day are
+            // also on the buttons.
+            textScaler: MediaQuery.textScalerOf(context)
+                .clamp(maxScaleFactor: 1.2),
+            // Not the colour of the number: that of today is faint.
             style: AppText.caption.copyWith(
-              color: DefaultTextStyle.of(context).style.color,
+              color: details.states.contains(WidgetState.selected)
+                  ? AppColors.onAction
+                  : AppColors.ink,
             ),
           ),
         ),

@@ -33,7 +33,7 @@ Nguồn của Tank trong một Round: Free, Daily, Challenge, Lab hoặc Archive
 _Avoid_: loại chơi
 
 **Rule** (luật):
-Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng các cọc, hoặc vành hẹp. Challenge và Tank Daily có một Rule chính; Tank Free và Tank Lab không có Rule. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
+Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng các cọc, hoặc vành hẹp. Challenge và Tank Daily có một Rule chính và một mốc số Press (`RuledTank` trong mã); Tank Free và Tank Lab không có Rule. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
 _Avoid_: mode, biến thể
 
 **Suýt vào** (near miss):
@@ -108,7 +108,7 @@ Hoa văn trên vỏ, nút bơm và Piece, cùng một hình trên Target của m
 _Avoid_: hoa văn (chỉ là một phần của bộ), pattern, theme, phụ kiện
 
 **Milestone** (mốc mở khóa):
-Điều kiện mở một Backdrop, một Decor hoặc một Skin mãi mãi: số Round đã xong, tổng Star của các Challenge, hoặc Streak dài nhất từng đạt. Khác với mốc số Press của một Challenge.
+Điều kiện mở một Backdrop, một Decor hoặc một Skin mãi mãi: số Round đã xong, tổng Star của các Challenge, hoặc Streak dài nhất từng đạt. Khác với mốc số Press để có 3 Star.
 _Avoid_: thành tựu, achievement, cấp độ
 
 **Skin** (vỏ máy):

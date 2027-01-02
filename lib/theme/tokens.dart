@@ -314,7 +314,7 @@ abstract final class DailyTokens {
   static const icon = 16.0;
 }
 
-/// The stars of a challenge, and the page that lists the challenges.
+/// The stars of a round, and the page that lists the challenges.
 abstract final class ChallengeTokens {
   static const star = 16.0;
   static const ruleIcon = 24.0;
