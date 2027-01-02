@@ -10,6 +10,7 @@ import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pocketwatertoys/app/album.dart';
 import 'package:pocketwatertoys/app/archive.dart';
+import 'package:pocketwatertoys/app/backdrops.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/decors.dart';
 import 'package:pocketwatertoys/app/medals.dart';
@@ -30,6 +31,7 @@ import 'package:pocketwatertoys/services/analytics.dart';
 import 'package:pocketwatertoys/services/feedback.dart' as app;
 import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
+import 'package:pocketwatertoys/theme/backdrops.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
 import 'package:pocketwatertoys/theme/stickers.dart';
@@ -305,6 +307,10 @@ void main() {
         expect(find.text(l10n.starsLeft(16)), findsOneWidget);
         expect(find.text(l10n.daysLeft(5)), findsOneWidget);
         expect(clear(0), greaterThanOrEqualTo(0));
+
+        for (final backdrop in Backdrop.values) {
+          expectWholeWords(backdropName(l10n, backdrop));
+        }
 
         await tap(find.text(l10n.tabDecors));
         expect(find.text(l10n.decorPlain), findsOneWidget);
