@@ -106,7 +106,7 @@
   "challengeColorRings": "輪を同じ色の棒に通そう",
   "challengeColorHoops": "ボールを同じ色のゴールに入れよう",
   "challengePressLimit": "ポンプ{limit}回以内でクリア",
-  "challengeBalance": "{rings, plural, other{2本の棒の差は{rings}個まで}}",
+  "challengeBalance": "{rings, plural, other{棒どうしの差は{rings}個まで}}",
   "challengeNarrow": "せまいリング：ポンプ{limit}回以内でクリア",
   "challengeGoal": "ポンプ{goal}回以内で{stars}",
   "pressesOf": "ポンプ{most}回中{presses}回",

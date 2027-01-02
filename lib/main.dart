@@ -996,6 +996,14 @@ class _PlayScreenState extends State<PlayScreen> {
 
   Challenge? get _challenge => widget.challenge;
 
+  /// The tank with a rule that gives the round its stars; null in the modes
+  /// without stars.
+  late final RuledTank? _ruled = switch (widget.mode) {
+    Mode.challenge => _challenge,
+    Mode.daily || Mode.archive => dailyTank(widget.toy, _day!),
+    Mode.free || Mode.lab => null,
+  };
+
   /// The day of the daily tank, also of one gone by; null in the other modes. It
   /// stays when midnight passes on this screen.
   late final int? _day = widget.mode == Mode.daily
@@ -1005,8 +1013,7 @@ class _PlayScreenState extends State<PlayScreen> {
   late final TankGame game = TankGame(
     switch (widget.mode) {
       Mode.free => TankConfig.free(widget.toy),
-      Mode.daily || Mode.archive => dailyConfig(widget.toy, _day!),
-      Mode.challenge => _challenge!.tank,
+      Mode.daily || Mode.archive || Mode.challenge => _ruled!.tank,
       Mode.lab => labTank(widget.toy, labSetupOf(widget.toy, widget.store)),
     },
     skin: _skin,
@@ -1060,16 +1067,9 @@ class _PlayScreenState extends State<PlayScreen> {
   int? _streak;
 
   /// The stars of the round on screen: those it can still earn, or has earned
-  /// once it is done. 0 without a challenge.
+  /// once it is done. 0 in the modes without stars.
   int get _stars =>
-      _challenge?.stars(presses: game.sim.presses, broken: game.sim.broken) ??
-      0;
-
-  /// The challenge with [_stars], null in the other modes.
-  (Challenge, int)? get _earned => switch (_challenge) {
-    final challenge? => (challenge, _stars),
-    null => null,
-  };
+      _ruled?.stars(presses: game.sim.presses, broken: game.sim.broken) ?? 0;
 
   /// [_stars] when last looked at.
   int _starsBefore = 0;
@@ -1118,10 +1118,10 @@ class _PlayScreenState extends State<PlayScreen> {
       seconds: result.seconds,
       pumps: result.presses,
       challenge: challenge?.id,
-      stars: challenge == null ? null : _stars,
+      stars: _ruled == null ? null : _stars,
     );
-    if (widget.mode == Mode.daily) {
-      _finishDay(_day!);
+    if (_day case final day?) {
+      _finishDay(day);
     } else if (widget.mode == Mode.free) {
       store.records = records;
     }
@@ -1152,8 +1152,17 @@ class _PlayScreenState extends State<PlayScreen> {
   void _finishDay(int day) {
     final store = widget.store;
     final toy = widget.toy.name;
-    final again = store.daily.has(toy, day);
-    if (!again) store.daily = store.daily.finish(toy, day);
+    final daily = store.daily;
+    final earned = daily.withStars(
+      earnStars(daily.stars, Daily.keyOf(toy, day), _stars),
+    );
+    if (widget.mode == Mode.archive) {
+      // Worth its stars, but too late for the streak.
+      store.daily = earned;
+      return;
+    }
+    final again = daily.has(toy, day);
+    store.daily = again ? earned : earned.finish(toy, day);
     final streak = _streak = streakOn(day, store.daily.done);
     if (!again) widget.analytics.dailyDone(toy, streak: streak);
   }
@@ -1223,6 +1232,7 @@ class _PlayScreenState extends State<PlayScreen> {
     _sharing = true;
     _feedback.tap();
     widget.analytics.shared(widget.toy.name, widget.mode.name);
+    final challenge = _challenge;
     try {
       final png = await drawShareImage(
         context,
@@ -1234,7 +1244,7 @@ class _PlayScreenState extends State<PlayScreen> {
           result,
           day: _day,
           streak: _streak,
-          challenge: _earned,
+          challenge: challenge == null ? null : (challenge, _stars),
           lab: widget.mode == Mode.lab,
         ),
       );
@@ -1276,7 +1286,7 @@ class _PlayScreenState extends State<PlayScreen> {
     final l10n = AppLocalizations.of(context);
     game.reduceMotion = reduceMotionOf(context, widget.store);
     final canUndo = _undoRound != null;
-    final challenge = _challenge;
+    final ruled = _ruled;
     return Scaffold(
       backgroundColor: _skin.caseColor,
       body: SafeArea(
@@ -1340,8 +1350,7 @@ class _PlayScreenState extends State<PlayScreen> {
                                   ),
                                 ),
                               ),
-                              if (challenge != null)
-                                ChallengeTally(game, challenge),
+                              if (ruled != null) StarTally(game, ruled),
                               if (widget.mode == Mode.free)
                                 MedalTally(game, widget.toy),
                             ],
@@ -1381,7 +1390,7 @@ class _PlayScreenState extends State<PlayScreen> {
                       alignment: Alignment.topCenter,
                       children: [
                         TankView(game, backdrop: _backdrop),
-                        if (challenge != null) RuleCard(game, challenge),
+                        if (ruled != null) RuleCard(game, ruled),
                         // Until the player has finished a round of it.
                         if (widget.toy == Toy.coins &&
                             !widget.store.records.bestSeconds.containsKey(_key))
@@ -1401,12 +1410,12 @@ class _PlayScreenState extends State<PlayScreen> {
               builder: (_, result, _) => result == null
                   ? const SizedBox.shrink()
                   : Align(
-                      alignment: const Alignment(0, -0.2),
+                      alignment: const Alignment(0, -0.3),
                       child: ResultCard(
                         result,
                         mode: widget.mode,
                         streak: _streak,
-                        challenge: _earned,
+                        ruled: ruled == null ? null : (ruled, _stars),
                         medal: widget.mode == Mode.free
                             ? medalFor(widget.toy, result.presses)
                             : null,

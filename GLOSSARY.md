@@ -33,7 +33,7 @@ Nguồn của Tank trong một Round: Free, Daily, Challenge, Lab hoặc Archive
 _Avoid_: loại chơi
 
 **Rule** (luật):
-Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng hai cọc, hoặc vành hẹp. Một Tank có thể có nhiều Rule; mặc định là không có. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
+Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng các cọc, hoặc vành hẹp. Challenge và Tank Daily có một Rule chính; Tank Free và Tank Lab không có Rule. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
 _Avoid_: mode, biến thể
 
 **Suýt vào** (near miss):
@@ -45,7 +45,7 @@ Phần của Round từ khi chỉ còn 2 Piece chưa được tính. Từ đó P
 _Avoid_: màn cuối, endgame
 
 **Phá luật** (break a rule):
-Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để hai cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
+Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để các cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
 _Avoid_: thua, thất bại, game over
 
 **Challenge** (thử thách):
@@ -53,7 +53,7 @@ Một Tank cố định có một Rule chính và một mốc số Press (`goal`
 _Avoid_: màn, level, nhiệm vụ
 
 **Star** (sao):
-Kết quả của một Round trên một Challenge, từ 1 đến 3: xong Round; không phá Rule; không phá Rule và số Press không vượt mốc. App giữ số Star cao nhất của từng Challenge, nên chơi lại không làm mất Star. Giữa Round, đây là số Star mà Round đó còn đạt được.
+Kết quả của một Round trên một Challenge hoặc một Tank Daily (cả trong Archive), từ 1 đến 3: xong Round; không phá Rule; không phá Rule và số Press không vượt mốc. App giữ số Star cao nhất của từng Challenge và của Tank từng ngày, nên chơi lại không làm mất Star. Milestone chỉ đếm Star của Challenge. Giữa Round, đây là số Star mà Round đó còn đạt được.
 _Avoid_: điểm, huy chương
 
 **Medal** (huy chương):
@@ -65,7 +65,7 @@ Nơi người có Pro tự chỉnh một Tank cho từng Toy: độ đặc của
 _Avoid_: trình tạo màn, level editor, sandbox
 
 **Archive** (bể đã qua):
-Tank Daily của những ngày trước hôm nay, dành cho người có Pro. Round trên Tank đó có Mode là Archive, và không tính vào Streak.
+Tank Daily của những ngày trước hôm nay, dành cho người có Pro. Round trên Tank đó có Mode là Archive, được ghi Star cho ngày của Tank, và không tính vào Streak.
 _Avoid_: lịch sử, chơi bù
 
 **Pump** (bơm):
@@ -76,7 +76,7 @@ Một lần giữ một Pump rồi nhả. "Số lần bơm" là số Press trong
 _Avoid_: pump (khi nói về số lần)
 
 **Record** (kỷ lục):
-Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác. Challenge cũng không có: app giữ số Star cao nhất thay cho Record. Lab cũng không có, vì người chơi đổi được Tank. Archive không có, như Daily. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
+Kết quả tốt nhất của một Toy trong một Mode. Daily không có Record, vì mỗi ngày một Tank khác; app giữ số Star cao nhất của từng ngày. Challenge cũng không có: app giữ số Star cao nhất thay cho Record. Lab cũng không có, vì người chơi đổi được Tank. Archive không có, như Daily. Thời gian tốt nhất và số Press tốt nhất là hai Record riêng, có thể đến từ hai Round khác nhau.
 _Avoid_: high score, điểm cao
 
 **Streak** (chuỗi ngày):
@@ -108,7 +108,7 @@ Hoa văn trên vỏ, nút bơm và Piece, cùng một hình trên Target của m
 _Avoid_: hoa văn (chỉ là một phần của bộ), pattern, theme, phụ kiện
 
 **Milestone** (mốc mở khóa):
-Điều kiện mở một Backdrop, một Decor hoặc một Skin mãi mãi: số Round đã xong, tổng Star, hoặc Streak dài nhất từng đạt. Khác với mốc số Press của một Challenge.
+Điều kiện mở một Backdrop, một Decor hoặc một Skin mãi mãi: số Round đã xong, tổng Star của các Challenge, hoặc Streak dài nhất từng đạt. Khác với mốc số Press của một Challenge.
 _Avoid_: thành tựu, achievement, cấp độ
 
 **Skin** (vỏ máy):

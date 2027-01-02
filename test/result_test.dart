@@ -75,7 +75,7 @@ void main() {
     Future<void> show(
       WidgetTester tester, {
       bool reduceMotion = false,
-      (Challenge, int)? challenge,
+      (RuledTank, int)? ruled,
     }) => tester.pumpWidget(
       MaterialApp(
         localizationsDelegates: AppLocalizations.localizationsDelegates,
@@ -90,9 +90,9 @@ void main() {
                 newBestSeconds: true,
                 newBestPresses: false,
               ),
-              mode: challenge == null ? Mode.free : Mode.challenge,
-              challenge: challenge,
-              medal: challenge == null ? Medal.silver : null,
+              mode: ruled == null ? Mode.free : Mode.challenge,
+              ruled: ruled,
+              medal: ruled == null ? Medal.silver : null,
               opened: const {Skin.mint, Decor.dots},
               reduceMotion: reduceMotion,
               onShare: (_) {},
@@ -154,12 +154,11 @@ void main() {
         ],
       ),
     };
-    for (final MapEntry(key: name, value: (challenge, finders))
-        in lines.entries) {
+    for (final MapEntry(key: name, value: (ruled, finders)) in lines.entries) {
       for (final reduceMotion in [false, true]) {
         testWidgets('its lines come one after another after $name '
             '(reduced motion: $reduceMotion)', (tester) async {
-          await show(tester, challenge: challenge, reduceMotion: reduceMotion);
+          await show(tester, ruled: ruled, reduceMotion: reduceMotion);
           final frames = await watch(tester, finders, seen);
           expect(frames.first, everyElement(0));
           expect(frames.last, everyElement(1));
@@ -183,13 +182,13 @@ void main() {
       final badge = find.text(l10n.newRecord);
       final star = find.byIcon(Icons.star).last;
       final missed = find.byIcon(Icons.star_border);
-      for (final (finder, challenge, pops) in [
+      for (final (finder, ruled, pops) in [
         (badge, null, true),
         (find.byType(MedalMark), null, true),
         (star, (challenges.first, 2), true),
         (missed, (challenges.first, 2), false),
       ]) {
-        await show(tester, challenge: challenge);
+        await show(tester, ruled: ruled);
         final seen = await sizes(finder);
         expect(seen.first, pops ? 0 : 1);
         expect(
@@ -199,7 +198,7 @@ void main() {
         expect(seen.last, 1);
         await tester.pumpWidget(const SizedBox());
 
-        await show(tester, challenge: challenge, reduceMotion: true);
+        await show(tester, ruled: ruled, reduceMotion: true);
         expect(await sizes(finder), everyElement(1));
         await tester.pumpWidget(const SizedBox());
       }

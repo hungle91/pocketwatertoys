@@ -14,8 +14,8 @@ import 'tank_view.dart';
 
 String challengeRoute(Challenge challenge) => '/challenges/${challenge.id}';
 
-/// [stars] with those of a finished round on the challenge [id]. They only
-/// ever grow.
+/// [stars] with those of a finished round on the tank [id], a challenge or that
+/// of a day. They only ever grow.
 Map<String, int> earnStars(Map<String, int> stars, String id, int earned) => {
   ...stars,
   id: math.max(earned, stars[id] ?? 0),
@@ -26,15 +26,15 @@ Map<String, int> earnStars(Map<String, int> stars, String id, int earned) => {
 int totalStars(Map<String, int> stars, {List<Challenge> of = challenges}) =>
     of.fold(0, (sum, c) => sum + (stars[c.id] ?? 0));
 
-/// The rule of [challenge] as an instruction.
-String ruleText(AppLocalizations l10n, Challenge challenge) {
-  final tank = challenge.tank;
-  return switch (challenge.rule) {
+/// The rule of [ruled] as an instruction.
+String ruleText(AppLocalizations l10n, RuledTank ruled) {
+  final tank = ruled.tank;
+  return switch (ruled.rule) {
     Rule.color => switch (tank.toy) {
       Toy.rings => l10n.challengeColorRings,
       Toy.hoops => l10n.challengeColorHoops,
       Toy.fishing ||
-      Toy.coins => throw UnsupportedError('no challenge of ${tank.toy}'),
+      Toy.coins => throw UnsupportedError('no rule of ${tank.toy}'),
     },
     Rule.pressLimit => l10n.challengePressLimit(tank.pressLimit!),
     Rule.balance => l10n.challengeBalance(tank.balance!),
@@ -56,21 +56,22 @@ List<Challenge> challengesOf(Toy toy) => [
     if (challenge.tank.toy == toy) challenge,
 ];
 
-/// The stars of one challenge, told apart by their shape.
+/// The stars of one tank, told apart by their shape.
 class Stars extends StatelessWidget {
-  const Stars(this.count, {super.key});
+  const Stars(this.count, {super.key, this.color = AppColors.ink});
 
   final int count;
+  final Color color;
 
   @override
   Widget build(BuildContext context) => Row(
     mainAxisSize: MainAxisSize.min,
     children: [
-      for (var i = 0; i < Challenge.maxStars; i++)
+      for (var i = 0; i < RuledTank.maxStars; i++)
         Icon(
           i < count ? Icons.star : Icons.star_border,
           size: ChallengeTokens.star,
-          color: AppColors.ink,
+          color: color,
         ),
     ],
   );
@@ -78,31 +79,31 @@ class Stars extends StatelessWidget {
 
 /// The rule and the goal of a round, until its first press.
 class RuleCard extends StatelessWidget {
-  const RuleCard(this.game, this.challenge, {super.key});
+  const RuleCard(this.game, this.ruled, {super.key});
 
   final TankGame game;
-  final Challenge challenge;
+  final RuledTank ruled;
 
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    const most = Challenge.maxStars;
+    const most = RuledTank.maxStars;
     return StartCard(
       game,
-      title: ruleText(l10n, challenge),
-      line: l10n.challengeGoal('★' * most, challenge.goal),
-      lineLabel: l10n.challengeGoal(l10n.starsOf(most, most), challenge.goal),
+      title: ruleText(l10n, ruled),
+      line: l10n.challengeGoal('★' * most, ruled.goal),
+      lineLabel: l10n.challengeGoal(l10n.starsOf(most, most), ruled.goal),
     );
   }
 }
 
 /// In the play bar: the stars that the round can still earn, and its presses
 /// out of those that keep them.
-class ChallengeTally extends StatelessWidget {
-  const ChallengeTally(this.game, this.challenge, {super.key});
+class StarTally extends StatelessWidget {
+  const StarTally(this.game, this.ruled, {super.key});
 
   final TankGame game;
-  final Challenge challenge;
+  final RuledTank ruled;
 
   @override
   Widget build(BuildContext context) {
@@ -111,15 +112,15 @@ class ChallengeTally extends StatelessWidget {
       valueListenable: game.tally,
       builder: (_, tally, _) {
         final (:presses, :broken) = tally;
-        final stars = challenge.stars(presses: presses, broken: broken);
-        final most = challenge.pressTarget(presses: presses, broken: broken);
+        final stars = ruled.stars(presses: presses, broken: broken);
+        final most = ruled.pressTarget(presses: presses, broken: broken);
         return Row(
           children: [
             const SizedBox(width: Space.md),
             Semantics(
               container: true,
               liveRegion: true,
-              label: l10n.starsOf(stars, Challenge.maxStars),
+              label: l10n.starsOf(stars, RuledTank.maxStars),
               child: Stars(stars),
             ),
             if (most != null) ...[
@@ -171,7 +172,7 @@ class StarCount extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final earned = totalStars(stars, of: of);
-    final total = of.length * Challenge.maxStars;
+    final total = of.length * RuledTank.maxStars;
     return Text(
       '$earned / $total',
       semanticsLabel: AppLocalizations.of(context).starsOf(earned, total),

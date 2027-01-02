@@ -1,24 +1,19 @@
 import 'tank_config.dart';
 
-/// What a challenge asks for. A narrow rim comes with a press limit.
+/// What a tank with stars asks for. A narrow rim comes with a press limit.
 enum Rule { color, pressLimit, balance, narrow }
 
-/// A tank with a rule, and what a round on it is worth.
-class Challenge {
-  const Challenge(this.id, this.tank, {required this.goal});
+/// A tank with a rule, and what a round on it is worth: a challenge, or the
+/// daily tank.
+class RuledTank {
+  const RuledTank(this.tank, {required this.goal});
 
-  /// The key of its stars in storage. From 1.0 on an id stays with its
-  /// challenge and is never used again, whatever the order of the list.
-  final String id;
   final TankConfig tank;
 
   /// The most presses that still earn the third star.
   final int goal;
 
   static const maxStars = 3;
-
-  /// Names its unfinished round in storage.
-  String get key => '${Mode.challenge.name}.$id';
 
   /// The main rule of the tank.
   Rule get rule => tank.narrow
@@ -44,6 +39,18 @@ class Challenge {
         2 => tank.pressLimit,
         _ => null,
       };
+}
+
+/// One of the tanks of [challenges].
+class Challenge extends RuledTank {
+  const Challenge(this.id, super.tank, {required super.goal});
+
+  /// The key of its stars in storage. From 1.0 on an id stays with its
+  /// challenge and is never used again, whatever the order of the list.
+  final String id;
+
+  /// Names its unfinished round in storage.
+  String get key => '${Mode.challenge.name}.$id';
 }
 
 /// Every challenge, from easy to hard within each toy. Each tank has one

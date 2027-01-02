@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
+import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 
@@ -43,15 +44,15 @@ void main() {
       () {
         expect((days.first, days.last), (20270101, 20361231));
         for (final day in days) {
-          final tank = drawDaily(toy, day);
-          expect(tank, isNotNull, reason: '$day');
-          expect(tank!.valid, isTrue, reason: '$day');
-          expect(dailyConfig(toy, day).toJson(), tank.toJson());
+          final ruled = drawDaily(toy, day);
+          expect(ruled, isNotNull, reason: '$day');
+          expect(ruled!.tank.valid, isTrue, reason: '$day');
+          expect(dailyTank(toy, day).tank.toJson(), ruled.tank.toJson());
         }
       },
     );
 
-    String tankJson(int day) => jsonEncode(dailyConfig(toy, day).toJson());
+    String tankJson(int day) => jsonEncode(dailyTank(toy, day).tank.toJson());
 
     test('$toy: a day has one tank', () {
       expect(tankJson(20270101), tankJson(20270101));
@@ -63,10 +64,10 @@ void main() {
     });
   }
 
-  // Every tank of the ten years and the sizes it is built with, as one hash
-  // for each toy. Until version 1.0, replace a hash when the draw,
+  // Every tank of the ten years with its goal, and the sizes it is built with,
+  // as one hash for each toy. Until version 1.0, replace a hash when the draw,
   // [TankConfig.valid] or a size changes on purpose. From 1.0 on a day keeps
-  // its tank for good: two versions of the app, and the archive of past days,
+  // its tank and its goal for good: two versions of the app, and the archive of past days,
   // must show the same one. A change then starts on a day, and the days
   // before it keep their hash.
   final sizes = [
@@ -78,13 +79,14 @@ void main() {
     ballR,
     pegR,
     hoopHalf,
+    narrowHoopHalf,
     netDepth,
     netBottomHalf,
     for (final (x, y) in floorLine) ...[x, y],
   ].join(' ');
   for (final (toy, hash) in [
-    (Toy.rings, '-3a1a122c2e42604c'),
-    (Toy.hoops, '3a59217383cac3dc'),
+    (Toy.rings, '-298dbdd155beecad'),
+    (Toy.hoops, '5721d5d5d6f1d6c8'),
   ]) {
     test('$toy: every day has the tank it had before', () {
       var fnv = 0xcbf29ce484222325;
@@ -96,7 +98,8 @@ void main() {
 
       mix(sizes);
       for (final day in days) {
-        mix(jsonEncode(dailyConfig(toy, day).toJson()));
+        final RuledTank(:tank, :goal) = dailyTank(toy, day);
+        mix('${jsonEncode(tank.toJson())} $goal');
       }
       expect(fnv.toRadixString(16), hash);
     });
@@ -104,37 +107,135 @@ void main() {
 
   // [TankConfig.valid] allows more than the draw does, so these hold the draw
   // to its own ranges, and to every value in them.
-  test('ten years of hoops tanks use the whole of what the draw allows', () {
-    final counts = <int>{}, middleRims = <int>{};
-    final leftRims = <int>{}, rightRims = <int>{};
+  Map<Rule, List<RuledTank>> byRule(Toy toy) {
+    final tanks = <Rule, List<RuledTank>>{};
     for (final day in days) {
-      final tank = dailyConfig(Toy.hoops, day);
-      final colors = [for (var i = 0; i < tank.pieceCount; i++) i % 4];
-      expect(tank.pieceColors, colors);
-      expect([for (final hoop in tank.hoops) hoop.x], [1.2, 3.0, 4.8]);
-      counts.add(tank.pieceCount);
-      leftRims.add(tenths(tank.hoops[0].y));
-      middleRims.add(tenths(tank.hoops[1].y));
-      rightRims.add(tenths(tank.hoops[2].y));
+      final ruled = dailyTank(toy, day);
+      (tanks[ruled.rule] ??= []).add(ruled);
     }
-    expect(counts, range(5, 8));
-    expect(leftRims, range(46, 80));
+    // Each rule about one day in three.
+    for (final MapEntry(key: rule, value: ofRule) in tanks.entries) {
+      expect(
+        ofRule.length / days.length,
+        inInclusiveRange(0.30, 0.37),
+        reason: '$rule',
+      );
+    }
+    return tanks;
+  }
+
+  /// The number of pieces, the goal and the press limit of each tank.
+  Set<(int, int, int?)> numbers(List<RuledTank> tanks) => {
+    for (final RuledTank(:tank, :goal) in tanks)
+      (tank.pieceCount, goal, tank.pressLimit),
+  };
+
+  test('hoops: a third of the days each match the colours, limit the presses '
+      'and have narrow rims', () {
+    final tanks = byRule(Toy.hoops);
+    expect(
+      tanks.keys,
+      unorderedEquals([Rule.color, Rule.pressLimit, Rule.narrow]),
+    );
+    expect(numbers(tanks[Rule.color]!), {(4, 30, null), (6, 40, null)});
+    expect(numbers(tanks[Rule.pressLimit]!), {
+      (5, 30, 50), (6, 35, 60), (7, 40, 65), (8, 45, 75), //
+    });
+    expect(numbers(tanks[Rule.narrow]!), {
+      (4, 35, 60), (5, 40, 65), (6, 45, 75), //
+    });
+  });
+
+  test('rings: a third of the days each match the colours, limit the presses '
+      'and keep the balance', () {
+    final tanks = byRule(Toy.rings);
+    expect(
+      tanks.keys,
+      unorderedEquals([Rule.color, Rule.pressLimit, Rule.balance]),
+    );
+    expect(numbers(tanks[Rule.color]!), {(4, 60, null), (6, 70, null)});
+    expect(numbers(tanks[Rule.pressLimit]!), {
+      (6, 70, 115), (7, 75, 125), (8, 80, 135), (9, 85, 140), (10, 90, 150), //
+    });
+    expect(numbers(tanks[Rule.balance]!), {
+      for (final (count, goal) in [
+        (6, 70),
+        (7, 75),
+        (8, 80),
+        (9, 85),
+        (10, 90),
+      ])
+        (count, goal, null),
+    });
+    expect({for (final r in tanks[Rule.balance]!) r.tank.balance}, {2});
+  });
+
+  test('ten years of hoops tanks use the whole of what the draw allows', () {
+    final middleRims = <int>{}, sideRims = <int>{};
+    final pairs = <(int?, int?)>{};
+    final lefts = <int>{}, middles = <int>{}, rights = <int>{};
+    final narrowMiddleRims = <int>{}, narrowSideRims = <int>{};
+    for (final day in days) {
+      final ruled = dailyTank(Toy.hoops, day);
+      final [left, middle, right] = ruled.tank.hoops;
+      final pieces = ruled.tank.pieceColors;
+      if (ruled.rule == Rule.narrow) {
+        lefts.add(tenths(left.x));
+        middles.add(tenths(middle.x));
+        rights.add(tenths(right.x));
+        narrowMiddleRims.add(tenths(middle.y));
+        narrowSideRims.addAll([tenths(left.y), tenths(right.y)]);
+      } else {
+        expect([left.x, middle.x, right.x], [1.2, 3.0, 4.8]);
+        middleRims.add(tenths(middle.y));
+        sideRims.addAll([tenths(left.y), tenths(right.y)]);
+      }
+      expect(middle.color, isNull);
+      if (ruled.rule == Rule.color) {
+        pairs.add((left.color, right.color));
+        final two = [left.color, right.color];
+        expect(pieces, [for (var i = 0; i < pieces.length; i++) two[i % 2]]);
+      } else {
+        expect([left.color, right.color], [null, null]);
+        expect(pieces, [for (var i = 0; i < pieces.length; i++) i % 4]);
+      }
+    }
     expect(middleRims, range(60, 80));
-    expect(rightRims, range(46, 80));
+    expect(sideRims, range(46, 80));
+    expect(pairs, {
+      for (var a = 0; a < 4; a++)
+        for (var b = 0; b < 4; b++)
+          if (a != b) (a, b),
+    });
+    // From either glass, 0.7 to 0.9 with a middle hoop 1.8 or more away.
+    final left = {...range(7, 9), ...range(12, 17)};
+    expect(lefts, left);
+    expect(rights, {for (final x in left) 60 - x});
+    expect(middles, {...range(25, 27), ...range(33, 35)});
+    expect(narrowMiddleRims, range(60, 70));
+    expect(narrowSideRims, range(46, 70));
   });
 
   test('ten years of rings tanks use the whole of what the draw allows', () {
-    final counts = <int>{}, lefts = <int>{}, rights = <int>{}, gaps = <int>{};
+    final lefts = <int>{}, rights = <int>{}, gaps = <int>{};
     final leftBases = <int>{}, rightBases = <int>{};
-    final lows = <int>{}, highs = <int>{};
+    final lows = <int>{}, highs = <int>{}, pegColors = <int>{};
     var threePegs = 0, highFirsts = 0, rightmosts = 0;
     for (final day in days) {
-      final tank = dailyConfig(Toy.rings, day);
-      final colors = [for (var i = 0; i < tank.pieceCount; i++) i % 5];
-      expect(tank.pieceColors, colors);
-      counts.add(tank.pieceCount);
+      final ruled = dailyTank(Toy.rings, day);
+      final tank = ruled.tank;
+      final matched = ruled.rule == Rule.color;
+      final colors = matched
+          ? [for (final peg in tank.pegs) peg.color!]
+          : const [0, 1, 2, 3, 4];
+      expect(colors.toSet(), hasLength(colors.length));
+      if (matched) pegColors.addAll(colors);
+      expect(tank.pieceColors, [
+        for (var i = 0; i < tank.pieceCount; i++) colors[i % colors.length],
+      ]);
       for (final peg in tank.pegs) {
         expect(tenths(peg.top) - tenths(peg.base), 24);
+        if (!matched) expect(peg.color, isNull);
       }
       final base = [for (final peg in tank.pegs) tenths(peg.base)];
       if (tank.pegs.length == 2) {
@@ -147,6 +248,8 @@ void main() {
         if (right == 47) rightmosts++;
       } else {
         threePegs++;
+        // Four rings in three colours would leave one peg with a single ring.
+        if (matched) expect(tank.pieceCount, 6);
         expect([for (final peg in tank.pegs) peg.x], [1.3, 3.0, 4.7]);
         final highFirst = base[0] > base[1];
         if (highFirst) highFirsts++;
@@ -156,7 +259,7 @@ void main() {
         (highFirst ? lows : highs).add(base[1]);
       }
     }
-    expect(counts, range(6, 10));
+    expect(pegColors, range(0, 4));
     expect(lefts, range(13, 25)..remove(17));
     expect(rights, range(35, 47)..remove(43));
     expect(gaps, range(22, 34));

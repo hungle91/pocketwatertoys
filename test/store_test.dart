@@ -210,6 +210,40 @@ void main() {
     expect(store.daily.has('hoops', 20270109), isFalse);
   });
 
+  test('the stars of a day survive a restart, also without the day being '
+      'done', () async {
+    var store = await open();
+    expect(store.daily.starsOf('rings', 20270109), 0);
+    store.daily = store.daily.finish('hoops', 20270110).withStars({
+      Daily.keyOf('rings', 20270109): 3,
+      Daily.keyOf('hoops', 20270110): 1,
+    });
+
+    store = await reopen();
+    expect(store.daily.starsOf('rings', 20270109), 3);
+    expect(store.daily.starsOf('hoops', 20270109), 0);
+    expect(store.daily.starsOf('hoops', 20270110), 1);
+    expect(store.daily.done, {
+      'hoops': {20270110},
+    });
+    expect(() => store.daily.stars.clear(), throwsUnsupportedError);
+  });
+
+  test('days stored before there were stars are kept, and a damaged star '
+      'costs no other', () async {
+    final before = await open({'daily': '{"v":1,"done":{"rings":[20270109]}}'});
+    expect(before.daily.has('rings', 20270109), isTrue);
+    expect(before.daily.stars, isEmpty);
+
+    final damaged = await open({
+      'daily':
+          '{"v":1,"done":{"rings":[20270109]},'
+          '"stars":{"rings.20270109":"x","hoops.20270109":2}}',
+    });
+    expect(damaged.daily.has('rings', 20270109), isTrue);
+    expect(damaged.daily.stars, {'hoops.20270109': 2});
+  });
+
   test('finished days of the wrong type are reset, and the rest is '
       'kept', () async {
     final store = await open({

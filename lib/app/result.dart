@@ -112,7 +112,7 @@ class ResultCard extends StatelessWidget {
     super.key,
     required this.mode,
     this.streak,
-    this.challenge,
+    this.ruled,
     this.medal,
     this.opened = const {},
     required this.reduceMotion,
@@ -127,12 +127,12 @@ class ResultCard extends StatelessWidget {
   /// in place of them.
   final Mode mode;
 
-  /// Shown in place of the records, which a daily tank does not have.
+  /// Only after the daily tank of today.
   final int? streak;
 
-  /// Shown in place of the records, which a challenge does not have either:
-  /// the challenge and the stars of this round.
-  final (Challenge, int stars)? challenge;
+  /// Shown in place of the records, which a tank with a rule does not have: the
+  /// tank and the stars of this round.
+  final (RuledTank, int stars)? ruled;
 
   /// What the presses of a round of free play have earned, if anything.
   final Medal? medal;
@@ -277,23 +277,14 @@ class ResultCard extends StatelessWidget {
           ),
           const SizedBox(height: Space.sm),
         ],
-        if (streak case final streak?)
-          _line(
-            ++line,
-            Text(
-              l10n.streak(streak),
-              textAlign: TextAlign.center,
-              style: AppText.label,
-            ),
-          )
-        else if (challenge case (final challenge, final stars)?)
+        if (ruled case (final ruled, final stars)?)
           Column(
             spacing: Space.xs,
             children: [
               for (final (i, condition) in [
                 l10n.starForFinish,
-                ruleText(l10n, challenge),
-                l10n.starForGoal(challenge.goal),
+                ruleText(l10n, ruled),
+                l10n.starForGoal(ruled.goal),
               ].indexed)
                 _starLine(++line, l10n, condition, earned: i < stars),
             ],
@@ -311,15 +302,14 @@ class ResultCard extends StatelessWidget {
             result.newBestPresses ? l10n.newRecord : null,
           ),
         ],
-        for (final look in opened) ...[
-          const SizedBox(height: Space.sm),
+        for (final text in [
+          if (streak case final streak?) l10n.streak(streak),
+          for (final look in opened) _openedText(l10n, look),
+        ]) ...[
+          const SizedBox(height: Space.xs),
           _line(
             ++line,
-            Text(
-              _openedText(l10n, look),
-              textAlign: TextAlign.center,
-              style: AppText.label,
-            ),
+            Text(text, textAlign: TextAlign.center, style: AppText.label),
           ),
         ],
       ],
@@ -392,7 +382,15 @@ class DoneCard extends StatelessWidget {
                         style: AppText.title,
                       ),
                     ),
-                    ...details,
+                    // Large text on a small screen: the buttons stay in view.
+                    Flexible(
+                      child: SingleChildScrollView(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: details,
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: Space.lg),
                     Wrap(
                       alignment: WrapAlignment.center,

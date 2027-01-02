@@ -404,31 +404,58 @@ class Rounds {
   };
 }
 
-/// The days whose daily tank was finished.
+/// The days whose daily tank was finished, and the stars earned on the tanks.
+/// A day is `yyyymmdd`.
 class Daily {
-  Daily._(Map<String, Set<int>> done) : done = Map.unmodifiable(done);
+  Daily._({
+    required Map<String, Set<int>> done,
+    required Map<String, int> stars,
+  }) : done = Map.unmodifiable(done),
+       stars = Map.unmodifiable(stars);
 
   Daily._fromJson(Map<String, dynamic> json)
-    : this._({
-        for (final MapEntry(:key, :value)
-            in (json['done'] as Map<String, dynamic>? ?? const {}).entries)
-          key: Set<int>.from(value as List),
-      });
+    : this._(
+        done: {
+          for (final MapEntry(:key, :value)
+              in (json['done'] as Map<String, dynamic>? ?? const {}).entries)
+            key: Set<int>.from(value as List),
+        },
+        stars: {
+          for (final MapEntry(:key, :value)
+              in (json['stars'] as Map<String, dynamic>? ?? const {}).entries)
+            // A damaged one is left out: it must not cost the streak.
+            if (value is int) key: value,
+        },
+      );
 
-  /// Days as `yyyymmdd`, by toy name.
+  /// By toy name, the days on which their own tank was finished.
   final Map<String, Set<int>> done;
+
+  /// The most stars earned on each tank, by [keyOf]. Also on that of a day gone
+  /// by, which does not make the day one of [done].
+  final Map<String, int> stars;
+
+  static String keyOf(String toy, int day) => '$toy.$day';
 
   bool has(String toy, int day) => done[toy]?.contains(day) ?? false;
 
-  Daily finish(String toy, int day) => Daily._({
-    ...done,
-    toy: {...?done[toy], day},
-  });
+  int starsOf(String toy, int day) => stars[keyOf(toy, day)] ?? 0;
+
+  Daily finish(String toy, int day) => Daily._(
+    done: {
+      ...done,
+      toy: {...?done[toy], day},
+    },
+    stars: stars,
+  );
+
+  Daily withStars(Map<String, int> stars) => Daily._(done: done, stars: stars);
 
   Map<String, Object?> _toJson() => {
     'done': {
       for (final MapEntry(:key, :value) in done.entries) key: [...value],
     },
+    'stars': stars,
   };
 }
 

@@ -1,6 +1,6 @@
 # Privacy Policy - Pocket Water Toys
 
-Last updated: 30 December 2026
+Last updated: 2 January 2027
 
 Pocket Water Toys ("the app") is a game made by Xocami, an independent developer based in Vietnam ("we"). This policy says what the app keeps on your device, what it sends to other companies, and what you can do about it.
 
@@ -21,7 +21,7 @@ The app stores these on your device only:
 - your settings: sound, vibration, reduced motion, the usage statistics switch, the skin, the backdrop and the decor chosen for each toy, and the tank you have set up in Tank Lab for each toy;
 - your progress: whether you have seen the tutorial, how many sessions and rounds you have played, the most stars you have earned on each challenge, and a borrowed skin with the time its loan ends;
 - your records: best time and fewest pumps for each toy;
-- daily tanks: the days you have finished, for each toy;
+- daily tanks: the days you have finished and the most stars you have earned on the tank of each day, for each toy;
 - the rounds you have not finished, including those of the daily tanks, of the past tanks, of each challenge and of Tank Lab, so you can continue them;
 - whether you own Pro, as reported by the store, and, while a purchase waits for approval, where you opened the Pro page from;
 - when the last full-screen ad was shown, and how many full-screen ads were shown and how many skins were borrowed today.
@@ -37,7 +37,7 @@ Your phone may copy it into its own backup. Android can back it up to your Googl
 | What | Who receives it | Why | How long it is kept |
 |---|---|---|---|
 | **Ads.** Your IP address, from which a general location such as your city can be estimated. Device identifiers that are not the advertising ID, for example the Android app set ID. Device and app details such as model, system version, language and app version. How you interact with ads. Diagnostic data from the ad component of the app. | Google (AdMob), and the ad companies Google works with to deliver an ad | To show ads, to limit how often you see the same ad, to measure ads in total, and to stop fraud | Decided by Google; see the links below |
-| **Usage statistics.** A random ID created for this installation of the app. An approximate location (country, region, city) worked out from your IP address; the IP address itself is not stored. Device and app details. Game events: which toy and mode you start and finish, how long a round took and how many pumps it needed, which challenge you start and finish and how many stars that round earned, which toy's daily tank you finish and how long your streak of days is, when the Pro page opens and from where, when a purchase completes, when an ad is shown, and when you tap Share on a result, with the toy and mode but not where you send the picture. Standard events that Firebase records by itself, such as first open, session start and an ad being requested. On Android, how the app was installed, as Google Play reports it. | Google (Google Analytics for Firebase), which processes the data for us | To learn which toys are played, how hard the rounds are, and whether the game is worth developing further | Data linked to the random ID: 2 months. Totals that are not linked to any ID are kept longer |
+| **Usage statistics.** A random ID created for this installation of the app. An approximate location (country, region, city) worked out from your IP address; the IP address itself is not stored. Device and app details. Game events: which toy and mode you start and finish, how long a round took and how many pumps it needed, which challenge you start and finish, how many stars a round on a challenge, a daily tank or a past tank earned, which toy's daily tank you finish and how long your streak of days is, when the Pro page opens and from where, when a purchase completes, when an ad is shown, and when you tap Share on a result, with the toy and mode but not where you send the picture. Standard events that Firebase records by itself, such as first open, session start and an ad being requested. On Android, how the app was installed, as Google Play reports it. | Google (Google Analytics for Firebase), which processes the data for us | To learn which toys are played, how hard the rounds are, and whether the game is worth developing further | Data linked to the random ID: 2 months. Totals that are not linked to any ID are kept longer |
 | **Purchases.** When you buy or restore Pro, the store tells the app that the purchase is valid. The Google Play billing component in the app may send diagnostic data about its own operation to Google. | Apple (App Store) or Google (Google Play) processes the payment. We receive order records such as order number, date and status, but no payment details | To unlock Pro, and to answer support and refund questions | Decided by the store |
 
 The app does not use the advertising ID on Android or on iOS, does not ask for permission to track you across other apps, and does not send advertising personalisation signals. Statistics carry no name, no email address and nothing you type.
