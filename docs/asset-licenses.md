@@ -35,7 +35,7 @@ Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các 
 
 `art/tank-floor.png` (đáy bể, chung cho bốn món) tạo ngày 31/12/2026, cùng cách, seed 2, 8 bước, ở 2048 × 512, sửa từ hình mẫu phẳng vẽ bằng mã theo `floorLine` đã bo góc. Mô tả yêu cầu: cát hoạt hình màu kem vài tông phẳng, dải sáng ở đỉnh, viền nâu tối ở mép trên, vỏ sò hồng, sao biển cam và vỏ sò trắng có viền nâu, nền xanh lá. Một script chạy một lần tách nền xanh và nén từng cột cho mép ảnh khớp đường đáy. `tool/make_images.dart` thu nhỏ thành `assets/images/floor.png`; game cắt ảnh theo `floorLine` bo góc (`TankTokens.floorRound`); vật lý không đổi.
 
-`art/tank-jellyfish.png` và `art/tank-castle.png` (nền mở theo mốc, #85) tạo ngày 02/01/2027, cùng cách, seed 2, 8 bước: bản nháp 640 × 960 không có ảnh mẫu, rồi vẽ lại từ bản nháp đó ở 1280 × 1920 với cùng mô tả. Mô tả yêu cầu: mảng phẳng không viền, một tông màu, các lớp gần nhau về độ sáng, hai phần ba trên gần như trống; một ảnh tím nhạt có ba con sứa tròn, bọt, hai gò và rong; một ảnh vàng nhạt có hai tia sáng, lâu đài cát ba tháp có cờ, hai cồn cát, xô và vỏ sò. Độ sáng sau đó được ánh xạ sang ba màu: `#B7AAE2`, `#D3C8F0`, `#EBE4FB`, và `#E3A84A`, `#F3CB74`, `#FBDF9C`.
+`art/tank-jellyfish.png` và `art/tank-castle.png` (nền mở theo mốc, #85) tạo ngày 02/01/2027, cùng cách, seed 2, 8 bước: bản nháp 640 × 960 không có ảnh mẫu, rồi vẽ lại từ bản nháp đó ở 1280 × 1920 với cùng mô tả. Mô tả yêu cầu: mảng phẳng không viền, một tông màu, các lớp gần nhau về độ sáng, hai phần ba trên gần như trống; một ảnh tím nhạt có ba con sứa tròn với xúc tu mượt không chéo nhau, bọt, hai gò và rong; một ảnh vàng nhạt có hai tia sáng, lâu đài cát ba tháp có cờ, hai cồn cát, xô và vỏ sò. Độ sáng sau đó được ánh xạ sang ba màu: `#B7AAE2`, `#D3C8F0`, `#EBE4FB`, và `#E3A84A`, `#F3CB74`, `#FBDF9C`.
 
 `art/stickers/` (24 sticker của album, #85) tạo cùng ngày, cùng cách, 8 bước, ở 640 × 640, mỗi hình ba seed rồi chọn một. Không có ảnh mẫu, không dựa vào nhân vật hay nhãn hiệu có sẵn. Phần mô tả chung: sticker hoạt hình phẳng cho trò chơi, viền nâu tối đều nét quanh mọi mảng, tô bóng mềm một sáng một tối, một đốm bóng nhỏ, màu đồ chơi tươi, sáng từ trên bên trái; viền trắng dày đều quanh cả hình; nhìn thẳng, ở giữa, chiếm khoảng bốn phần năm khung vuông; nền một màu xanh lá phẳng; không chữ, không số. Mỗi hình thêm một đến hai câu tả vật, chất liệu, màu và tư thế.
 
@@ -45,7 +45,7 @@ Trang giấy phép thương mại của họ (`bfl.ai/licensing`) mô tả các 
 | 2 | crab, sailboat, pufferfish, bottle |
 | 3 | duck, fish, octopus, jellyfish, whale, submarine, island |
 
-Một script chạy một lần (không lưu trong project) cắt theo mép ngoài của viền trắng, đặt vào khung vuông 512 × 512 trong suốt; ở `crab` nó còn tô trắng hai mẩu nền xanh nằm giữa càng và mắt, và ở `dolphin` bỏ giọt nước rời dưới bụng. `tool/make_images.dart` thu nhỏ thành `assets/images/stickers/`, 240 × 240, tổng khoảng 1,6 MB. Dung lượng bản release chưa đo lại.
+Một script chạy một lần (không lưu trong project) cắt theo mép ngoài của viền trắng, đặt vào khung vuông 512 × 512 trong suốt; ở `crab` nó còn tô trắng hai mẩu nền xanh nằm giữa càng và mắt, và ở `dolphin` bỏ giọt nước rời dưới bụng. `tool/make_images.dart` thu nhỏ thành `assets/images/stickers/`, 270 × 270, tổng khoảng 2 MB. Dung lượng bản release chưa đo lại.
 
 ## Dung lượng bản release khi thêm ảnh
 

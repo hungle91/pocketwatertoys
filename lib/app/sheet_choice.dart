@@ -9,17 +9,17 @@ import '../theme/tokens.dart';
 import 'milestones.dart';
 
 /// The looks of one tab of the sheet in a row that scrolls. It starts with
-/// number [picked] in the middle, and keeps its place under [name] while
+/// number [picked] in the middle, and keeps its place under [storageKey] while
 /// another tab is looked at.
 class ChoiceRow extends StatefulWidget {
   const ChoiceRow({
     super.key,
-    required this.name,
+    required this.storageKey,
     required this.picked,
     required this.choices,
   });
 
-  final String name;
+  final Object storageKey;
   final int picked;
   final List<Widget> choices;
 
@@ -30,6 +30,16 @@ class ChoiceRow extends StatefulWidget {
 class _ChoiceRowState extends State<ChoiceRow> {
   ScrollController? _scroll;
 
+  /// Where the row started when it was first seen, or else [offset]. The scroll
+  /// view itself remembers only a place it was dragged to, and another look may
+  /// have been picked since.
+  double _start(double offset) {
+    final storage = PageStorage.of(context), id = ('start', widget.storageKey);
+    final start = storage.readState(context, identifier: id) as double?;
+    if (start == null) storage.writeState(context, offset, identifier: id);
+    return start ?? offset;
+  }
+
   @override
   void dispose() {
     _scroll?.dispose();
@@ -39,7 +49,7 @@ class _ChoiceRowState extends State<ChoiceRow> {
   @override
   Widget build(BuildContext context) => LayoutBuilder(
     builder: (context, constraints) {
-      final ChoiceRow(:name, :picked, :choices) = widget;
+      final ChoiceRow(:storageKey, :picked, :choices) = widget;
       final all = constraints.maxWidth;
       final fit =
           all / MediaQuery.textScalerOf(context).scale(SkinSheetTokens.choice);
@@ -48,15 +58,16 @@ class _ChoiceRowState extends State<ChoiceRow> {
           ? choices.length
           : math.max(1, (fit - 0.5).floor()) + 0.5;
       final width = all / shown;
-      final controller = _scroll ??= ScrollController(
-        initialScrollOffset: ((picked + 0.5) * width - all / 2).clamp(
-          0,
-          math.max(0, choices.length * width - all),
-        ),
-      );
       return SingleChildScrollView(
-        key: PageStorageKey(name),
-        controller: controller,
+        key: PageStorageKey(storageKey),
+        controller: _scroll ??= ScrollController(
+          initialScrollOffset: _start(
+            ((picked + 0.5) * width - all / 2).clamp(
+              0,
+              math.max(0, choices.length * width - all),
+            ),
+          ),
+        ),
         scrollDirection: Axis.horizontal,
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -71,7 +82,7 @@ class _ChoiceRowState extends State<ChoiceRow> {
 
 /// The looks of one kind that milestones open, in a row on the sheet of a toy.
 /// Locked ones say what is missing on [day].
-class MilestoneChoices<T extends Enum> extends StatelessWidget {
+class MilestoneChoices<T> extends StatelessWidget {
   const MilestoneChoices({
     super.key,
     required this.values,
@@ -101,8 +112,8 @@ class MilestoneChoices<T extends Enum> extends StatelessWidget {
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
     return ChoiceRow(
-      name: '$T',
-      picked: picked.index,
+      storageKey: T,
+      picked: values.indexOf(picked),
       choices: [
         for (final value in values)
           switch (milestones[value]) {

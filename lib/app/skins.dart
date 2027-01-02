@@ -240,7 +240,7 @@ class _SkinSheetState extends State<_SkinSheet> {
       mainAxisSize: MainAxisSize.min,
       children: [
         ChoiceRow(
-          name: 'skins',
+          storageKey: Skin,
           picked: worn.index,
           choices: [
             for (final skin in Skin.values)
