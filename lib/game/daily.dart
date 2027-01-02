@@ -106,8 +106,8 @@ RuledTank Function() _rings(_Xorshift random) {
           for (var i = 0; i < count; i++) colors[i % colors.length],
         ],
         pressLimit: rule == Rule.pressLimit ? _pressLimit(goal) : null,
-        // With a difference of one, a round too often comes to where every
-        // press breaks the rule.
+        // With a difference of one, four times as many rounds come to where
+        // every press breaks the rule.
         balance: rule == Rule.balance ? 2 : null,
       ),
       goal: goal,

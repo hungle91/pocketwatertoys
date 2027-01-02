@@ -932,7 +932,16 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
         }
 
+        // The most stars, on the picked day.
+        store.daily = store.daily.withStars({
+          for (final toy in [Toy.rings, Toy.hoops])
+            Daily.keyOf(toy.name, 20270530): RuledTank.maxStars,
+        });
         await tap(find.byTooltip(l10n.archive));
+        final stars = tester.renderObject<RenderParagraph>(
+          find.descendant(of: find.text('★6'), matching: find.byType(RichText)),
+        );
+        expect(stars.size.width, stars.getMaxIntrinsicWidth(double.infinity));
         final title = tester.renderObject<RenderParagraph>(
           find.descendant(
             of: find.byType(AppBar),

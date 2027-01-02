@@ -1121,7 +1121,12 @@ class _PlayScreenState extends State<PlayScreen> {
       stars: _ruled == null ? null : _stars,
     );
     if (_day case final day?) {
-      _finishDay(day);
+      store.daily = store.daily.withStars(
+        earnStars(store.daily.stars, Daily.keyOf(widget.toy.name, day), _stars),
+      );
+    }
+    if (widget.mode == Mode.daily) {
+      _finishDay(_day!);
     } else if (widget.mode == Mode.free) {
       store.records = records;
     }
@@ -1152,17 +1157,8 @@ class _PlayScreenState extends State<PlayScreen> {
   void _finishDay(int day) {
     final store = widget.store;
     final toy = widget.toy.name;
-    final daily = store.daily;
-    final earned = daily.withStars(
-      earnStars(daily.stars, Daily.keyOf(toy, day), _stars),
-    );
-    if (widget.mode == Mode.archive) {
-      // Worth its stars, but too late for the streak.
-      store.daily = earned;
-      return;
-    }
-    final again = daily.has(toy, day);
-    store.daily = again ? earned : earned.finish(toy, day);
+    final again = store.daily.has(toy, day);
+    if (!again) store.daily = store.daily.finish(toy, day);
     final streak = _streak = streakOn(day, store.daily.done);
     if (!again) widget.analytics.dailyDone(toy, streak: streak);
   }

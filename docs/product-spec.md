@@ -105,7 +105,7 @@ Hai vật cuối của một ván được giúp, ở mọi chế độ (#82): C
 | Ván xong | Móc đủ 10 vòng | Vào đủ 8 bóng | Câu đủ 6 cá | Vào đủ 8 xu |
 | Kết quả | Thời gian, chỉ hiện sau ván, và số lần bơm | Như Ring Toss | Như Ring Toss | Như Ring Toss |
 | Huy chương ở chơi tự do: nhiều nhất bao nhiêu lần bơm | Vàng 100, bạc 130, đồng 200 | Vàng 45, bạc 60, đồng 95 | Vàng 55, bạc 75, đồng 115 | Vàng 50, bạc 70, đồng 100 |
-| Luật cho thử thách và bể hằng ngày | Đúng màu, giới hạn lần bơm, giữ thăng bằng hai cọc | Đúng màu, giới hạn lần bơm, vành hẹp | Chưa có thử thách | Chưa có thử thách |
+| Luật cho thử thách và bể hằng ngày | Đúng màu, giới hạn lần bơm, giữ thăng bằng các cọc | Đúng màu, giới hạn lần bơm, vành hẹp | Chưa có thử thách | Chưa có thử thách |
 
 Các mốc huy chương là số khởi đầu từ người chơi giả lập (`docs/system-design.md` mục 4.10); tác giả chỉnh sau khi chơi. Ván vượt mốc đồng thì không có huy chương.
 
