@@ -296,7 +296,7 @@ class Progress {
 
   final bool tutorialSeen;
 
-  /// Rounds are counted over both toys.
+  /// Rounds are counted over all toys.
   final int sessions, roundsDone;
   final BorrowedSkin? borrowed;
 

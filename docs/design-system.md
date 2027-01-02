@@ -123,7 +123,7 @@ Cọc, vành rổ và lưới dùng `color.target` màu trắng, không dùng m�
 
 **Đích có màu.** Trong bể có luật "đúng màu", đích chỉ nhận một màu thì mang màu đó: cọc tô thân và đế bằng màu của vật, rổ tô vành. Trên ảnh (cọc và vành), viền nhân cùng màu nên thành màu sẫm của đích; khi vẽ bằng mã, viền `color.piece.outline` giữ nguyên. Lưới không mang màu của vật. Đích nhận mọi màu vẫn trắng, kể cả khi đứng cạnh đích có màu.
 
-Màu không đủ cho người mù màu, nên đích có màu treo thêm một **huy hiệu**: hình tròn cỡ quả bóng, tâm nằm dưới đế cọc hoặc dưới đáy lưới một khoảng `badge.drop`. Từ ngoài vào: viền `color.piece.outline`, vành trắng rộng `badge.rim`, nền màu của vật, và ký hiệu của màu đó với cùng cỡ như trên bóng. Vành trắng và việc không có vệt bóng nhựa giúp huy hiệu không bị nhìn nhầm thành một quả bóng nằm dưới rổ. Huy hiệu chỉ để nhìn: không va chạm, và vật trôi qua thì che nó.
+Màu không đủ cho người mù màu, nên đích có màu treo thêm một **huy hiệu**: hình tròn cỡ quả bóng, tâm nằm dưới đế cọc, đáy lưới hoặc đáy ống heo một khoảng `badge.drop`. Dưới lưỡi câu thì khoảng đó tính từ chỗ thấp hơn tâm chỗ cong `hook.badgeDrop`, để huy hiệu không chạm lưỡi câu. Từ ngoài vào: viền `color.piece.outline`, vành trắng rộng `badge.rim`, nền màu của vật, và ký hiệu của màu đó với cùng cỡ như trên bóng. Vành trắng và việc không có vệt bóng nhựa giúp huy hiệu không bị nhìn nhầm thành một quả bóng nằm dưới rổ. Huy hiệu chỉ để nhìn: không va chạm, và vật trôi qua thì che nó.
 
 **Trang trí trên vật và đích** (bộ trang trí, mục 3.6). Trên vật chỉ có mảng màu **sẫm hơn** màu vật (pha 24% đen), nằm dưới ký hiệu, nên ký hiệu trắng không bao giờ kém rõ đi. Không dùng họa tiết: khe giữa hai ký hiệu trên vòng chỉ rộng 6–8 dp, và một chấm hay ngôi sao ở đó sẽ bị đọc thành ký hiệu thứ tư. Mảng trên bóng xoay theo bóng. Chóp cọc và hai đầu vành rổ có một hình nhỏ, mang màu của đích và viền `color.piece.outline`; hình đó không được giống sáu ký hiệu ở trên, vì sẽ gợi ý rằng đích chỉ nhận một loại vật. Đế cọc, lưới và huy hiệu không trang trí. `test/symbols_test.dart` kiểm các điều này với mọi bộ, trừ việc hình trên đích không giống ký hiệu: phần đó duyệt bằng mắt.
 
@@ -150,14 +150,14 @@ Viền nằm bên trong kích thước vật lý, để vòng xếp chồng vẫ
 - Cá: ảnh màu xám, nhân với màu của vật. Cá nằm trong thanh vật lý, chỉ mép đuôi lệch ra không quá 0,02 m (`test/symbols_test.dart` đo); viền dày 0,03 m có sẵn trong ảnh. Vây trên và vây dưới gần như đối xứng, để cá bơi ngửa vẫn thuận mắt. Ký hiệu vẽ bằng mã, luôn đứng thẳng. Đuôi sẫm và sọc sẫm của bộ trang trí là chính ảnh cá với màu sẫm hơn, nên không tràn ra ngoài thân; hai chấm sẫm vẽ bằng mã.
 - Lưỡi câu: nhựa trắng có khoen, ngạnh và viền, to hơn lưỡi câu vẽ bằng mã 1,4 lần để dễ thấy. Tâm chỗ cong vẫn nằm đúng điểm cá cắn. Lưỡi câu không va chạm nên cỡ ảnh không đổi vật lý. Dây câu vẽ bằng mã, nối vào khoen.
 
-Khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã. Phần dưới đây tả bản vẽ bằng mã; các luật về dây câu lúc kéo cá, màu lưỡi câu và phao áp dụng cho cả hai. Cá là một thân bầu dục liền với vây đuôi tam giác, nằm trong thanh vật lý của nó, tô màu của vật và viền `color.piece.outline`. Giữa thân là ký hiệu của màu, cùng sáu ký hiệu ở trên, luôn đứng thẳng dù cá xoay, như trên bóng. Mắt là một chấm màu viền, không trắng, để trên cá chỉ có ký hiệu là trắng. Dây câu và lưỡi câu dùng `color.target` có viền như cọc; chỗ cong của lưỡi câu là nơi cá cắn. Trong lúc một con cá được kéo lên, dây của lưỡi câu đó nối thẳng từ nắp bể tới miệng cá và lưỡi câu không vẽ; cá đã treo có một đoạn dây ngắn riêng. Lưỡi câu không mang màu của vật: bể câu cá chưa có luật "đúng màu". Bộ trang trí đặt hình của nó làm phao trên dây, phía trên lưỡi câu.
+Khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã. Phần dưới đây tả bản vẽ bằng mã; các luật về dây câu lúc kéo cá, màu lưỡi câu và phao áp dụng cho cả hai. Cá là một thân bầu dục liền với vây đuôi tam giác, nằm trong thanh vật lý của nó, tô màu của vật và viền `color.piece.outline`. Giữa thân là ký hiệu của màu, cùng sáu ký hiệu ở trên, luôn đứng thẳng dù cá xoay, như trên bóng. Mắt là một chấm màu viền, không trắng, để trên cá chỉ có ký hiệu là trắng. Dây câu và lưỡi câu dùng `color.target` có viền như cọc; chỗ cong của lưỡi câu là nơi cá cắn. Trong lúc một con cá được kéo lên, dây của lưỡi câu đó nối thẳng từ nắp bể tới miệng cá và lưỡi câu không vẽ; cá đã treo có một đoạn dây ngắn riêng. Lưỡi câu cho một màu thì dây, lưỡi câu và phao mang màu đó, và có huy hiệu (mục 3.3); ảnh lưỡi câu được nhân với màu, như ảnh cọc. Bộ trang trí đặt hình của nó làm phao trên dây, phía trên lưỡi câu.
 
 **Xu và ống heo** (món Thả xu). Hai thứ này là ảnh `assets/images/coins.png`: nét viền nâu tối, tô bóng mềm, cùng kiểu với icon app. Ảnh nằm đúng khung vật lý; mái và tường ống heo lệch không quá 0,05 m (`test/symbols_test.dart` đo).
 
 - Ống heo: đầu heo nằm trong mái (tai cụp theo hai dốc, mắt, mõm hồng), khe viền vàng ở đỉnh mái, thân màu kem có cửa sổ trong suốt để thấy chồng xu. Trong cùng một ống heo, đầu heo che phần trên của xu thứ bảy và gần hết xu thứ tám, cả ký hiệu. Hình của bộ trang trí nằm ở đáy, dưới cửa sổ, để không che mặt heo.
 - Xu: ảnh màu xám, mặt phẳng một màu, có rãnh quanh mặt và cạnh sẫm, nhân với màu của vật lúc vẽ, nên một ảnh dùng cho cả sáu màu. Viền ngoài, ký hiệu và mảng sẫm của bộ trang trí vẫn vẽ bằng mã.
 
-Khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như sau. Xu được vẽ nghiêng về phía người nhìn, như cái vòng: một hình bầu dục quanh thanh vật lý của nó, rộng 0,72 và cao 0,40, viền `color.piece.outline`. Mặt xu tô màu của vật; dưới mặt là cạnh xu, sẫm hơn 22% như nửa sau của vòng. Giữa mặt là ký hiệu của màu, luôn đứng thẳng dù xu xoay, như trên bóng. Ống heo dùng `color.target` có viền như cọc: mái tô kín, thân là khung kính (tường và đáy dày `bank.wall`, bên trong phủ trắng 18% như vệt sáng trên kính) để thấy chồng xu đã vào. Khe là một vạch màu viền ở đỉnh mái. Xu đang rơi vào khe chỉ được vẽ phía trên đỉnh mái và bên trong ống heo, không vẽ ở hai bên mái. Ống heo không mang màu của vật: bể thả xu chưa có luật "đúng màu". Bộ trang trí đặt hình của nó lên mặt mái.
+Khi ảnh chưa tải xong hoặc bị lỗi thì vẽ bằng mã như sau. Xu được vẽ nghiêng về phía người nhìn, như cái vòng: một hình bầu dục quanh thanh vật lý của nó, rộng 0,72 và cao 0,40, viền `color.piece.outline`. Mặt xu tô màu của vật; dưới mặt là cạnh xu, sẫm hơn 22% như nửa sau của vòng. Giữa mặt là ký hiệu của màu, luôn đứng thẳng dù xu xoay, như trên bóng. Ống heo dùng `color.target` có viền như cọc: mái tô kín, thân là khung kính (tường và đáy dày `bank.wall`, bên trong phủ trắng 18% như vệt sáng trên kính) để thấy chồng xu đã vào. Khe là một vạch màu viền ở đỉnh mái. Xu đang rơi vào khe chỉ được vẽ phía trên đỉnh mái và bên trong ống heo, không vẽ ở hai bên mái. Ống heo cho một màu thì mái và khung mang màu đó, và có huy hiệu (mục 3.3); ảnh ống heo được nhân cả hình với màu, nên mõm, tai và khe thành sắc sẫm của màu đó. Bộ trang trí đặt hình của nó lên mặt mái.
 
 ### 3.4 Vỏ máy (skin)
 
@@ -304,6 +304,7 @@ Bề mặt của giao diện, vẽ bằng `clayDecoration` trong `lib/app/clay.d
 | `hoop.narrowHalfWidth` | 0,46 | vành của bể có luật "vành hẹp"; đáy lưới giữ nguyên 0,38 |
 | `piece.outlineWidth` | 0,035 | viền vật, tối thiểu 1,5 dp trên màn hình |
 | `badge.drop` / `badge.rim` | 0,38 / 0,03 | huy hiệu của đích có màu (mục 3.3), bán kính bằng `ball.radius` |
+| `hook.badgeDrop` | 0,1 | huy hiệu của lưỡi câu có màu treo thấp hơn từng này nữa (mục 3.3) |
 | `peg.decorTop` / `rim.decorTop` | 0,17 / 0,12 | nửa cỡ hình trang trí trên chóp cọc và ở đầu vành rổ; chỉ để nhìn, không va chạm |
 | `floor.round` | 0,55 | mỗi góc của đáy bo trên khoảng này sang mỗi bên, theo chiều ngang; chỉ để nhìn |
 | `nozzle.pipeHalf` / `nozzle.lipHalf` / `nozzle.holeHalf` | 0,13 / 0,2 / 0,104 | nửa bề rộng của ống, vành và lỗ vòi; bọt khí sinh ra trong bề rộng của lỗ |
@@ -381,7 +382,7 @@ Vùng chạm là cả nửa bảng bơm, không chỉ hình tròn. Trình đọc
 
 ### 9.3 Bể (`tank`)
 
-Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → quầng sáng của đích → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: quầng sáng, dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: quầng sáng → lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
+Thứ tự vẽ từ sau ra trước: nền bể (mục 3.5) → vòi phun → sàn (che chân vòi) → quầng sáng của đích → huy hiệu của đích có màu → tấm đáy lưới → nửa sau của vòng hoặc vành rổ → cọc hoặc bóng → nửa trước của vòng, lưới, vành rổ → bọt khí → vệt sáng trên kính (trắng 18%). Khung bể là viền đen 20%, dày 5 dp, bo `tank.glassRadius`, nằm trong khung nổi của vỏ (mục 3.4). Hoa văn trên vỏ (mục 3.6) nằm dưới khung bể. Mảng sẫm trên vật vẽ ngay sau màu vật, trước ký hiệu; hình trên đích vẽ ngay sau cọc hoặc sau nửa trước của vành rổ. Ở món Câu cá, giữa vòi và bọt khí là: huy hiệu, quầng sáng, dây và lưỡi câu cùng phao → cá đã treo dưới nắp → cá còn bơi, để cá còn bơi không bao giờ bị che. Ở món Thả xu, với từng ống heo: huy hiệu → quầng sáng → lớp kính → xu đã vào, từ dưới lên → tường, đáy, mái, vạch khe và hình trang trí; sau cùng là xu còn trong nước, để chúng không bao giờ bị che.
 
 **Khi một vật đang ở đúng chỗ** mà chưa được tính, sau đích có một quầng `color.target.glow`, viền `color.piece.outline`. Quầng dày dần theo phần thời gian vật đã giữ được, nên nhận ra bằng hình và độ dày, không chỉ bằng màu:
 
@@ -543,11 +544,11 @@ SnackBar nổi trên đáy màn hình: nền `color.ink`, viền 3 dp `color.ink
 
 ### 9.14 Thử thách trên kệ và màn chọn (`challenges`)
 
-**Thẻ trên kệ.** Cùng kiểu với `proCard` (mục 9.12) nhưng nền `color.surface.card.peach`, nằm ngay dưới tầng cuối của kệ và có từ lần mở app đầu tiên. Bên trong: biểu tượng sao 24 dp `color.ink`, chữ `text.label` "Thử thách", tổng số sao dạng "12 / 48", mũi tên. Trình đọc màn hình đọc cả thẻ là một nút, với số sao đọc thành "12 trên 48 sao".
+**Thẻ trên kệ.** Cùng kiểu với `proCard` (mục 9.12) nhưng nền `color.surface.card.peach`, nằm ngay dưới tầng cuối của kệ và có từ lần mở app đầu tiên. Bên trong: biểu tượng sao 24 dp `color.ink`, chữ `text.label` "Thử thách", tổng số sao dạng "12 / 96", mũi tên. Trình đọc màn hình đọc cả thẻ là một nút, với số sao đọc thành "12 trên 96 sao".
 
-**Màn chọn.** Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Thử thách" `text.title`. Trang cuộn được, lề `space.lg`, không có banner. Hai nhóm theo món, cách nhau `space.xl`. Đầu nhóm là tên món `text.heading`, cuối dòng là một sao 16 dp và tổng số sao của nhóm, "8 / 24". Bên dưới là lưới 3 cột (tác giả chọn, 27/12/2026), khoảng cách `space.sm`. Mỗi món có 8 bài nên hàng cuối có 2 ô, chỗ trống ở bên phải.
+**Màn chọn.** Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Thử thách" `text.title`. Trang cuộn được, lề `space.lg`, không có banner. Bốn nhóm theo món, cách nhau `space.xl`. Đầu nhóm là tên món `text.heading`, cuối dòng là một sao 16 dp và tổng số sao của nhóm, "8 / 24". Bên dưới là lưới 3 cột (tác giả chọn, 27/12/2026), khoảng cách `space.sm`. Mỗi món có 8 bài nên hàng cuối có 2 ô, chỗ trống ở bên phải.
 
-Mỗi ô là một thẻ clay (mục 5.1), `radius.clay`, nền `color.surface.card.peach` ở nhóm Ném vòng và `color.surface.card.lilac` ở nhóm Bóng rổ nước; từ trên xuống là số `text.heading`, biểu tượng của luật 24 dp, tên luật `text.caption`, và ba sao 16 dp, tất cả `color.ink`. Tên luật dài thì xuống dòng, và các ô trong một hàng cao bằng nhau. Không ô nào bị khóa, không có tên riêng. Chạm thì `feedback.tap` và vào ván ngay. Trình đọc màn hình đọc cả ô là một nút: "Thử thách 3, Ném vòng, Giữ thăng bằng, 2 trên 3 sao".
+Mỗi ô là một thẻ clay (mục 5.1), `radius.clay`, nền `color.surface.card.peach` ở nhóm Ném vòng, `color.surface.card.lilac` ở nhóm Bóng rổ nước, `color.surface.card.sky` ở nhóm Câu cá và `color.surface.card` ở nhóm Thả xu; từ trên xuống là số `text.heading`, biểu tượng của luật 24 dp, tên luật `text.caption`, và ba sao 16 dp, tất cả `color.ink`. Tên luật dài thì xuống dòng, và các ô trong một hàng cao bằng nhau. Không ô nào bị khóa, không có tên riêng. Chạm thì `feedback.tap` và vào ván ngay. Trình đọc màn hình đọc cả ô là một nút: "Thử thách 3, Ném vòng, Giữ thăng bằng, 2 trên 3 sao".
 
 | Luật | Biểu tượng (`Icons`) | Tên trên ô và cho trình đọc màn hình |
 |---|---|---|
@@ -566,15 +567,15 @@ Mỗi ô là một thẻ clay (mục 5.1), `radius.clay`, nền `color.surface.c
 
 | Luật | Câu |
 |---|---|
-| Đúng màu | "Đưa mỗi vòng vào cọc cùng màu" / "Đưa mỗi bóng vào rổ cùng màu" |
+| Đúng màu | "Đưa mỗi vòng vào cọc cùng màu" / "Đưa mỗi bóng vào rổ cùng màu" / "Câu mỗi cá bằng lưỡi câu cùng màu" / "Thả mỗi xu vào ống heo cùng màu" |
 | Giới hạn bơm | "Xong trong 115 lần bơm" |
-| Thăng bằng | "Các cọc không lệch quá 1 vòng" (bể hằng ngày có ngày ba cọc) |
+| Thăng bằng | "Các cọc không lệch quá 1 vòng" (bể hằng ngày có ngày ba cọc) / "Các ống heo không lệch quá 1 xu" |
 | Vành hẹp | "Vành hẹp: xong trong 70 lần bơm" |
 | Dòng dưới, mọi bài | "★★★ trong 75 lần bơm"; trình đọc màn hình đọc ba ngôi sao thành "3 trên 3 sao" |
 
-Câu đúng màu không nói tới đích không màu. Bài `hoops.5` và bể hằng ngày đúng màu của Bóng rổ nước có rổ giữa không màu, nhận mọi bóng.
+Câu đúng màu không nói tới đích không màu. Các bài `hoops.5`, `fishing.4`, `coins.5` và bể hằng ngày đúng màu của Bóng rổ nước, Câu cá, Thả xu có đích giữa không màu, nhận mọi vật.
 
-Món Thả xu dùng cùng thẻ này để nói cách ghi điểm, vì hình trên bể không cho biết xu phải đứng: "Xu phải dựng đứng mới lọt khe", dòng dưới "Bơm xu lên: khi chìm xuống xu tự đứng" (xu nằm dưới đáy thì không tự đứng). Thẻ hiện ở đầu mỗi ván cho tới lần bơm đầu, và không hiện nữa khi món đã có kỷ lục, tức là đã xong một ván. Câu phải ngắn: ở màn 360 × 640 với cỡ chữ thường, thẻ không được che khe của ống heo cao nhất (`test/l10n_test.dart` kiểm ở mọi ngôn ngữ). Với chữ lớn, thẻ có thể che khe đó cho tới lần bơm đầu.
+Món Thả xu dùng cùng thẻ này để nói cách ghi điểm, vì hình trên bể không cho biết xu phải đứng: "Xu phải dựng đứng mới lọt khe", dòng dưới "Bơm xu lên: khi chìm xuống xu tự đứng" (xu nằm dưới đáy thì không tự đứng). Thẻ hiện ở đầu mỗi ván, ở mọi chế độ, cho tới lần bơm đầu, và không hiện nữa khi đã xong một ván chơi tự do hoặc một bể hằng ngày của món. Ở ván có sao, thẻ này nằm dưới thẻ luật, và hai thẻ có thể che ống heo cao nhất cho tới lần bơm đầu. Câu phải ngắn: ở chơi tự do, màn 360 × 640 với cỡ chữ thường, thẻ không được che khe của ống heo cao nhất (`test/l10n_test.dart` kiểm ở mọi ngôn ngữ). Với chữ lớn, thẻ có thể che khe đó cho tới lần bơm đầu.
 
 ### 9.16 Ảnh chia sẻ (`sharePicture`)
 
@@ -597,7 +598,7 @@ Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ v�
 
 1. Tên món `text.title`.
 2. Trên một tấm clay (mục 5.1), lề trong `space.lg`, chung với hai dòng số lượng bên dưới: "Độ đặc của nước" `text.heading`, dưới đó là ba tab "Loãng", "Thường", "Đặc" (mục 9.6), rộng hết tấm.
-3. Hai dòng `text.heading`: số vòng và số cọc, hoặc số bóng và số rổ. Cuối dòng là nút trừ, con số, nút cộng: nút tròn (mục 9.6) màu `color.surface.card.sky`; ô số rộng ít nhất 40 dp để hai nút không xê dịch.
+3. Hai dòng `text.heading`: số vòng và số cọc, số bóng và số rổ, số cá và số lưỡi câu, hoặc số xu và số ống heo. Cuối dòng là nút trừ, con số, nút cộng: nút tròn (mục 9.6) màu `color.surface.card.sky`; ô số rộng ít nhất 40 dp để hai nút không xê dịch.
 4. Nút chính "Chơi luôn", rộng hết chiều ngang.
 
 - Mỗi lần chạm thì `feedback.tap` và lưu ngay; không có nút lưu.
@@ -607,14 +608,14 @@ Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ v�
 
 ### 9.18 Màn bể đã qua (`archive`)
 
-Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Bể đã qua" `text.title`. Trang cuộn được khi chữ lớn. Một màn cho cả hai món. Từ trên xuống:
+Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Bể đã qua" `text.title`. Trang cuộn được. Một màn cho cả bốn món. Từ trên xuống:
 
-1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Vì vậy lịch nằm thẳng trên nền, không có tấm clay: lề của tấm sẽ làm ô ngày hẹp hơn 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Ngày đã có sao thì dưới số ngày, sát đáy ô, có tổng số sao của hai món, `text.caption` màu `color.ink` (trắng ở ngày đang chọn): "★5", nhiều nhất là 6. Hôm nay cũng có; riêng ngày 1 thì lịch chưa mở tới tháng mới. Ở ô có sao, số ngày nằm cao hơn một chút, và dòng sao không lớn quá 1,2 lần theo cỡ chữ của máy để không che số ngày. Trình đọc màn hình đọc thêm "5 trên 6 sao" sau ngày. Ngày chưa có sao thì không có gì. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
+1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Vì vậy lịch nằm thẳng trên nền, không có tấm clay: lề của tấm sẽ làm ô ngày hẹp hơn 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Ngày đã có sao thì dưới số ngày, sát đáy ô, có tổng số sao của bốn món, `text.caption` màu `color.ink` (trắng ở ngày đang chọn): "★5", nhiều nhất là 12. Hôm nay cũng có; riêng ngày 1 thì lịch chưa mở tới tháng mới. Ở ô có sao, số ngày nằm cao hơn một chút, và dòng sao không lớn quá 1,2 lần theo cỡ chữ của máy để không che số ngày. Trình đọc màn hình đọc thêm "5 trên 12 sao" sau ngày. Ngày chưa có sao thì không có gì. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
 2. Ngày đang chọn, viết đủ theo cách của ngôn ngữ, `text.heading`, ở giữa.
-3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món, sau tên là ba sao 16 dp màu trắng của món đó trong ngày đang chọn, đặc là đã đạt; trình đọc màn hình đọc "2 trên 3 sao". Chưa có Pro thì sau ba sao có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro. Món có ván dở của ngày khác, đã bơm ít nhất một lần, thì phía trên tên món trong nút có dòng `text.caption` màu trắng "Thay ván dở ngày 3 thg 2, 2027". Dòng này nằm trên để màn hình thấp không cắt mất riêng nó. Không hỏi bằng hộp thoại (mục 1, nguyên tắc 4).
+3. Bốn nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món, sau tên là ba sao 16 dp màu trắng của món đó trong ngày đang chọn, đặc là đã đạt; trình đọc màn hình đọc "2 trên 3 sao". Chưa có Pro thì sau ba sao có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro. Món có ván dở của ngày khác, đã bơm ít nhất một lần, thì phía trên tên món trong nút có dòng `text.caption` màu trắng "Thay ván dở ngày 3 thg 2, 2027". Dòng này nằm trên để màn hình thấp không cắt mất riêng nó. Không hỏi bằng hộp thoại (mục 1, nguyên tắc 4).
 
 - Chọn ngày thì `feedback.tap`. Từ ván hoặc từ trang Pro quay lại thì ngày đang chọn còn nguyên.
-- Ở màn 360 × 640 và cỡ chữ thường, cả hai nút nằm trong màn hình mà không phải cuộn.
+- Ở màn 360 × 640 và cỡ chữ thường, hai nút đầu nằm trong màn hình và nút thứ ba hé ra, báo rằng trang còn cuộn được; từ 360 × 800 thì thấy đủ bốn nút. Không xếp nút thành hai cột: tên món ở vài ngôn ngữ cùng ba sao và nhãn "Pro" không vừa nửa chiều ngang.
 - Ván chơi từ kho được ghi sao cho ngày của bể, và số sao chỉ tăng. Ván đó không tính vào chuỗi ngày, và màn này không nói gì về việc đó.
 
 ### 9.19 Trang cài đặt (`settings`)
