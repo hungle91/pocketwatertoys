@@ -106,7 +106,7 @@
   "challengeColorRings": "링을 같은 색 고리대에 거세요",
   "challengeColorHoops": "공을 같은 색 골대에 넣으세요",
   "challengePressLimit": "펌프 {limit}번 안에 끝내세요",
-  "challengeBalance": "{rings, plural, other{두 고리대의 차이는 링 {rings}개 이하}}",
+  "challengeBalance": "{rings, plural, other{고리대끼리의 차이는 링 {rings}개 이하}}",
   "challengeNarrow": "좁은 골대: 펌프 {limit}번 안에 끝내세요",
   "challengeGoal": "펌프 {goal}번 안이면 {stars}",
   "pressesOf": "펌프 {most}번 중 {presses}번",

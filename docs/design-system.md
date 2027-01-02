@@ -404,26 +404,26 @@ Bể có luật "vành hẹp" vẽ vành và miệng lưới của mọi rổ th
 
 ### 9.4 Thanh trên của màn chơi (`playBar`)
 
-Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Ở Tank Lab, chỗ đó là biểu tượng `science`, đọc là "Tank Lab", và mũi tên có nhãn "Về Tank Lab". Ở bể đã qua, chỗ đó là biểu tượng `calendar_month`, đọc là ngày của bể, và mũi tên có nhãn "Về bể đã qua". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ trong lúc chơi; số lần bơm chỉ có ở chơi tự do và thử thách.
+Cao 48 dp, nền là `skin.case`. Trái: nút về kệ. Giữa: bộ đếm `text.heading`; trình đọc màn hình đọc "2 trên 3" và tự đọc lại khi số đổi. Ở bể hằng ngày, trước bộ đếm có biểu tượng lịch 16 dp `color.ink`, cách `space.sm`; trình đọc màn hình đọc "Bể hôm nay". Ở Tank Lab, chỗ đó là biểu tượng `science`, đọc là "Tank Lab", và mũi tên có nhãn "Về Tank Lab". Ở bể đã qua, chỗ đó là biểu tượng `calendar_month`, đọc là ngày của bể, và mũi tên có nhãn "Về bể đã qua". Phải: nút đổ lại; trong 5 giây sau khi đổ lại, nút này thành nút hoàn tác (đổi biểu tượng và nhãn ngay, không có hiệu ứng). Không có hoàn tác khi ván cũ đã xong hoặc chưa bơm lần nào. Biểu tượng 24 dp màu `color.ink`, vùng chạm `touch.min`. Phần giữa tự thu nhỏ khi chữ rất lớn không đủ chỗ. Không có đồng hồ trong lúc chơi; số lần bơm không có ở Tank Lab.
 
 **Chơi tự do.** Sau bộ đếm, cách `space.md`, là huy chương tốt nhất mà ván còn giữ được, rộng 20 dp, rồi cách `space.sm` là số lần bơm tới mốc của nó, "12 / 100", vẽ như ở ván thử thách bên dưới. Qua một mốc thì huy chương và số đổi sang mốc kế ngay; qua mốc đồng thì cả hai biến mất. Không có tiếng, không rung. Trình đọc màn hình tự đọc huy chương mới, "Huy chương bạc".
 
 **Huy chương** (`MedalMark`) là một đĩa tròn có viền `color.ink`, một vòng mảnh màu trắng bên trong, hai đuôi dây đỏ, và số thứ hạng 1, 2 hoặc 3 (vàng, bạc, đồng) `color.ink`. Số thứ hạng cho biết đó là huy chương nào khi không thấy màu. Cao 1,3 lần chiều rộng; số không lớn theo cỡ chữ của hệ thống, vì nó là một phần của hình.
 
-**Ngoại lệ: ván thử thách.** Sau bộ đếm, cách `space.md`, có thêm:
+**Ván có sao: thử thách, bể hằng ngày và bể đã qua.** Sau bộ đếm, cách `space.md`, có thêm:
 
 - **Ba sao** 16 dp `color.ink`: đặc là còn giữ được, rỗng là đã mất. Mất sao nào thì sao đó đổi thành rỗng ngay, kèm `feedback.locked`; trình đọc màn hình tự đọc số sao còn lại, "2 trên 3 sao". Ván chơi tiếp, không popup, bơm không bị khóa.
 - **Số lần bơm** `text.label`, chữ số đều chiều rộng, sau biểu tượng ngón tay 16 dp để không lẫn với bộ đếm vật: "12 / 75". Số này đếm tới mốc 3 sao; qua mốc đó thì đếm tới giới hạn bơm nếu bể có luật đó; không còn sao nào phụ thuộc số lần bơm thì cả biểu tượng lẫn số biến mất. Trình đọc màn hình đọc "12 trên 75 lần bơm", và không tự đọc lại sau mỗi lần bơm.
 
-Người chơi cần biết mình còn giữ được sao nào thì mới chơi theo luật được, nên thử thách hiện hai thứ này trong lúc chơi; bể hằng ngày, Tank Lab và bể đã qua thì không. Mũi tên ở ván thử thách có nhãn "Về màn chọn".
+Người chơi cần biết mình còn giữ được sao nào thì mới chơi theo luật được, nên các ván có sao hiện hai thứ này trong lúc chơi; Tank Lab thì không. Mũi tên ở ván thử thách có nhãn "Về màn chọn".
 
 ### 9.5 Lớp kết quả (`resultCard`)
 
-Thẻ clay `color.surface.card` (mục 5.1), `radius.lg`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`, sau vật cuối một khoảng `motion.finale`; ván đã được lưu từ lúc vật cuối chạm chỗ. Khoảng chờ tính theo khung hình của bể, nên rời app giữa chừng rồi quay lại vẫn thấy vật cuối chạm chỗ và bọt trước thẻ. Thẻ có đủ chiều cao, tiêu đề và các nút ngay từ đầu; các dòng dưới tiêu đề mờ lên lần lượt bằng `motion.base`, cách nhau `motion.line`. Nhãn "Kỷ lục mới", huy chương và sao đạt được nảy theo `motion.pop` lúc dòng của nó hiện; giảm chuyển động thì chỉ mờ lên cùng dòng. Trình đọc màn hình đọc được mọi dòng ngay, không phải chờ. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; ở chơi tự do, một dòng huy chương của ván, gồm hình rộng 28 dp (mục 9.4) và tên `text.label` "Huy chương bạc", không có dòng này khi ván vượt mốc đồng; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" thay cho hai dòng kỷ lục; ở ván mở vỏ `mint`, một nền bể hoặc một bộ trang trí, thêm cho mỗi thứ một dòng `text.label` "Đã mở vỏ Bạc hà", "Đã mở nền Rạn san hô", "Đã mở trang trí Chấm bi" (không tự đổi thứ nào); nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ". Góc trên phía cuối dòng chữ là nút chia sẻ: nút tròn (mục 9.6) màu `color.surface.card.sky`, biểu tượng `share`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
+Thẻ clay `color.surface.card` (mục 5.1), `radius.lg`, lệch lên trên giữa màn hình một chút để không che bảng bơm. Hiện bằng `motion.base`, sau vật cuối một khoảng `motion.finale`; ván đã được lưu từ lúc vật cuối chạm chỗ. Khoảng chờ tính theo khung hình của bể, nên rời app giữa chừng rồi quay lại vẫn thấy vật cuối chạm chỗ và bọt trước thẻ. Thẻ có đủ chiều cao, tiêu đề và các nút ngay từ đầu; các dòng dưới tiêu đề mờ lên lần lượt bằng `motion.base`, cách nhau `motion.line`. Nhãn "Kỷ lục mới", huy chương và sao đạt được nảy theo `motion.pop` lúc dòng của nó hiện; giảm chuyển động thì chỉ mờ lên cùng dòng. Trình đọc màn hình đọc được mọi dòng ngay, không phải chờ. Nội dung: tiêu đề `text.title`; một dòng thời gian và số lần bơm `text.body`; ở chơi tự do, một dòng huy chương của ván, gồm hình rộng 28 dp (mục 9.4) và tên `text.label` "Huy chương bạc", không có dòng này khi ván vượt mốc đồng; hai dòng kỷ lục `text.caption`, một cho thời gian và một cho số lần bơm, dòng nào vừa bị phá thì kèm nhãn "Kỷ lục mới" (chữ `color.surface.card` trên nền `color.success`, `radius.full`), riêng ván đầu tiên của mỗi món chỉ đặt kỷ lục, không có nhãn; ở bể hằng ngày, một dòng `text.label` "Chuỗi 5 ngày" dưới ba dòng sao; ở ván mở vỏ `mint`, một nền bể hoặc một bộ trang trí, thêm cho mỗi thứ một dòng `text.label` "Đã mở vỏ Bạc hà", "Đã mở nền Rạn san hô", "Đã mở trang trí Chấm bi" (không tự đổi thứ nào); nút chính "Chơi lại" (`color.action`, chữ trắng); nút phụ "Về kệ". Khi chữ rất lớn không đủ chỗ thì các dòng dưới tiêu đề cuộn được, còn tiêu đề và các nút luôn nằm trong màn hình. Góc trên phía cuối dòng chữ là nút chia sẻ: nút tròn (mục 9.6) màu `color.surface.card.sky`, biểu tượng `share`, cách mép thẻ `space.sm`, nhãn "Chia sẻ"; tiêu đề chừa chỗ cho nút ở cả hai bên để vẫn nằm giữa. Bể phía sau vẫn nhìn thấy; không phủ nền tối.
 
-Ở ván thử thách, ba dòng sao thay cho hai dòng kỷ lục, và nút phụ là "Về màn chọn". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
+Ở ván thử thách, bể hằng ngày và bể đã qua, ba dòng sao thay cho hai dòng kỷ lục. Nút phụ ở ván thử thách là "Về màn chọn", ở bể đã qua là "Về bể đã qua". Mỗi dòng gồm một sao 20 dp `color.ink`, đặc khi đạt và rỗng khi chưa; điều kiện `text.label`; ở cuối dòng là dấu tích `color.success` khi đạt, hoặc dấu nhân `color.ink.muted` khi chưa. Ba điều kiện là "Xong ván", câu luật của bài (mục 9.15), và "Giữ luật, trong 75 lần bơm". Trình đọc màn hình đọc mỗi dòng thành một câu, kết thúc bằng "Đạt" hoặc "Chưa đạt". Dòng thời gian và số lần bơm giữ nguyên.
 
-Ở ván Tank Lab và ván trên bể đã qua không có hai dòng kỷ lục và không có gì thay vào; nút phụ là "Về Tank Lab" hoặc "Về bể đã qua".
+Ở ván Tank Lab không có hai dòng kỷ lục và không có gì thay vào; nút phụ là "Về Tank Lab".
 
 ### 9.6 Nút giao diện (`button`)
 
@@ -562,17 +562,17 @@ Mỗi ô là một thẻ clay (mục 5.1), `radius.clay`, nền `color.surface.c
 
 ### 9.15 Thẻ luật (`ruleCard`)
 
-Ở đầu bể khi ván thử thách bắt đầu, cùng thẻ với thẻ gợi ý của hướng dẫn (mục 9.9): nền clay `color.action`, chữ trắng, không nhận chạm. Câu luật `text.heading`, dưới đó là mốc 3 sao `text.label`. Thẻ biến mất ở lần bơm đầu tiên và hiện lại khi đổ lại. Ván dở đã bơm rồi thì không có thẻ.
+Ở đầu bể khi ván có sao bắt đầu (thử thách, bể hằng ngày, bể đã qua), cùng thẻ với thẻ gợi ý của hướng dẫn (mục 9.9): nền clay `color.action`, chữ trắng, không nhận chạm. Câu luật `text.heading`, dưới đó là mốc 3 sao `text.label`. Thẻ biến mất ở lần bơm đầu tiên và hiện lại khi đổ lại. Ván dở đã bơm rồi thì không có thẻ.
 
 | Luật | Câu |
 |---|---|
 | Đúng màu | "Đưa mỗi vòng vào cọc cùng màu" / "Đưa mỗi bóng vào rổ cùng màu" |
 | Giới hạn bơm | "Xong trong 115 lần bơm" |
-| Thăng bằng | "Hai cọc không lệch quá 1 vòng" |
+| Thăng bằng | "Các cọc không lệch quá 1 vòng" (bể hằng ngày có ngày ba cọc) |
 | Vành hẹp | "Vành hẹp: xong trong 70 lần bơm" |
 | Dòng dưới, mọi bài | "★★★ trong 75 lần bơm"; trình đọc màn hình đọc ba ngôi sao thành "3 trên 3 sao" |
 
-Câu đúng màu không nói tới đích không màu. Bài `hoops.5` có rổ giữa không màu, nhận mọi bóng.
+Câu đúng màu không nói tới đích không màu. Bài `hoops.5` và bể hằng ngày đúng màu của Bóng rổ nước có rổ giữa không màu, nhận mọi bóng.
 
 Món Thả xu dùng cùng thẻ này để nói cách ghi điểm, vì hình trên bể không cho biết xu phải đứng: "Xu phải dựng đứng mới lọt khe", dòng dưới "Bơm xu lên: khi chìm xuống xu tự đứng" (xu nằm dưới đáy thì không tự đứng). Thẻ hiện ở đầu mỗi ván cho tới lần bơm đầu, và không hiện nữa khi món đã có kỷ lục, tức là đã xong một ván. Câu phải ngắn: ở màn 360 × 640 với cỡ chữ thường, thẻ không được che khe của ống heo cao nhất (`test/l10n_test.dart` kiểm ở mọi ngôn ngữ). Với chữ lớn, thẻ có thể che khe đó cho tới lần bơm đầu.
 
@@ -609,13 +609,13 @@ Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ v�
 
 Nền `color.surface.wall`, thanh trên như cài đặt: mũi tên về kệ và tiêu đề "Bể đã qua" `text.title`. Trang cuộn được khi chữ lớn. Một màn cho cả hai món. Từ trên xuống:
 
-1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Vì vậy lịch nằm thẳng trên nền, không có tấm clay: lề của tấm sẽ làm ô ngày hẹp hơn 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
+1. Lịch một tháng của Material (`CalendarDatePicker`), rộng hết màn hình: ở màn 360 dp, mỗi ngày vừa đúng 48 dp. Vì vậy lịch nằm thẳng trên nền, không có tấm clay: lề của tấm sẽ làm ô ngày hẹp hơn 48 dp. Chữ `color.ink`, tên tháng `color.ink.muted`, ngày đang chọn nền `color.action`. Hôm nay có viền và không chọn được; ngày ngoài kho thì mờ. Ngày đã có sao thì dưới số ngày, sát đáy ô, có tổng số sao của hai món, `text.caption` cùng màu với số ngày: "★5", nhiều nhất là 6; hôm nay cũng có. Trình đọc màn hình đọc thêm "5 trên 6 sao" sau ngày. Ngày chưa có sao thì không có gì. Lúc mở, ngày của ván dở gần nhất trong kho được chọn sẵn; không có thì là hôm qua.
 2. Ngày đang chọn, viết đủ theo cách của ngôn ngữ, `text.heading`, ở giữa.
-3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món. Chưa có Pro thì sau tên có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro. Món có ván dở của ngày khác, đã bơm ít nhất một lần, thì phía trên tên món trong nút có dòng `text.caption` màu trắng "Thay ván dở ngày 3 thg 2, 2027". Dòng này nằm trên để màn hình thấp không cắt mất riêng nó. Không hỏi bằng hộp thoại (mục 1, nguyên tắc 4).
+3. Hai nút chính rộng hết chiều ngang, cách nhau `space.sm`, mỗi nút là tên một món, sau tên là ba sao 16 dp màu trắng của món đó trong ngày đang chọn, đặc là đã đạt; trình đọc màn hình đọc "2 trên 3 sao". Chưa có Pro thì sau ba sao có nhãn "Pro" như trong bảng chọn vỏ, và nút mở trang Pro. Món có ván dở của ngày khác, đã bơm ít nhất một lần, thì phía trên tên món trong nút có dòng `text.caption` màu trắng "Thay ván dở ngày 3 thg 2, 2027". Dòng này nằm trên để màn hình thấp không cắt mất riêng nó. Không hỏi bằng hộp thoại (mục 1, nguyên tắc 4).
 
 - Chọn ngày thì `feedback.tap`. Từ ván hoặc từ trang Pro quay lại thì ngày đang chọn còn nguyên.
 - Ở màn 360 × 640 và cỡ chữ thường, cả hai nút nằm trong màn hình mà không phải cuộn.
-- Không có dấu cho ngày đã xong: ván chơi từ kho không được ghi lại.
+- Ván chơi từ kho được ghi sao cho ngày của bể, và số sao chỉ tăng. Ván đó không tính vào chuỗi ngày, và màn này không nói gì về việc đó.
 
 ### 9.19 Trang cài đặt (`settings`)
 

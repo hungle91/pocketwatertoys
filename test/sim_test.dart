@@ -652,7 +652,11 @@ void main() {
         final stuck = <String>[], times = <double>[];
         for (var i = 0; i < dailyDays; i++) {
           final day = dayKey(DateTime(2027, 1, 1 + i, 12));
-          final sim = pumpAtRandom(dailyConfig(toy, day), day, limit: 4 * 3600);
+          final sim = pumpAtRandom(
+            dailyTank(toy, day).tank,
+            day,
+            limit: 4 * 3600,
+          );
           if (sim.done) {
             times.add(sim.time);
           } else {

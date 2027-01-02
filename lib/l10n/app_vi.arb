@@ -106,7 +106,7 @@
   "challengeColorRings": "Đưa mỗi vòng vào cọc cùng màu",
   "challengeColorHoops": "Đưa mỗi bóng vào rổ cùng màu",
   "challengePressLimit": "Xong trong {limit} lần bơm",
-  "challengeBalance": "{rings, plural, other{Hai cọc không lệch quá {rings} vòng}}",
+  "challengeBalance": "{rings, plural, other{Các cọc không lệch quá {rings} vòng}}",
   "challengeNarrow": "Vành hẹp: xong trong {limit} lần bơm",
   "challengeGoal": "{stars} trong {goal} lần bơm",
   "pressesOf": "{presses} trên {most} lần bơm",

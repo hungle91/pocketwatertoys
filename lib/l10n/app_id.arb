@@ -106,7 +106,7 @@
   "challengeColorRings": "Masukkan tiap gelang ke tiang sewarna",
   "challengeColorHoops": "Masukkan tiap bola ke ring sewarna",
   "challengePressLimit": "Selesaikan dalam {limit} kali pompa",
-  "challengeBalance": "{rings, plural, other{Selisih kedua tiang paling banyak {rings} gelang}}",
+  "challengeBalance": "{rings, plural, other{Selisih antartiang paling banyak {rings} gelang}}",
   "challengeNarrow": "Ring sempit: selesaikan dalam {limit} kali pompa",
   "challengeGoal": "{stars} dalam {goal} kali pompa",
   "pressesOf": "{presses} dari {most} kali pompa",

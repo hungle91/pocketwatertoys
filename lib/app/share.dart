@@ -42,7 +42,7 @@ List<(String, TextStyle)> shareLines(
     (_, (final challenge, final stars)) => (
       l10n.challengeNumber(challengesOf(toy).indexOf(challenge) + 1),
       '${ruleName(l10n, challenge.rule).$1} · '
-          '${'★' * stars}${'☆' * (Challenge.maxStars - stars)}',
+          '${'★' * stars}${'☆' * (RuledTank.maxStars - stars)}',
     ),
     _ when lab => (l10n.tankLab, null),
     _ => (

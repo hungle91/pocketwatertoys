@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import '../game/challenges.dart';
 import '../game/daily.dart';
 import '../game/tank_config.dart';
 import '../l10n/app_localizations.dart';
@@ -7,6 +8,7 @@ import '../services/analytics.dart';
 import '../services/feedback.dart';
 import '../services/store.dart';
 import '../theme/tokens.dart';
+import 'challenges.dart';
 import 'clay.dart';
 import 'skins.dart';
 import 'tank_view.dart';
@@ -79,6 +81,41 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
         _ => null,
       };
 
+  int _starsOf(Toy toy, DateTime date) =>
+      widget.store.daily.starsOf(toy.name, dayKey(date));
+
+  /// A day with the stars of both toys below its number, once there are any.
+  Widget _day(BuildContext context, CalendarDatePickerDayDetails details) {
+    final toys = Toy.values.where((toy) => !toy.freeOnly);
+    final stars = toys.fold(0, (sum, toy) => sum + _starsOf(toy, details.day));
+    if (stars == 0) return details.child;
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        // A short line that loses its height above the number lifts it, to
+        // make room for the stars.
+        DefaultTextStyle.merge(
+          style: const TextStyle(
+            height: 0.4,
+            leadingDistribution: TextLeadingDistribution.proportional,
+          ),
+          child: details.child,
+        ),
+        Align(
+          alignment: Alignment.bottomCenter,
+          child: Text(
+            '★$stars',
+            semanticsLabel: AppLocalizations.of(context)
+                .starsOf(stars, toys.length * RuledTank.maxStars),
+            style: AppText.caption.copyWith(
+              color: DefaultTextStyle.of(context).style.color,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+
   void _play(Toy toy) {
     widget.feedback.tap();
     final navigator = Navigator.of(context);
@@ -102,42 +139,43 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
         feedback: widget.feedback,
       ),
       body: SafeArea(
-        child: ListView(
-          children: [
-            Theme(
-              // On Android the calendar vibrates by itself, whatever the
-              // settings of the app say.
-              data: theme.copyWith(
-                platform: TargetPlatform.iOS,
-                colorScheme: theme.colorScheme.copyWith(
-                  onSurface: AppColors.ink,
-                  onSurfaceVariant: AppColors.inkMuted,
+        child: ListenableBuilder(
+          listenable: widget.store,
+          builder: (context, _) => ListView(
+            children: [
+              Theme(
+                // On Android the calendar vibrates by itself, whatever the
+                // settings of the app say.
+                data: theme.copyWith(
+                  platform: TargetPlatform.iOS,
+                  colorScheme: theme.colorScheme.copyWith(
+                    onSurface: AppColors.ink,
+                    onSurfaceVariant: AppColors.inkMuted,
+                  ),
+                  datePickerTheme: const DatePickerThemeData(
+                    subHeaderForegroundColor: AppColors.inkMuted,
+                  ),
                 ),
-                datePickerTheme: const DatePickerThemeData(
-                  subHeaderForegroundColor: AppColors.inkMuted,
+                child: CalendarDatePicker(
+                  initialDate: _picked,
+                  firstDate: _first,
+                  lastDate: _yesterday,
+                  currentDate: _today,
+                  dayBuilder: _day,
+                  onDateChanged: (day) {
+                    widget.feedback.tap();
+                    setState(() => _picked = day);
+                  },
                 ),
               ),
-              child: CalendarDatePicker(
-                initialDate: _picked,
-                firstDate: _first,
-                lastDate: _yesterday,
-                currentDate: _today,
-                onDateChanged: (day) {
-                  widget.feedback.tap();
-                  setState(() => _picked = day);
-                },
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                Space.lg,
-                0,
-                Space.lg,
-                Space.lg,
-              ),
-              child: ListenableBuilder(
-                listenable: widget.store,
-                builder: (context, _) => Column(
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.lg,
+                  0,
+                  Space.lg,
+                  Space.lg,
+                ),
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   spacing: Space.sm,
                   children: [
@@ -176,6 +214,16 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                                 ],
                               ),
                             ),
+                            Semantics(
+                              label: l10n.starsOf(
+                                _starsOf(toy, _picked),
+                                RuledTank.maxStars,
+                              ),
+                              child: Stars(
+                                _starsOf(toy, _picked),
+                                color: AppColors.onAction,
+                              ),
+                            ),
                             if (!widget.store.pro) const ProBadge(),
                           ],
                         ),
@@ -183,8 +231,8 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                   ],
                 ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

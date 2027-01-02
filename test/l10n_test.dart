@@ -19,6 +19,7 @@ import 'package:pocketwatertoys/app/tank_lab.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/medals.dart';
+import 'package:pocketwatertoys/game/daily.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
 import 'package:pocketwatertoys/game/tank_game.dart';
 import 'package:pocketwatertoys/l10n/app_localizations.dart';
@@ -612,7 +613,7 @@ void main() {
           await tester.pump();
           expect(find.text('$most / $most'), findsOneWidget);
           final bar = find.ancestor(
-            of: find.byType(ChallengeTally),
+            of: find.byType(StarTally),
             matching: find.byType(FittedBox),
           );
           expect(
@@ -688,6 +689,127 @@ void main() {
         await tap(find.text(l10n.toShelf));
         expect(find.byType(MedalMark), findsOneWidget);
         await tester.pumpWidget(const SizedBox());
+      });
+    }
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final (size, scale) in [
+      (const Size(360, 640), 1.0),
+      (const Size(360, 640), 1.4),
+      (const Size(360, 640), 2.0),
+      (const Size(360, 800), 1.4),
+    ]) {
+      testWidgets('$locale: the daily tanks fit '
+          '${size.width}x${size.height} at $scale', (tester) async {
+        tester.view
+          ..physicalSize = size
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24);
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        // A day with each rule of each toy.
+        for (final (toy, day, rule) in [
+          (Toy.rings, 10, Rule.color),
+          (Toy.rings, 11, Rule.pressLimit),
+          (Toy.rings, 13, Rule.balance),
+          (Toy.hoops, 10, Rule.color),
+          (Toy.hoops, 11, Rule.pressLimit),
+          (Toy.hoops, 13, Rule.narrow),
+        ]) {
+          final ruled = dailyTank(toy, 20270100 + day);
+          expect(ruled.rule, rule);
+          // The round opens a skin, and its streak a backdrop.
+          SharedPreferencesAsyncPlatform.instance =
+              InMemorySharedPreferencesAsync.withData({
+                'progress': jsonEncode({
+                  'v': 1,
+                  'tutorialSeen': true,
+                  'roundsDone': mintMilestone.count - 1,
+                }),
+                'daily': jsonEncode({
+                  'v': 1,
+                  'done': {
+                    'rings': [
+                      for (var before = 4; before > 0; before--)
+                        20270100 + day - before,
+                    ],
+                  },
+                }),
+              });
+          final store = await Store.load();
+          final analytics = Analytics(store, FakeAnalytics(), collect: true);
+          await tester.pumpWidget(
+            PocketWaterToysApp(
+              store: store,
+              feedback: app.Feedback(store, FakeOutput()),
+              purchases: Purchases(store, FakeBilling(), analytics),
+              ads: Ads(store, FakeAds(), analytics),
+              analytics: analytics,
+              share: (_, _) async {},
+              clock: () => DateTime(2027, 1, day, 12),
+            ),
+          );
+          await tester.pump();
+          Future<void> tap(Finder finder) async {
+            await tester.ensureVisible(finder);
+            await tester.pump();
+            await tester.tap(finder);
+            await tester.pump();
+            await tester.pump(const Duration(seconds: 1));
+          }
+
+          await tap(find.text(l10n.today).at(toy.index));
+          expect(find.text(ruleText(l10n, ruled)), findsOneWidget);
+          final game = tester
+              .widget<GameWidget<TankGame>>(find.byType(GameWidget<TankGame>))
+              .game!;
+          game.sim
+            ..time = 1234.5
+            ..presses = ruled.tank.pressLimit ?? ruled.goal;
+          await tester.pump();
+          final bar = find.ancestor(
+            of: find.byType(StarTally),
+            matching: find.byType(FittedBox),
+          );
+          if (scale < 2) {
+            expect(
+              tester
+                  .getSize(
+                    find.descendant(of: bar, matching: find.byType(Row)).first,
+                  )
+                  .width,
+              lessThanOrEqualTo(tester.getSize(bar).width),
+            );
+          }
+          game.done.value = true;
+          await tester.pump(Motion.finale);
+          expect(find.text(l10n.streak(5)), findsOneWidget);
+          expect(
+            find.text(l10n.backdropOpened(l10n.backdropSunset)),
+            findsOneWidget,
+          );
+          final pumps = math.max(
+            PumpPanelTokens.minHeight,
+            tester.getSize(find.byType(GameWidget<TankGame>)).height *
+                PumpPanelTokens.heightFraction,
+          );
+          final card = tester.getBottomLeft(find.byType(ResultCard)).dy;
+          if (scale == 1 || size.height == 800) {
+            expect(card, lessThan(size.height - pumps), reason: '$toy $rule');
+          }
+          // Very large text scrolls, and the buttons stay in view.
+          expect(card, lessThanOrEqualTo(size.height));
+          await tester.tap(find.text(l10n.toShelf).last);
+          await tester.pump();
+          await tester.pump(const Duration(seconds: 1));
+          expect(find.byType(PlayScreen), findsNothing);
+          await tester.pumpWidget(const SizedBox());
+        }
       });
     }
   }

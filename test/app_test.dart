@@ -1333,6 +1333,14 @@ void main() {
     Finder today(Toy toy) => find.text(l10n.today).at(toy.index);
     String json(TankConfig tank) => jsonEncode(tank.toJson());
 
+    /// One short press.
+    Future<void> press(WidgetTester tester) async {
+      tester.game.pointerDown(1, tester.getBottomLeft(find.byType(PlayScreen)));
+      await tester.pump(const Duration(milliseconds: 33));
+      tester.game.pointerUp(1);
+      await tester.pump(const Duration(milliseconds: 33));
+    }
+
     Future<void> finish(WidgetTester tester) async {
       tester.game.sim
         ..time = 12.34
@@ -1347,7 +1355,7 @@ void main() {
       await tester.launch(clock: clock);
       for (final toy in fullToys) {
         await tester.tapAndWait(today(toy));
-        expect(json(tester.game.config), json(dailyConfig(toy, 20270110)));
+        expect(json(tester.game.config), json(dailyTank(toy, 20270110).tank));
         await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       }
       await tester.pumpWidget(const SizedBox());
@@ -1386,7 +1394,10 @@ void main() {
 
       // Again on the same day: the streak stays, and the day is not sent again.
       await tester.tapAndWait(find.text(l10n.playAgain));
-      expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20270110)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.rings, 20270110).tank),
+      );
       await finish(tester);
       expect(find.text(l10n.streak(3)), findsOneWidget);
       await tester.tapAndWait(find.text(l10n.toShelf));
@@ -1399,10 +1410,10 @@ void main() {
       expect(done, findsNWidgets(2));
       expect(statistics.lines, [
         'round_start {toy: rings, mode: daily}',
-        'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9}',
+        'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9, stars: 3}',
         'daily_done {toy: rings, streak: 3}',
-        'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9}',
-        'round_done {toy: hoops, mode: daily, seconds: 12.3, pumps: 9}',
+        'round_done {toy: rings, mode: daily, seconds: 12.3, pumps: 9, stars: 3}',
+        'round_done {toy: hoops, mode: daily, seconds: 12.3, pumps: 9, stars: 3}',
         'daily_done {toy: hoops, streak: 3}',
       ]);
 
@@ -1410,6 +1421,84 @@ void main() {
       expect(done, findsNWidgets(2));
       expect(store.daily.has('rings', 20270110), isTrue);
       await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('says its rule and its goal until the first press, and then '
+        'counts the stars it can still earn', (tester) async {
+      now = DateTime(2027, 1, 11, 20);
+      final output = FakeOutput();
+      await tester.launch(clock: clock, output: output);
+      await tester.tapAndWait(today(Toy.rings));
+      final ruled = dailyTank(Toy.rings, 20270111);
+      expect(ruled.rule, Rule.pressLimit);
+      expect(find.text(l10n.challengePressLimit(115)), findsOneWidget);
+      expect(find.text(l10n.challengeGoal('★★★', 70)), findsOneWidget);
+
+      await press(tester);
+      expect(find.byType(HintCard), findsNothing);
+      for (final (before, text, stars, lost) in [
+        (69, '70 / 70', 3, 0),
+        (70, '71 / 115', 2, 1),
+        (115, null, 1, 2),
+      ]) {
+        tester.game.sim.presses = before;
+        await press(tester);
+        expect(tester.widget<Stars>(find.byType(Stars)).count, stars);
+        expect(
+          output.sounds.where((s) => s == app.Sound.locked),
+          hasLength(lost),
+        );
+        if (text != null) {
+          expect(find.text(text), findsOneWidget);
+        } else {
+          expect(find.byIcon(Icons.touch_app), findsNothing);
+        }
+      }
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('keeps the streak with one star, and its stars only grow', (
+      tester,
+    ) async {
+      now = DateTime(2027, 1, 11, 20);
+      var store = await tester.launch(clock: clock);
+      await tester.tapAndWait(today(Toy.rings));
+      final RuledTank(:goal, :tank) = dailyTank(Toy.rings, 20270111);
+      for (final (presses, earned, kept) in [
+        (tank.pressLimit! + 1, 1, 1),
+        (goal, 3, 3),
+        (goal + 1, 2, 3),
+      ]) {
+        tester.game.sim.presses = presses - 1;
+        await press(tester);
+        expect(tester.game.sim.broken, earned == 1);
+        tester.game.done.value = true;
+        await tester.pump(Motion.finale);
+        await tester.pump(const Duration(seconds: 1));
+        final card = find.byType(ResultCard);
+        for (final (icon, count) in [
+          (Icons.check, earned),
+          (Icons.close, 3 - earned),
+        ]) {
+          expect(
+            find.descendant(of: card, matching: find.byIcon(icon)),
+            findsNWidgets(count),
+          );
+        }
+        expect(find.text(l10n.starForGoal(goal)), findsOneWidget);
+        expect(find.text(l10n.streak(1)), findsOneWidget);
+        expect(store.daily.stars, {'rings.20270111': kept});
+        await tester.tapAndWait(find.text(l10n.playAgain));
+      }
+      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      expect(done, findsOneWidget);
+      // Only the stars of the challenges open a backdrop or a decor.
+      expect(store.progress.stars, isEmpty);
+      expect(find.text('0 / 48'), findsOneWidget);
+
+      store = await tester.launch(clock: clock);
+      expect(store.daily.starsOf('rings', 20270111), 3);
+      expect(store.daily.starsOf('hoops', 20270111), 0);
     });
 
     testWidgets('finished after midnight counts for its own day', (
@@ -1421,7 +1510,10 @@ void main() {
       await tester.tapAndWait(today(Toy.hoops));
       now = DateTime(2027, 1, 11, 0, 5);
       await tester.tapAndWait(find.byTooltip(l10n.startOver));
-      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270110)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.hoops, 20270110).tank),
+      );
       await finish(tester);
       expect(find.text(l10n.streak(1)), findsOneWidget);
       expect(statistics.lines, contains('daily_done {toy: hoops, streak: 1}'));
@@ -1434,7 +1526,10 @@ void main() {
       expect(done, findsNothing);
       expect(find.text(l10n.streak(1)), findsOneWidget);
       await tester.tapAndWait(today(Toy.hoops));
-      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270111)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.hoops, 20270111).tank),
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -1480,7 +1575,10 @@ void main() {
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
       await tester.tapAndWait(today(Toy.rings));
       expect(tester.game.sim.presses, 0);
-      expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20270111)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.rings, 20270111).tank),
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -1491,7 +1589,7 @@ void main() {
           AppLifecycleState.resumed,
         ),
       );
-      now = DateTime(2027, 6, 3, 8);
+      now = DateTime(2030, 8, 15, 8);
       await tester.launch(clock: clock);
       await tester.tapAndWait(today(Toy.rings));
       final tank = json(tester.game.config);
@@ -1499,7 +1597,7 @@ void main() {
       await tester.lifecycle(AppLifecycleState.inactive);
       await tester.lifecycle(AppLifecycleState.resumed);
 
-      now = DateTime(2027, 6, 5, 8);
+      now = DateTime(2030, 9, 6, 8);
       await tester.launch(clock: clock);
       expect(find.byType(PlayScreen), findsNothing);
       await tester.tapAndWait(today(Toy.rings));
@@ -2670,14 +2768,14 @@ void main() {
       expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
       for (final toy in fullToys) {
         await tester.tapAndWait(toyButton(toy));
-        expect(json(tester.game.config), json(dailyConfig(toy, 20270203)));
+        expect(json(tester.game.config), json(dailyTank(toy, 20270203).tank));
         expect(
           json(tester.game.config),
-          isNot(json(dailyConfig(toy, 20270210))),
+          isNot(json(dailyTank(toy, 20270210).tank)),
         );
         // Starting over stays on that day.
         await tester.tapAndWait(find.byTooltip(l10n.startOver));
-        expect(json(tester.game.config), json(dailyConfig(toy, 20270203)));
+        expect(json(tester.game.config), json(dailyTank(toy, 20270203).tank));
         // Back leads to the calendar, with the day still picked.
         await tester.tapAndWait(find.byTooltip(l10n.backToArchive));
         expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
@@ -2716,7 +2814,10 @@ void main() {
       await tester.tapAndWait(find.byTooltip(back));
       expect(find.text(l10n.pro), findsNothing);
       await tester.tapAndWait(toyButton(Toy.hoops));
-      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270203)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.hoops, 20270203).tank),
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2741,12 +2842,15 @@ void main() {
       await tester.tapAndWait(wayIn);
       expect(find.text('Tuesday, December 29, 2026'), findsOneWidget);
       await tester.tapAndWait(toyButton(Toy.rings));
-      expect(json(tester.game.config), json(dailyConfig(Toy.rings, 20261229)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.rings, 20261229).tank),
+      );
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('a finished round counts, but mends no streak, sets no record '
-        'and shows no ad', (tester) async {
+    testWidgets('a finished round counts and earns stars, but mends no streak, '
+        'sets no record and shows no ad', (tester) async {
       // Only the 9th is missing between two streaks.
       SharedPreferencesAsyncPlatform.instance =
           InMemorySharedPreferencesAsync.withData({
@@ -2790,9 +2894,10 @@ void main() {
       expect(store.daily.done, {
         'rings': {20270207, 20270208, 20270210},
       });
+      expect(store.daily.stars, {'rings.20270209': 3});
       expect(statistics.lines, [
         'round_start {toy: rings, mode: archive}',
-        'round_done {toy: rings, mode: archive, seconds: 42.3, pumps: 31}',
+        'round_done {toy: rings, mode: archive, seconds: 42.3, pumps: 31, stars: 3}',
       ]);
 
       await tester.tapAndWait(find.text(l10n.backToArchive));
@@ -2801,6 +2906,69 @@ void main() {
       expect(store.rounds.unfinished, isEmpty);
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       expect(find.text(l10n.streak(1)), findsOneWidget);
+    });
+
+    testWidgets('each day shows its stars, those of both toys in the calendar '
+        'and those of each toy on its button', (tester) async {
+      final semantics = tester.ensureSemantics();
+      SharedPreferencesAsyncPlatform.instance =
+          InMemorySharedPreferencesAsync.withData({
+            'progress': seen,
+            'daily': jsonEncode({
+              'v': 1,
+              'done': {
+                'rings': [20270203, 20270210],
+                'hoops': [20270203],
+              },
+              'stars': {
+                'rings.20270203': 3,
+                'hoops.20270203': 2,
+                'rings.20270209': 1,
+                'rings.20270210': 2,
+              },
+            }),
+          });
+      final store = await launchAsOwner(tester);
+      await tester.tapAndWait(wayIn);
+      Finder inCell(int day, String text) => find.descendant(
+        of: find.byKey(ValueKey(DateTime(2027, 2, day))),
+        matching: find.text(text),
+      );
+      int starsOn(Toy toy) => tester
+          .widget<Stars>(
+            find.descendant(of: toyButton(toy), matching: find.byType(Stars)),
+          )
+          .count;
+      expect(inCell(3, '★5'), findsOneWidget);
+      expect(inCell(9, '★1'), findsOneWidget);
+      // Today can be seen too, before it can be picked.
+      expect(inCell(10, '★2'), findsOneWidget);
+      expect(find.textContaining('★'), findsNWidgets(3));
+      expect((starsOn(Toy.rings), starsOn(Toy.hoops)), (1, 0));
+      await tester.tapAndWait(find.text('3'));
+      expect((starsOn(Toy.rings), starsOn(Toy.hoops)), (3, 2));
+      expect(
+        find.bySemanticsLabel(RegExp('^3, .*2027\n${l10n.starsOf(5, 6)}\$')),
+        findsOneWidget,
+      );
+      expect(
+        find.bySemanticsLabel('${l10n.toyHoops}\n${l10n.starsOf(2, 3)}'),
+        findsOneWidget,
+      );
+
+      // Fewer stars take none away; more are there on the way back.
+      final goal = dailyTank(Toy.hoops, 20270203).goal;
+      for (final (presses, stars, both) in [(999, 2, '★5'), (goal, 3, '★6')]) {
+        await tester.tapAndWait(toyButton(Toy.hoops));
+        tester.game.sim.presses = presses;
+        tester.game.done.value = true;
+        await tester.play(1);
+        await tester.tapAndWait(find.text(l10n.backToArchive));
+        expect(starsOn(Toy.hoops), stars);
+        expect(inCell(3, both), findsOneWidget);
+      }
+      expect(store.daily.starsOf('hoops', 20270203), 3);
+      semantics.dispose();
     });
 
     testWidgets('each toy keeps its last unfinished round, apart from that of '
@@ -2856,7 +3024,10 @@ void main() {
 
       now = DateTime(2027, 2, 12, 9);
       await launchAsOwner(tester);
-      expect(json(tester.game.config), json(dailyConfig(Toy.hoops, 20270203)));
+      expect(
+        json(tester.game.config),
+        json(dailyTank(Toy.hoops, 20270203).tank),
+      );
       expect(tester.game.sim.presses, 4);
       await leave(tester);
 

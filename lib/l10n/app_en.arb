@@ -457,15 +457,15 @@
   },
   "challengeColorRings": "Put each ring on the peg of its color",
   "@challengeColorRings": {
-    "description": "The rule at the start of a challenge of Ring Toss, and the condition of its second star."
+    "description": "The rule at the start of a challenge or a daily tank of Ring Toss, and the condition of its second star."
   },
   "challengeColorHoops": "Put each ball in the hoop of its color",
   "@challengeColorHoops": {
-    "description": "The rule at the start of a challenge of Water Hoops, and the condition of its second star."
+    "description": "The rule at the start of a challenge or a daily tank of Water Hoops, and the condition of its second star."
   },
   "challengePressLimit": "Finish within {limit} pumps",
   "@challengePressLimit": {
-    "description": "The rule at the start of a challenge, and the condition of its second star: the most pumps the round may have.",
+    "description": "The rule at the start of a challenge or a daily tank, and the condition of its second star: the most pumps the round may have.",
     "placeholders": {
       "limit": {
         "type": "int"
@@ -474,7 +474,7 @@
   },
   "challengeBalance": "{rings, plural, one{Pegs at most {rings} ring apart} other{Pegs at most {rings} rings apart}}",
   "@challengeBalance": {
-    "description": "The rule at the start of a challenge, and the condition of its second star: one peg may have at most this many rings more than the other.",
+    "description": "The rule at the start of a challenge or a daily tank, and the condition of its second star: no peg may have more than this many rings more than another. A tank has two or three pegs.",
     "placeholders": {
       "rings": {
         "type": "int"
@@ -483,7 +483,7 @@
   },
   "challengeNarrow": "Narrow rims: finish within {limit} pumps",
   "@challengeNarrow": {
-    "description": "The rule at the start of a challenge, and the condition of its second star: the hoops are narrower than usual, and the round may have only so many pumps.",
+    "description": "The rule at the start of a challenge or a daily tank, and the condition of its second star: the hoops are narrower than usual, and the round may have only so many pumps.",
     "placeholders": {
       "limit": {
         "type": "int"
@@ -492,7 +492,7 @@
   },
   "challengeGoal": "{stars} within {goal} pumps",
   "@challengeGoal": {
-    "description": "Below the rule at the start of a challenge: the most pumps for three stars. The stars are shown as ★★★, and read out with the text starsOf.",
+    "description": "Below the rule at the start of a challenge or a daily tank: the most pumps for three stars. The stars are shown as ★★★, and read out with the text starsOf.",
     "placeholders": {
       "stars": {
         "type": "String"
@@ -516,11 +516,11 @@
   },
   "starForFinish": "Finish the round",
   "@starForFinish": {
-    "description": "On the result card of a challenge: the condition of the first star."
+    "description": "On the result card of a challenge or a daily tank: the condition of the first star."
   },
   "starForGoal": "Keep the rule, within {goal} pumps",
   "@starForGoal": {
-    "description": "On the result card of a challenge: the condition of the third star. The rule has to be kept as well.",
+    "description": "On the result card of a challenge or a daily tank: the condition of the third star. The rule has to be kept as well.",
     "placeholders": {
       "goal": {
         "type": "int"
