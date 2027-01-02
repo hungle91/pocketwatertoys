@@ -81,7 +81,7 @@ void main() {
     expect(isBackdropOpen(Backdrop.castle, store), isTrue);
   });
 
-  test('the longest streak is found among others, over both toys', () {
+  test('the longest streak is found among others, over all toys', () {
     expect(longestStreak({}), 0);
     expect(
       longestStreak({

@@ -18,6 +18,7 @@ import 'package:pocketwatertoys/app/pro.dart';
 import 'package:pocketwatertoys/app/result.dart';
 import 'package:pocketwatertoys/app/skins.dart';
 import 'package:pocketwatertoys/app/tank_lab.dart';
+import 'package:pocketwatertoys/app/tank_view.dart';
 import 'package:pocketwatertoys/app/tutorial_game.dart';
 import 'package:pocketwatertoys/game/challenges.dart';
 import 'package:pocketwatertoys/game/medals.dart';
@@ -570,7 +571,7 @@ void main() {
         await tap(find.text(l10n.shelfPro));
         await tap(find.byIcon(Icons.arrow_back));
         await tap(find.text(l10n.challenges));
-        expect(find.text('24 / 24'), findsNWidgets(2));
+        expect(find.text('24 / 24'), findsNWidgets(4));
         // Three in a row.
         double top(String number) =>
             tester.getTopLeft(find.text(number).first).dy;
@@ -598,6 +599,10 @@ void main() {
           ('rings.5', false),
           ('rings.6', false),
           ('hoops.8', false),
+          ('fishing.2', false),
+          ('coins.2', false),
+          ('coins.3', false),
+          ('coins.6', false),
           ('rings.6', true),
         ]) {
           final challenge = challenges.singleWhere((c) => c.id == id);
@@ -728,6 +733,11 @@ void main() {
           (Toy.hoops, 10, Rule.color),
           (Toy.hoops, 11, Rule.pressLimit),
           (Toy.hoops, 13, Rule.narrow),
+          (Toy.fishing, 12, Rule.color),
+          (Toy.fishing, 10, Rule.pressLimit),
+          (Toy.coins, 14, Rule.color),
+          (Toy.coins, 15, Rule.pressLimit),
+          (Toy.coins, 10, Rule.balance),
         ]) {
           final ruled = dailyTank(toy, 20270100 + day);
           expect(ruled.rule, rule);
@@ -926,7 +936,11 @@ void main() {
         for (final (toy, words) in [
           (l10n.toyRings, [l10n.labRings, l10n.labPegs]),
           (l10n.toyHoops, [l10n.labBalls, l10n.labHoops]),
+          (l10n.toyFishing, [l10n.labFish, l10n.labHooks]),
+          (l10n.toyCoins, [l10n.labCoins, l10n.labBanks]),
         ]) {
+          // The shelf scrolls to its second tier.
+          await tester.ensureVisible(find.byTooltip(l10n.tankLabOf(toy)));
           await tap(find.byTooltip(l10n.tankLabOf(toy)));
           expect(find.byType(LabScreen), findsOneWidget);
           // The waters are on one line. What is counted may take two, but no
@@ -949,6 +963,9 @@ void main() {
             );
           }
           // In view without scrolling, up to text 1.4 times as large.
+          if (scale > 1.4) {
+            await tester.scrollUntilVisible(find.text(l10n.tutorialPlay), 50);
+          }
           await tap(find.text(l10n.tutorialPlay));
           tester
                   .widget<GameWidget<TankGame>>(
@@ -1007,12 +1024,15 @@ void main() {
 
         // The most stars, on the picked day.
         store.daily = store.daily.withStars({
-          for (final toy in [Toy.rings, Toy.hoops])
+          for (final toy in Toy.values)
             Daily.keyOf(toy.name, 20270530): RuledTank.maxStars,
         });
         await tap(find.byTooltip(l10n.archive));
         final stars = tester.renderObject<RenderParagraph>(
-          find.descendant(of: find.text('★6'), matching: find.byType(RichText)),
+          find.descendant(
+            of: find.text('★12'),
+            matching: find.byType(RichText),
+          ),
         );
         expect(stars.size.width, stars.getMaxIntrinsicWidth(double.infinity));
         final title = tester.renderObject<RenderParagraph>(
@@ -1022,7 +1042,7 @@ void main() {
           ),
         );
         if (scale == 1) expect(title.didExceedMaxLines, isFalse);
-        // At the normal text size both toys are in view without scrolling.
+        // At the normal text size two toys are in view without scrolling.
         await tap(find.widgetWithText(FilledButton, l10n.toyHoops));
         expect(find.byType(ProScreen), findsOneWidget);
         await tap(find.byIcon(Icons.arrow_back));
@@ -1040,9 +1060,11 @@ void main() {
         await tap(find.text(l10n.backToArchive));
         expect(find.byType(ArchiveScreen), findsOneWidget);
 
-        // An unfinished round of another day, on both toys.
-        for (final toy in [l10n.toyRings, l10n.toyHoops]) {
-          await tap(find.widgetWithText(FilledButton, toy));
+        // An unfinished round of another day, on all toys.
+        for (final toy in Toy.values) {
+          final button = find.widgetWithText(FilledButton, toyName(l10n, toy));
+          await tester.ensureVisible(button);
+          await tap(button);
           tester
                   .widget<GameWidget<TankGame>>(
                     find.byType(GameWidget<TankGame>),
@@ -1053,6 +1075,7 @@ void main() {
               4;
           await tap(find.byTooltip(l10n.backToArchive));
         }
+        await tester.ensureVisible(find.text('3'));
         await tap(find.text('3'));
         expect(
           find.text(
@@ -1062,14 +1085,14 @@ void main() {
               ).formatShortDate(DateTime(2027, 5, 30)),
             ),
           ),
-          findsNWidgets(2),
+          findsNWidgets(4),
         );
         await tap(find.widgetWithText(FilledButton, l10n.toyHoops));
         expect(find.byType(PlayScreen), findsOneWidget);
         await tap(find.byTooltip(l10n.backToArchive));
-        store.rounds = store.rounds
-            .put('rings.archive', null)
-            .put('hoops.archive', null);
+        for (final toy in Toy.values) {
+          store.rounds = store.rounds.put(Mode.archive.keyOf(toy), null);
+        }
         await tester.pumpWidget(const SizedBox());
       });
     }

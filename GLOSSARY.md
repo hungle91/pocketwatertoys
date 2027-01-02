@@ -7,7 +7,7 @@ Kệ đồ chơi nước cầm tay: người chơi bơm nước để đẩy v�
 ### Món và bể
 
 **Toy** (món):
-Một món đồ chơi nước trên kệ, có cách chơi riêng. Hiện có Ring Toss, Water Hoops, Câu cá (Go Fishing) và Thả xu (Coin Drop). Câu cá và Thả xu mới có Mode Free.
+Một món đồ chơi nước trên kệ, có cách chơi riêng. Hiện có Ring Toss, Water Hoops, Câu cá (Go Fishing) và Thả xu (Coin Drop).
 _Avoid_: game, trò chơi, chế độ
 
 **Tank** (bể):
@@ -33,7 +33,7 @@ Nguồn của Tank trong một Round: Free, Daily, Challenge, Lab hoặc Archive
 _Avoid_: loại chơi
 
 **Rule** (luật):
-Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng các cọc, hoặc vành hẹp. Challenge và Tank Daily có một Rule chính và một mốc số Press (`RuledTank` trong mã); Tank Free và Tank Lab không có Rule. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
+Ràng buộc thêm trên một Tank: đúng màu, giới hạn số Press, giữ thăng bằng các cọc hoặc các ống heo, hoặc vành hẹp. Challenge và Tank Daily có một Rule chính và một mốc số Press (`RuledTank` trong mã); Tank Free và Tank Lab không có Rule. Rule chỉ chấm Round, không chặn người chơi. Riêng vành hẹp đổi chính Tank (vành của mọi rổ nhỏ lại) và không phá được.
 _Avoid_: mode, biến thể
 
 **Suýt vào** (near miss):
@@ -45,7 +45,7 @@ Phần của Round từ khi chỉ còn 2 Piece chưa được tính. Từ đó P
 _Avoid_: màn cuối, endgame
 
 **Phá luật** (break a rule):
-Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để các cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
+Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để các cọc hoặc các ống heo lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
 _Avoid_: thua, thất bại, game over
 
 **Challenge** (thử thách):

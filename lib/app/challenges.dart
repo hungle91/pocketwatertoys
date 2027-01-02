@@ -33,11 +33,16 @@ String ruleText(AppLocalizations l10n, RuledTank ruled) {
     Rule.color => switch (tank.toy) {
       Toy.rings => l10n.challengeColorRings,
       Toy.hoops => l10n.challengeColorHoops,
-      Toy.fishing ||
-      Toy.coins => throw UnsupportedError('no rule of ${tank.toy}'),
+      Toy.fishing => l10n.challengeColorFishing,
+      Toy.coins => l10n.challengeColorCoins,
     },
     Rule.pressLimit => l10n.challengePressLimit(tank.pressLimit!),
-    Rule.balance => l10n.challengeBalance(tank.balance!),
+    Rule.balance => switch (tank.toy) {
+      Toy.rings => l10n.challengeBalance(tank.balance!),
+      Toy.coins => l10n.challengeBalanceCoins(tank.balance!),
+      Toy.hoops ||
+      Toy.fishing => throw UnsupportedError('no balance of ${tank.toy}'),
+    },
     Rule.narrow => l10n.challengeNarrow(tank.pressLimit!),
   };
 }
@@ -161,7 +166,7 @@ class PressCount extends StatelessWidget {
   );
 }
 
-/// The stars earned on the challenges [of], such as "12 / 48". Stars stored
+/// The stars earned on the challenges [of], such as "12 / 96". Stars stored
 /// under an id that is not among them do not count.
 class StarCount extends StatelessWidget {
   const StarCount({super.key, required this.of, required this.stars});
@@ -205,9 +210,12 @@ class ChallengesScreen extends StatelessWidget {
       button: true,
       label: l10n.challengeOf(number, toy, rule, stars),
       child: ClayCard(
-        color: challenge.tank.toy == Toy.rings
-            ? AppColors.cardPeach
-            : AppColors.cardLilac,
+        color: switch (challenge.tank.toy) {
+          Toy.rings => AppColors.cardPeach,
+          Toy.hoops => AppColors.cardLilac,
+          Toy.fishing => AppColors.cardSky,
+          Toy.coins => AppColors.card,
+        },
         reduceMotion: reduceMotionOf(context, store),
         onTap: () {
           feedback.tap();
@@ -246,7 +254,8 @@ class ChallengesScreen extends StatelessWidget {
     );
   }
 
-  Widget _group(BuildContext context, Toy toy, String name) {
+  Widget _group(BuildContext context, Toy toy) {
+    final name = toyName(AppLocalizations.of(context), toy);
     final ofToy = challengesOf(toy);
     const columns = ChallengeTokens.columns;
     return Column(
@@ -303,10 +312,7 @@ class ChallengesScreen extends StatelessWidget {
             padding: const EdgeInsets.all(Space.lg),
             child: Column(
               spacing: Space.xl,
-              children: [
-                _group(context, Toy.rings, l10n.toyRings),
-                _group(context, Toy.hoops, l10n.toyHoops),
-              ],
+              children: [for (final toy in Toy.values) _group(context, toy)],
             ),
           ),
         ),

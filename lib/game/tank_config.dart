@@ -1,13 +1,4 @@
-enum Toy {
-  rings,
-  hoops,
-  fishing,
-  coins;
-
-  /// Whether the toy has free play alone: no daily tank, no challenge and no
-  /// Tank Lab.
-  bool get freeOnly => this == fishing || this == coins;
-}
+enum Toy { rings, hoops, fishing, coins }
 
 /// Where the tank of a round comes from.
 enum Mode {
@@ -100,18 +91,24 @@ class Hoop {
 /// A hook at (x, y), on a line from the lid. Not called a hook, which reads as
 /// [Hoop].
 class Lure {
-  const Lure(this.x, this.y);
+  const Lure(this.x, this.y, {this.color});
   final double x, y;
 
-  Map<String, Object?> toJson() => {'x': x, 'y': y};
+  /// The only piece colour this lure is for; null is for every piece.
+  final int? color;
+
+  Map<String, Object?> toJson() => {'x': x, 'y': y, 'color': ?color};
 }
 
 /// A piggy bank with its slot at (x, y), the ridge of its roof.
 class Bank {
-  const Bank(this.x, this.y);
+  const Bank(this.x, this.y, {this.color});
   final double x, y;
 
-  Map<String, Object?> toJson() => {'x': x, 'y': y};
+  /// The only piece colour this bank is for; null is for every piece.
+  final int? color;
+
+  Map<String, Object?> toJson() => {'x': x, 'y': y, 'color': ?color};
 }
 
 /// One tank: a toy, where its targets are, the colour of each piece and the
@@ -145,25 +142,29 @@ class TankConfig {
        banks = const [],
        balance = null;
 
-  const TankConfig.fishing({required this.lures, required this.pieceColors})
-    : toy = Toy.fishing,
-      pegs = const [],
-      hoops = const [],
-      banks = const [],
-      pressLimit = null,
-      balance = null,
-      narrow = false,
-      waterDrag = normalDrag;
+  const TankConfig.fishing({
+    required this.lures,
+    required this.pieceColors,
+    this.pressLimit,
+    this.waterDrag = normalDrag,
+  }) : toy = Toy.fishing,
+       pegs = const [],
+       hoops = const [],
+       banks = const [],
+       balance = null,
+       narrow = false;
 
-  const TankConfig.coins({required this.banks, required this.pieceColors})
-    : toy = Toy.coins,
-      pegs = const [],
-      hoops = const [],
-      lures = const [],
-      pressLimit = null,
-      balance = null,
-      narrow = false,
-      waterDrag = normalDrag;
+  const TankConfig.coins({
+    required this.banks,
+    required this.pieceColors,
+    this.pressLimit,
+    this.balance,
+    this.waterDrag = normalDrag,
+  }) : toy = Toy.coins,
+       pegs = const [],
+       hoops = const [],
+       lures = const [],
+       narrow = false;
 
   /// The tank of free play.
   factory TankConfig.free(Toy toy) => switch (toy) {
@@ -191,8 +192,8 @@ class TankConfig {
   /// Rule: the round may have this many presses.
   final int? pressLimit;
 
-  /// Rule of Ring Toss: the pegs with the most and the fewest scored rings may
-  /// be this many rings apart.
+  /// Rule of Ring Toss and Coin Drop: the pegs or banks with the most and the
+  /// fewest scored pieces may be this many pieces apart.
   final int? balance;
 
   /// Rule of Water Hoops: every hoop has the narrow rim. The one rule that
@@ -235,7 +236,7 @@ class TankConfig {
       Toy.rings => _validRings(pieceColors, pegs, balance),
       Toy.hoops => _validHoops(pieceColors, hoops, narrow, waterDrag),
       Toy.fishing => _validFishing(pieceColors, lures),
-      Toy.coins => _validCoins(pieceColors, banks),
+      Toy.coins => _validCoins(pieceColors, banks, balance),
     };
   }
 }
@@ -340,33 +341,71 @@ bool _validHoops(
 bool _validFishing(List<int> colors, List<Lure> lures) {
   final count = colors.length;
   // There is a place below the lid for six fish.
-  if (count < 3 || count > 6 || lures.length != freeFishing.lures.length) {
-    return false;
+  if (count < 3 || count > 6) return false;
+  final places = <(int, int)>[];
+  final near = <int?>[];
+  for (final Lure(:x, :y, :color) in lures) {
+    final left = _tenths(x), up = _tenths(y);
+    if (left == null || up == null) return false;
+    // What was measured: clear of the glass, the pile at the start and the lid.
+    if (left < 5 || left > 55 || up < 30 || up > 80) return false;
+    // Nothing in the tank holds a fish back, but in the still water of the
+    // middle a mouth hardly ever stays at a hook.
+    if (left <= 15 || left >= 45 || up >= 65) near.add(color);
+    places.add((left, up));
   }
-  // Nothing in the tank can hold a fish, so no round is stuck. But only with
-  // the lures of free play was every round over within the hour: with them
-  // in the still water of the middle, one in 600 took longer.
-  for (final (i, lure) in lures.indexed) {
-    final free = freeFishing.lures[i];
-    if (lure.x != free.x || lure.y != free.y) return false;
+  for (final (i, (x, y)) in places.indexed) {
+    for (final (otherX, otherY) in places.skip(i + 1)) {
+      // Closer, a mouth is in reach of both, and the first one always takes
+      // the fish.
+      final dx = x - otherX, dy = y - otherY;
+      if (dx * dx + dy * dy < 8 * 8) return false;
+    }
   }
-  return true;
+  return _eachHasOne(colors, near);
 }
 
-bool _validCoins(List<int> colors, List<Bank> banks) {
+bool _validCoins(List<int> colors, List<Bank> banks, int? balance) {
   final count = colors.length;
   // A bank has room for eight coins.
-  if (count < 3 || count > 8 || banks.length != freeCoins.banks.length) {
+  if (count < 3 || count > 8) return false;
+  // As for the pegs.
+  if (balance != null &&
+      (balance < 1 || banks.length < 2 || banks.any((b) => b.color != null))) {
     return false;
   }
-  // A coin that is in a bank holds no other one back, but a coin can wedge
-  // beside a bank. Only the banks of free play were measured.
-  for (final (i, bank) in banks.indexed) {
-    final free = freeCoins.banks[i];
-    if (bank.x != free.x || bank.y != free.y) return false;
+  final places = <(int, int)>[];
+  final near = <int?>[];
+  for (final Bank(:x, :y, :color) in banks) {
+    final left = _tenths(x), up = _tenths(y);
+    if (left == null || up == null) return false;
+    // Nearer the glass, a bank stands over a jet and holds the coins down.
+    // Lower, it is in the pile of coins at the start; higher, thin water hardly
+    // ever lifts a coin over it.
+    if (left < 14 || left > 46 || up < 36 || up > 74) return false;
+    // On a lower one alone, a round takes too long, and for a balance coins
+    // have to go into every bank.
+    if (up >= 56) {
+      near.add(color);
+    } else if (balance != null) {
+      return false;
+    }
+    places.add((left, up));
   }
-  return true;
+  for (final (i, (x, y)) in places.indexed) {
+    for (final (otherX, otherY) in places.skip(i + 1)) {
+      // Closer, a coin wedges between two banks, unless one is well above the
+      // other.
+      if ((x - otherX).abs() < 12 && (y - otherY).abs() < 20) return false;
+    }
+  }
+  return _eachHasOne(colors, near);
 }
+
+/// Whether each of [colors] has a target for it among those for [targets],
+/// where null is a target for every colour.
+bool _eachHasOne(List<int> colors, List<int?> targets) =>
+    targets.contains(null) || colors.every(targets.contains);
 
 // Each peg is tall enough for all ten rings, each net deep enough for four balls.
 const freeRings = TankConfig.rings(

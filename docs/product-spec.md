@@ -33,7 +33,7 @@ Phase 5 (mục 7) có các đề xuất đụng tới quyết định ở mục 
 ## 3. Định vị
 
 - **Lý do để tải:** món vòng nước, vì đó là thứ người dùng đang tìm trên store.
-- **Lý do để quay lại:** bể mới mỗi ngày cho Ring Toss và Water Hoops. Trong 4 đối thủ trực tiếp, chưa app nào nhắc tới tính năng này.
+- **Lý do để quay lại:** bể mới mỗi ngày cho cả bốn món. Trong 4 đối thủ trực tiếp, chưa app nào nhắc tới tính năng này.
 - **Phần bổ trợ:** kệ nhiều món. Đây không còn là điểm riêng (xem mục 10).
 - **Phải làm tốt hơn đối thủ:** cảm giác bơm.
 
@@ -44,7 +44,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 ### 4.1 Cốt lõi
 
 - Hai nút bơm. Giữ càng lâu lực càng mạnh; bơm hết hơi thì phải nhả để hồi; bấm bên đối diện để dập dòng nước.
-- Món 1: Ring Toss. Món 2: Water Hoops. Món 3: Câu cá (tên tiếng Anh là Go Fishing), mới có chơi tự do: chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua (#42). Món 4: Thả xu (tên tiếng Anh là Coin Drop), cũng mới có chơi tự do (#43).
+- Món 1: Ring Toss. Món 2: Water Hoops. Món 3: Câu cá (tên tiếng Anh là Go Fishing, #42). Món 4: Thả xu (tên tiếng Anh là Coin Drop, #43). Cả bốn món đều có chơi tự do, bể hằng ngày, thử thách, Tank Lab và bể đã qua (#86).
 - Chơi tự do, không giờ. Đổ lại từ đầu hoặc về kệ bất cứ lúc nào. Đổ lại có hiệu lực ngay, kèm nút hoàn tác trong 5 giây.
 
 ### 4.2 Trải nghiệm thiết yếu
@@ -57,8 +57,8 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 - Tự lưu ván đang dở của từng món, riêng cho chơi tự do, bể hằng ngày, từng thử thách, Tank Lab và kho bể đã qua. App bị tắt giữa ván thì lần mở sau vào thẳng ván đó; tắt khi đang ở kệ, hoặc ván dở là bể "Hôm nay" của một ngày trước, thì vào kệ.
 - Vùng chạm rộng, không phân biệt chỉ bằng màu, có chế độ giảm chuyển động.
 - Huy chương ở chơi tự do: mỗi món có ba mốc số lần bơm, vàng, bạc và đồng (mục 5). Trong ván, thanh trên đếm số lần bơm tới mốc còn giữ được. Dùng số lần bơm, không dùng đồng hồ. Tụt mốc giữa ván thì không có tiếng, không rung, và ván chơi tiếp như thường.
-- Bể hằng ngày có một luật và ba sao (#84), khác với chơi tự do. Mỗi ngày mỗi món rút một luật trong các luật của thử thách: đúng màu, giới hạn lần bơm, thăng bằng (Ring Toss) hoặc vành hẹp (Water Hoops). App giữ số sao cao nhất của từng ngày; chơi lại không làm mất sao. Sao này không tính vào các mốc mở nền và trang trí: những mốc đó chỉ đếm sao của thử thách.
-- Bổ trợ: kỷ lục cá nhân, và chuỗi ngày chơi bể hằng ngày. Xong ván là giữ được chuỗi, kể cả khi chỉ có một sao. Chuỗi chung cho hai món có bể hằng ngày: xong bể của một món là ngày đó được tính. Lỡ một ngày thì đếm lại từ đầu; không nhắc nhở, không có cách cứu chuỗi.
+- Bể hằng ngày có một luật và ba sao (#84), khác với chơi tự do. Mỗi ngày mỗi món rút một luật trong các luật của thử thách: đúng màu, giới hạn lần bơm, thăng bằng (Ring Toss và Thả xu) hoặc vành hẹp (Water Hoops). App giữ số sao cao nhất của từng ngày; chơi lại không làm mất sao. Sao này không tính vào các mốc mở nền và trang trí: những mốc đó chỉ đếm sao của thử thách.
+- Bổ trợ: kỷ lục cá nhân, và chuỗi ngày chơi bể hằng ngày. Xong ván là giữ được chuỗi, kể cả khi chỉ có một sao. Chuỗi chung cho mọi món: xong bể của một món là ngày đó được tính. Lỡ một ngày thì đếm lại từ đầu; không nhắc nhở, không có cách cứu chuỗi.
 
 ### 4.3 Miễn phí và Pro
 
@@ -66,16 +66,16 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 |---|---|
 | Cả bốn món, chơi không giới hạn | Bỏ banner và interstitial |
 | Bể hằng ngày của hôm nay | Kho bể hằng ngày đã qua |
-| Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật, số cọc và rổ |
+| Thử thách | Tank Lab: chỉnh độ đặc của nước, số vật và số đích |
 | 2 vỏ máy mặc định, 2 vỏ mở sau 10 và 50 ván xong, tính chung mọi món | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
 | 6 nền bể: cảnh biển có sẵn, năm nền mở theo mốc (3 và 100 ván xong, 16 sao, chuỗi 5 và 20 ngày) | Không có nền riêng, và Pro không mở sớm nền nào |
 | 6 bộ trang trí cho vỏ, nút bơm, vật và đích: bộ nguyên bản có sẵn, giữ hoa văn riêng của vỏ, năm bộ mở theo mốc (25 và 250 ván xong, 32 sao, chuỗi 10 và 30 ngày). Ghép được với mọi vỏ | Không có bộ riêng, và Pro không mở sớm bộ nào |
-| Album 24 sticker: mỗi bể hằng ngày xong đúng ngày của nó mở sticker tiếp theo, tính chung mọi món | Không có sticker riêng. Bể đã qua không cho sticker, nên sticker không mua được |
+| Album 24 sticker: mỗi bể hằng ngày xong đúng ngày của nó mở sticker tiếp theo, tính chung mọi món, nên một ngày mở được nhiều nhất 4 sticker | Không có sticker riêng. Bể đã qua không cho sticker, nên sticker không mua được |
 | Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo, dùng được cho mọi món. Hết hạn giữa ván thì giữ vỏ tới khi về kệ, rồi trả lại vỏ trước đó | |
 
 Các mốc và thứ tự sticker đã mở cho ai thì không lấy lại: từ bản 1.0 không tăng con số của một mốc, không đổi thứ tự và không bỏ sticker nào; chỉ được thêm.
 
-Pro được giới thiệu ở năm chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba, nút Tank Lab trên Ring Toss và Water Hoops, hai nút chơi của kho bể đã qua. Không dùng popup chặn màn hình.
+Pro được giới thiệu ở năm chỗ: chạm vào vỏ bị khóa, mục "Bỏ quảng cáo" trong cài đặt, một thẻ nhỏ trên kệ từ phiên thứ ba, nút Tank Lab trên mỗi món, các nút chơi của kho bể đã qua. Không dùng popup chặn màn hình.
 
 Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mục 6.1.
 
@@ -96,7 +96,7 @@ Luật quảng cáo (vị trí, tần suất) nằm ở `system-design.md`, mụ
 
 Các con số là điểm khởi đầu, được chỉnh khi chơi thử. Một ván đủ vật nhắm 2–4 phút; nếu lê thê thì giảm số vật, theo đánh giá của tác giả. Người chơi giả lập bấm bơm ngẫu nhiên xong Ring Toss trong khoảng 310 giây, Water Hoops 110, Câu cá 180 và Thả xu 190 (trung vị của 1000 ván, 01/01/2027); người thật chưa đo.
 
-Hai vật cuối của một ván được giúp, ở mọi chế độ (#82): Câu cá và Thả xu chỉ phải giữ nửa thời gian và được tính từ xa hơn một chút; ở Ring Toss và Water Hoops, nước đẩy nhẹ một vật đang ở ngay trên đích về phía đích. Nhờ vậy vật cuối chiếm 19–24% thời gian của một ván với người chơi giả lập, thay vì 34–41%; tác giả đặt đích là nhiều nhất 25%. Chi tiết ở `docs/system-design.md` mục 4.1.
+Hai vật cuối của một ván được giúp, ở mọi chế độ, trừ ở đích làm phá luật (#82): Câu cá và Thả xu chỉ phải giữ nửa thời gian và được tính từ xa hơn một chút; ở Ring Toss và Water Hoops, nước đẩy nhẹ một vật đang ở ngay trên đích về phía đích. Nhờ vậy vật cuối chiếm 19–24% thời gian của một ván với người chơi giả lập, thay vì 34–41%; tác giả đặt đích là nhiều nhất 25%. Chi tiết ở `docs/system-design.md` mục 4.1.
 
 | | Ring Toss | Water Hoops | Câu cá | Thả xu |
 |---|---|---|---|---|
@@ -108,11 +108,11 @@ Hai vật cuối của một ván được giúp, ở mọi chế độ (#82): C
 | Ván xong | Móc đủ 10 vòng | Vào đủ 8 bóng | Câu đủ 6 cá | Vào đủ 8 xu |
 | Kết quả | Thời gian, chỉ hiện sau ván, và số lần bơm | Như Ring Toss | Như Ring Toss | Như Ring Toss |
 | Huy chương ở chơi tự do: nhiều nhất bao nhiêu lần bơm | Vàng 100, bạc 130, đồng 200 | Vàng 45, bạc 60, đồng 95 | Vàng 55, bạc 75, đồng 115 | Vàng 50, bạc 70, đồng 100 |
-| Luật cho thử thách và bể hằng ngày | Đúng màu, giới hạn lần bơm, giữ thăng bằng các cọc | Đúng màu, giới hạn lần bơm, vành hẹp | Chưa có thử thách | Chưa có thử thách |
+| Luật cho thử thách và bể hằng ngày | Đúng màu, giới hạn lần bơm, giữ thăng bằng các cọc | Đúng màu, giới hạn lần bơm, vành hẹp | Đúng màu, giới hạn lần bơm | Đúng màu, giới hạn lần bơm, giữ thăng bằng các ống heo |
 
 Các mốc huy chương là số khởi đầu từ người chơi giả lập (`docs/system-design.md` mục 4.10); tác giả chỉnh sau khi chơi. Ván vượt mốc đồng thì không có huy chương.
 
-Có 16 thử thách, Ring Toss và Water Hoops mỗi món 8, mở hết từ đầu và xếp từ dễ đến khó. Mỗi thử thách có một luật chính (vành hẹp đi kèm giới hạn lần bơm) và ba sao cộng dồn:
+Có 32 thử thách, mỗi món 8, mở hết từ đầu và xếp từ dễ đến khó. Mỗi thử thách có một luật chính (vành hẹp đi kèm giới hạn lần bơm) và ba sao cộng dồn:
 
 | Sao | Điều kiện |
 |---|---|
@@ -122,12 +122,12 @@ Có 16 thử thách, Ring Toss và Water Hoops mỗi món 8, mở hết từ đ�
 
 Bể hằng ngày chấm sao theo đúng ba điều kiện này. Mốc bơm của nó là một công thức từ số vật và luật, nên giống nhau trên mọi máy và tính được khi không có mạng:
 
-| Bể hằng ngày | Ring Toss | Water Hoops |
-|---|---|---|
-| Đúng màu | 4 vòng: 60; 6 vòng: 70 | 4 bóng: 30; 6 bóng: 40. Hai rổ bên có màu, rổ giữa nhận mọi bóng |
-| Giới hạn lần bơm | 6–10 vòng: 70–90, giới hạn 115–150 | 5–8 bóng: 30–45, giới hạn 50–75 |
-| Thăng bằng, lệch nhiều nhất 2 vòng | 6–10 vòng: 70–90 | – |
-| Vành hẹp | – | 4–6 bóng: 35–45, giới hạn 60–75 |
+| Bể hằng ngày | Ring Toss | Water Hoops | Câu cá | Thả xu |
+|---|---|---|---|---|
+| Đúng màu | 4 vòng: 60; 6 vòng: 70 | 4 bóng: 30; 6 bóng: 40. Hai rổ bên có màu, rổ giữa nhận mọi bóng | 4 cá: 40; 6 cá: 50. Hai lưỡi câu bên có màu, lưỡi câu giữa nhận mọi cá | 4 xu: 40; 6 xu: 50. Hai ống heo bên có màu, ống heo giữa nhận mọi xu |
+| Giới hạn lần bơm | 6–10 vòng: 70–90, giới hạn 115–150 | 5–8 bóng: 30–45, giới hạn 50–75 | 4–6 cá: 40–50, giới hạn 65–85 | 5–8 xu: 45–60, giới hạn 75–100 |
+| Thăng bằng, lệch nhiều nhất 2 vật | 6–10 vòng: 70–90 | – | – | 6–8 xu: 50–60 |
+| Vành hẹp | – | 4–6 bóng: 35–45, giới hạn 60–75 | – | – |
 
 Các mốc là số khởi đầu từ người chơi giả lập (`docs/system-design.md` mục 4.3); tác giả chỉnh sau khi chơi, trước bản 1.0.
 
@@ -137,15 +137,15 @@ Về kệ giữa ván thì ván được lưu và không hiện quảng cáo.
 
 | Màn | Nội dung |
 |---|---|
-| Kệ | Các món đứng trên kệ, chạm để chơi. Trên điện thoại kệ có hai tầng: Ring Toss và Water Hoops ở tầng trên, Câu cá và Thả xu ở tầng dưới; màn hình rộng hơn thì tầng trên có ba món, rồi cả bốn. Hai tầng cùng các thẻ bên dưới cao hơn màn hình của phần lớn điện thoại, nên kệ cuộn dọc: trên máy nhỏ, nút bảng màu của hai món tầng dưới và các thẻ nằm dưới màn hình lúc mở app. Câu cá và Thả xu chỉ có nút bảng màu: chưa có nút "Hôm nay" và nút Tank Lab. Món đã có huy chương thì mang huy chương cao nhất của nó ở góc vỏ máy. Thẻ "Thử thách" với tổng số sao và thẻ "Album sticker" với số sticker nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt, nút lịch ở góc bên kia mở kho bể đã qua. Là màn chính; không có menu riêng |
+| Kệ | Các món đứng trên kệ, chạm để chơi. Trên điện thoại kệ có hai tầng: Ring Toss và Water Hoops ở tầng trên, Câu cá và Thả xu ở tầng dưới; màn hình rộng hơn thì tầng trên có ba món, rồi cả bốn. Hai tầng cùng các thẻ bên dưới cao hơn màn hình của phần lớn điện thoại, nên kệ cuộn dọc: trên máy nhỏ, các nút của hai món tầng dưới và các thẻ nằm dưới màn hình lúc mở app. Mỗi món có nút "Hôm nay", nút bảng màu và nút Tank Lab. Món đã có huy chương thì mang huy chương cao nhất của nó ở góc vỏ máy. Thẻ "Thử thách" với tổng số sao và thẻ "Album sticker" với số sticker nằm dưới các món, có từ lần mở app đầu tiên. Nút bánh răng ở góc mở cài đặt, nút lịch ở góc bên kia mở kho bể đã qua. Là màn chính; không có menu riêng |
 | Chơi | Món đồ chiếm cả màn hình, hai nút bơm, nút về kệ, nút đổ lại. Ở chơi tự do, thanh trên có huy chương còn giữ được và số lần bơm |
 | Kết quả | Lớp phủ trên màn chơi: kết quả ván này, huy chương của ván ở chơi tự do, kỷ lục, nhãn "Kỷ lục mới"; chơi lại, về kệ, chia sẻ. Nút chia sẻ tạo một ảnh có tên app, món, thời gian và số lần bơm rồi mở bảng chia sẻ của máy. Kỷ lục không hiện ở chỗ nào khác; kệ chỉ hiện huy chương suy ra từ nó. Bể hằng ngày không có kỷ lục, vì mỗi ngày một bể khác; thay vào đó là ba sao như thử thách, chuỗi ngày và sticker vừa mở. Tank Lab cũng không có kỷ lục, và nút phụ về màn chỉnh. Bể đã qua cũng không có kỷ lục; thay vào đó là ba sao, và nút phụ về lịch. Thử thách cũng không có kỷ lục; thay vào đó là ba sao, mỗi sao một dòng điều kiện, và nút phụ về màn chọn. Không có nút "Bài tiếp", vì nó đặt quảng cáo ngay trước lúc bắt đầu ván |
 | Vỏ máy, nền bể và trang trí | Một bảng với ba thẻ "Vỏ", "Nền" và "Trang trí", mở bằng nút bảng màu nhỏ dưới mỗi món trên kệ. Mỗi món chọn riêng |
-| Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới Ring Toss và Water Hoops trên kệ mở thẳng ván, và có dấu tích khi đã xong. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm, như thử thách. Chơi lại không giới hạn trong ngày |
-| Bể đã qua | Mở bằng nút lịch trên kệ. Một lịch để chọn ngày, từ 01/01/2027 tới hôm qua, và một nút chơi cho mỗi món có bể hằng ngày. Dưới số của mỗi ngày là tổng số sao của hai món, kể cả hôm nay; trên nút của mỗi món là số sao của ngày đang chọn. Ai cũng xem được lịch; người chưa có Pro thấy nhãn "Pro" trên hai nút và được dẫn tới trang Pro. Ván được ghi sao cho ngày của bể, nhưng không có kỷ lục và không tính vào chuỗi ngày, vì không có cách cứu chuỗi và Pro không mở sớm nền hay bộ trang trí nào; vẫn được tính vào số ván đã xong |
+| Bể hằng ngày | Không có màn riêng: nút "Hôm nay" dưới mỗi món trên kệ mở thẳng ván, và có dấu tích khi đã xong. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm, như thử thách. Chơi lại không giới hạn trong ngày |
+| Bể đã qua | Mở bằng nút lịch trên kệ. Một lịch để chọn ngày, từ 01/01/2027 tới hôm qua, và một nút chơi cho mỗi món. Dưới số của mỗi ngày là tổng số sao của mọi món, kể cả hôm nay; trên nút của mỗi món là số sao của ngày đang chọn. Ai cũng xem được lịch; người chưa có Pro thấy nhãn "Pro" trên các nút và được dẫn tới trang Pro. Ván được ghi sao cho ngày của bể, nhưng không có kỷ lục và không tính vào chuỗi ngày, vì không có cách cứu chuỗi và Pro không mở sớm nền hay bộ trang trí nào; vẫn được tính vào số ván đã xong |
 | Album sticker | Mở bằng thẻ "Album sticker" trên kệ. 24 sticker theo thứ tự cố định: bể hằng ngày thứ n xong đúng ngày mở sticker thứ n, không may rủi. Sticker chưa mở hiện bóng hình và số thứ tự của bể sẽ mở nó. Chỉ để xem: không đổi, không bán, không phải tiền trong game |
-| Thử thách | Mở bằng thẻ "Thử thách" trên kệ. 16 ô xếp theo món; mỗi ô có số, biểu tượng và tên của luật, và số sao cao nhất đã đạt. Không khóa ô nào. Chạm ô là vào ván, chơi tiếp ván dở nếu có. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm |
-| Tank Lab | Vào bằng nút ở góc Ring Toss và Water Hoops trên kệ, chỉ cho Pro; người chưa mua thấy nhãn "Pro" trên nút và được dẫn tới trang Pro. Mỗi món một bể: nước loãng, thường hoặc đặc; 3–10 vòng và 1–3 cọc, hoặc 3–8 bóng và 2–3 rổ (2 rổ thì nhiều nhất 4 bóng). Vị trí cọc và rổ có sẵn, không tự đặt. App nhớ bể đã chỉnh. Ván không có kỷ lục, vì bể thay đổi, nhưng được tính vào số ván đã xong |
+| Thử thách | Mở bằng thẻ "Thử thách" trên kệ. 32 ô xếp theo món; mỗi ô có số, biểu tượng và tên của luật, và số sao cao nhất đã đạt. Không khóa ô nào. Chạm ô là vào ván, chơi tiếp ván dở nếu có. Đầu ván có thẻ ghi luật và mốc 3 sao; thanh trên có số sao còn giữ được và số lần bơm |
+| Tank Lab | Vào bằng nút ở góc mỗi món trên kệ, chỉ cho Pro; người chưa mua thấy nhãn "Pro" trên nút và được dẫn tới trang Pro. Mỗi món một bể: nước loãng, thường hoặc đặc; 3–10 vòng và 1–3 cọc, 3–8 bóng và 2–3 rổ (2 rổ thì nhiều nhất 4 bóng), 3–6 cá và 1–3 lưỡi câu, hoặc 3–8 xu và 1–3 ống heo. Vị trí đích có sẵn, không tự đặt. App nhớ bể đã chỉnh. Ván không có kỷ lục, vì bể thay đổi, nhưng được tính vào số ván đã xong |
 | Cài đặt | Một trang: âm thanh, rung, giảm chuyển động; xem lại hướng dẫn; bỏ quảng cáo, khôi phục mua; công tắc số liệu sử dụng, mở lại form đồng ý, chính sách riêng tư. Không có chọn ngôn ngữ (theo hệ thống) và không có xóa dữ liệu |
 | Pro | Một trang, một giá, nút khôi phục mua |
 
@@ -196,11 +196,11 @@ Thứ tự làm Phase 3:
 
 Thứ tự làm Phase 4:
 
-1. **Đã xong mã (30/12/2026).** Món 3, Câu cá (#42), mới có chơi tự do: 6 cá và 3 lưỡi câu, món thứ ba trên kệ, kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 100 ván trên bể tự do (trung vị 317 giây, lâu nhất 907), và cả 600 ván trên 200 bể có ba lưỡi câu đặt ngẫu nhiên. Vật lý của hai món cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Kệ có thêm tầng thứ hai cho món này (tác giả quyết định, 30/12/2026), nên trên máy nhỏ nút bảng màu của Câu cá, thẻ "Thử thách" và thẻ Pro nằm dưới màn hình và kệ phải cuộn dọc mới tới. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ hai tầng, cuộn tới hai thẻ, bảng chọn vỏ của Câu cá, và một ván câu được một con cá. Cá và lưỡi câu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Bóng và rổ của Water Hoops cũng đổi sang ảnh, tác giả đã duyệt (30/12/2026). Vòng và cọc của Ring Toss cũng đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của con cá và kệ hai tầng trên máy thật.
-2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Chưa có bể hằng ngày, thử thách, Tank Lab và bể đã qua cho món này. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Ống heo và xu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của đồng xu và kệ bốn món trên máy thật.
+1. **Đã xong mã (30/12/2026).** Món 3, Câu cá (#42), lúc đó mới có chơi tự do: 6 cá và 3 lưỡi câu, món thứ ba trên kệ, kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 100 ván trên bể tự do (trung vị 317 giây, lâu nhất 907), và cả 600 ván trên 200 bể có ba lưỡi câu đặt ngẫu nhiên. Vật lý của hai món cũ không đổi: mã băm của bảy ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Bể hằng ngày, thử thách, Tank Lab và bể đã qua của món này có từ #86. Kệ có thêm tầng thứ hai cho món này (tác giả quyết định, 30/12/2026), nên trên máy nhỏ nút bảng màu của Câu cá, thẻ "Thử thách" và thẻ Pro nằm dưới màn hình và kệ phải cuộn dọc mới tới. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ hai tầng, cuộn tới hai thẻ, bảng chọn vỏ của Câu cá, và một ván câu được một con cá. Cá và lưỡi câu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Bóng và rổ của Water Hoops cũng đổi sang ảnh, tác giả đã duyệt (30/12/2026). Vòng và cọc của Ring Toss cũng đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của con cá và kệ hai tầng trên máy thật.
+2. **Đã xong mã (30/12/2026).** Món 4, Thả xu (#43), lúc đó mới có chơi tự do: 8 xu và 3 ống heo, món thứ tư trên kệ (cạnh Câu cá ở tầng dưới), kỷ lục, tự lưu ván dở, vỏ, nền, trang trí và ảnh chia sẻ. Người chơi giả lập xong cả 400 ván trên bể tự do (trung vị 261 giây, lâu nhất 767), và cả 100 ván trên mỗi cách trong năm cách đặt ống heo khác. Vật lý của ba món cũ không đổi: mã băm của chín ván bơm ngẫu nhiên và của mười năm bể hằng ngày giữ nguyên. Bể hằng ngày, thử thách, Tank Lab và bể đã qua của món này có từ #86. Đã xem bản debug trên iOS Simulator bằng tiếng Anh: kệ bốn món và một ván có một xu vào ống heo. Ống heo và xu đổi sang ảnh, tác giả đã duyệt (30/12/2026). Chờ tác giả: cảm giác của đồng xu và kệ bốn món trên máy thật.
 3. **Đã xong mã (30/12/2026).** Thêm tiếng Pháp, Đức và Hàn (#44). Bố cục không tràn ở 360 dp, tới cỡ chữ 2,0 ở các màn có test cỡ đó. Chưa xem trên máy; bản dịch chưa có người bản ngữ xem lại.
 
-Phase 5, đề xuất (01/01/2027). #80 đã xong (01/01/2027): tác giả duyệt trên Xiaomi 13T và báo H6 đạt với bản release, không kèm con số. #81 đã xong (01/01/2027): tác giả duyệt trên máy thật, H6 chưa đo lại với quầng sáng. #82 đã xong (01/01/2027): tác giả chọn giúp hai vật cuối và giữ số vật, không làm chế độ "Nhanh", rồi duyệt trên máy thật; H6 chưa đo lại. #83 đã xong mã (01/01/2027): huy chương theo số lần bơm ở chơi tự do, không lưu thêm dữ liệu; đã xem bằng ảnh vẽ trên máy Mac, chờ tác giả chơi và chỉnh các mốc. #84 đã xong mã (02/01/2027): bể hằng ngày có luật và ba sao, lịch hiện sao của từng ngày; người chơi giả lập xong bể của cả mười năm và tìm được đường đạt ba sao trên mọi bể; chờ tác giả chơi và chỉnh các mốc. #85 đã xong mã (02/01/2027): năm mốc xa hơn (50, 100, 250 ván; chuỗi 20, 30 ngày) với một vỏ, hai nền và hai bộ trang trí mới, và album 24 sticker; tác giả chọn để mốc sao mới cho #87 và đã duyệt mọi hình từ ảnh xem trước (02/01/2027); chưa xem trên máy thật. Chưa mục nào khác được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
+Phase 5, đề xuất (01/01/2027). #80 đã xong (01/01/2027): tác giả duyệt trên Xiaomi 13T và báo H6 đạt với bản release, không kèm con số. #81 đã xong (01/01/2027): tác giả duyệt trên máy thật, H6 chưa đo lại với quầng sáng. #82 đã xong (01/01/2027): tác giả chọn giúp hai vật cuối và giữ số vật, không làm chế độ "Nhanh", rồi duyệt trên máy thật; H6 chưa đo lại. #83 đã xong mã (01/01/2027): huy chương theo số lần bơm ở chơi tự do, không lưu thêm dữ liệu; đã xem bằng ảnh vẽ trên máy Mac, chờ tác giả chơi và chỉnh các mốc. #84 đã xong mã (02/01/2027): bể hằng ngày có luật và ba sao, lịch hiện sao của từng ngày; người chơi giả lập xong bể của cả mười năm và tìm được đường đạt ba sao trên mọi bể; chờ tác giả chơi và chỉnh các mốc. #85 đã xong mã (02/01/2027): năm mốc xa hơn (50, 100, 250 ván; chuỗi 20, 30 ngày) với một vỏ, hai nền và hai bộ trang trí mới, và album 24 sticker; tác giả chọn để mốc sao mới cho #87 và đã duyệt mọi hình từ ảnh xem trước (02/01/2027); chưa xem trên máy thật. #86 đã xong mã (02/01/2027): Câu cá và Thả xu có bể hằng ngày, 8 thử thách mỗi món, Tank Lab và bể đã qua, chỉ dùng các luật đã có; người chơi giả lập xong bể của cả mười năm, mọi thử thách và mọi bể Tank Lab mới, và tìm được đường đạt ba sao trên mọi bể hằng ngày; bể hằng ngày của hai món đầu và vật lý không đổi; chờ tác giả chơi và chỉnh các mốc. Chưa mục nào khác được duyệt hay bắt đầu. Theo quyết định 1, mục nào tác giả nhận vào trước 1.0 thì bản 1.0 chờ mục đó.
 
 Lý do, từ mã và từ người chơi giả lập bấm bơm ngẫu nhiên (30 ván mỗi món trên bể tự do, trung vị giây mà vật thứ n vào đích, trước #82; người thật chưa đo):
 
@@ -266,7 +266,7 @@ Việc còn lại của Phase 0:
 | H6 | Flutter đủ mượt | Bản release, 5 phút. Phase 1: Xiaomi 13T và iPhone 14 Pro Max. Trước phát hành: máy Android giá rẻ của người thử kín | 95% khung hình trong 16,7 ms, kể cả trên màn hình trên 60 Hz | Đạt một phần: Xiaomi 13T đạt; iPhone 14 Pro Max không đo (tác giả bỏ qua, #8, 30/12/2026); máy Android giá rẻ chưa đo |
 
 - Nếu H2 không đạt: vẫn làm app, giới thiệu là game vòng nước, giữ 2 món, bỏ món 3 và 4.
-- H2 bị bỏ qua nên không đạt cũng không trượt. Tác giả quyết định vẫn làm món 3, Câu cá, trước bản 1.0 (#42, 30/12/2026): miễn phí như hai món đầu, và mới có chơi tự do. Tác giả cũng quyết định làm món 4, Thả xu, trước bản 1.0 (#43, 30/12/2026), với cùng hai điều đó.
+- H2 bị bỏ qua nên không đạt cũng không trượt. Tác giả quyết định vẫn làm món 3, Câu cá, trước bản 1.0 (#42, 30/12/2026): miễn phí như hai món đầu. Tác giả cũng quyết định làm món 4, Thả xu, trước bản 1.0 (#43, 30/12/2026), cũng miễn phí.
 - Nếu H6 không đạt: giảm hiệu ứng trước, rồi mới xét Unity.
 
 Kỳ vọng doanh thu là ước tính, chưa kiểm chứng: 0,02–0,14 USD mỗi lượt cài. App vòng nước trên một năm tuổi có trung vị khoảng 1.500 lượt cài mỗi năm, tương đương 26–212 USD. Vì vậy không mua người dùng; lượt cài đến từ tìm kiếm trên store, video ngắn và trang store đã dịch.

@@ -18,11 +18,24 @@ TankConfig hoops(
   waterDrag: drag,
 );
 
-TankConfig fishing(List<Lure> lures, {int count = 6}) =>
-    TankConfig.fishing(lures: lures, pieceColors: List.filled(count, 0));
+TankConfig fishing(List<Lure> lures, {int count = 6, double drag = 2}) =>
+    TankConfig.fishing(
+      lures: lures,
+      pieceColors: List.filled(count, 0),
+      waterDrag: drag,
+    );
 
-TankConfig coins(List<Bank> banks, {int count = 8}) =>
-    TankConfig.coins(banks: banks, pieceColors: List.filled(count, 0));
+TankConfig coins(
+  List<Bank> banks, {
+  int count = 8,
+  int? balance,
+  double drag = 2,
+}) => TankConfig.coins(
+  banks: banks,
+  pieceColors: List.filled(count, 0),
+  balance: balance,
+  waterDrag: drag,
+);
 
 void main() {
   test('the free tanks are valid', () {
@@ -37,13 +50,6 @@ void main() {
       jsonEncode(freeCoins.toJson()),
       '{"toy":"coins","pegs":[],"hoops":[],"pieceColors":[0,1,2,3,0,1,2,3],'
       '"banks":[{"x":2.2,"y":3.6},{"x":3.0,"y":7.2},{"x":3.8,"y":5.2}]}',
-    );
-  });
-
-  test('only a toy with free play alone has no daily tank', () {
-    expect(
-      [for (final toy in Toy.values) toy.freeOnly],
-      [false, false, true, true],
     );
   });
 
@@ -102,6 +108,34 @@ void main() {
     expect(
       jsonEncode(hoops['hoops']),
       '[{"x":1.2,"y":5.0,"color":1},{"x":4.8,"y":5.5}]',
+    );
+  });
+
+  test('the rules and the water of a tank of fish or coins are part of what it '
+      'is', () {
+    expect(
+      jsonEncode(
+        const TankConfig.fishing(
+          lures: [Lure(1.2, 5.0, color: 1), Lure(4.8, 5.0)],
+          pieceColors: [1, 2, 1],
+          pressLimit: 50,
+          waterDrag: 3,
+        ).toJson(),
+      ),
+      '{"toy":"fishing","pegs":[],"hoops":[],"pieceColors":[1,2,1],'
+      '"lures":[{"x":1.2,"y":5.0,"color":1},{"x":4.8,"y":5.0}],'
+      '"pressLimit":50,"waterDrag":3.0}',
+    );
+    expect(
+      jsonEncode(
+        const TankConfig.coins(
+          banks: [Bank(1.8, 6.0, color: 1), Bank(4.2, 6.0)],
+          pieceColors: [1, 2, 1],
+          balance: 2,
+        ).toJson(),
+      ),
+      '{"toy":"coins","pegs":[],"hoops":[],"pieceColors":[1,2,1],'
+      '"banks":[{"x":1.8,"y":6.0,"color":1},{"x":4.2,"y":6.0}],"balance":2}',
     );
   });
 
@@ -458,14 +492,82 @@ void main() {
       hoops(const [left, Hoop(4.6, 5.5)], count: 4, narrow: true, drag: 2.1),
     ),
     (
-      'its lures where free play has them, the only places measured',
-      fishing(const [Lure(1.2, 5.0), Lure(3.0, 6.5), Lure(4.8, 4.0)]),
-      fishing(const [Lure(1.2, 5.0), Lure(3.0, 6.5), Lure(4.8, 4.1)]),
+      'its lures on the grid of 0.1',
+      fishing(const [Lure(1.2, 5.0)]),
+      fishing(const [Lure(1.25, 5.0)]),
+    ),
+    ('a lure', fishing(const [Lure(3.0, 6.5)]), fishing(const [])),
+    (
+      'its lures clear of the left glass',
+      fishing(const [Lure(0.5, 5.0)]),
+      fishing(const [Lure(0.4, 5.0), Lure(1.2, 5.0)]),
     ),
     (
-      'all three of those lures',
-      fishing(freeFishing.lures),
-      fishing(freeFishing.lures.sublist(0, 2)),
+      'its lures clear of the right glass',
+      fishing(const [Lure(5.5, 5.0)]),
+      fishing(const [Lure(5.6, 5.0), Lure(4.8, 5.0)]),
+    ),
+    (
+      'its lures above the pile of fish',
+      fishing(const [Lure(1.2, 3.0)]),
+      fishing(const [Lure(1.2, 2.9), Lure(4.8, 5.0)]),
+    ),
+    (
+      'its lures below the lid',
+      fishing(const [Lure(1.2, 8.0)]),
+      fishing(const [Lure(1.2, 8.1), Lure(4.8, 5.0)]),
+    ),
+    (
+      'a lure out of the still water on the left',
+      fishing(const [Lure(1.5, 6.4)]),
+      fishing(const [Lure(1.6, 6.4)]),
+    ),
+    (
+      'a lure out of the still water on the right',
+      fishing(const [Lure(4.5, 6.4)]),
+      fishing(const [Lure(4.4, 6.4)]),
+    ),
+    (
+      'a lure above the still water',
+      fishing(const [Lure(3.0, 6.5)]),
+      fishing(const [Lure(3.0, 6.4)]),
+    ),
+    (
+      'such a lure for each colour of its fish',
+      const TankConfig.fishing(
+        lures: [Lure(1.2, 5.0, color: 0), Lure(3.0, 6.5, color: 1)],
+        pieceColors: [0, 1, 0, 1],
+      ),
+      const TankConfig.fishing(
+        lures: [Lure(1.2, 5.0, color: 0), Lure(3.0, 6.4, color: 1)],
+        pieceColors: [0, 1, 0, 1],
+      ),
+    ),
+    (
+      'a lure for every colour beside those for one',
+      const TankConfig.fishing(
+        lures: [Lure(1.2, 5.0, color: 0), Lure(3.0, 6.5)],
+        pieceColors: [0, 1, 2],
+      ),
+      const TankConfig.fishing(
+        lures: [Lure(1.2, 5.0, color: 0), Lure(3.0, 6.5, color: 1)],
+        pieceColors: [0, 1, 2],
+      ),
+    ),
+    (
+      'its lures so far apart that no mouth is in reach of two',
+      fishing(const [Lure(1.2, 5.0), Lure(1.2, 5.8)]),
+      fishing(const [Lure(1.2, 5.0), Lure(1.2, 5.7)]),
+    ),
+    (
+      'its lures as far apart when one hangs across from the other',
+      fishing(const [Lure(1.2, 5.0), Lure(1.8, 5.6)]),
+      fishing(const [Lure(1.2, 5.0), Lure(1.7, 5.6)]),
+    ),
+    (
+      'water for its fish as thin as was measured',
+      fishing(freeFishing.lures, drag: thinnestDrag),
+      fishing(freeFishing.lures, drag: thinnestDrag - 0.1),
     ),
     (
       'at least three fish',
@@ -478,14 +580,89 @@ void main() {
       fishing(freeFishing.lures, count: 7),
     ),
     (
-      'its banks where free play has them, the only places measured',
-      coins(const [Bank(2.2, 3.6), Bank(3.0, 7.2), Bank(3.8, 5.2)]),
-      coins(const [Bank(2.2, 3.6), Bank(3.0, 7.2), Bank(3.8, 5.3)]),
+      'its banks on the grid of 0.1',
+      coins(const [Bank(3.0, 6.0)]),
+      coins(const [Bank(3.0, 6.05)]),
+    ),
+    ('a bank', coins(const [Bank(3.0, 6.0)]), coins(const [])),
+    (
+      'its banks clear of the left jet',
+      coins(const [Bank(1.4, 6.0)]),
+      coins(const [Bank(1.3, 6.0), Bank(3.0, 6.0)]),
     ),
     (
-      'all three of those banks',
-      coins(freeCoins.banks),
-      coins(freeCoins.banks.sublist(0, 2)),
+      'its banks clear of the right jet',
+      coins(const [Bank(4.6, 6.0)]),
+      coins(const [Bank(4.7, 6.0), Bank(3.0, 6.0)]),
+    ),
+    (
+      'its banks above the pile of coins',
+      coins(const [Bank(1.8, 3.6), Bank(3.0, 6.0)]),
+      coins(const [Bank(1.8, 3.5), Bank(3.0, 6.0)]),
+    ),
+    (
+      'its banks where thin water lifts a coin over them',
+      coins(const [Bank(1.8, 7.4), Bank(3.0, 6.0)]),
+      coins(const [Bank(1.8, 7.5), Bank(3.0, 6.0)]),
+    ),
+    (
+      'a bank that is high enough',
+      coins(const [Bank(3.0, 5.6)]),
+      coins(const [Bank(3.0, 5.5)]),
+    ),
+    (
+      'such a bank for each colour of its coins',
+      const TankConfig.coins(
+        banks: [Bank(1.8, 5.6, color: 0), Bank(4.2, 5.6, color: 1)],
+        pieceColors: [0, 1, 0, 1],
+      ),
+      const TankConfig.coins(
+        banks: [Bank(1.8, 5.6, color: 0), Bank(4.2, 5.5, color: 1)],
+        pieceColors: [0, 1, 0, 1],
+      ),
+    ),
+    (
+      'no gap between two banks that a coin wedges in',
+      coins(const [Bank(1.8, 6.0), Bank(3.0, 6.0)]),
+      coins(const [Bank(1.9, 6.0), Bank(3.0, 6.0)]),
+    ),
+    (
+      'banks that are closer only with one well above the other',
+      coins(const [Bank(2.2, 5.2), Bank(3.0, 7.2)]),
+      coins(const [Bank(2.2, 5.3), Bank(3.0, 7.2)]),
+    ),
+    (
+      'two banks to balance',
+      coins(const [Bank(1.8, 6.0), Bank(4.2, 6.0)], balance: 1),
+      coins(const [Bank(3.0, 6.0)], balance: 1),
+    ),
+    (
+      'only banks that are high enough to balance',
+      coins(const [Bank(1.8, 5.6), Bank(4.2, 6.0)], balance: 1),
+      coins(const [Bank(1.8, 5.5), Bank(4.2, 6.0)], balance: 1),
+    ),
+    (
+      'a balance of its banks that one coin does not break',
+      coins(const [Bank(1.8, 6.0), Bank(4.2, 6.0)], balance: 1),
+      coins(const [Bank(1.8, 6.0), Bank(4.2, 6.0)], balance: 0),
+    ),
+    (
+      'no balance of banks for one colour',
+      const TankConfig.coins(
+        banks: [Bank(1.8, 6.0), Bank(4.2, 6.0)],
+        pieceColors: [0, 1, 0],
+        balance: 1,
+      ),
+      const TankConfig.coins(
+        banks: [Bank(1.8, 6.0, color: 0), Bank(4.2, 6.0)],
+        pieceColors: [0, 1, 0],
+        balance: 1,
+      ),
+    ),
+    (
+      'water for its coins as thick as was measured',
+      coins(freeCoins.banks, drag: thickestDrag),
+      coins(freeCoins.banks, drag: thickestDrag + 0.1),
     ),
     (
       'at least three coins',

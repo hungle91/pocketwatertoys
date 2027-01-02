@@ -95,7 +95,7 @@
   },
   "albumHow": "Finish a daily tank on its day to get the next sticker.",
   "@albumHow": {
-    "description": "At the top of the album. The daily tanks of both toys count. A tank that is played on a later day does not."
+    "description": "At the top of the album. The daily tanks of all toys count. A tank that is played on a later day does not."
   },
   "stickersOf": "{stickers} of {total} stickers",
   "@stickersOf": {
@@ -455,7 +455,7 @@
   },
   "starsOf": "{stars} of {total} stars",
   "@starsOf": {
-    "description": "What a screen reader says for the stars earned, out of how many. Shown as 12 / 48 or as three stars.",
+    "description": "What a screen reader says for the stars earned, out of how many. Shown as 12 / 96 or as three stars.",
     "placeholders": {
       "stars": {
         "type": "int"
@@ -493,7 +493,7 @@
   },
   "ruleBalance": "Keep the balance",
   "@ruleBalance": {
-    "description": "Name of a rule, on a tile about 100 dp wide and read out inside challengeOf: both pegs get about as many rings."
+    "description": "Name of a rule, on a tile about 100 dp wide and read out inside challengeOf: all pegs get about as many rings, or all piggy banks about as many coins."
   },
   "ruleNarrow": "Narrow rims",
   "@ruleNarrow": {
@@ -515,6 +515,14 @@
   "@challengeColorHoops": {
     "description": "The rule at the start of a challenge or a daily tank of Water Hoops, and the condition of its second star."
   },
+  "challengeColorFishing": "Catch each fish on the hook of its color",
+  "@challengeColorFishing": {
+    "description": "The rule at the start of a challenge or a daily tank of Go Fishing, and the condition of its second star."
+  },
+  "challengeColorCoins": "Drop each coin in the bank of its color",
+  "@challengeColorCoins": {
+    "description": "The rule at the start of a challenge or a daily tank of Coin Drop, and the condition of its second star."
+  },
   "challengePressLimit": "Finish within {limit} pumps",
   "@challengePressLimit": {
     "description": "The rule at the start of a challenge or a daily tank, and the condition of its second star: the most pumps the round may have.",
@@ -526,9 +534,18 @@
   },
   "challengeBalance": "{rings, plural, one{Pegs at most {rings} ring apart} other{Pegs at most {rings} rings apart}}",
   "@challengeBalance": {
-    "description": "The rule at the start of a challenge or a daily tank, and the condition of its second star: no peg may have more than this many rings more than another. A tank has two or three pegs.",
+    "description": "The rule at the start of a challenge or a daily tank of Ring Toss, and the condition of its second star: no peg may have more than this many rings more than another. A tank has two or three pegs.",
     "placeholders": {
       "rings": {
+        "type": "int"
+      }
+    }
+  },
+  "challengeBalanceCoins": "{coins, plural, one{Banks at most {coins} coin apart} other{Banks at most {coins} coins apart}}",
+  "@challengeBalanceCoins": {
+    "description": "The rule at the start of a challenge or a daily tank of Coin Drop, and the condition of its second star: no piggy bank may have more than this many coins more than another. A tank has two or three.",
+    "placeholders": {
+      "coins": {
         "type": "int"
       }
     }
@@ -653,9 +670,25 @@
   "@labHoops": {
     "description": "In Tank Lab, beside how many hoops there are."
   },
+  "labFish": "Fish",
+  "@labFish": {
+    "description": "In Tank Lab, beside how many fish there are."
+  },
+  "labHooks": "Hooks",
+  "@labHooks": {
+    "description": "In Tank Lab, beside how many fishing hooks there are."
+  },
+  "labCoins": "Coins",
+  "@labCoins": {
+    "description": "In Tank Lab, beside how many coins there are."
+  },
+  "labBanks": "Piggy banks",
+  "@labBanks": {
+    "description": "In Tank Lab, beside how many piggy banks there are."
+  },
   "labFewer": "One fewer: {what}",
   "@labFewer": {
-    "description": "Name of a minus button. {what} is labRings, labPegs, labBalls or labHoops.",
+    "description": "Name of a minus button. {what} is what is counted, such as labRings or labPegs.",
     "placeholders": {
       "what": {
         "type": "String"
@@ -664,14 +697,14 @@
   },
   "labMore": "One more: {what}",
   "@labMore": {
-    "description": "Name of a plus button. {what} is labRings, labPegs, labBalls or labHoops.",
+    "description": "Name of a plus button. {what} is what is counted, such as labRings or labPegs.",
     "placeholders": {
       "what": {
         "type": "String"
       }
     }
   },
-  "proLab": "Tank Lab: choose how thick the water is and how many pieces, pegs and hoops are in it",
+  "proLab": "Tank Lab: choose how thick the water is and how many pieces and targets are in it",
   "@proLab": {
     "description": "On the Pro page: one of the things that Pro gives."
   },

@@ -38,7 +38,7 @@ void main() {
     expect(banned.allMatches(source).map((m) => m[0]), isEmpty);
   });
 
-  for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
+  for (final toy in Toy.values) {
     test(
       '$toy: ten years of tanks are valid, none falls back on free play',
       () {
@@ -65,11 +65,19 @@ void main() {
   }
 
   // Every tank of the ten years with its goal, and the sizes it is built with,
-  // as one hash for each toy. Until version 1.0, replace a hash when the draw,
-  // [TankConfig.valid] or a size changes on purpose. From 1.0 on a day keeps
-  // its tank and its goal for good: two versions of the app, and the archive of past days,
-  // must show the same one. A change then starts on a day, and the days
-  // before it keep their hash.
+  // as one hash for each toy. The first two toys keep the sizes they share.
+  // Until version 1.0, replace a hash when the draw, [TankConfig.valid] or a
+  // size changes on purpose. From 1.0 on a day keeps its tank and its goal for
+  // good: two versions of the app, and the archive of past days, must show the
+  // same one. A change then starts on a day, and the days before it keep their
+  // hash.
+  final toySizes = {
+    Toy.fishing: [tankW, tankH, ...nozzleX, fishHalf, fishR],
+    Toy.coins: [
+      ...[tankW, tankH, ...nozzleX, coinHalf, coinR],
+      ...[bankHalf, roofRise, bankDepth],
+    ],
+  };
   final sizes = [
     tankW,
     tankH,
@@ -87,6 +95,8 @@ void main() {
   for (final (toy, hash) in [
     (Toy.rings, '-298dbdd155beecad'),
     (Toy.hoops, '5721d5d5d6f1d6c8'),
+    (Toy.fishing, '-eb3e285bcd88e74'),
+    (Toy.coins, '-5e55418240a51dd9'),
   ]) {
     test('$toy: every day has the tank it had before', () {
       var fnv = 0xcbf29ce484222325;
@@ -96,7 +106,13 @@ void main() {
         }
       }
 
-      mix(sizes);
+      mix(switch (toySizes[toy]) {
+        null => sizes,
+        final own => [
+          ...own,
+          for (final (x, y) in floorLine) ...[x, y],
+        ].join(' '),
+      });
       for (final day in days) {
         final RuledTank(:tank, :goal) = dailyTank(toy, day);
         mix('${jsonEncode(tank.toJson())} $goal');
@@ -113,11 +129,11 @@ void main() {
       final ruled = dailyTank(toy, day);
       (tanks[ruled.rule] ??= []).add(ruled);
     }
-    // Each rule about one day in three.
+    // Each rule on about as many days as the others.
     for (final MapEntry(key: rule, value: ofRule) in tanks.entries) {
       expect(
         ofRule.length / days.length,
-        inInclusiveRange(0.30, 0.37),
+        closeTo(1 / tanks.length, 0.035),
         reason: '$rule',
       );
     }
@@ -169,6 +185,113 @@ void main() {
     });
     expect({for (final r in tanks[Rule.balance]!) r.tank.balance}, {2});
   });
+
+  test('fishing: half the days each match the colours and limit the '
+      'presses', () {
+    final tanks = byRule(Toy.fishing);
+    expect(tanks.keys, unorderedEquals([Rule.color, Rule.pressLimit]));
+    expect(numbers(tanks[Rule.color]!), {(4, 40, null), (6, 50, null)});
+    expect(numbers(tanks[Rule.pressLimit]!), {
+      (4, 40, 65), (5, 45, 75), (6, 50, 85), //
+    });
+  });
+
+  test('coins: a third of the days each match the colours, limit the presses '
+      'and keep the balance', () {
+    final tanks = byRule(Toy.coins);
+    expect(
+      tanks.keys,
+      unorderedEquals([Rule.color, Rule.pressLimit, Rule.balance]),
+    );
+    expect(numbers(tanks[Rule.color]!), {(4, 40, null), (6, 50, null)});
+    expect(numbers(tanks[Rule.pressLimit]!), {
+      (5, 45, 75), (6, 50, 85), (7, 55, 90), (8, 60, 100), //
+    });
+    expect(numbers(tanks[Rule.balance]!), {
+      (6, 50, null), (7, 55, null), (8, 60, null), //
+    });
+    expect({for (final r in tanks[Rule.balance]!) r.tank.balance}, {2});
+  });
+
+  // For both, the targets at the sides are for one colour each or for none,
+  // and the one in the middle is for every colour.
+  for (final (toy, left, middle, right, matchedSides, sides, middles) in [
+    (
+      Toy.fishing,
+      range(6, 15),
+      range(25, 35),
+      range(45, 54),
+      range(35, 72),
+      range(35, 72),
+      range(50, 72),
+    ),
+    (
+      Toy.coins,
+      range(14, 18),
+      {30},
+      range(42, 46),
+      range(56, 74),
+      range(40, 74),
+      range(40, 74),
+    ),
+  ]) {
+    test('ten years of ${toy.name} tanks use the whole of what the draw '
+        'allows', () {
+      final xs = [<int>{}, <int>{}, <int>{}];
+      final balancedYs = <int>{};
+      final matchedYs = [<int>{}, <int>{}], ys = [<int>{}, <int>{}];
+      final middleYs = <int>{};
+      final pairs = <(int?, int?)>{};
+      for (final day in days) {
+        final ruled = dailyTank(toy, day);
+        final tank = ruled.tank;
+        final targets = [
+          for (final Lure(:x, :y, :color) in tank.lures) (x, y, color),
+          for (final Bank(:x, :y, :color) in tank.banks) (x, y, color),
+        ];
+        expect(targets, hasLength(3));
+        for (final (i, (x, _, _)) in targets.indexed) {
+          xs[i].add(tenths(x));
+        }
+        final [
+          (_, leftY, leftColor),
+          (_, middleY, any),
+          (_, rightY, rightColor),
+        ] = targets;
+        final matched = ruled.rule == Rule.color;
+        if (ruled.rule == Rule.balance) {
+          balancedYs.addAll([tenths(leftY), tenths(rightY)]);
+          expect(tenths(middleY), greaterThanOrEqualTo(56));
+        } else {
+          for (final (i, y) in [leftY, rightY].indexed) {
+            (matched ? matchedYs : ys)[i].add(tenths(y));
+          }
+        }
+        middleYs.add(tenths(middleY));
+        expect(any, isNull);
+        final colors = matched ? [leftColor!, rightColor!] : [0, 1, 2, 3];
+        if (matched) {
+          pairs.add((leftColor, rightColor));
+        } else {
+          expect([leftColor, rightColor], [null, null]);
+        }
+        expect(tank.pieceColors, [
+          for (var i = 0; i < tank.pieceCount; i++) colors[i % colors.length],
+        ]);
+      }
+      expect(xs, [left, middle, right]);
+      expect(matchedYs, [matchedSides, matchedSides]);
+      expect(ys, [sides, sides]);
+      // Coins have to go into every bank, so none is low.
+      expect(balancedYs, toy == Toy.coins ? range(56, 74) : isEmpty);
+      expect(middleYs, middles);
+      expect(pairs, {
+        for (var a = 0; a < 4; a++)
+          for (var b = 0; b < 4; b++)
+            if (a != b) (a, b),
+      });
+    });
+  }
 
   test('ten years of hoops tanks use the whole of what the draw allows', () {
     final leftRims = <int>{}, middleRims = <int>{}, rightRims = <int>{};

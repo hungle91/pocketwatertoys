@@ -22,13 +22,12 @@ final _firstDay = DateTime(2027);
 /// it.
 String pastRoute(Toy toy, int day) => '$archiveRoute/${toy.name}.$day';
 
-/// The toy and the day of a [pastRoute]; null for any other route, and for a
-/// toy without daily tanks.
+/// The toy and the day of a [pastRoute]; null for any other route.
 (Toy, int)? parsePastRoute(String? route) {
   final match = RegExp('^$archiveRoute/(\\w+)\\.(\\d+)\$')
       .firstMatch(route ?? '');
   final toy = Toy.values.asNameMap()[match?[1]];
-  return toy == null || toy.freeOnly ? null : (toy, int.parse(match![2]!));
+  return toy == null ? null : (toy, int.parse(match![2]!));
 }
 
 /// The daily tanks of the days gone by. Everyone can look; only an owner of Pro
@@ -84,9 +83,9 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
   int _starsOf(Toy toy, DateTime date) =>
       widget.store.daily.starsOf(toy.name, dayKey(date));
 
-  /// A day with the stars of both toys below its number, once there are any.
+  /// A day with the stars of all toys below its number, once there are any.
   Widget _day(BuildContext context, CalendarDatePickerDayDetails details) {
-    final toys = Toy.values.where((toy) => !toy.freeOnly);
+    const toys = Toy.values;
     final stars = toys.fold(0, (sum, toy) => sum + _starsOf(toy, details.day));
     if (stars == 0) return details.child;
     return Stack(
@@ -191,10 +190,7 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                       textAlign: TextAlign.center,
                       style: AppText.heading,
                     ),
-                    for (final (toy, name) in [
-                      (Toy.rings, l10n.toyRings),
-                      (Toy.hoops, l10n.toyHoops),
-                    ])
+                    for (final toy in Toy.values)
                       FilledButton(
                         onPressed: () => _play(toy),
                         child: Row(
@@ -217,7 +213,10 @@ class _ArchiveScreenState extends State<ArchiveScreen> {
                                         color: AppColors.onAction,
                                       ),
                                     ),
-                                  Text(name, textAlign: TextAlign.center),
+                                  Text(
+                                    toyName(l10n, toy),
+                                    textAlign: TextAlign.center,
+                                  ),
                                 ],
                               ),
                             ),

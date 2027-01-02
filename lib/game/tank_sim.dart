@@ -278,10 +278,16 @@ class TankSim {
       );
     }
     if (toy == Toy.coins) {
-      // A scored coin was saved where it lies: in the column of its bank.
-      final columns = [for (final bank in config.banks) bank.x];
+      // A scored coin was saved where it lies: in the bank whose middle is the
+      // nearest.
+      final banks = config.banks;
       for (final coin in pieces.where((p) => p.scored)) {
-        coin.bank = _nearest(columns, coin.body.position.x);
+        double off(Bank bank) => coin.body.position.distanceTo(
+          Vector2(bank.x, bank.y - bankDepth / 2),
+        );
+        coin.bank = banks.indexOf(
+          banks.reduce((a, b) => off(b) < off(a) ? b : a),
+        );
       }
     }
   }
@@ -533,10 +539,12 @@ class TankSim {
     body.applyForce(Vector2(push * body.mass, 0));
   }
 
-  /// Whether [target], a peg or a hoop, has room for [piece], and [piece]
-  /// breaks no rule there. One that is in place is as good as scored.
+  /// Whether [target] has room for [piece], and [piece] breaks no rule there.
+  /// One that is in place is as good as scored.
   bool _takes(int target, Piece piece) {
     if (!_isFor(piece, target)) return false;
+    final most = config.balance;
+    if (toy != Toy.hoops && most == null) return true;
     final on = _scoredOn();
     for (final other in pieces) {
       if (other != piece && other._on >= 0) on[other._on]++;
@@ -544,8 +552,7 @@ class TankSim {
     if (toy == Toy.hoops) {
       return on[target] < (config.narrow ? _narrowNetFull : _netFull);
     }
-    final most = config.balance;
-    return most == null || on[target] + 1 - on.reduce(math.min) <= most;
+    return on[target] + 1 - on.reduce(math.min) <= most!;
   }
 
   /// The target that [piece] is in place on, or -1.
@@ -554,8 +561,8 @@ class TankSim {
     switch (toy) {
       case Toy.fishing:
         final mouth = mouthOf(piece);
-        final reach = _biteReach + (_ending ? _lastReach : 0);
         for (final (i, lure) in config.lures.indexed) {
+          final reach = _biteReach + (_helps(i, piece) ? _lastReach : 0);
           if (pulledBy(i) == null &&
               mouth.distanceTo(Vector2(lure.x, lure.y)) < reach) {
             return i;
@@ -569,10 +576,11 @@ class TankSim {
         final tip = piece.body.worldPoint(
           Vector2(up > 0 ? -coinTip : coinTip, 0),
         );
-        final reach = _slotReach + (_ending ? _lastReach : 0);
-        return config.banks.indexWhere(
-          (b) => tip.distanceTo(Vector2(b.x, b.y)) < reach,
-        );
+        for (final (i, bank) in config.banks.indexed) {
+          final reach = _slotReach + (_helps(i, piece) ? _lastReach : 0);
+          if (tip.distanceTo(Vector2(bank.x, bank.y)) < reach) return i;
+        }
+        return -1;
       case Toy.hoops:
         // 0.1 inside the rim. Written out for the wide rim: `hoopHalf - 0.1`
         // is another double, and the rounds of trace_test must stay as they
@@ -698,12 +706,16 @@ class TankSim {
     }
   }
 
-  /// Seconds that a piece has to stay in place to score.
-  double get _hold => switch (toy) {
+  /// Whether [piece], a fish or a coin, is one of the last and gets help at
+  /// [target]. None where it would break a rule.
+  bool _helps(int target, Piece piece) => _ending && _takes(target, piece);
+
+  /// Seconds that [piece] has to stay in place on [target] to score.
+  double _hold(Piece piece, int target) => switch (toy) {
     Toy.rings => _ringHold,
     Toy.hoops => _ballHold,
-    Toy.fishing => _ending ? _biteHold * _lastHold : _biteHold,
-    Toy.coins => _ending ? _slotHold * _lastHold : _slotHold,
+    Toy.fishing => _biteHold * (_helps(target, piece) ? _lastHold : 1),
+    Toy.coins => _slotHold * (_helps(target, piece) ? _lastHold : 1),
   };
 
   /// How much of that time a piece has been in place on [target], from 0 to 1.
@@ -711,7 +723,7 @@ class TankSim {
   double holdOn(int target) => pieces.fold(
     0,
     (most, p) => p._on == target
-        ? math.max(most, math.min(1, p._inPlace / _hold))
+        ? math.max(most, math.min(1, p._inPlace / _hold(p, target)))
         : most,
   );
 
@@ -719,7 +731,8 @@ class TankSim {
     final color = switch (toy) {
       Toy.rings => config.pegs[target].color,
       Toy.hoops => config.hoops[target].color,
-      Toy.fishing || Toy.coins => null,
+      Toy.fishing => config.lures[target].color,
+      Toy.coins => config.banks[target].color,
     };
     return color == null || color == piece.color;
   }
@@ -727,7 +740,8 @@ class TankSim {
   /// [piece] is in place on no target any more.
   void _checkNearMiss(Piece piece) {
     final target = piece._on;
-    if (target < 0 || piece._inPlace < _nearMissShare * _hold) return;
+    if (target < 0) return;
+    if (piece._inPlace < _nearMissShare * _hold(piece, target)) return;
     // It did not leave: another fish took the hook.
     if (pulledBy(target) != null) return;
     if (_sinceNearMiss < _nearMissGap) return;
@@ -744,7 +758,7 @@ class TankSim {
       if (target < 0) _checkNearMiss(piece);
       piece._on = target >= 0 && _isFor(piece, target) ? target : -1;
       piece._inPlace = target >= 0 ? piece._inPlace + dt : 0;
-      if (piece._inPlace >= _hold) {
+      if (target >= 0 && piece._inPlace >= _hold(piece, target)) {
         piece.scored = scoredNow = true;
         piece._on = -1;
         if (!_isFor(piece, target)) _broken = true;
@@ -753,18 +767,25 @@ class TankSim {
         if (_carried) piece.body.isEnabled = false;
       }
     }
-    // After the loop, so two rings that score in one step are judged as one.
+    // After the loop, so two pieces that score in one step are judged as one.
     if (config.balance case final most? when scoredNow) {
-      final rings = _scoredOn();
-      if (rings.reduce(math.max) - rings.reduce(math.min) > most) {
+      final on = _scoredOn();
+      if (on.reduce(math.max) - on.reduce(math.min) > most) {
         _broken = true;
       }
     }
   }
 
-  /// How many scored pieces are on each peg or hoop. Read from where the pieces
-  /// are, so a restored round counts on from them.
+  /// How many scored pieces are on each peg or hoop, or in each bank. Read from
+  /// where the pieces are, so a restored round counts on from them.
   List<int> _scoredOn() {
+    if (toy == Toy.coins) {
+      final on = List.filled(config.banks.length, 0);
+      for (final coin in pieces.where((p) => p.scored)) {
+        on[coin.bank]++;
+      }
+      return on;
+    }
     final xs = [
       for (final peg in config.pegs) peg.x,
       for (final hoop in config.hoops) hoop.x,

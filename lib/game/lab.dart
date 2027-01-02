@@ -18,12 +18,8 @@ typedef LabSetup = ({LabWater water, int pieces, int targets});
 
 /// The setup that gives the tank of free play.
 LabSetup freeLab(Toy toy) {
-  final TankConfig(:pieceCount, :pegs, :hoops) = TankConfig.free(toy);
-  return (
-    water: LabWater.normal,
-    pieces: pieceCount,
-    targets: pegs.length + hoops.length,
-  );
+  final TankConfig(:pieceCount, :targetCount) = TankConfig.free(toy);
+  return (water: LabWater.normal, pieces: pieceCount, targets: targetCount);
 }
 
 /// The tank of [setup]. Only a setup that [fitLab] returned is sure to give a
@@ -50,7 +46,26 @@ TankConfig labTank(Toy toy, LabSetup setup) {
       pieceColors: [for (var i = 0; i < pieces; i++) i % 4],
       waterDrag: water.drag,
     ),
-    Toy.fishing || Toy.coins => throw UnsupportedError('no Tank Lab of $toy'),
+    Toy.fishing => TankConfig.fishing(
+      lures: switch (targets) {
+        1 => const [Lure(3.0, 7.0)],
+        2 => const [Lure(1.2, 5.0), Lure(4.8, 5.0)],
+        3 => freeFishing.lures,
+        _ => const [],
+      },
+      pieceColors: [for (var i = 0; i < pieces; i++) i % 4],
+      waterDrag: water.drag,
+    ),
+    Toy.coins => TankConfig.coins(
+      banks: switch (targets) {
+        1 => const [Bank(3.0, 6.8)],
+        2 => const [Bank(1.8, 5.8), Bank(4.2, 5.8)],
+        3 => freeCoins.banks,
+        _ => const [],
+      },
+      pieceColors: [for (var i = 0; i < pieces; i++) i % 4],
+      waterDrag: water.drag,
+    ),
   };
 }
 

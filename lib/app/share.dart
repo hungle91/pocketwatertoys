@@ -13,6 +13,7 @@ import '../l10n/app_localizations.dart';
 import '../theme/tokens.dart';
 import 'challenges.dart';
 import 'result.dart';
+import 'tank_view.dart';
 
 /// The home page of the website, on every picture.
 const _site = 'pocketwatertoys.xocami.com';
@@ -50,15 +51,9 @@ List<(String, TextStyle)> shareLines(
       null,
     ),
   };
-  final name = switch (toy) {
-    Toy.rings => l10n.toyRings,
-    Toy.hoops => l10n.toyHoops,
-    Toy.fishing => l10n.toyFishing,
-    Toy.coins => l10n.toyCoins,
-  };
   return [
     (l10n.appTitle, AppText.display),
-    ([name, ?what].join(' · '), AppText.heading),
+    ([toyName(l10n, toy), ?what].join(' · '), AppText.heading),
     if (more != null) (more, AppText.label),
     (l10n.resultStats(result.seconds, result.presses), AppText.body),
   ];

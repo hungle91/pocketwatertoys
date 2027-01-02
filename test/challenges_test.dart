@@ -11,8 +11,8 @@ import '../tool/make_challenge_lines.dart' show linesFile, play;
 
 void main() {
   test('there are eight challenges for each toy, under ids that stay', () {
-    expect(challenges, hasLength(16));
-    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
+    expect(challenges, hasLength(32));
+    for (final toy in Toy.values) {
       expect(
         {
           for (final c in challenges)
@@ -29,6 +29,8 @@ void main() {
       final colors = [
         for (final peg in tank.pegs) ?peg.color,
         for (final hoop in tank.hoops) ?hoop.color,
+        for (final lure in tank.lures) ?lure.color,
+        for (final bank in tank.banks) ?bank.color,
       ];
       final limit = tank.pressLimit;
       expect(
@@ -85,6 +87,10 @@ void main() {
         Rule.color, Rule.balance, Rule.color, Rule.pressLimit,
         Rule.pressLimit, Rule.color, Rule.narrow, Rule.pressLimit,
         Rule.color, Rule.pressLimit, Rule.color, Rule.narrow,
+        Rule.pressLimit, Rule.color, Rule.pressLimit, Rule.color,
+        Rule.pressLimit, Rule.color, Rule.pressLimit, Rule.color,
+        Rule.pressLimit, Rule.color, Rule.balance, Rule.pressLimit,
+        Rule.color, Rule.balance, Rule.color, Rule.pressLimit,
       ],
     );
   });

@@ -46,6 +46,25 @@ Future<Set<(int, int)> Function(Color)> look(
   };
 }
 
+/// White or the piece colour that [game] draws most nearly at a point of its
+/// tank.
+Future<Color> nearest(TankGame game, double x, double y) async {
+  final recorder = PictureRecorder();
+  final at = game.toCanvas(x, y);
+  game.render(Canvas(recorder)..translate(-at.dx, -at.dy));
+  final image = await recorder.endRecording().toImage(1, 1);
+  final pixel = (await image.toByteData())!;
+  image.dispose();
+  double off(Color color) =>
+      (color.r * 255 - pixel.getUint8(0)).abs() +
+      (color.g * 255 - pixel.getUint8(1)).abs() +
+      (color.b * 255 - pixel.getUint8(2)).abs();
+  return [
+    AppColors.target,
+    ...AppColors.pieces,
+  ].reduce((a, b) => off(b) < off(a) ? b : a);
+}
+
 /// How bright [game] draws each pixel in a square of [side] metres around a point
 /// of its tank.
 Future<List<double>> brightness(
@@ -577,20 +596,18 @@ void main() {
     }
   });
 
-  // A lure and a bank are for every piece.
   for (final (toy, pictured) in [
-    (Toy.rings, false),
-    (Toy.rings, true),
-    (Toy.hoops, false),
-    (Toy.hoops, true),
+    for (final toy in Toy.values) ...[(toy, false), (toy, true)],
   ]) {
     test(
       '$toy${pictured ? ', pictured' : ''}: a target for one colour shows that colour and its symbol, '
       'a target for every colour is white',
       () async {
         for (var color = 0; color < AppColors.pieces.length; color++) {
-          // A spot of the peg or of the near side of the rim, between two
-          // strands of the net, and the middle of the badge.
+          // A spot of the peg, of the near side of the rim between two strands
+          // of the net, of the shank of the hook or of the bottom of the bank,
+          // and the middle of the badge.
+          final shank = pictured ? TankTokens.hookRingX : TankTokens.hookBend;
           final (
             (x, y),
             (badgeX, badgeY),
@@ -621,21 +638,60 @@ void main() {
                 pieceColors: const [0],
               ),
             ),
-            Toy.fishing ||
-            Toy.coins => throw UnsupportedError('no colour on this target'),
+            Toy.fishing => (
+              (1.2 - shank, 5.1),
+              (1.2, 5.0 - TankTokens.hookBadgeDrop - TankTokens.badgeDrop),
+              (4.8 - shank, 4.1),
+              TankConfig.fishing(
+                lures: [
+                  Lure(1.2, 5.0, color: color),
+                  freeFishing.lures[2],
+                ],
+                pieceColors: const [0],
+              ),
+            ),
+            Toy.coins => (
+              (1.8, 5.8 - 1.62),
+              (1.8, 5.8 - bankDepth - TankTokens.badgeDrop),
+              (4.2, 6.2 - 1.62),
+              TankConfig.coins(
+                banks: [
+                  Bank(1.8, 5.8, color: color),
+                  const Bank(4.2, 6.2),
+                ],
+                pieceColors: const [0],
+              ),
+            ),
           };
           final game = TankGame(config, skin: Skin.sunny)
             ..onGameResize(Vector2(360, 592));
           addTearDown(() => game.sim.dispose());
-          if (pictured) game.art = toy == Toy.rings ? rings : hoops;
-          final own = AppColors.pieces[color], reason = 'colour ${color + 1}';
-
-          final target = await look(game, x, y, 0.06);
-          expect(target(own), isNotEmpty, reason: reason);
-          expect(target(AppColors.target), isEmpty, reason: reason);
-          final plain = await look(game, plainX, plainY, 0.06);
-          expect(plain(AppColors.target), isNotEmpty, reason: reason);
-          expect(plain(own), isEmpty, reason: reason);
+          if (pictured) {
+            game.art = switch (toy) {
+              Toy.rings => rings,
+              Toy.hoops => hoops,
+              Toy.fishing => fishing,
+              Toy.coins => coins,
+            };
+          }
+          final reason = 'colour ${color + 1}';
+          final own = AppColors.pieces[color];
+          if (pictured && (toy == Toy.fishing || toy == Toy.coins)) {
+            // These pictures are shaded, so no pixel has the very colour.
+            expect(await nearest(game, x, y), own, reason: reason);
+            expect(
+              await nearest(game, plainX, plainY),
+              AppColors.target,
+              reason: reason,
+            );
+          } else {
+            final target = await look(game, x, y, 0.06);
+            expect(target(own), isNotEmpty, reason: reason);
+            expect(target(AppColors.target), isEmpty, reason: reason);
+            final plain = await look(game, plainX, plainY, 0.06);
+            expect(plain(AppColors.target), isNotEmpty, reason: reason);
+            expect(plain(own), isEmpty, reason: reason);
+          }
           if (toy == Toy.rings) {
             // The foot of the peg, beside the shaft.
             final foot = await look(game, 2.3, 2.4, 0.06);
