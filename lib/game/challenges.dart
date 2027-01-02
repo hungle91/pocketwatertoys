@@ -215,9 +215,9 @@ const challenges = [
     TankConfig.fishing(
       lures: [Lure(1.2, 5.0), Lure(4.8, 5.0)],
       pieceColors: [0, 1, 2, 3],
-      pressLimit: 75,
+      pressLimit: 70,
     ),
-    goal: 45,
+    goal: 40,
   ),
   Challenge(
     'fishing.2',
@@ -225,7 +225,7 @@ const challenges = [
       lures: [Lure(1.2, 5.0, color: 0), Lure(4.8, 5.0, color: 2)],
       pieceColors: [0, 2, 0, 2],
     ),
-    goal: 65,
+    goal: 60,
   ),
   Challenge(
     'fishing.3',
@@ -253,9 +253,9 @@ const challenges = [
     TankConfig.fishing(
       lures: [Lure(3.0, 7.2)],
       pieceColors: [0, 1, 2, 3],
-      pressLimit: 100,
+      pressLimit: 115,
     ),
-    goal: 60,
+    goal: 70,
   ),
   Challenge(
     'fishing.6',
@@ -267,16 +267,16 @@ const challenges = [
       ],
       pieceColors: [0, 1, 2, 0, 1, 2],
     ),
-    goal: 45,
+    goal: 55,
   ),
   Challenge(
     'fishing.7',
     TankConfig.fishing(
       lures: [Lure(0.8, 3.6), Lure(5.2, 6.8)],
       pieceColors: [0, 1, 2, 3, 0, 1],
-      pressLimit: 110,
+      pressLimit: 105,
     ),
-    goal: 65,
+    goal: 60,
   ),
   Challenge(
     'fishing.8',
@@ -288,16 +288,16 @@ const challenges = [
       ],
       pieceColors: [3, 0, 1, 3, 0, 1],
     ),
-    goal: 45,
+    goal: 55,
   ),
   Challenge(
     'coins.1',
     TankConfig.coins(
       banks: [Bank(1.8, 5.8), Bank(4.2, 5.8)],
       pieceColors: [0, 1, 2, 3],
-      pressLimit: 75,
+      pressLimit: 85,
     ),
-    goal: 45,
+    goal: 50,
   ),
   Challenge(
     'coins.2',
@@ -340,11 +340,11 @@ const challenges = [
   Challenge(
     'coins.6',
     TankConfig.coins(
-      banks: [Bank(1.6, 5.0), Bank(3.0, 7.0), Bank(4.4, 5.0)],
+      banks: [Bank(1.6, 5.8), Bank(3.0, 7.0), Bank(4.4, 5.8)],
       pieceColors: [0, 1, 2, 3, 0, 1],
       balance: 1,
     ),
-    goal: 45,
+    goal: 60,
   ),
   Challenge(
     'coins.7',
@@ -363,8 +363,8 @@ const challenges = [
     TankConfig.coins(
       banks: [Bank(3.0, 6.8)],
       pieceColors: [0, 1, 2, 3, 0, 1, 2, 3],
-      pressLimit: 150,
+      pressLimit: 135,
     ),
-    goal: 90,
+    goal: 80,
   ),
 ];

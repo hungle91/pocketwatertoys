@@ -342,6 +342,7 @@ bool _validFishing(List<int> colors, List<Lure> lures) {
   final count = colors.length;
   // There is a place below the lid for six fish.
   if (count < 3 || count > 6) return false;
+  final places = <(int, int)>[];
   final near = <int?>[];
   for (final Lure(:x, :y, :color) in lures) {
     final left = _tenths(x), up = _tenths(y);
@@ -351,6 +352,15 @@ bool _validFishing(List<int> colors, List<Lure> lures) {
     // Nothing in the tank holds a fish back, but in the still water of the
     // middle a mouth hardly ever stays at a hook.
     if (left <= 15 || left >= 45 || up >= 65) near.add(color);
+    places.add((left, up));
+  }
+  for (final (i, (x, y)) in places.indexed) {
+    for (final (otherX, otherY) in places.skip(i + 1)) {
+      // Closer, a mouth is in reach of both, and the first one always takes
+      // the fish.
+      final dx = x - otherX, dy = y - otherY;
+      if (dx * dx + dy * dy < 8 * 8) return false;
+    }
   }
   return _eachHasOne(colors, near);
 }
@@ -373,14 +383,19 @@ bool _validCoins(List<int> colors, List<Bank> banks, int? balance) {
     // Lower, it is in the pile of coins at the start; higher, thin water hardly
     // ever lifts a coin over it.
     if (left < 14 || left > 46 || up < 36 || up > 74) return false;
-    // On a lower one alone, a round takes too long.
-    if (up >= 56) near.add(color);
+    // On a lower one alone, a round takes too long, and for a balance coins
+    // have to go into every bank.
+    if (up >= 56) {
+      near.add(color);
+    } else if (balance != null) {
+      return false;
+    }
     places.add((left, up));
   }
   for (final (i, (x, y)) in places.indexed) {
     for (final (otherX, otherY) in places.skip(i + 1)) {
-      // Closer side by side, a coin wedges between two banks. Closer one above
-      // the other, no coin stands on the lower slot.
+      // Closer, a coin wedges between two banks, unless one is well above the
+      // other.
       if ((x - otherX).abs() < 12 && (y - otherY).abs() < 20) return false;
     }
   }

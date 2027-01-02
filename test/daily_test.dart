@@ -95,7 +95,7 @@ void main() {
     (Toy.rings, '-298dbdd155beecad'),
     (Toy.hoops, '5721d5d5d6f1d6c8'),
     (Toy.fishing, '-eb3e285bcd88e74'),
-    (Toy.coins, '-1d7eaf16259fc5b8'),
+    (Toy.coins, '-5e55418240a51dd9'),
   ]) {
     test('$toy: every day has the tank it had before', () {
       var fnv = 0xcbf29ce484222325;
@@ -237,6 +237,7 @@ void main() {
     test('ten years of ${toy.name} tanks use the whole of what the draw '
         'allows', () {
       final xs = [<int>{}, <int>{}, <int>{}];
+      final balancedYs = <int>{};
       final matchedYs = [<int>{}, <int>{}], ys = [<int>{}, <int>{}];
       final middleYs = <int>{};
       final pairs = <(int?, int?)>{};
@@ -257,8 +258,13 @@ void main() {
           (_, rightY, rightColor),
         ] = targets;
         final matched = ruled.rule == Rule.color;
-        for (final (i, y) in [leftY, rightY].indexed) {
-          (matched ? matchedYs : ys)[i].add(tenths(y));
+        if (ruled.rule == Rule.balance) {
+          balancedYs.addAll([tenths(leftY), tenths(rightY)]);
+          expect(tenths(middleY), greaterThanOrEqualTo(56));
+        } else {
+          for (final (i, y) in [leftY, rightY].indexed) {
+            (matched ? matchedYs : ys)[i].add(tenths(y));
+          }
         }
         middleYs.add(tenths(middleY));
         expect(any, isNull);
@@ -275,6 +281,8 @@ void main() {
       expect(xs, [left, middle, right]);
       expect(matchedYs, [matchedSides, matchedSides]);
       expect(ys, [sides, sides]);
+      // Coins have to go into every bank, so none is low.
+      expect(balancedYs, toy == Toy.coins ? range(56, 74) : isEmpty);
       expect(middleYs, middles);
       expect(pairs, {
         for (var a = 0; a < 4; a++)

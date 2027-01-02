@@ -1018,6 +1018,21 @@ void main() {
       expect(sim.broken, isFalse);
     });
 
+    test('a restored coin is in its bank, also with another bank above it', () {
+      const banks = [Bank(3.0, 3.6), Bank(3.0, 7.2)];
+      final sim = TankSim(
+        const TankConfig.coins(banks: banks, pieceColors: [0, 0, 0, 0]),
+      );
+      addTearDown(sim.dispose);
+      for (final (n, bank) in [(0, 0), (1, 1), (2, 1)]) {
+        stand(sim.pieces[n], banks[bank]);
+        run(sim, 3);
+      }
+      final copy = restore(sim);
+      addTearDown(copy.dispose);
+      expect([for (final coin in copy.pieces) coin.bank], [0, 1, 1, -1]);
+    });
+
     test('a saved round keeps whether a rule was broken', () {
       final sim = TankSim(tank(Toy.hoops, [0, 1], [0, 1, 0]));
       addTearDown(sim.dispose);
@@ -1382,6 +1397,58 @@ void main() {
             reason: '$left left, $off away',
           );
         }
+      });
+    }
+
+    // The first piece has colour 0, and a third coin in the last bank would
+    // break the balance.
+    for (final (config, time, reach) in const [
+      (
+        TankConfig.fishing(
+          lures: [Lure(1.2, 5.0), Lure(4.8, 4.0, color: 1)],
+          pieceColors: [0, 1, 1, 1],
+        ),
+        0.25,
+        0.4,
+      ),
+      (
+        TankConfig.coins(
+          banks: [Bank(1.8, 5.8), Bank(3.8, 5.2, color: 1)],
+          pieceColors: [0, 1, 1, 1],
+        ),
+        0.125,
+        0.35,
+      ),
+      (
+        TankConfig.coins(
+          banks: [Bank(1.8, 5.8), Bank(3.8, 5.2)],
+          pieceColors: [0, 1, 1, 1],
+          balance: 2,
+        ),
+        0.125,
+        0.35,
+      ),
+    ]) {
+      test('${config.toy}, balance ${config.balance}: get no help to break a '
+          'rule', () {
+        TankSim start() {
+          final sim = ending(config, 2);
+          for (final piece in sim.pieces.skip(2)) {
+            piece.bank = 1;
+          }
+          return sim;
+        }
+
+        final near = start();
+        hold(near, 1, off: reach - 0.01);
+        expect(near.pieces.first.scored, isFalse);
+
+        final sim = start();
+        hold(sim, 1.3 * time);
+        expect(sim.pieces.first.scored, isFalse);
+        hold(sim, time);
+        expect(sim.pieces.first.scored, isTrue);
+        expect(sim.broken, isTrue);
       });
     }
 

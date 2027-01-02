@@ -555,6 +555,16 @@ void main() {
       ),
     ),
     (
+      'its lures so far apart that no mouth is in reach of two',
+      fishing(const [Lure(1.2, 5.0), Lure(1.2, 5.8)]),
+      fishing(const [Lure(1.2, 5.0), Lure(1.2, 5.7)]),
+    ),
+    (
+      'its lures as far apart when one hangs across from the other',
+      fishing(const [Lure(1.2, 5.0), Lure(1.8, 5.6)]),
+      fishing(const [Lure(1.2, 5.0), Lure(1.7, 5.6)]),
+    ),
+    (
       'water for its fish as thin as was measured',
       fishing(freeFishing.lures, drag: thinnestDrag),
       fishing(freeFishing.lures, drag: thinnestDrag - 0.1),
@@ -617,7 +627,7 @@ void main() {
       coins(const [Bank(1.9, 6.0), Bank(3.0, 6.0)]),
     ),
     (
-      'room for a coin to stand between a bank and the one above it',
+      'banks that are closer only with one well above the other',
       coins(const [Bank(2.2, 5.2), Bank(3.0, 7.2)]),
       coins(const [Bank(2.2, 5.3), Bank(3.0, 7.2)]),
     ),
@@ -625,6 +635,11 @@ void main() {
       'two banks to balance',
       coins(const [Bank(1.8, 6.0), Bank(4.2, 6.0)], balance: 1),
       coins(const [Bank(3.0, 6.0)], balance: 1),
+    ),
+    (
+      'only banks that are high enough to balance',
+      coins(const [Bank(1.8, 5.6), Bank(4.2, 6.0)], balance: 1),
+      coins(const [Bank(1.8, 5.5), Bank(4.2, 6.0)], balance: 1),
     ),
     (
       'a balance of its banks that one coin does not break',

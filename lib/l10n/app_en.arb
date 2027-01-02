@@ -455,7 +455,7 @@
   },
   "starsOf": "{stars} of {total} stars",
   "@starsOf": {
-    "description": "What a screen reader says for the stars earned, out of how many. Shown as 12 / 48 or as three stars.",
+    "description": "What a screen reader says for the stars earned, out of how many. Shown as 12 / 96 or as three stars.",
     "placeholders": {
       "stars": {
         "type": "int"

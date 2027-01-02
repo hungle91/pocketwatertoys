@@ -37,10 +37,12 @@ String ruleText(AppLocalizations l10n, RuledTank ruled) {
       Toy.coins => l10n.challengeColorCoins,
     },
     Rule.pressLimit => l10n.challengePressLimit(tank.pressLimit!),
-    Rule.balance =>
-      tank.toy == Toy.coins
-          ? l10n.challengeBalanceCoins(tank.balance!)
-          : l10n.challengeBalance(tank.balance!),
+    Rule.balance => switch (tank.toy) {
+      Toy.rings => l10n.challengeBalance(tank.balance!),
+      Toy.coins => l10n.challengeBalanceCoins(tank.balance!),
+      Toy.hoops ||
+      Toy.fishing => throw UnsupportedError('no balance of ${tank.toy}'),
+    },
     Rule.narrow => l10n.challengeNarrow(tank.pressLimit!),
   };
 }

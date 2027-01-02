@@ -222,8 +222,11 @@ RuledTank Function() _coins(_Xorshift random) {
   };
   final colors = matched ? random.pick(2, 4) : const [0, 1, 2, 3];
   final goal = 20 + 5 * count;
-  // [TankConfig.valid] wants one from 5.6 up for each colour.
-  double slot() => random.between(matched ? 56 : 40, 74) / 10;
+  // [TankConfig.valid] wants one from 5.6 up for each colour, and all of them
+  // for a balance.
+  final balanced = rule == Rule.balance;
+  double slot({bool any = false}) =>
+      random.between(balanced || matched && !any ? 56 : 40, 74) / 10;
   return () => RuledTank(
     TankConfig.coins(
       // The bank in the middle takes every coin.
@@ -233,7 +236,7 @@ RuledTank Function() _coins(_Xorshift random) {
           slot(),
           color: matched ? colors[0] : null,
         ),
-        Bank(3.0, random.between(40, 74) / 10),
+        Bank(3.0, slot(any: true)),
         Bank(
           random.between(42, 46) / 10,
           slot(),
@@ -242,7 +245,7 @@ RuledTank Function() _coins(_Xorshift random) {
       ],
       pieceColors: [for (var i = 0; i < count; i++) colors[i % colors.length]],
       pressLimit: rule == Rule.pressLimit ? _pressLimit(goal) : null,
-      balance: rule == Rule.balance ? 2 : null,
+      balance: balanced ? 2 : null,
     ),
     goal: goal,
   );

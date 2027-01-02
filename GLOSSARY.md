@@ -45,7 +45,7 @@ Phần của Round từ khi chỉ còn 2 Piece chưa được tính. Từ đó P
 _Avoid_: màn cuối, endgame
 
 **Phá luật** (break a rule):
-Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để các cọc lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
+Làm điều một Rule không cho: đưa Piece vào Target khác màu, bơm quá số Press cho phép, để các cọc hoặc các ống heo lệch quá mức. Round đã phá luật vẫn chơi tiếp và vẫn xong được, nhưng không trở lại thành Round giữ luật.
 _Avoid_: thua, thất bại, game over
 
 **Challenge** (thử thách):
