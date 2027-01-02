@@ -13,6 +13,7 @@
 * Issues #82: Đoạn cuối của ván ngắn hơn: khi còn 2 vật, cá và xu được tính nhanh gấp đôi và từ xa hơn một chút; vòng và bóng ở ngay trên đích được nước đẩy nhẹ về phía đích.
 * Issues #83: Chơi tự do có huy chương vàng, bạc, đồng theo số lần bơm: thanh trên đếm số lần bơm tới huy chương còn giữ được, lớp kết quả hiện huy chương của ván, kệ hiện huy chương cao nhất của mỗi món.
 * Issues #84: Bể hằng ngày mỗi ngày có một luật (đúng màu, giới hạn lần bơm, thăng bằng hoặc vành hẹp) và ba sao như thử thách; xong ván vẫn giữ chuỗi ngày dù chỉ được một sao. Chơi bể của ngày đã qua cũng có sao, và lịch hiện số sao của từng ngày.
+* Issues #85: Thêm mốc mở khóa xa hơn: vỏ Da trời (50 ván), nền Lâu đài cát (100 ván), trang trí Sóng biển (250 ván), nền Sứa biển (chuỗi 20 ngày) và trang trí Vương miện (chuỗi 30 ngày). Thêm album 24 sticker trên kệ: mỗi bể hằng ngày xong đúng ngày mở một sticker. Hàng nền và hàng trang trí trong bảng chọn vuốt ngang được.
 * Fix: Giao diện quanh món đồ (thẻ, nút, bảng chọn, lớp kết quả, cài đặt và các trang) đổi sang kiểu đất sét mềm, màu nhạt; thẻ và nút co lại khi nhấn. Món đồ chơi và bể giữ nguyên.
 * Fix: Mỗi vỏ máy có hoa văn riêng (mặt trời, kẹo, lá, nho, chanh, quýt) thay cho màu trơn; quanh bể có khung nổi, bảng bơm có khối; trên máy thấp hai nút bơm nhỏ đi một chút. Bộ trang trí "Trơn" đổi tên thành "Nguyên bản".
 * Fix: Hai nút bơm là vòm cao su nổi khối trên đế nhựa, nhấn thì lún xuống; màu vẫn theo vỏ máy.

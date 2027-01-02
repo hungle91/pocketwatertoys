@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:pocketwatertoys/app/album.dart';
 import 'package:pocketwatertoys/app/archive.dart';
 import 'package:pocketwatertoys/app/challenges.dart';
 import 'package:pocketwatertoys/app/decors.dart';
@@ -31,6 +32,7 @@ import 'package:pocketwatertoys/services/purchases.dart';
 import 'package:pocketwatertoys/services/store.dart';
 import 'package:pocketwatertoys/theme/decors.dart';
 import 'package:pocketwatertoys/theme/skins.dart';
+import 'package:pocketwatertoys/theme/stickers.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:shared_preferences_platform_interface/in_memory_shared_preferences_async.dart';
 import 'package:shared_preferences_platform_interface/shared_preferences_async_platform_interface.dart';
@@ -139,7 +141,7 @@ void main() {
         // Easy records and the round that opens mint, so that the result card
         // is at its fullest; a late session, so that the shelf offers Pro.
         store.progress = store.progress.copyWith(
-          roundsDone: mintMilestone.count - 1,
+          roundsDone: skinMilestones[Skin.mint]!.count - 1,
           sessions: proCardSessions,
           borrowed: (skin: 'grape', until: DateTime.now()),
         );
@@ -459,7 +461,7 @@ void main() {
         await tap(find.text(l10n.playAgain));
         final most = medalPresses(Toy.rings, Medal.bronze);
         store.progress = store.progress.copyWith(
-          roundsDone: mintMilestone.count - 1,
+          roundsDone: skinMilestones[Skin.mint]!.count - 1,
         );
         game.sim
           ..time = 999.9
@@ -526,7 +528,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearAllTestValues);
         final l10n = lookupAppLocalizations(locale);
         store.progress = store.progress.copyWith(
-          roundsDone: mintMilestone.count - 1,
+          roundsDone: skinMilestones[Skin.mint]!.count - 1,
           sessions: proCardSessions,
           stars: {for (final challenge in challenges) challenge.id: 3},
         );
@@ -625,7 +627,7 @@ void main() {
             lessThanOrEqualTo(tester.getSize(bar).width),
           );
           store.progress = store.progress.copyWith(
-            roundsDone: (decors ? 25 : mintMilestone.count) - 1,
+            roundsDone: (decors ? 25 : skinMilestones[Skin.mint]!.count) - 1,
             // One star short of the pond, or two of the starry night.
             stars: {
               for (final other
@@ -671,7 +673,7 @@ void main() {
             bestPresses: {'rings.free': 9999},
           )
           ..progress = store.progress.copyWith(
-            roundsDone: mintMilestone.count - 1,
+            roundsDone: skinMilestones[Skin.mint]!.count - 1,
           );
         await tap(find.byIcon(Icons.arrow_back));
         await tap(find.byIcon(Icons.trip_origin));
@@ -729,7 +731,7 @@ void main() {
                 'progress': jsonEncode({
                   'v': 1,
                   'tutorialSeen': true,
-                  'roundsDone': mintMilestone.count - 1,
+                  'roundsDone': skinMilestones[Skin.mint]!.count - 1,
                 }),
                 'daily': jsonEncode({
                   'v': 1,
@@ -790,6 +792,10 @@ void main() {
           await tester.pump(Motion.finale);
           expect(find.text(l10n.streak(5)), findsOneWidget);
           expect(
+            find.text(l10n.stickerOpened(l10n.stickerName('crab'))),
+            findsOneWidget,
+          );
+          expect(
             find.text(l10n.backdropOpened(l10n.backdropSunset)),
             findsOneWidget,
           );
@@ -809,6 +815,67 @@ void main() {
           await tester.pump(const Duration(seconds: 1));
           expect(find.byType(PlayScreen), findsNothing);
           await tester.pumpWidget(const SizedBox());
+        }
+      });
+    }
+  }
+
+  for (final locale in AppLocalizations.supportedLocales) {
+    for (final scale in [1.0, 1.4, 2.0]) {
+      testWidgets('$locale: the album fits 360x640 at $scale', (tester) async {
+        tester.view
+          ..physicalSize = const Size(360, 640)
+          ..devicePixelRatio = 1
+          ..padding = const FakeViewPadding(top: 24);
+        tester.platformDispatcher
+          ..localesTestValue = [locale]
+          ..textScaleFactorTestValue = scale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearAllTestValues);
+        final l10n = lookupAppLocalizations(locale);
+        // All of them, then none.
+        for (final days in [Sticker.values.length, 0]) {
+          SharedPreferencesAsyncPlatform
+              .instance = InMemorySharedPreferencesAsync.withData({
+            'daily': jsonEncode({
+              'v': 1,
+              'done': {
+                'rings': [for (var day = 1; day <= days; day++) 20270100 + day],
+              },
+            }),
+          });
+          final store = await Store.load();
+          await tester.pumpWidget(
+            MaterialApp(
+              localizationsDelegates: AppLocalizations.localizationsDelegates,
+              supportedLocales: AppLocalizations.supportedLocales,
+              home: AlbumScreen(
+                store: store,
+                feedback: app.Feedback(store, FakeOutput()),
+              ),
+            ),
+          );
+          await tester.pump();
+          final title = tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text(l10n.album),
+            ),
+          );
+          if (scale == 1) expect(title.didExceedMaxLines, isFalse);
+          for (final sticker in Sticker.values) {
+            final text = days > 0
+                ? l10n.stickerName(sticker.name)
+                : l10n.stickerLocked(sticker.index + 1);
+            final name = tester.renderObject<RenderParagraph>(find.text(text));
+            // No word is broken, up to the 40% that text has to survive.
+            if (scale > 1.4) continue;
+            expect(
+              name.getMinIntrinsicWidth(double.infinity),
+              lessThanOrEqualTo(name.constraints.maxWidth),
+              reason: text,
+            );
+          }
         }
       });
     }

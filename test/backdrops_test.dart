@@ -65,6 +65,22 @@ void main() {
     expect(isBackdropOpen(Backdrop.sunset, store), isTrue);
   });
 
+  test('the jellyfish open with a streak of 20 days', () {
+    finishDays([for (var day = 1; day < 20; day++) 20270100 + day]);
+    expect(isBackdropOpen(Backdrop.jellyfish, store), isFalse);
+    expect(backdropMilestones[Backdrop.jellyfish]!.left(store, 20270119), 1);
+    finishDays([20270120]);
+    expect(isBackdropOpen(Backdrop.jellyfish, store), isTrue);
+  });
+
+  test('the sandcastle opens with the 100th finished round', () {
+    store.progress = store.progress.copyWith(roundsDone: 99);
+    expect(isBackdropOpen(Backdrop.castle, store), isFalse);
+    expect(backdropMilestones[Backdrop.castle]!.left(store, 20270110), 1);
+    store.progress = store.progress.copyWith(roundsDone: 100);
+    expect(isBackdropOpen(Backdrop.castle, store), isTrue);
+  });
+
   test('the longest streak is found among others, over both toys', () {
     expect(longestStreak({}), 0);
     expect(
@@ -97,6 +113,8 @@ void main() {
       'reef',
       'pond',
       'sunset',
+      'jellyfish',
+      'castle',
     ]);
   });
 }

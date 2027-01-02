@@ -10,6 +10,7 @@ final Map<Skin, (Path, Path)> skinPrints = {
   Skin.sunny: (_sun(), _cloud()),
   Skin.bubblegum: (_candy(), _bubble()),
   Skin.mint: (_sprig(), _leaf()),
+  Skin.sky: (_balloon(), _kite()),
   Skin.grape: (_grapes(), _grape()),
   Skin.lime: (_slice(), _halfSlice()),
   Skin.tangerine: (_tangerine(), _blossom()),
@@ -111,6 +112,47 @@ Path _sprig() {
     _bar(0.1, 0.25, 1),
   ]);
 }
+
+/// A hot-air balloon.
+Path _balloon() {
+  final envelope = Path()
+    ..moveTo(-0.24, 0.5)
+    ..cubicTo(-0.5, 0.2, -0.72, 0.02, -0.72, -0.28)
+    ..arcToPoint(const Offset(0.72, -0.28), radius: const Radius.circular(0.72))
+    ..cubicTo(0.72, 0.02, 0.5, 0.2, 0.24, 0.5)
+    ..close();
+  Path seam(double side) => Path()
+    ..moveTo(side * 0.28, -0.85)
+    ..quadraticBezierTo(side * 0.5, -0.2, side * 0.12, 0.42)
+    ..lineTo(side * 0.02, 0.42)
+    ..quadraticBezierTo(side * 0.34, -0.2, side * 0.16, -0.9)
+    ..close();
+  return _join([
+    _cut(envelope, [seam(-1), seam(1)]),
+    Path()..addRRect(
+      RRect.fromLTRBR(-0.2, 0.64, 0.2, 1, const Radius.circular(0.08)),
+    ),
+  ]);
+}
+
+/// Its tail hangs down to the left.
+Path _kite() => _join([
+  _cut(
+    Path()..addPolygon(const [
+      Offset(0.2, -1),
+      Offset(0.82, -0.3),
+      Offset(0.2, 0.55),
+      Offset(-0.42, -0.3),
+    ], true),
+    [
+      placed(_bar(0.1, -0.9, 0.5), const Offset(0.2, 0)),
+      Path()..addRect(const Rect.fromLTRB(-0.5, -0.35, 0.9, -0.25)),
+    ],
+  ),
+  _disc(0.06, 0.72, 0.1),
+  _disc(-0.18, 0.84, 0.1),
+  _disc(-0.44, 0.8, 0.1),
+]);
 
 Path _grapes() => _join([
   for (final (x, y) in [

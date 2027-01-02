@@ -11,6 +11,7 @@ enum Skin {
     SkinColors.bubblegumRim,
   ),
   mint(SkinColors.mintCase, SkinColors.mintButton, SkinColors.mintRim),
+  sky(SkinColors.skyCase, SkinColors.skyButton, SkinColors.skyRim),
   grape(
     SkinColors.grapeCase,
     SkinColors.grapeButton,

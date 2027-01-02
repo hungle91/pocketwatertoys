@@ -11,7 +11,9 @@ enum Decor {
   plain,
   dots,
   stars,
-  candy;
+  candy,
+  waves,
+  crown;
 
   /// Prints on a case of [skin] that fills [size]. The print is lighter than the
   /// plastic, so that ink and rims stay as readable as without it. It fades out
@@ -132,6 +134,36 @@ enum Decor {
             Offset(x + width, h),
           ], true);
         }
+      case waves:
+        const half = DecorTokens.waveLength / 2, high = DecorTokens.waveHigh;
+        final crests = (size.width / half).ceil();
+        for (
+          var y = DecorTokens.waveStep / 2;
+          y < size.height + DecorTokens.waveStep;
+          y += DecorTokens.waveStep
+        ) {
+          path.moveTo(0, y);
+          for (var i = 0; i < crests; i++) {
+            final up = i.isEven ? -high : high;
+            path.relativeQuadraticBezierTo(half / 2, up, half, 0);
+          }
+          path.relativeLineTo(0, DecorTokens.waveThick);
+          for (var i = crests - 1; i >= 0; i--) {
+            final up = i.isEven ? -high : high;
+            path.relativeQuadraticBezierTo(-half / 2, up, -half, 0);
+          }
+          path.close();
+        }
+      case crown:
+        const r = DecorTokens.crown;
+        rows(DecorTokens.crownStep, DecorTokens.firstCrown, r, (at, row, _) {
+          path.addPath(
+            row.isEven
+                ? placed(_crown, at, scale: r)
+                : placed(_gem, at, scale: r * DecorTokens.crownGem),
+            Offset.zero,
+          );
+        });
     }
     return path;
   }
@@ -179,6 +211,26 @@ void _addStar(
 Rect _circle(Offset center, double radius) =>
     Rect.fromCircle(center: center, radius: radius);
 
+/// About 1 to each side of its middle, as the other shapes here.
+final _crown = Path()
+  ..addPolygon(const [
+    Offset(-1, -0.55),
+    Offset(-0.5, 0.05),
+    Offset(0, -0.9),
+    Offset(0.5, 0.05),
+    Offset(1, -0.55),
+    Offset(0.78, 0.8),
+    Offset(-0.78, 0.8),
+  ], true);
+
+final _gem = Path()
+  ..addPolygon(const [
+    Offset(0, -1),
+    Offset(0.7, 0),
+    Offset(0, 1),
+    Offset(-0.7, 0),
+  ], true);
+
 /// On a face with the radius 1.
 final _buttonPrints = {
   Decor.dots: Path()
@@ -212,6 +264,14 @@ final _buttonPrints = {
     }
     return path;
   }(),
+  // Rings on the water.
+  Decor.waves: Path()
+    ..fillType = PathFillType.evenOdd
+    ..addOval(_circle(Offset.zero, 0.74))
+    ..addOval(_circle(Offset.zero, 0.58))
+    ..addOval(_circle(Offset.zero, 0.4))
+    ..addOval(_circle(Offset.zero, 0.24)),
+  Decor.crown: placed(_crown, const Offset(0, 0.03), scale: 0.6),
 };
 
 final _tops = {
@@ -235,4 +295,15 @@ final _tops = {
     ..moveTo(0, 1)
     ..cubicTo(-1.9, -0.2, -0.8, -1.4, 0, -0.45)
     ..cubicTo(0.8, -1.4, 1.9, -0.2, 0, 1),
+  // The tail of a whale.
+  Decor.waves: Path()
+    ..moveTo(-0.2, 1)
+    ..quadraticBezierTo(-0.12, 0.4, -0.3, 0.2)
+    ..cubicTo(-0.9, 0.3, -1.3, -0.2, -1.25, -0.85)
+    ..quadraticBezierTo(-0.35, -0.9, 0, -0.25)
+    ..quadraticBezierTo(0.35, -0.9, 1.25, -0.85)
+    ..cubicTo(1.3, -0.2, 0.9, 0.3, 0.3, 0.2)
+    ..quadraticBezierTo(0.12, 0.4, 0.2, 1)
+    ..close(),
+  Decor.crown: _crown,
 };

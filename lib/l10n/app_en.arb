@@ -24,6 +24,7 @@
   },
   "skinBubblegum": "Bubblegum",
   "skinMint": "Mint",
+  "skinSky": "Sky",
   "skinGrape": "Grape",
   "skinLime": "Lime",
   "skinTangerine": "Tangerine",
@@ -55,6 +56,8 @@
   "backdropReef": "Reef",
   "backdropPond": "Lotus pond",
   "backdropSunset": "Sunset",
+  "backdropJellyfish": "Jellyfish",
+  "backdropCastle": "Sandcastle",
   "backdropOpened": "New backdrop: {backdrop}",
   "@backdropOpened": {
     "description": "On the result card, when the round has opened a backdrop.",
@@ -75,11 +78,60 @@
   "decorDots": "Polka dots",
   "decorStars": "Starry night",
   "decorCandy": "Candy stripe",
+  "decorWaves": "Ocean waves",
+  "decorCrown": "Crown",
   "decorOpened": "New decor: {decor}",
   "@decorOpened": {
     "description": "On the result card, when the round has opened a decor.",
     "placeholders": {
       "decor": {
+        "type": "String"
+      }
+    }
+  },
+  "album": "Sticker album",
+  "@album": {
+    "description": "Title of the page with the stickers, and the card on the shelf that opens it. Keep it short."
+  },
+  "albumHow": "Finish a daily tank on its day to get the next sticker.",
+  "@albumHow": {
+    "description": "At the top of the album. The daily tanks of both toys count. A tank that is played on a later day does not."
+  },
+  "stickersOf": "{stickers} of {total} stickers",
+  "@stickersOf": {
+    "description": "What a screen reader says for the stickers the player has, out of how many. Shown as 5 / 24.",
+    "placeholders": {
+      "stickers": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerLocked": "Tank {number}",
+  "@stickerLocked": {
+    "description": "Below the shape of a sticker that is still locked: which finished daily tank opens it, such as the seventh. Keep it short.",
+    "placeholders": {
+      "number": {
+        "type": "int"
+      }
+    }
+  },
+  "stickerOpened": "New sticker: {sticker}",
+  "@stickerOpened": {
+    "description": "On the result card of a daily tank, when it has opened a sticker.",
+    "placeholders": {
+      "sticker": {
+        "type": "String"
+      }
+    }
+  },
+  "stickerName": "{sticker, select, duck{Rubber duck} starfish{Starfish} shell{Seashell} fish{Clownfish} crab{Crab} bucket{Sand bucket} octopus{Octopus} sailboat{Sailboat} seahorse{Seahorse} turtle{Sea turtle} umbrella{Beach umbrella} jellyfish{Jellyfish} lighthouse{Lighthouse} whale{Whale} anchor{Anchor} penguin{Penguin} submarine{Submarine} dolphin{Dolphin} popsicle{Ice lolly} pufferfish{Pufferfish} bottle{Message in a bottle} island{Palm island} pearl{Pearl} treasure{Treasure chest} other{{sticker}}}",
+  "@stickerName": {
+    "description": "The names of the stickers, below each one in rows of three. Keep them short. Translate only the text in the braces.",
+    "placeholders": {
+      "sticker": {
         "type": "String"
       }
     }

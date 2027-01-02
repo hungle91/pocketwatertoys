@@ -4,7 +4,9 @@ enum Backdrop {
   water('assets/images/tank_sea.jpg'),
   reef('assets/images/tank_reef.jpg'),
   pond('assets/images/tank_pond.jpg'),
-  sunset('assets/images/tank_sunset.jpg');
+  sunset('assets/images/tank_sunset.jpg'),
+  jellyfish('assets/images/tank_jellyfish.jpg'),
+  castle('assets/images/tank_castle.jpg');
 
   const Backdrop(this.asset);
 

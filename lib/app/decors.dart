@@ -15,6 +15,8 @@ const decorMilestones = {
   Decor.dots: Milestone(MilestoneKind.rounds, 25),
   Decor.stars: Milestone(MilestoneKind.stars, 32),
   Decor.candy: Milestone(MilestoneKind.streak, 10),
+  Decor.waves: Milestone(MilestoneKind.rounds, 250),
+  Decor.crown: Milestone(MilestoneKind.streak, 30),
 };
 
 bool isDecorOpen(Decor decor, Store store) =>
@@ -35,6 +37,8 @@ String decorName(AppLocalizations l10n, Decor decor) => switch (decor) {
   Decor.dots => l10n.decorDots,
   Decor.stars => l10n.decorStars,
   Decor.candy => l10n.decorCandy,
+  Decor.waves => l10n.decorWaves,
+  Decor.crown => l10n.decorCrown,
 };
 
 /// The decors on the sheet of [toy], shown on the [skin] it wears.

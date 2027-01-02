@@ -9,6 +9,7 @@ import 'dart:ui';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pocketwatertoys/game/tank_config.dart';
+import 'package:pocketwatertoys/theme/stickers.dart';
 import 'package:pocketwatertoys/theme/tokens.dart';
 import 'package:pocketwatertoys/theme/toy_art.dart';
 
@@ -34,9 +35,22 @@ void main() {
     _jpeg('art/wall.png', 'assets/images/wall.jpg', height: 1600);
 
     // 1260 px is the width of the tank on the largest phones.
-    for (final name in ['sea', 'reef', 'pond', 'sunset']) {
+    for (final name in [
+      'sea',
+      'reef',
+      'pond',
+      'sunset',
+      'jellyfish',
+      'castle',
+    ]) {
       final to = 'assets/images/tank_$name.jpg';
       _jpeg('art/tank-$name.png', to, height: 1890);
+    }
+
+    // A sticker is about 80 dp wide in the album of a phone.
+    Directory('assets/images/stickers').createSync();
+    for (final sticker in Sticker.values) {
+      _resize('art/stickers/${sticker.name}.png', sticker.asset, 240);
     }
 
     // The board's two ends do not match, so it repeats mirrored. 84 px is the

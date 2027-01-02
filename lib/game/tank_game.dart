@@ -1083,6 +1083,14 @@ class TankGame extends FlameGame {
           );
         }
         canvas.restore();
+      case Decor.waves:
+        // Its near half.
+        canvas.drawArc(face, 0, math.pi, false, _fill);
+      case Decor.crown:
+        _line
+          ..color = dark
+          ..strokeWidth = rim;
+        canvas.drawOval(face.deflate(TankTokens.coinDecorInset), _line);
     }
   }
 
@@ -1141,20 +1149,26 @@ class TankGame extends FlameGame {
     if (decor == Decor.plain) return;
     _fill.color = _decorColor(AppColors.pieces[color]);
 
-    // The fish from [left] to [right], as high as it is there.
-    void band(double left, double right) {
-      final to = Rect.fromLTRB(left, -fishR, right, fishR);
+    // The fish from [left] to [right] and from [top] to [bottom].
+    void part(
+      double left,
+      double right, [
+      double top = -fishR,
+      double bottom = fishR,
+    ]) {
+      final to = Rect.fromLTRB(left, top, right, bottom);
       final art = this.art;
       if (art == null) {
         canvas.drawRect(to, _fill);
         return;
       }
-      final scale = fishInArt.width / _fishBox.width;
+      final across = fishInArt.width / _fishBox.width;
+      final down = fishInArt.height / _fishBox.height;
       final from = Rect.fromLTRB(
-        fishInArt.left + (left - _fishBox.left) * scale,
-        fishInArt.top,
-        fishInArt.left + (right - _fishBox.left) * scale,
-        fishInArt.bottom,
+        fishInArt.left + (left - _fishBox.left) * across,
+        fishInArt.top + (top - _fishBox.top) * down,
+        fishInArt.left + (right - _fishBox.left) * across,
+        fishInArt.top + (bottom - _fishBox.top) * down,
       );
       canvas.drawImageRect(art, from, to, _darkTints[color]);
     }
@@ -1171,11 +1185,17 @@ class TankGame extends FlameGame {
         }
       case Decor.stars:
         // The tail fin.
-        band(-fishMouth, TankTokens.fishBodyBack);
+        part(-fishMouth, TankTokens.fishBodyBack);
       case Decor.candy:
         for (final x in [behind, before]) {
-          band(x - half / 2, x + half / 2);
+          part(x - half / 2, x + half / 2);
         }
+      case Decor.waves:
+        // The belly.
+        part(-fishMouth, fishMouth, TankTokens.fishDecorSide);
+      case Decor.crown:
+        // The back.
+        part(-fishMouth, fishMouth, -fishR, -TankTokens.fishDecorSide);
     }
   }
 
@@ -1249,6 +1269,19 @@ class TankGame extends FlameGame {
       ..color = AppColors.shade.withValues(alpha: DecorTokens.pieceDark);
     void part(double from, double to) =>
         canvas.drawArc(oval, start + from, to - from, false, _line);
+    // Along an edge, over the share [edge] of the band.
+    void rail(double edge, {required bool outer}) {
+      final off = (1 - edge) / 2 * band;
+      _line.strokeWidth = edge * band;
+      canvas.drawArc(
+        oval.inflate(outer ? off : -off),
+        start,
+        math.pi,
+        false,
+        _line,
+      );
+    }
+
     switch (decor) {
       case Decor.plain:
         break;
@@ -1258,21 +1291,35 @@ class TankGame extends FlameGame {
           part(at - TankTokens.ringDecorGap, at + TankTokens.ringDecorGap);
         }
       case Decor.stars:
-        // Along the outer edge.
-        const edge = TankTokens.ringDecorEdge;
-        _line.strokeWidth = edge * band;
-        canvas.drawArc(
-          oval.inflate((1 - edge) / 2 * band),
-          start,
-          math.pi,
-          false,
-          _line,
-        );
+        rail(TankTokens.ringDecorEdge, outer: true);
       case Decor.candy:
         part(0, middle - 1.5 * step);
         part(middle + 1.5 * step, math.pi);
+      case Decor.waves:
+        rail(TankTokens.ringDecorEdge, outer: false);
+      case Decor.crown:
+        for (final outer in [true, false]) {
+          rail(TankTokens.ringDecorRail, outer: outer);
+        }
     }
   }
+
+  // On a ball with the radius 1.
+  static final _ballFace = Path()
+    ..addOval(Rect.fromCircle(center: Offset.zero, radius: 1));
+  static const _ballBelt = Rect.fromLTRB(
+    -1,
+    -TankTokens.ballDecorBelt,
+    1,
+    TankTokens.ballDecorBelt,
+  );
+  static final _ballSea = Path()
+    ..moveTo(-1, 0)
+    ..relativeQuadraticBezierTo(0.5, -TankTokens.ballDecorWave, 1, 0)
+    ..relativeQuadraticBezierTo(0.5, TankTokens.ballDecorWave, 1, 0)
+    ..lineTo(1, 1)
+    ..lineTo(-1, 1)
+    ..close();
 
   /// Darkens parts of a ball with the radius [r], which turn with it.
   void _decorateBall(Canvas canvas, Piece piece, Offset c, double r) {
@@ -1301,6 +1348,18 @@ class TankGame extends FlameGame {
           final from = turn + i * 2 * math.pi / 3;
           canvas.drawArc(box, from, math.pi / 3, true, _fill);
         }
+      case Decor.waves || Decor.crown:
+        canvas.save();
+        canvas.translate(c.dx, c.dy);
+        canvas.rotate(turn);
+        canvas.scale(r);
+        canvas.clipPath(_ballFace);
+        if (decor == Decor.crown) {
+          canvas.drawRect(_ballBelt, _fill);
+        } else {
+          canvas.drawPath(_ballSea, _fill);
+        }
+        canvas.restore();
     }
   }
 
