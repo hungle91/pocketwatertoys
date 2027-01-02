@@ -171,7 +171,7 @@ void main() {
   });
 
   test('ten years of hoops tanks use the whole of what the draw allows', () {
-    final middleRims = <int>{}, sideRims = <int>{};
+    final leftRims = <int>{}, middleRims = <int>{}, rightRims = <int>{};
     final pairs = <(int?, int?)>{};
     final lefts = <int>{}, middles = <int>{}, rights = <int>{};
     final narrowMiddleRims = <int>{}, narrowSideRims = <int>{};
@@ -188,7 +188,8 @@ void main() {
       } else {
         expect([left.x, middle.x, right.x], [1.2, 3.0, 4.8]);
         middleRims.add(tenths(middle.y));
-        sideRims.addAll([tenths(left.y), tenths(right.y)]);
+        leftRims.add(tenths(left.y));
+        rightRims.add(tenths(right.y));
       }
       expect(middle.color, isNull);
       if (ruled.rule == Rule.color) {
@@ -201,7 +202,8 @@ void main() {
       }
     }
     expect(middleRims, range(60, 80));
-    expect(sideRims, range(46, 80));
+    expect(leftRims, range(46, 80));
+    expect(rightRims, range(46, 80));
     expect(pairs, {
       for (var a = 0; a < 4; a++)
         for (var b = 0; b < 4; b++)
