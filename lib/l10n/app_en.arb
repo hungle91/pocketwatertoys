@@ -519,7 +519,7 @@
   "@challengeColorFishing": {
     "description": "The rule at the start of a challenge or a daily tank of Go Fishing, and the condition of its second star."
   },
-  "challengeColorCoins": "Drop each coin in the piggy bank of its color",
+  "challengeColorCoins": "Drop each coin in the bank of its color",
   "@challengeColorCoins": {
     "description": "The rule at the start of a challenge or a daily tank of Coin Drop, and the condition of its second star."
   },
@@ -541,7 +541,7 @@
       }
     }
   },
-  "challengeBalanceCoins": "{coins, plural, one{Piggy banks at most {coins} coin apart} other{Piggy banks at most {coins} coins apart}}",
+  "challengeBalanceCoins": "{coins, plural, one{Banks at most {coins} coin apart} other{Banks at most {coins} coins apart}}",
   "@challengeBalanceCoins": {
     "description": "The rule at the start of a challenge or a daily tank of Coin Drop, and the condition of its second star: no piggy bank may have more than this many coins more than another. A tank has two or three.",
     "placeholders": {
