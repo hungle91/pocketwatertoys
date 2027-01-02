@@ -650,10 +650,11 @@ void main() {
 
   // The same player on the tank of each day from 1 January 2027. Free play
   // takes it 312 s on rings, 111 s on hoops, 180 s on fish and 190 s on coins,
-  // in the middle of 1000 rounds; a daily tank may take half as long again. It has four hours for a round:
-  // beside the middle one of three pegs, where the water is weak, the last
-  // ring has stood for more than one hour and then gone on. That was before the
-  // water nudged it; since then no round has taken 1000 s.
+  // in the middle of 1000 rounds; a daily tank may take half as long again. It
+  // has four hours for a round: beside the middle one of three pegs, where the
+  // water is weak, the last ring has stood for more than one hour and then gone
+  // on. That was before the water nudged it; since then no round has taken
+  // 1500 s.
   const dailyDays = int.fromEnvironment('DAILY_DAYS', defaultValue: 60);
   for (final (toy, median) in [
     (Toy.rings, 468),

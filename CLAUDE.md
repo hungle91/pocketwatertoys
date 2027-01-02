@@ -30,7 +30,7 @@ flutter test tool/make_challenge_lines.dart               # after changing a cha
 flutter test test/last_piece_test.dart --dart-define=ROUNDS=1000   # the last piece's share of a round, about 4 minutes; after changing a feel constant
 flutter test                                              # compiles Box2D and SoLoud for the host; one run at a time
 flutter test test/sim_test.dart --plain-name "a ring standing on edge beside a peg does not score"
-flutter test test/sim_test.dart --plain-name "daily tanks" --dart-define=DAILY_DAYS=3653   # ten years of daily tanks, about 12 minutes; after changing the daily draw, TankConfig.valid or a feel constant
+flutter test test/sim_test.dart --plain-name "daily tanks" --dart-define=DAILY_DAYS=3653   # ten years of daily tanks, about 14 minutes; after changing the daily draw, TankConfig.valid or a feel constant
 flutter test tool/make_challenge_lines.dart --dart-define=DAILY_DAYS=3653   # three stars can be earned on each of them, about 40 minutes on all cores; after the same changes or a new goal; writes nothing
 flutter build ios --simulator --debug
 flutter build apk --debug

@@ -70,7 +70,7 @@ Trang store dẫn bằng Ring Toss: phần phụ của tiêu đề, ảnh đầu
 | 2 vỏ máy mặc định, 2 vỏ mở sau 10 và 50 ván xong, tính chung mọi món | Mọi vỏ máy Pro, kể cả vỏ thêm sau này (ít nhất 3 vỏ ở bản 1.0) |
 | 6 nền bể: cảnh biển có sẵn, năm nền mở theo mốc (3 và 100 ván xong, 16 sao, chuỗi 5 và 20 ngày) | Không có nền riêng, và Pro không mở sớm nền nào |
 | 6 bộ trang trí cho vỏ, nút bơm, vật và đích: bộ nguyên bản có sẵn, giữ hoa văn riêng của vỏ, năm bộ mở theo mốc (25 và 250 ván xong, 32 sao, chuỗi 10 và 30 ngày). Ghép được với mọi vỏ | Không có bộ riêng, và Pro không mở sớm bộ nào |
-| Album 24 sticker: mỗi bể hằng ngày xong đúng ngày của nó mở sticker tiếp theo, tính chung mọi món | Không có sticker riêng. Bể đã qua không cho sticker, nên sticker không mua được |
+| Album 24 sticker: mỗi bể hằng ngày xong đúng ngày của nó mở sticker tiếp theo, tính chung mọi món, nên một ngày mở được nhiều nhất 4 sticker | Không có sticker riêng. Bể đã qua không cho sticker, nên sticker không mua được |
 | Mượn một vỏ Pro 24 giờ bằng cách xem quảng cáo, dùng được cho mọi món. Hết hạn giữa ván thì giữ vỏ tới khi về kệ, rồi trả lại vỏ trước đó | |
 
 Các mốc và thứ tự sticker đã mở cho ai thì không lấy lại: từ bản 1.0 không tăng con số của một mốc, không đổi thứ tự và không bỏ sticker nào; chỉ được thêm.

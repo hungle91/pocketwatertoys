@@ -65,11 +65,12 @@ void main() {
   }
 
   // Every tank of the ten years with its goal, and the sizes it is built with,
-  // as one hash for each toy. The first two toys keep the sizes they share. Until version 1.0, replace a hash when the draw,
-  // [TankConfig.valid] or a size changes on purpose. From 1.0 on a day keeps
-  // its tank and its goal for good: two versions of the app, and the archive of past days,
-  // must show the same one. A change then starts on a day, and the days
-  // before it keep their hash.
+  // as one hash for each toy. The first two toys keep the sizes they share.
+  // Until version 1.0, replace a hash when the draw, [TankConfig.valid] or a
+  // size changes on purpose. From 1.0 on a day keeps its tank and its goal for
+  // good: two versions of the app, and the archive of past days, must show the
+  // same one. A change then starts on a day, and the days before it keep their
+  // hash.
   final toySizes = {
     Toy.fishing: [tankW, tankH, ...nozzleX, fishHalf, fishR],
     Toy.coins: [
