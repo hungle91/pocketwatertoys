@@ -148,10 +148,11 @@ class LabScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    final (name, pieceName, targetName) = switch (toy) {
-      Toy.rings => (l10n.toyRings, l10n.labRings, l10n.labPegs),
-      Toy.hoops => (l10n.toyHoops, l10n.labBalls, l10n.labHoops),
-      Toy.fishing || Toy.coins => throw UnsupportedError('no Tank Lab of $toy'),
+    final (pieceName, targetName) = switch (toy) {
+      Toy.rings => (l10n.labRings, l10n.labPegs),
+      Toy.hoops => (l10n.labBalls, l10n.labHoops),
+      Toy.fishing => (l10n.labFish, l10n.labHooks),
+      Toy.coins => (l10n.labCoins, l10n.labBanks),
     };
     return Scaffold(
       appBar: clayAppBar(
@@ -170,7 +171,7 @@ class LabScreen extends StatelessWidget {
             return ListView(
               padding: const EdgeInsets.all(Space.lg),
               children: [
-                Text(name, style: AppText.title),
+                Text(toyName(l10n, toy), style: AppText.title),
                 const SizedBox(height: Space.lg),
                 ClayPanel(
                   padding: const EdgeInsets.all(Space.lg),

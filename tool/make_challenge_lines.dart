@@ -84,7 +84,7 @@ Future<List<String>> _withoutLine(int shard, int shards) async {
   final missing = <String>[];
   for (var i = shard; i < _dailyDays; i += shards) {
     final day = dayKey(DateTime(2027, 1, 1 + i, 12));
-    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
+    for (final toy in Toy.values) {
       final ruled = dailyTank(toy, day);
       if (!Iterable.generate(200).any((seed) => _search(ruled, seed) != null)) {
         missing.add('${toy.name}.$day');

@@ -24,7 +24,8 @@ RuledTank? drawDaily(Toy toy, int day) {
   final (salt, drawer) = switch (toy) {
     Toy.rings => (1, _rings),
     Toy.hoops => (2, _hoops),
-    Toy.fishing || Toy.coins => throw UnsupportedError('no daily tank of $toy'),
+    Toy.fishing => (3, _fishing),
+    Toy.coins => (4, _coins),
   };
   // shortcut: this product needs 64-bit ints, so a web build would draw other
   // tanks; mix the seed in 32 bits before there is one.
@@ -169,6 +170,79 @@ RuledTank Function() _hoops(_Xorshift random) {
       pieceColors: [for (var i = 0; i < count; i++) colors[i % colors.length]],
       narrow: rule == Rule.narrow,
       pressLimit: rule == Rule.color ? null : _pressLimit(goal),
+    ),
+    goal: goal,
+  );
+}
+
+RuledTank Function() _fishing(_Xorshift random) {
+  final rule = const [Rule.color, Rule.pressLimit][random.next() % 2];
+  final matched = rule == Rule.color;
+  final count = matched
+      ? (random.next() % 2 == 0 ? 6 : 4)
+      : random.between(4, 6);
+  final colors = matched ? random.pick(2, 4) : const [0, 1, 2, 3];
+  final goal = 20 + 5 * count;
+  // Higher, the fish that hang below the lid would hide the hook.
+  double side() => random.between(35, 72) / 10;
+  return () => RuledTank(
+    TankConfig.fishing(
+      // The lure in the middle takes every fish.
+      lures: [
+        Lure(
+          random.between(6, 15) / 10,
+          side(),
+          color: matched ? colors[0] : null,
+        ),
+        Lure(random.between(25, 35) / 10, random.between(50, 72) / 10),
+        Lure(
+          random.between(45, 54) / 10,
+          side(),
+          color: matched ? colors[1] : null,
+        ),
+      ],
+      pieceColors: [for (var i = 0; i < count; i++) colors[i % colors.length]],
+      pressLimit: matched ? null : _pressLimit(goal),
+    ),
+    goal: goal,
+  );
+}
+
+RuledTank Function() _coins(_Xorshift random) {
+  final rule = const [
+    Rule.color,
+    Rule.pressLimit,
+    Rule.balance,
+  ][random.next() % 3];
+  final matched = rule == Rule.color;
+  final count = switch (rule) {
+    Rule.color => random.next() % 2 == 0 ? 6 : 4,
+    Rule.balance => random.between(6, 8),
+    _ => random.between(5, 8),
+  };
+  final colors = matched ? random.pick(2, 4) : const [0, 1, 2, 3];
+  final goal = 20 + 5 * count;
+  // [TankConfig.valid] wants one from 5.6 up for each colour.
+  double slot() => random.between(matched ? 56 : 40, 74) / 10;
+  return () => RuledTank(
+    TankConfig.coins(
+      // The bank in the middle takes every coin.
+      banks: [
+        Bank(
+          random.between(14, 18) / 10,
+          slot(),
+          color: matched ? colors[0] : null,
+        ),
+        Bank(3.0, random.between(40, 74) / 10),
+        Bank(
+          random.between(42, 46) / 10,
+          slot(),
+          color: matched ? colors[1] : null,
+        ),
+      ],
+      pieceColors: [for (var i = 0; i < count; i++) colors[i % colors.length]],
+      pressLimit: rule == Rule.pressLimit ? _pressLimit(goal) : null,
+      balance: rule == Rule.balance ? 2 : null,
     ),
     goal: goal,
   );

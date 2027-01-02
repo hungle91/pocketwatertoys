@@ -13,9 +13,6 @@ final pegs = freeRings.pegs, hoops = freeHoops.hoops;
 final lures = freeFishing.lures;
 final banks = freeCoins.banks;
 
-/// The toys with a daily tank, challenges and a Tank Lab.
-final fullToys = Toy.values.where((toy) => !toy.freeOnly);
-
 /// Stands [fish] on its tail at rest, with its mouth just above [lure]: it
 /// sinks past the hook.
 void offer(Piece fish, Lure lure) => fish.body
@@ -415,26 +412,34 @@ void main() {
       expect(nearMisses, hasLength(2));
     });
 
-    test('is none on a target for another colour', () {
-      start(
-        TankConfig.rings(
-          pegs: const [
-            Peg(2, 2.4, 4.8, color: 0),
-            Peg(4.1, 4.2, 6.6, color: 1),
-          ],
-          pieceColors: const [0, 0, 1, 1],
-        ),
-      );
-      hold(sim.pieces[0], 1, 0.3);
-      expect(sim.holdOn(1), 0);
-      away(sim.pieces[0]);
-      expect(nearMisses, isEmpty);
+    for (final config in const [
+      TankConfig.rings(
+        pegs: [Peg(2, 2.4, 4.8, color: 0), Peg(4.1, 4.2, 6.6, color: 1)],
+        pieceColors: [0, 0, 1, 1],
+      ),
+      TankConfig.fishing(
+        lures: [Lure(1.2, 5.0, color: 0), Lure(4.8, 5.0, color: 1)],
+        pieceColors: [0, 0, 1, 1],
+      ),
+      TankConfig.coins(
+        banks: [Bank(1.8, 6.0, color: 0), Bank(4.2, 6.0, color: 1)],
+        pieceColors: [0, 0, 1, 1],
+      ),
+    ]) {
+      test('${config.toy}: is none on a target for another colour', () {
+        final time = 0.7 * needed[config.toy]!;
+        start(config);
+        hold(sim.pieces[0], 1, time);
+        expect(sim.holdOn(1), 0);
+        away(sim.pieces[0]);
+        expect(nearMisses, isEmpty);
 
-      hold(sim.pieces[0], 0, 0.3);
-      expect(sim.holdOn(0), greaterThan(0.5));
-      away(sim.pieces[0]);
-      expect(nearMisses, [0]);
-    });
+        hold(sim.pieces[0], 0, time);
+        expect(sim.holdOn(0), greaterThan(0.5));
+        away(sim.pieces[0]);
+        expect(nearMisses, [0]);
+      });
+    }
 
     test('is none for a fish whose hook another fish has just taken', () {
       start(freeFishing);
@@ -595,7 +600,7 @@ void main() {
     expect(stuck, isEmpty);
   });
 
-  for (final toy in fullToys) {
+  for (final toy in Toy.values) {
     test('$toy: random pumping finishes every tank of Tank Lab', () {
       final stuck = <String>[];
       var tanks = 0;
@@ -610,7 +615,12 @@ void main() {
           }
         }
       }
-      expect(tanks, toy == Toy.rings ? 72 : 24);
+      expect(tanks, switch (toy) {
+        Toy.rings => 72,
+        Toy.hoops => 24,
+        Toy.fishing => 36,
+        Toy.coins => 54,
+      });
       expect(stuck, isEmpty);
     });
 
@@ -621,8 +631,8 @@ void main() {
           labTank(toy, (water: water, pieces: pieces, targets: targets)),
         );
         final body = sim.pieces.first.body
-          ..setTransform(Vector2(3.0, 8.4), const Rot.identity());
-        // Between the targets, down to just above the pile on the floor.
+          ..setTransform(Vector2(1.9, 8.4), const Rot.identity());
+        // Beside the targets, and down to above most of them.
         var steps = 0.0;
         while (body.position.y > 7) {
           sim.step(1 / 60);
@@ -639,13 +649,18 @@ void main() {
   }
 
   // The same player on the tank of each day from 1 January 2027. Free play
-  // takes it 312 s on rings and 111 s on hoops, in the middle of 1000 rounds; a
-  // daily tank may take half as long again. It has four hours for a round:
+  // takes it 312 s on rings, 111 s on hoops, 180 s on fish and 190 s on coins,
+  // in the middle of 1000 rounds; a daily tank may take half as long again. It has four hours for a round:
   // beside the middle one of three pegs, where the water is weak, the last
   // ring has stood for more than one hour and then gone on. That was before the
   // water nudged it; since then no round has taken 1000 s.
   const dailyDays = int.fromEnvironment('DAILY_DAYS', defaultValue: 60);
-  for (final (toy, median) in [(Toy.rings, 468), (Toy.hoops, 167)]) {
+  for (final (toy, median) in [
+    (Toy.rings, 468),
+    (Toy.hoops, 167),
+    (Toy.fishing, 270),
+    (Toy.coins, 285),
+  ]) {
     test(
       '$toy: random pumping finishes the daily tanks, about as fast as free',
       () {
@@ -796,42 +811,79 @@ void main() {
         for (final hoop in [hoops[0], hoops[2]]) Vector2(hoop.x, hoop.y - 0.4),
       ],
     };
+    final twoLures = [lures[0], lures[2]];
+    const twoBanks = [Bank(1.8, 6.0), Bank(4.2, 6.0)];
 
     /// A tank with two targets, each for the piece colour in [targets] or for
     /// every colour.
     TankConfig tank(Toy toy, List<int?> targets, List<int> pieces) =>
-        toy == Toy.rings
-        ? TankConfig.rings(
+        switch (toy) {
+          Toy.rings => TankConfig.rings(
             pegs: [
               for (final (i, peg) in pegs.indexed)
                 Peg(peg.x, peg.base, peg.top, color: targets[i]),
             ],
             pieceColors: pieces,
-          )
-        : TankConfig.hoops(
+          ),
+          Toy.hoops => TankConfig.hoops(
             hoops: [
               for (final (i, at) in [hoops[0], hoops[2]].indexed)
                 Hoop(at.x, at.y, color: targets[i]),
             ],
             pieceColors: pieces,
+          ),
+          Toy.fishing => TankConfig.fishing(
+            lures: [
+              for (final (i, at) in twoLures.indexed)
+                Lure(at.x, at.y, color: targets[i]),
+            ],
+            pieceColors: pieces,
+          ),
+          Toy.coins => TankConfig.coins(
+            banks: [
+              for (final (i, at) in twoBanks.indexed)
+                Bank(at.x, at.y, color: targets[i]),
+            ],
+            pieceColors: pieces,
+          ),
+        };
+
+    TankConfig balanced(Toy toy, int pieces, int balance) => toy == Toy.rings
+        ? TankConfig.rings(
+            pegs: pegs,
+            pieceColors: List.filled(pieces, 0),
+            balance: balance,
+          )
+        : TankConfig.coins(
+            banks: twoBanks,
+            pieceColors: List.filled(pieces, 0),
+            balance: balance,
           );
 
-    TankConfig balanced(int rings, int balance) => TankConfig.rings(
-      pegs: pegs,
-      pieceColors: List.filled(rings, 0),
-      balance: balance,
-    );
+    /// Puts piece [n] where it scores on target [target].
+    void put(TankSim sim, int n, int target) {
+      final piece = sim.pieces[n];
+      switch (sim.toy) {
+        case Toy.rings || Toy.hoops:
+          piece.body.setTransform(
+            places[sim.toy]![target],
+            const Rot.identity(),
+          );
+        case Toy.fishing:
+          offer(piece, twoLures[target]);
+        case Toy.coins:
+          stand(piece, twoBanks[target]);
+      }
+    }
 
     /// Lets piece [n] go in the mouth of target [target] and waits for it.
     void score(TankSim sim, int n, int target) {
-      final piece = sim.pieces[n];
-      piece.body.setTransform(places[sim.toy]![target], const Rot.identity());
+      put(sim, n, target);
       run(sim, 3);
-      expect(piece.scored, isTrue, reason: 'piece $n');
+      expect(sim.pieces[n].scored, isTrue, reason: 'piece $n');
     }
 
-    // A lure is for every fish.
-    for (final toy in fullToys) {
+    for (final toy in Toy.values) {
       test('$toy: a piece breaks the rule on a target of another colour, '
           'and the round still ends', () {
         var allDone = false;
@@ -904,43 +956,66 @@ void main() {
       expect(done.broken, isFalse);
     });
 
-    test('pegs as far apart as the balance keep the rule, '
-        'one ring more breaks it', () {
-      final sim = TankSim(balanced(4, 2));
-      addTearDown(sim.dispose);
-      score(sim, 0, 0);
-      score(sim, 1, 0);
-      expect(sim.broken, isFalse);
-      score(sim, 2, 0);
-      expect(sim.broken, isTrue);
-
-      // Three and one: within the balance again, and still broken.
-      score(sim, 3, 1);
-      expect(sim.broken, isTrue);
-      expect(sim.done, isTrue);
-    });
-
-    test('two rings that score in one step are judged together', () {
-      // One ring is on the first peg. Judged one by one, a second ring there
-      // would break a balance of 1 before the ring on the other peg counts.
-      for (final first in [0, 1]) {
-        final sim = TankSim(balanced(3, 1));
+    for (final toy in [Toy.rings, Toy.coins]) {
+      test('$toy: targets as far apart as the balance keep the rule, '
+          'one piece more breaks it', () {
+        final sim = TankSim(balanced(toy, 4, 2));
         addTearDown(sim.dispose);
-        score(sim, 2, 0);
-        sim.pieces[0].body.setTransform(
-          places[Toy.rings]![first],
-          const Rot.identity(),
-        );
-        sim.pieces[1].body.setTransform(
-          places[Toy.rings]![1 - first],
-          const Rot.identity(),
-        );
-        while (sim.scored == 1) {
-          sim.step(1 / 60);
-        }
-        expect(sim.scored, 3);
+        score(sim, 0, 0);
+        score(sim, 1, 0);
         expect(sim.broken, isFalse);
+        score(sim, 2, 0);
+        expect(sim.broken, isTrue);
+
+        // Three and one: within the balance again, and still broken.
+        score(sim, 3, 1);
+        expect(sim.broken, isTrue);
+        expect(sim.done, isTrue);
+      });
+
+      test('$toy: two pieces that score in one step are judged together', () {
+        // One piece is on the first target. Judged one by one, a second one
+        // there would break a balance of 1 before the one on the other counts.
+        for (final first in [0, 1]) {
+          final sim = TankSim(balanced(toy, 3, 1));
+          addTearDown(sim.dispose);
+          score(sim, 2, 0);
+          put(sim, 0, first);
+          put(sim, 1, 1 - first);
+          while (sim.scored == 1) {
+            sim.step(1 / 60);
+          }
+          expect(sim.scored, 3);
+          expect(sim.broken, isFalse);
+        }
+      });
+    }
+
+    test('a coin counts for the bank that it went into, also when it leaned '
+        'towards another', () {
+      const banks = [Bank(3.0, 7.2), Bank(3.8, 5.2)];
+      final sim = TankSim(
+        const TankConfig.coins(
+          banks: banks,
+          pieceColors: [0, 0, 0, 0],
+          balance: 1,
+        ),
+      );
+      addTearDown(sim.dispose);
+      for (final (n, bank) in [(0, 1), (1, 0), (2, 1)]) {
+        // At its most lean, the middle of a coin on the lower slot is nearer
+        // to the bank beside it.
+        sim.pieces[n].body
+          ..setTransform(
+            Vector2(banks[bank].x - 0.15, banks[bank].y + coinTip),
+            Rot.fromAngle(pi / 2 + 0.3),
+          )
+          ..linearVelocity = Vector2.zero()
+          ..angularVelocity = 0;
+        run(sim, 3);
+        expect(sim.pieces[n].bank, bank);
       }
+      expect(sim.broken, isFalse);
     });
 
     test('a saved round keeps whether a rule was broken', () {
@@ -958,19 +1033,22 @@ void main() {
       expect(broken.broken, isTrue);
     });
 
-    test('a restored round counts the balance on from its scored rings', () {
-      final sim = TankSim(balanced(4, 1));
-      addTearDown(sim.dispose);
-      score(sim, 0, 0);
-      final copy = restore(sim);
-      addTearDown(copy.dispose);
-      // One and two. Without the ring from before, none and two.
-      score(copy, 1, 1);
-      score(copy, 2, 1);
-      expect(copy.broken, isFalse);
-      score(copy, 3, 1);
-      expect(copy.broken, isTrue);
-    });
+    for (final toy in [Toy.rings, Toy.coins]) {
+      test('$toy: a restored round counts the balance on from its scored '
+          'pieces', () {
+        final sim = TankSim(balanced(toy, 4, 1));
+        addTearDown(sim.dispose);
+        score(sim, 0, 0);
+        final copy = restore(sim);
+        addTearDown(copy.dispose);
+        // One and two. Without the piece from before, none and two.
+        score(copy, 1, 1);
+        score(copy, 2, 1);
+        expect(copy.broken, isFalse);
+        score(copy, 3, 1);
+        expect(copy.broken, isTrue);
+      });
+    }
 
     test('a round saved before there were rules is still taken', () {
       final sim = midRound(Toy.hoops);
@@ -1333,7 +1411,7 @@ void main() {
       return piece.scored;
     }
 
-    for (final toy in fullToys) {
+    for (final toy in [Toy.rings, Toy.hoops]) {
       test('$toy: the water nudges them to the target below, and not the one '
           'before them', () {
         for (var n = 0; n < TankConfig.free(toy).targetCount; n++) {

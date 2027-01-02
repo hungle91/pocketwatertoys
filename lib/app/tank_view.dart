@@ -18,6 +18,13 @@ bool reduceMotionOf(BuildContext context, Store store) =>
     MediaQuery.disableAnimationsOf(context) ||
     MediaQuery.reduceMotionOf(context);
 
+String toyName(AppLocalizations l10n, Toy toy) => switch (toy) {
+  Toy.rings => l10n.toyRings,
+  Toy.hoops => l10n.toyHoops,
+  Toy.fishing => l10n.toyFishing,
+  Toy.coins => l10n.toyCoins,
+};
+
 /// Says something at the top of the tank, and is read out when it comes up.
 /// Touches go through it.
 class HintCard extends StatelessWidget {

@@ -53,7 +53,7 @@ class Challenge extends RuledTank {
   String get key => '${Mode.challenge.name}.$id';
 }
 
-/// Every challenge, from easy to hard within each toy. Each tank has one
+/// Every challenge, eight for each toy, from easy to hard. Each tank has one
 /// main rule. A narrow rim cannot be broken, so it comes with a press limit.
 ///
 /// After a change to a tank or a goal, run `tool/make_challenge_lines.dart`.
@@ -209,5 +209,162 @@ const challenges = [
       pressLimit: 60,
     ),
     goal: 35,
+  ),
+  Challenge(
+    'fishing.1',
+    TankConfig.fishing(
+      lures: [Lure(1.2, 5.0), Lure(4.8, 5.0)],
+      pieceColors: [0, 1, 2, 3],
+      pressLimit: 75,
+    ),
+    goal: 45,
+  ),
+  Challenge(
+    'fishing.2',
+    TankConfig.fishing(
+      lures: [Lure(1.2, 5.0, color: 0), Lure(4.8, 5.0, color: 2)],
+      pieceColors: [0, 2, 0, 2],
+    ),
+    goal: 65,
+  ),
+  Challenge(
+    'fishing.3',
+    TankConfig.fishing(
+      lures: [Lure(1.0, 4.2), Lure(3.0, 6.6), Lure(5.0, 5.4)],
+      pieceColors: [0, 1, 2, 3, 0, 1],
+      pressLimit: 70,
+    ),
+    goal: 40,
+  ),
+  Challenge(
+    'fishing.4',
+    TankConfig.fishing(
+      lures: [
+        Lure(1.2, 6.0, color: 1),
+        Lure(3.0, 7.0),
+        Lure(4.8, 6.0, color: 3),
+      ],
+      pieceColors: [1, 3, 1, 3, 1, 3],
+    ),
+    goal: 50,
+  ),
+  Challenge(
+    'fishing.5',
+    TankConfig.fishing(
+      lures: [Lure(3.0, 7.2)],
+      pieceColors: [0, 1, 2, 3],
+      pressLimit: 100,
+    ),
+    goal: 60,
+  ),
+  Challenge(
+    'fishing.6',
+    TankConfig.fishing(
+      lures: [
+        Lure(1.2, 5.0, color: 0),
+        Lure(3.0, 7.0, color: 1),
+        Lure(4.8, 5.0, color: 2),
+      ],
+      pieceColors: [0, 1, 2, 0, 1, 2],
+    ),
+    goal: 45,
+  ),
+  Challenge(
+    'fishing.7',
+    TankConfig.fishing(
+      lures: [Lure(0.8, 3.6), Lure(5.2, 6.8)],
+      pieceColors: [0, 1, 2, 3, 0, 1],
+      pressLimit: 110,
+    ),
+    goal: 65,
+  ),
+  Challenge(
+    'fishing.8',
+    TankConfig.fishing(
+      lures: [
+        Lure(0.8, 6.8, color: 3),
+        Lure(2.6, 7.2, color: 0),
+        Lure(5.2, 3.6, color: 1),
+      ],
+      pieceColors: [3, 0, 1, 3, 0, 1],
+    ),
+    goal: 45,
+  ),
+  Challenge(
+    'coins.1',
+    TankConfig.coins(
+      banks: [Bank(1.8, 5.8), Bank(4.2, 5.8)],
+      pieceColors: [0, 1, 2, 3],
+      pressLimit: 75,
+    ),
+    goal: 45,
+  ),
+  Challenge(
+    'coins.2',
+    TankConfig.coins(
+      banks: [Bank(1.8, 5.8, color: 0), Bank(4.2, 5.8, color: 2)],
+      pieceColors: [0, 2, 0, 2],
+    ),
+    goal: 55,
+  ),
+  Challenge(
+    'coins.3',
+    TankConfig.coins(
+      banks: [Bank(1.8, 6.4), Bank(4.2, 6.4)],
+      pieceColors: [0, 1, 2, 3, 0, 1],
+      balance: 2,
+    ),
+    goal: 50,
+  ),
+  Challenge(
+    'coins.4',
+    TankConfig.coins(
+      banks: [Bank(2.2, 3.6), Bank(3.0, 7.2), Bank(3.8, 5.2)],
+      pieceColors: [0, 1, 2, 3, 0, 1],
+      pressLimit: 75,
+    ),
+    goal: 45,
+  ),
+  Challenge(
+    'coins.5',
+    TankConfig.coins(
+      banks: [
+        Bank(1.6, 6.0, color: 1),
+        Bank(3.0, 7.2),
+        Bank(4.4, 6.0, color: 3),
+      ],
+      pieceColors: [1, 3, 1, 3, 1, 3],
+    ),
+    goal: 40,
+  ),
+  Challenge(
+    'coins.6',
+    TankConfig.coins(
+      banks: [Bank(1.6, 5.0), Bank(3.0, 7.0), Bank(4.4, 5.0)],
+      pieceColors: [0, 1, 2, 3, 0, 1],
+      balance: 1,
+    ),
+    goal: 45,
+  ),
+  Challenge(
+    'coins.7',
+    TankConfig.coins(
+      banks: [
+        Bank(1.6, 6.8, color: 0),
+        Bank(3.0, 5.6, color: 1),
+        Bank(4.4, 6.8, color: 2),
+      ],
+      pieceColors: [0, 1, 2, 0, 1, 2],
+    ),
+    goal: 50,
+  ),
+  Challenge(
+    'coins.8',
+    TankConfig.coins(
+      banks: [Bank(3.0, 6.8)],
+      pieceColors: [0, 1, 2, 3, 0, 1, 2, 3],
+      pressLimit: 150,
+    ),
+    goal: 90,
   ),
 ];

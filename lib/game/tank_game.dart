@@ -820,7 +820,7 @@ class TankGame extends FlameGame {
       return _pt(at.x, at.y);
     }
 
-    void line(Offset from, Offset to, {bool hook = false}) {
+    void line(Offset from, Offset to, {bool hook = false, int? color}) {
       final path = Path()
         ..moveTo(from.dx, from.dy)
         ..lineTo(to.dx, to.dy);
@@ -837,7 +837,7 @@ class TankGame extends FlameGame {
       _line.strokeCap = StrokeCap.round;
       for (final (color, inset) in [
         (AppColors.pieceOutline, 0.0),
-        (AppColors.target, 2 * _outline),
+        (_targetColor(color), 2 * _outline),
       ]) {
         _line
           ..color = color
@@ -854,10 +854,11 @@ class TankGame extends FlameGame {
           lure.x - (art == null ? TankTokens.hookBend : TankTokens.hookRingX);
       final pulled = sim.pulledBy(i);
       if (pulled != null) {
-        line(_pt(x, tankH), mouth(pulled));
+        line(_pt(x, tankH), mouth(pulled), color: lure.color);
         continue;
       }
       _saveShaken(canvas, i);
+      _badge(canvas, lure.color, lure.x, lure.y - TankTokens.hookBadgeDrop);
       final bend = _pt(lure.x, lure.y);
       _light(
         canvas,
@@ -868,21 +869,30 @@ class TankGame extends FlameGame {
         reach: TankTokens.hookLightReach,
       );
       if (art == null) {
-        line(_pt(x, tankH), _pt(x, lure.y), hook: true);
+        line(_pt(x, tankH), _pt(x, lure.y), hook: true, color: lure.color);
       } else {
-        line(_pt(x, tankH), _pt(x, lure.y + TankTokens.hookRingY));
+        line(
+          _pt(x, tankH),
+          _pt(x, lure.y + TankTokens.hookRingY),
+          color: lure.color,
+        );
         final corner = _pt(
           lure.x - TankTokens.hookBendX,
           lure.y + TankTokens.hookBendY,
         );
         const size = Size(TankTokens.hookWidth, TankTokens.hookHeight);
-        canvas.drawImageRect(art, hookInArt, corner & size * s, _picture);
+        canvas.drawImageRect(
+          art,
+          hookInArt,
+          corner & size * s,
+          _targetPaint(lure.color),
+        );
       }
       _top(
         canvas,
         _pt(x, lure.y + TankTokens.floatLift),
         TankTokens.floatDecorTop,
-        null,
+        lure.color,
       );
       canvas.restore();
     }
@@ -903,7 +913,7 @@ class TankGame extends FlameGame {
     final s = _s;
     const wall = TankTokens.bankWall;
     for (final (i, bank) in config.banks.indexed) {
-      final Bank(:x, :y) = bank;
+      final Bank(:x, :y, color: own) = bank;
       final eaves = y - roofRise, bottom = y - bankDepth;
       final ridge = _pt(x, y);
       final left = _pt(x - bankHalf, eaves);
@@ -913,6 +923,7 @@ class TankGame extends FlameGame {
       // The picture of a bank has round corners.
       final glass = art == null ? box : box.deflate(wall / 2 * s);
       _saveShaken(canvas, i);
+      _badge(canvas, own, x, bottom);
       _light(canvas, i, Path()..addPolygon([left, ridge, right], false));
       canvas.drawRect(glass, _fill..color = AppColors.glassShine);
 
@@ -947,14 +958,14 @@ class TankGame extends FlameGame {
             _pt(x - bankHalf, y),
             _pt(x + bankHalf, y - bankDepth),
           ),
-          _picture,
+          _targetPaint(own),
         );
         // Below the window, clear of the face and the coins.
         _top(
           canvas,
           _pt(x, y - TankTokens.bankDecorDrop),
           TankTokens.bankDecorTop,
-          null,
+          own,
         );
         canvas.restore();
         continue;
@@ -971,7 +982,7 @@ class TankGame extends FlameGame {
       _line.strokeCap = StrokeCap.butt;
       for (final (color, inset) in [
         (AppColors.pieceOutline, 0.0),
-        (AppColors.target, 2 * _outline),
+        (_targetColor(own), 2 * _outline),
       ]) {
         _line
           ..color = color
@@ -981,7 +992,7 @@ class TankGame extends FlameGame {
       // The outline of the roof is the inner half of a line along its edge.
       canvas.save();
       canvas.clipPath(roof);
-      canvas.drawPath(roof, _fill..color = AppColors.target);
+      canvas.drawPath(roof, _fill..color = _targetColor(own));
       _line
         ..color = AppColors.pieceOutline
         ..strokeWidth = 2 * _outline;
@@ -1003,7 +1014,7 @@ class TankGame extends FlameGame {
         canvas,
         _pt(x, y - TankTokens.roofDecorDrop),
         TankTokens.roofDecorTop,
-        null,
+        own,
       );
       canvas.restore();
     }

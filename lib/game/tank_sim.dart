@@ -719,7 +719,8 @@ class TankSim {
     final color = switch (toy) {
       Toy.rings => config.pegs[target].color,
       Toy.hoops => config.hoops[target].color,
-      Toy.fishing || Toy.coins => null,
+      Toy.fishing => config.lures[target].color,
+      Toy.coins => config.banks[target].color,
     };
     return color == null || color == piece.color;
   }
@@ -753,18 +754,25 @@ class TankSim {
         if (_carried) piece.body.isEnabled = false;
       }
     }
-    // After the loop, so two rings that score in one step are judged as one.
+    // After the loop, so two pieces that score in one step are judged as one.
     if (config.balance case final most? when scoredNow) {
-      final rings = _scoredOn();
-      if (rings.reduce(math.max) - rings.reduce(math.min) > most) {
+      final on = _scoredOn();
+      if (on.reduce(math.max) - on.reduce(math.min) > most) {
         _broken = true;
       }
     }
   }
 
-  /// How many scored pieces are on each peg or hoop. Read from where the pieces
-  /// are, so a restored round counts on from them.
+  /// How many scored pieces are on each peg or hoop, or in each bank. Read from
+  /// where the pieces are, so a restored round counts on from them.
   List<int> _scoredOn() {
+    if (toy == Toy.coins) {
+      final on = List.filled(config.banks.length, 0);
+      for (final coin in pieces.where((p) => p.scored)) {
+        on[coin.bank]++;
+      }
+      return on;
+    }
     final xs = [
       for (final peg in config.pegs) peg.x,
       for (final hoop in config.hoops) hoop.x,

@@ -571,6 +571,10 @@ abstract final class TankTokens {
   static const hookBendX = 0.213, hookBendY = 0.451;
   static const hookRingX = 0.126, hookRingY = 0.374;
 
+  /// How far below the middle of the bend of a hook its badge hangs as if from
+  /// the foot of a peg: just clear of the hook.
+  static const hookBadgeDrop = 0.1;
+
   /// The dark parts of a decor on a fish: where they are along it, behind and
   /// before the symbol, and half their size.
   static const fishDecorBehind = -0.13, fishDecorBefore = 0.27;

@@ -54,9 +54,6 @@ final l10n = AppLocalizationsEn();
 final back = const DefaultMaterialLocalizations().backButtonTooltip;
 final pegs = freeRings.pegs, hoops = freeHoops.hoops;
 
-/// The toys with a daily tank, challenges and a Tank Lab.
-final fullToys = Toy.values.where((toy) => !toy.freeOnly);
-
 /// A hoops round with one ball in a net, two presses and some time played.
 Map<String, Object?> hoopsRound() {
   final sim = TankSim(freeHoops);
@@ -1098,15 +1095,15 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
-    testWidgets('and the fourth have free play alone: no daily tank, no Tank '
-        'Lab and no past tanks', (tester) async {
+    testWidgets('and the fourth have a daily tank, a Tank Lab and past tanks '
+        'as the first two', (tester) async {
       await tester.launch();
       expect(find.byType(ToyCase), findsNWidgets(4));
-      expect(find.text(l10n.today), findsNWidgets(2));
-      expect(find.byType(LabButton), findsNWidgets(2));
-      expect(parsePastRoute(pastRoute(Toy.hoops, 20270203)), isNotNull);
-      expect(parsePastRoute(pastRoute(Toy.fishing, 20270203)), isNull);
-      expect(parsePastRoute(pastRoute(Toy.coins, 20270203)), isNull);
+      expect(find.text(l10n.today), findsNWidgets(4));
+      expect(find.byType(LabButton), findsNWidgets(4));
+      for (final toy in Toy.values) {
+        expect(parsePastRoute(pastRoute(toy, 20270203)), (toy, 20270203));
+      }
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -1199,7 +1196,7 @@ void main() {
 
     testWidgets('on a phone tall enough for both tiers nothing jumps when the '
         'sheet opens or closes', (tester) async {
-      await tester.launch(size: const Size(360, 1000));
+      await tester.launch(size: const Size(360, 1100));
       expect(shelf(tester).maxScrollExtent, 0);
       final before = caseOf(tester, Toy.rings);
       await tester.tap(look);
@@ -1318,6 +1315,51 @@ void main() {
       await tester.pumpWidget(const SizedBox());
     });
 
+    testWidgets('says how a coin gets in, below the rule if there is one, '
+        'until a round of free play or a daily tank is finished', (
+      tester,
+    ) async {
+      DateTime clock() => DateTime(2027, 1, 10, 12);
+      final hint = find.text(l10n.coinHint);
+      final store = await tester.launch(
+        clock: clock,
+        billing: FakeBilling()..owned = Ownership.owned,
+      );
+      await tester.pump();
+      final ways = [
+        wayIn,
+        find.text(l10n.today).at(Toy.coins.index),
+        find.byTooltip(l10n.tankLabOf(l10n.toyCoins)),
+      ];
+      Future<void> check(Matcher hinted) async {
+        for (final way in ways) {
+          await tester.tapAndWait(way);
+          final inLab = find.byType(LabScreen).evaluate().isNotEmpty;
+          if (inLab) await tester.tapAndWait(find.text(l10n.tutorialPlay));
+          expect(hint, hinted);
+          if (find.byType(RuleCard).evaluate().isNotEmpty &&
+              hinted == findsOneWidget) {
+            expect(
+              tester.getRect(hint).top,
+              greaterThan(tester.getRect(find.byType(RuleCard)).bottom),
+            );
+          }
+          if (inLab) await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+          await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+        }
+      }
+
+      await check(findsOneWidget);
+      final notYet = store.daily;
+      store.daily = notYet.finish(Toy.coins.name, 20270109);
+      await check(findsNothing);
+      store
+        ..daily = notYet
+        ..records = store.records.copyWith(bestSeconds: {'coins.free': 99});
+      await check(findsNothing);
+      await tester.pumpWidget(const SizedBox());
+    });
+
     testWidgets('wears bubblegum until another skin is picked for it', (
       tester,
     ) async {
@@ -1362,7 +1404,7 @@ void main() {
       tester,
     ) async {
       await tester.launch(clock: clock);
-      for (final toy in fullToys) {
+      for (final toy in Toy.values) {
         await tester.tapAndWait(today(toy));
         expect(json(tester.game.config), json(dailyTank(toy, 20270110).tank));
         await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
@@ -1503,7 +1545,7 @@ void main() {
       expect(done, findsOneWidget);
       // Only the stars of the challenges open a backdrop or a decor.
       expect(store.progress.stars, isEmpty);
-      expect(find.text('0 / 48'), findsOneWidget);
+      expect(find.text('0 / 96'), findsOneWidget);
 
       store = await tester.launch(clock: clock);
       expect(store.daily.starsOf('rings', 20270111), 3);
@@ -1898,8 +1940,8 @@ void main() {
           }),
         });
 
-    /// From the page with the challenges. The number of a tile is in both
-    /// groups, that of Ring Toss first.
+    /// From the page with the challenges. The number of a tile is in every
+    /// group, and the groups are in the order of the toys.
     Future<void> open(WidgetTester tester, String id) async {
       final [toy, number] = id.split('.');
       final tile = find.text(number).at(Toy.values.byName(toy).index);
@@ -1931,6 +1973,14 @@ void main() {
         .pieces[piece]
         .body
         .setTransform(Vector2(x, y), const Rot.identity());
+
+    /// The same for a fish or a coin, on end.
+    void stand(WidgetTester tester, int piece, double x, double y) => tester
+        .game
+        .sim
+        .pieces[piece]
+        .body
+        .setTransform(Vector2(x, y), Rot.fromAngle(math.pi / 2));
 
     /// The marks of the three lines of the result card.
     List<bool> marks(WidgetTester tester) => [
@@ -1979,10 +2029,10 @@ void main() {
         'on the shelf', (tester) async {
       saved(stars: {'rings.2': 1, 'gone.1': 3});
       await tester.launch();
-      expect(find.text('1 / 48'), findsOneWidget);
+      expect(find.text('1 / 96'), findsOneWidget);
       await tester.tapAndWait(find.text(l10n.challenges));
       expect(find.text('1 / 24'), findsOneWidget);
-      expect(find.text('0 / 24'), findsOneWidget);
+      expect(find.text('0 / 24'), findsNWidgets(3));
 
       final goal = byId('rings.3').goal;
       await open(tester, 'rings.3');
@@ -2002,13 +2052,16 @@ void main() {
         'rings.3': 3,
         'hoops.8': 2,
       });
-      expect(find.text('6 / 48'), findsOneWidget);
+      expect(find.text('6 / 96'), findsOneWidget);
       await tester.tapAndWait(find.text(l10n.challenges));
       expect(find.text('4 / 24'), findsOneWidget);
       expect(find.text('2 / 24'), findsOneWidget);
       expect(
         [for (final s in tester.widgetList<Stars>(find.byType(Stars))) s.count],
-        [0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+        [
+          ...[0, 1, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 2],
+          for (var i = 0; i < 16; i++) 0,
+        ],
       );
     });
 
@@ -2019,6 +2072,10 @@ void main() {
       ('rings.3', l10n.challengeBalance(2)),
       ('rings.6', l10n.challengeBalance(1)),
       ('hoops.3', l10n.challengeNarrow(70)),
+      ('fishing.2', l10n.challengeColorFishing),
+      ('coins.2', l10n.challengeColorCoins),
+      ('coins.3', l10n.challengeBalanceCoins(2)),
+      ('coins.6', l10n.challengeBalanceCoins(1)),
     ]) {
       testWidgets('$id says its rule until the first press, and a broken rule '
           'costs two stars but not the round', (tester) async {
@@ -2030,7 +2087,11 @@ void main() {
         final goal = find.text(l10n.challengeGoal('★★★', challenge.goal));
         expect(find.text(rule), findsOneWidget);
         expect(goal, findsOneWidget);
-        expect(find.byType(HintCard), findsOneWidget);
+        // Coin Drop also says how a coin gets in.
+        expect(
+          find.byType(HintCard),
+          findsNWidgets(challenge.tank.toy == Toy.coins ? 2 : 1),
+        );
         expect(find.byType(HintCard).hitTestable(), findsNothing);
         expect(starsLeft(tester), 3);
 
@@ -2051,11 +2112,27 @@ void main() {
               (h) => h.color != tank.pieceColors.first,
             );
             put(tester, 0, wrong.x, wrong.y - 1.3);
+          case Rule.color when tank.toy == Toy.fishing:
+            final wrong = tank.lures.firstWhere(
+              (l) => l.color != tank.pieceColors.first,
+            );
+            stand(tester, 0, wrong.x, wrong.y - fishMouth);
+          case Rule.color when tank.toy == Toy.coins:
+            final wrong = tank.banks.firstWhere(
+              (b) => b.color != tank.pieceColors.first,
+            );
+            stand(tester, 0, wrong.x, wrong.y + coinTip);
           case Rule.color:
             final wrong = tank.pegs.firstWhere(
               (p) => p.color != tank.pieceColors.first,
             );
             put(tester, 0, wrong.x, wrong.base + 0.5);
+          case Rule.balance when tank.toy == Toy.coins:
+            final Bank(:x, :y) = tank.banks.first;
+            for (var i = 0; i <= tank.balance!; i++) {
+              stand(tester, i, x, y + coinTip);
+              await tester.play(1);
+            }
           case Rule.balance:
             final peg = tank.pegs.first;
             for (var i = 0; i <= tank.balance!; i++) {
@@ -2347,7 +2424,7 @@ void main() {
       expect(
         tester.getSemantics(find.text(l10n.challenges)),
         isSemantics(
-          label: '${l10n.challenges}\n${l10n.starsOf(2, 48)}',
+          label: '${l10n.challenges}\n${l10n.starsOf(2, 96)}',
           isButton: true,
           hasTapAction: true,
         ),
@@ -2405,8 +2482,8 @@ void main() {
   });
 
   group('Tank Lab:', () {
-    final names = {Toy.rings: l10n.toyRings, Toy.hoops: l10n.toyHoops};
-    Finder button(Toy toy) => find.byTooltip(l10n.tankLabOf(names[toy]!));
+    Finder button(Toy toy) =>
+        find.byTooltip(l10n.tankLabOf(toyName(l10n, toy)));
 
     Future<Store> launchAsOwner(
       WidgetTester tester, {
@@ -2442,9 +2519,9 @@ void main() {
 
     /// The water, the pieces and the targets of the tank in play.
     (double, int, int) tank(WidgetTester tester) {
-      final TankConfig(:waterDrag, :pieceCount, :pegs, :hoops) =
+      final TankConfig(:waterDrag, :pieceCount, :targetCount) =
           tester.game.config;
-      return (waterDrag, pieceCount, pegs.length + hoops.length);
+      return (waterDrag, pieceCount, targetCount);
     }
 
     final play = find.widgetWithText(FilledButton, l10n.tutorialPlay);
@@ -2453,7 +2530,7 @@ void main() {
       tester,
     ) async {
       final store = await tester.launch();
-      for (final toy in fullToys) {
+      for (final toy in Toy.values) {
         expect(
           find.descendant(of: button(toy), matching: find.text(l10n.pro)),
           findsOneWidget,
@@ -2492,13 +2569,19 @@ void main() {
       await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       expect(find.text(l10n.shelfSubtitle), findsOneWidget);
 
-      await tester.tapAndWait(button(Toy.hoops));
-      await tester.tapAndWait(play);
-      expect(tank(tester), (normalDrag, 8, 3));
+      for (final (toy, pieces) in [
+        (Toy.hoops, 8),
+        (Toy.fishing, 6),
+        (Toy.coins, 8),
+      ]) {
+        await tester.tapAndWait(button(toy));
+        await tester.tapAndWait(play);
+        expect(tank(tester), (normalDrag, pieces, 3));
+        await tester.tapAndWait(find.byTooltip(l10n.backToLab));
+        await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
+      }
 
       // Free play has the tank it always had.
-      await tester.tapAndWait(find.byTooltip(l10n.backToLab));
-      await tester.tapAndWait(find.byTooltip(l10n.backToShelf));
       await tester.tapAndWait(find.byIcon(Icons.trip_origin));
       expect(tank(tester), (normalDrag, 10, 2));
 
@@ -2518,6 +2601,8 @@ void main() {
       for (final (toy, pieces, targets, fewest, most) in [
         (Toy.rings, l10n.labRings, l10n.labPegs, 1, 10),
         (Toy.hoops, l10n.labBalls, l10n.labHoops, 2, 8),
+        (Toy.fishing, l10n.labFish, l10n.labHooks, 1, 6),
+        (Toy.coins, l10n.labCoins, l10n.labBanks, 1, 8),
       ]) {
         await tester.tapAndWait(button(toy));
         expect(find.text('$most'), findsOneWidget);
@@ -2533,7 +2618,7 @@ void main() {
         expect(enabled(tester, l10n.labFewer(targets)), isFalse);
         expect(enabled(tester, l10n.labMore(targets)), isTrue);
         // Two hoops hold four balls for sure, so the others go.
-        final left = toy == Toy.rings ? 10 : 4;
+        final left = toy == Toy.hoops ? 4 : most;
         expect(find.text('$left'), findsOneWidget);
         expect(enabled(tester, l10n.labMore(pieces)), isFalse);
 
@@ -2736,10 +2821,17 @@ void main() {
     DateTime clock() => now;
     setUp(() => now = DateTime(2027, 2, 10, 20));
 
-    final names = {Toy.rings: l10n.toyRings, Toy.hoops: l10n.toyHoops};
     final wayIn = find.byTooltip(l10n.archive);
-    Finder toyButton(Toy toy) => find.widgetWithText(FilledButton, names[toy]!);
+    Finder toyButton(Toy toy) =>
+        find.widgetWithText(FilledButton, toyName(l10n, toy));
     String json(TankConfig tank) => jsonEncode(tank.toJson());
+
+    /// On a small phone the last two buttons are below the screen.
+    Future<void> tapToy(WidgetTester tester, Toy toy) async {
+      await tester.ensureVisible(toyButton(toy));
+      await tester.pump();
+      await tester.tapAndWait(toyButton(toy));
+    }
 
     Future<Store> launchAsOwner(
       WidgetTester tester, {
@@ -2775,8 +2867,8 @@ void main() {
       expect(find.text('Tuesday, February 9, 2027'), findsOneWidget);
       await tester.tapAndWait(find.text('3'));
       expect(find.text('Wednesday, February 3, 2027'), findsOneWidget);
-      for (final toy in fullToys) {
-        await tester.tapAndWait(toyButton(toy));
+      for (final toy in Toy.values) {
+        await tapToy(tester, toy);
         expect(json(tester.game.config), json(dailyTank(toy, 20270203).tank));
         expect(
           json(tester.game.config),
@@ -2799,12 +2891,12 @@ void main() {
       final store = await tester.launch(clock: clock, statistics: statistics);
       await tester.tapAndWait(wayIn);
       await tester.tapAndWait(find.text('3'));
-      for (final toy in fullToys) {
+      for (final toy in Toy.values) {
         expect(
           find.descendant(of: toyButton(toy), matching: find.text(l10n.pro)),
           findsOneWidget,
         );
-        await tester.tapAndWait(toyButton(toy));
+        await tapToy(tester, toy);
         expect(find.byType(PlayScreen), findsNothing);
         expect(find.byType(ProScreen), findsOneWidget);
         expect(find.text(l10n.proArchive), findsOneWidget);
@@ -2812,12 +2904,11 @@ void main() {
         expect(find.byType(ArchiveScreen), findsOneWidget);
       }
       expect(statistics.lines, [
-        'pro_view {source: archive}',
-        'pro_view {source: archive}',
+        for (final _ in Toy.values) 'pro_view {source: archive}',
       ]);
 
       // Bought there, the same button plays the day that was picked.
-      await tester.tapAndWait(toyButton(Toy.hoops));
+      await tapToy(tester, Toy.hoops);
       await tester.tapAndWait(find.text(l10n.proBuy(r'$3.99')));
       expect(store.pro, isTrue);
       await tester.tapAndWait(find.byTooltip(back));
@@ -2827,6 +2918,25 @@ void main() {
         json(tester.game.config),
         json(dailyTank(Toy.hoops, 20270203).tank),
       );
+      await tester.pumpWidget(const SizedBox());
+    });
+
+    testWidgets('a small phone shows two toys and a part of the third, a '
+        'taller one shows all four', (tester) async {
+      // The last month with six rows of weeks.
+      now = DateTime(2027, 5, 31);
+      List<bool> inView() => [
+        for (final toy in Toy.values)
+          toyButton(toy).hitTestable().evaluate().isNotEmpty,
+      ];
+      await tester.launch(clock: clock);
+      await tester.tapAndWait(wayIn);
+      expect(inView().take(2), [true, true]);
+      expect(tester.getRect(toyButton(Toy.fishing)).top, lessThan(640));
+
+      await tester.launch(clock: clock, size: const Size(360, 800));
+      await tester.tapAndWait(wayIn);
+      expect(inView(), [true, true, true, true]);
       await tester.pumpWidget(const SizedBox());
     });
 
@@ -2917,7 +3027,7 @@ void main() {
       expect(find.text(l10n.streak(1)), findsOneWidget);
     });
 
-    testWidgets('each day shows its stars, those of both toys in the calendar '
+    testWidgets('each day shows its stars, those of all toys in the calendar '
         'and those of each toy on its button', (tester) async {
       final semantics = tester.ensureSemantics();
       SharedPreferencesAsyncPlatform.instance =
@@ -2957,7 +3067,7 @@ void main() {
       await tester.tapAndWait(find.text('3'));
       expect((starsOn(Toy.rings), starsOn(Toy.hoops)), (3, 2));
       expect(
-        find.bySemanticsLabel(RegExp('^3, .*2027\n${l10n.starsOf(5, 6)}\$')),
+        find.bySemanticsLabel(RegExp('^3, .*2027\n${l10n.starsOf(5, 12)}\$')),
         findsOneWidget,
       );
       expect(

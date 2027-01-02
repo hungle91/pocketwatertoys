@@ -25,7 +25,7 @@ Set<LabSetup> reachable(Toy toy) {
 
 void main() {
   test('it starts from the tank of free play', () {
-    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
+    for (final toy in Toy.values) {
       expect(
         labTank(toy, freeLab(toy)).toJson(),
         TankConfig.free(toy).toJson(),
@@ -34,8 +34,13 @@ void main() {
   });
 
   // 3 waters, and 3 to 10 rings on 1 to 3 pegs; 3 or 4 balls for 2 hoops, or
-  // 3 to 8 for 3.
-  for (final (toy, count) in [(Toy.rings, 72), (Toy.hoops, 24)]) {
+  // 3 to 8 for 3; 3 to 6 fish for 1 to 3 hooks; 3 to 8 coins for 1 to 3 banks.
+  for (final (toy, count) in [
+    (Toy.rings, 72),
+    (Toy.hoops, 24),
+    (Toy.fishing, 36),
+    (Toy.coins, 54),
+  ]) {
     test('$toy: each of the $count tanks is what was set, and valid', () {
       final setups = reachable(toy);
       expect(setups, hasLength(count));
@@ -45,7 +50,7 @@ void main() {
         expect(tank.toy, toy);
         expect(tank.pieceCount, setup.pieces);
         expect(tank.pieceCount, lessThanOrEqualTo(10));
-        expect(tank.pegs.length + tank.hoops.length, setup.targets);
+        expect(tank.targetCount, setup.targets);
         expect(tank.waterDrag, setup.water.drag);
         expect(
           tank.pieceColors,
@@ -66,7 +71,7 @@ void main() {
 
   test('numbers that no button leads to give no tank, or the nearest', () {
     const water = LabWater.normal;
-    for (final toy in Toy.values.where((toy) => !toy.freeOnly)) {
+    for (final toy in Toy.values) {
       for (final (pieces, targets) in [
         (2, 3),
         (0, 3),

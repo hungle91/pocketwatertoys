@@ -363,12 +363,10 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         '/tutorial': (_) => TutorialScreen(store: store, feedback: feedback),
         for (final toy in Toy.values) ...{
           '/${Mode.free.keyOf(toy)}': (_) => play(toy, Mode.free),
-          if (!toy.freeOnly) ...{
-            '/${Mode.daily.keyOf(toy)}': (_) => play(toy, Mode.daily),
-            labRoute(toy): (_) =>
-                LabScreen(toy, store: store, feedback: feedback),
-            labPlayRoute(toy): (_) => play(toy, Mode.lab),
-          },
+          '/${Mode.daily.keyOf(toy)}': (_) => play(toy, Mode.daily),
+          labRoute(toy): (_) =>
+              LabScreen(toy, store: store, feedback: feedback),
+          labPlayRoute(toy): (_) => play(toy, Mode.lab),
         },
         '/challenges': (_) =>
             ChallengesScreen(store: store, feedback: feedback),
@@ -544,17 +542,16 @@ class _ShelfScreenState extends State<ShelfScreen> {
                       medal: bestMedal(toy, widget.store),
                       onTap: () => _open('/${Mode.free.keyOf(toy)}'),
                     ),
-                    if (!toy.freeOnly)
-                      PositionedDirectional(
-                        top: 0,
-                        end: 0,
-                        child: LabButton(
-                          toyName: name,
-                          pro: widget.store.pro,
-                          reduceMotion: reduceMotionOf(context, widget.store),
-                          onPressed: () => _openLab(toy),
-                        ),
+                    PositionedDirectional(
+                      top: 0,
+                      end: 0,
+                      child: LabButton(
+                        toyName: name,
+                        pro: widget.store.pro,
+                        reduceMotion: reduceMotionOf(context, widget.store),
+                        onPressed: () => _openLab(toy),
                       ),
+                    ),
                   ],
                 ),
               ),
@@ -599,7 +596,7 @@ class _ShelfScreenState extends State<ShelfScreen> {
                     Wrap(
                       alignment: WrapAlignment.center,
                       children: [
-                        if (!toy.freeOnly) _dailyButton(l10n, toy, name),
+                        _dailyButton(l10n, toy, name),
                         ClayIconButton(
                           tooltip: l10n.changeLook(name),
                           icon: Icons.palette,
@@ -1019,6 +1016,15 @@ class _PlayScreenState extends State<PlayScreen> {
       ? dayKey(widget.clock())
       : widget.pastDay;
   late final String _key = _challenge?.key ?? widget.mode.keyOf(widget.toy);
+
+  /// How a coin gets in, until the player has finished a round of free play or
+  /// a daily tank of it.
+  bool get _coinHint =>
+      widget.toy == Toy.coins &&
+      !widget.store.records.bestSeconds.containsKey(
+        Mode.free.keyOf(Toy.coins),
+      ) &&
+      !widget.store.daily.done.containsKey(Toy.coins.name);
   late final TankGame game = TankGame(
     switch (widget.mode) {
       Mode.free => TankConfig.free(widget.toy),
@@ -1395,15 +1401,17 @@ class _PlayScreenState extends State<PlayScreen> {
                       alignment: Alignment.topCenter,
                       children: [
                         TankView(game, backdrop: _backdrop),
-                        if (ruled != null) RuleCard(game, ruled),
-                        // Until the player has finished a round of it.
-                        if (widget.toy == Toy.coins &&
-                            !widget.store.records.bestSeconds.containsKey(_key))
-                          StartCard(
-                            game,
-                            title: l10n.coinHint,
-                            line: l10n.coinHintHow,
-                          ),
+                        Column(
+                          children: [
+                            if (ruled != null) RuleCard(game, ruled),
+                            if (_coinHint)
+                              StartCard(
+                                game,
+                                title: l10n.coinHint,
+                                line: l10n.coinHintHow,
+                              ),
+                          ],
+                        ),
                       ],
                     ),
                   ),
