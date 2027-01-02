@@ -1439,8 +1439,8 @@ class _PlayScreenState extends State<PlayScreen> {
   }
 }
 
-/// Places the result card in the middle of the tank, clear of the play bar and
-/// of the pumps. Only a card that is higher than the tank covers them.
+/// Places the result card in the middle of the tank. Only one that is higher
+/// than the tank covers some of the play bar and of the pumps.
 class _OverTank extends SingleChildLayoutDelegate {
   const _OverTank();
 
@@ -1451,15 +1451,10 @@ class _OverTank extends SingleChildLayoutDelegate {
   @override
   Offset getPositionForChild(Size size, Size childSize) {
     const bar = PlayBarTokens.height;
-    final pumps = math.max(
-      PumpPanelTokens.minHeight,
-      (size.height - bar) * PumpPanelTokens.heightFraction,
-    );
+    final tank = TankGame.tankIn(Size(size.width, size.height - bar));
     final room = size - childSize as Offset;
-    return Offset(
-      room.dx / 2,
-      ((size.height + bar - pumps - childSize.height) / 2).clamp(0, room.dy),
-    );
+    final top = bar + tank.center.dy - childSize.height / 2;
+    return Offset(room.dx / 2, top.clamp(0, room.dy));
   }
 
   @override

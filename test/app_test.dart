@@ -3929,6 +3929,18 @@ void main() {
       semantics.dispose();
     });
 
+    testWidgets('once it is full it asks for no more tanks', (tester) async {
+      saved({
+        'rings': [for (var day = 1; day <= 24; day++) 20261200 + day],
+      });
+      await tester.launch(clock: clock);
+      await tester.ensureVisible(card);
+      expect(find.text('24 / 24'), findsOneWidget);
+      await tester.tapAndWait(card);
+      expect(find.byIcon(Icons.lock), findsNothing);
+      expect(find.text(l10n.albumHow), findsNothing);
+    });
+
     testWidgets('the first round on the tank of today says its sticker, and '
         'the next one on it says none', (tester) async {
       saved({
@@ -4141,6 +4153,22 @@ void main() {
       await tester.tapAndWait(find.text(l10n.tabDecors));
       await tester.tapAndWait(find.text(l10n.tabSkins));
       expectInView();
+    });
+
+    testWidgets('a row stays where it is when another one is picked and '
+        'another tab is looked at', (tester) async {
+      final store = await tester.launch(size: const Size(360, 640));
+      store.progress = store.progress.copyWith(roundsDone: 10);
+      await openSheet(tester, l10n.toyRings);
+      double left() => tester.getRect(find.text(l10n.skinSunny)).left;
+      final before = left();
+      await tester.tapAndWait(find.text(l10n.skinMint));
+      expect(worn(tester, Toy.rings), Skin.mint);
+      expect(left(), before);
+      for (final tab in [l10n.tabBackdrops, l10n.tabSkins]) {
+        await tester.tapAndWait(find.text(tab));
+      }
+      expect(left(), before);
     });
 
     testWidgets('a sheet taller than the screen opens at its top', (

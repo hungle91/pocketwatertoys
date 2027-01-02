@@ -47,10 +47,10 @@ void main() {
       _jpeg('art/tank-$name.png', to, height: 1890);
     }
 
-    // A sticker is about 80 dp wide in the album of a phone.
+    // A sticker is 90 to 110 dp wide in the album of a phone.
     Directory('assets/images/stickers').createSync();
     for (final sticker in Sticker.values) {
-      _resize('art/stickers/${sticker.name}.png', sticker.asset, 240);
+      _resize('art/stickers/${sticker.name}.png', sticker.asset, 270);
     }
 
     // The board's two ends do not match, so it repeats mirrored. 84 px is the

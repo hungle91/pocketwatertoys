@@ -1329,6 +1329,17 @@ class TankGame extends FlameGame {
     final box = Rect.fromCircle(center: c, radius: r);
     final turn = -piece.body.angle;
     _fill.color = color;
+    // Draws on the ball as if its radius were 1.
+    void onFace(VoidCallback draw) {
+      canvas.save();
+      canvas.translate(c.dx, c.dy);
+      canvas.rotate(turn);
+      canvas.scale(r);
+      canvas.clipPath(_ballFace);
+      draw();
+      canvas.restore();
+    }
+
     switch (decor) {
       case Decor.plain:
         break;
@@ -1348,18 +1359,10 @@ class TankGame extends FlameGame {
           final from = turn + i * 2 * math.pi / 3;
           canvas.drawArc(box, from, math.pi / 3, true, _fill);
         }
-      case Decor.waves || Decor.crown:
-        canvas.save();
-        canvas.translate(c.dx, c.dy);
-        canvas.rotate(turn);
-        canvas.scale(r);
-        canvas.clipPath(_ballFace);
-        if (decor == Decor.crown) {
-          canvas.drawRect(_ballBelt, _fill);
-        } else {
-          canvas.drawPath(_ballSea, _fill);
-        }
-        canvas.restore();
+      case Decor.waves:
+        onFace(() => canvas.drawPath(_ballSea, _fill));
+      case Decor.crown:
+        onFace(() => canvas.drawRect(_ballBelt, _fill));
     }
   }
 

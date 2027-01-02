@@ -339,8 +339,9 @@ abstract final class ChallengeTokens {
 /// The album of stickers.
 abstract final class AlbumTokens {
   /// The least width of a sticker, at the normal text size: no name is broken.
-  /// There are as many in a row as fit, but never fewer than two.
+  /// There are as many in a row as fit, but never fewer than [fewest].
   static const sticker = 96.0;
+  static const fewest = 2;
 
   /// How much of the shape of a sticker is seen before it opens.
   static const locked = 0.45;
@@ -368,8 +369,9 @@ abstract final class SkinSheetTokens {
   static const mark = 24.0;
   static const markIcon = 16.0;
 
-  /// The least width of a skin in its row, at the normal text size: the longest
-  /// name is not broken. When not all of them fit, the row scrolls.
+  /// The least width of a skin, a backdrop or a decor in its row, at the normal
+  /// text size: the longest name is not broken. When not all of them fit, the
+  /// row scrolls.
   static const choice = 92.0;
 
   /// Around the skin in use, and its distance to the case.
@@ -541,7 +543,8 @@ abstract final class TankTokens {
   static const rimDecorTop = 0.12;
 
   /// The dark bands of a decor on a ring: half the angle of one between two
-  /// symbols, and the share of the coloured band that one along its edge takes.
+  /// symbols, and the share of the coloured band that one along an edge takes,
+  /// and that each of two takes along both edges.
   static const ringDecorGap = 0.11, ringDecorEdge = 0.3, ringDecorRail = 0.16;
 
   /// Those on a ball: the share of the radius that a dark rim takes, and half

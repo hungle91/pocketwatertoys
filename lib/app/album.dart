@@ -109,18 +109,22 @@ class AlbumScreen extends StatelessWidget {
           child: Column(
             spacing: Space.lg,
             children: [
-              Text(
-                l10n.albumHow,
-                textAlign: TextAlign.center,
-                style: AppText.body,
-              ),
+              if (open < Sticker.values.length)
+                Text(
+                  l10n.albumHow,
+                  textAlign: TextAlign.center,
+                  style: AppText.body,
+                ),
               LayoutBuilder(
                 builder: (context, constraints) {
                   const gap = Space.sm;
                   final all = constraints.maxWidth + gap;
                   final least = MediaQuery.textScalerOf(context)
                       .scale(AlbumTokens.sticker);
-                  final columns = math.max(2, all ~/ (least + gap));
+                  final columns = math.max(
+                    AlbumTokens.fewest,
+                    all ~/ (least + gap),
+                  );
                   return Wrap(
                     spacing: gap,
                     runSpacing: Space.lg,
