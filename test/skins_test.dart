@@ -39,6 +39,17 @@ void main() {
     expect(canWear(Skin.mint, store, now), isTrue);
   });
 
+  test('sky opens with the 50th finished round', () {
+    store.progress = store.progress.copyWith(roundsDone: 49);
+    // Pro does not open it.
+    store.pro = true;
+    expect(canWear(Skin.sky, store, now), isFalse);
+    expect(skinMilestones[Skin.sky]!.left(store, 20270110), 1);
+    store.pro = false;
+    store.progress = store.progress.copyWith(roundsDone: 50);
+    expect(canWear(Skin.sky, store, now), isTrue);
+  });
+
   test('there are three Pro skins', () {
     // The product spec asks for at least three in 1.0.
     expect(Skin.values.where((s) => s.isPro), [
@@ -123,6 +134,7 @@ void main() {
       'sunny',
       'bubblegum',
       'mint',
+      'sky',
       'grape',
       'lime',
       'tangerine',

@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:forge2d/forge2d.dart';
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
+import 'app/album.dart';
 import 'app/archive.dart';
 import 'app/backdrops.dart';
 import 'app/challenges.dart';
@@ -371,6 +372,7 @@ class _PocketWaterToysAppState extends State<PocketWaterToysApp> {
         },
         '/challenges': (_) =>
             ChallengesScreen(store: store, feedback: feedback),
+        albumRoute: (_) => AlbumScreen(store: store, feedback: feedback),
         for (final challenge in challenges)
           challengeRoute(challenge): (_) =>
               play(challenge.tank.toy, Mode.challenge, challenge: challenge),
@@ -640,6 +642,13 @@ class _ShelfScreenState extends State<ShelfScreen> {
           label: l10n.challenges,
           count: StarCount(of: challenges, stars: widget.store.progress.stars),
           onTap: () => _open('/challenges'),
+        ),
+        _card(
+          color: AppColors.cardSky,
+          leading: const Icon(Icons.auto_stories, color: AppColors.ink),
+          label: l10n.album,
+          count: StickerCount(widget.store),
+          onTap: () => _open(albumRoute),
         ),
         if (widget.store.progress.sessions >= proCardSessions &&
             !widget.store.pro)
@@ -1405,8 +1414,8 @@ class _PlayScreenState extends State<PlayScreen> {
               valueListenable: _result,
               builder: (_, result, _) => result == null
                   ? const SizedBox.shrink()
-                  : Align(
-                      alignment: const Alignment(0, -0.3),
+                  : CustomSingleChildLayout(
+                      delegate: const _OverTank(),
                       child: ResultCard(
                         result,
                         mode: widget.mode,
@@ -1428,4 +1437,31 @@ class _PlayScreenState extends State<PlayScreen> {
       ),
     );
   }
+}
+
+/// Places the result card in the middle of the tank, clear of the play bar and
+/// of the pumps. Only a card that is higher than the tank covers them.
+class _OverTank extends SingleChildLayoutDelegate {
+  const _OverTank();
+
+  @override
+  BoxConstraints getConstraintsForChild(BoxConstraints constraints) =>
+      constraints.loosen();
+
+  @override
+  Offset getPositionForChild(Size size, Size childSize) {
+    const bar = PlayBarTokens.height;
+    final pumps = math.max(
+      PumpPanelTokens.minHeight,
+      (size.height - bar) * PumpPanelTokens.heightFraction,
+    );
+    final room = size - childSize as Offset;
+    return Offset(
+      room.dx / 2,
+      ((size.height + bar - pumps - childSize.height) / 2).clamp(0, room.dy),
+    );
+  }
+
+  @override
+  bool shouldRelayout(_OverTank old) => false;
 }

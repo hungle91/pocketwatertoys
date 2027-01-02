@@ -57,6 +57,25 @@ void main() {
     expect(isDecorOpen(Decor.candy, store), isTrue);
   });
 
+  test('the waves open with the 250th finished round', () {
+    store.progress = store.progress.copyWith(roundsDone: 249);
+    expect(isDecorOpen(Decor.waves, store), isFalse);
+    expect(left(Decor.waves, 20270110), 1);
+    store.progress = store.progress.copyWith(roundsDone: 250);
+    expect(isDecorOpen(Decor.waves, store), isTrue);
+  });
+
+  test('the crown opens with a streak of 30 days', () {
+    void finish(int day) => store.daily = store.daily.finish('hoops', day);
+    for (var day = 20270101; day <= 20270129; day++) {
+      finish(day);
+    }
+    expect(isDecorOpen(Decor.crown, store), isFalse);
+    expect(left(Decor.crown, 20270129), 1);
+    finish(20270130);
+    expect(isDecorOpen(Decor.crown, store), isTrue);
+  });
+
   test('each toy keeps the one picked for it', () {
     store.progress = store.progress.copyWith(roundsDone: 25);
     expect(decorOf(Toy.rings, store), Decor.plain);
@@ -78,6 +97,8 @@ void main() {
       'dots',
       'stars',
       'candy',
+      'waves',
+      'crown',
     ]);
   });
 }

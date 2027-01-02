@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
@@ -6,9 +8,70 @@ import '../services/store.dart';
 import '../theme/tokens.dart';
 import 'milestones.dart';
 
+/// The looks of one tab of the sheet in a row that scrolls. It starts with
+/// number [picked] in the middle, and keeps its place under [name] while
+/// another tab is looked at.
+class ChoiceRow extends StatefulWidget {
+  const ChoiceRow({
+    super.key,
+    required this.name,
+    required this.picked,
+    required this.choices,
+  });
+
+  final String name;
+  final int picked;
+  final List<Widget> choices;
+
+  @override
+  State<ChoiceRow> createState() => _ChoiceRowState();
+}
+
+class _ChoiceRowState extends State<ChoiceRow> {
+  ScrollController? _scroll;
+
+  @override
+  void dispose() {
+    _scroll?.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, constraints) {
+      final ChoiceRow(:name, :picked, :choices) = widget;
+      final all = constraints.maxWidth;
+      final fit =
+          all / MediaQuery.textScalerOf(context).scale(SkinSheetTokens.choice);
+      // All of them, or some and half of the next, to show that there are more.
+      final shown = fit >= choices.length
+          ? choices.length
+          : math.max(1, (fit - 0.5).floor()) + 0.5;
+      final width = all / shown;
+      final controller = _scroll ??= ScrollController(
+        initialScrollOffset: ((picked + 0.5) * width - all / 2).clamp(
+          0,
+          math.max(0, choices.length * width - all),
+        ),
+      );
+      return SingleChildScrollView(
+        key: PageStorageKey(name),
+        controller: controller,
+        scrollDirection: Axis.horizontal,
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            for (final choice in choices) SizedBox(width: width, child: choice),
+          ],
+        ),
+      );
+    },
+  );
+}
+
 /// The looks of one kind that milestones open, in a row on the sheet of a toy.
 /// Locked ones say what is missing on [day].
-class MilestoneChoices<T> extends StatelessWidget {
+class MilestoneChoices<T extends Enum> extends StatelessWidget {
   const MilestoneChoices({
     super.key,
     required this.values,
@@ -37,19 +100,18 @@ class MilestoneChoices<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l10n = AppLocalizations.of(context);
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
+    return ChoiceRow(
+      name: '$T',
+      picked: picked.index,
+      choices: [
         for (final value in values)
-          Expanded(
-            child: switch (milestones[value]) {
-              final milestone? when !milestone.isReached(store) => _choice(
-                value,
-                missing: milestone.leftText(l10n, store, day),
-              ),
-              _ => _choice(value),
-            },
-          ),
+          switch (milestones[value]) {
+            final milestone? when !milestone.isReached(store) => _choice(
+              value,
+              missing: milestone.leftText(l10n, store, day),
+            ),
+            _ => _choice(value),
+          },
       ],
     );
   }

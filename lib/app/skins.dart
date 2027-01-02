@@ -1,5 +1,3 @@
-import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart' hide Feedback;
 
 import '../l10n/app_localizations.dart';
@@ -25,8 +23,11 @@ const _defaults = {
   Toy.coins: Skin.bubblegum,
 };
 
-/// What opens [Skin.mint].
-const mintMilestone = Milestone(MilestoneKind.rounds, 10);
+/// What opens a skin that is neither free from the start nor Pro.
+const skinMilestones = {
+  Skin.mint: Milestone(MilestoneKind.rounds, 10),
+  Skin.sky: Milestone(MilestoneKind.rounds, 50),
+};
 
 /// Whether the player may use [skin] at [now].
 bool canWear(Skin skin, Store store, DateTime now) {
@@ -35,7 +36,7 @@ bool canWear(Skin skin, Store store, DateTime now) {
     final loan = store.progress.borrowed;
     return loan != null && loan.skin == skin.name && now.isBefore(loan.until);
   }
-  return skin != Skin.mint || mintMilestone.isReached(store);
+  return skinMilestones[skin]?.isReached(store) ?? true;
 }
 
 /// The skin [toy] wears: the one picked for it, or the one before when that can
@@ -92,6 +93,7 @@ String skinName(AppLocalizations l10n, Skin skin) => switch (skin) {
   Skin.sunny => l10n.skinSunny,
   Skin.bubblegum => l10n.skinBubblegum,
   Skin.mint => l10n.skinMint,
+  Skin.sky => l10n.skinSky,
   Skin.grape => l10n.skinGrape,
   Skin.lime => l10n.skinLime,
   Skin.tangerine => l10n.skinTangerine,
@@ -157,11 +159,6 @@ class _SkinSheet extends StatefulWidget {
 class _SkinSheetState extends State<_SkinSheet> {
   late final AppLifecycleListener _lifecycle;
 
-  /// The skin the sheet opened with, and the key that finds it in the row to
-  /// scroll it into view.
-  late final Skin _opened;
-  final _openedKey = GlobalKey();
-
   /// The locked Pro skin that was tapped last. Its offer stays until the sheet
   /// closes.
   Skin? _wanted;
@@ -176,13 +173,6 @@ class _SkinSheetState extends State<_SkinSheet> {
     super.initState();
     // A borrowed skin may have run out in the meantime.
     _lifecycle = AppLifecycleListener(onResume: () => setState(() {}));
-    _opened = skinOf(widget.toy, widget.store, DateTime.now());
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      // Only the row: Scrollable.ensureVisible would scroll the sheet too.
-      final opened = _openedKey.currentContext!;
-      Scrollable.of(opened).position
-          .ensureVisible(opened.findRenderObject()!, alignment: 0.5);
-    });
   }
 
   @override
@@ -249,57 +239,31 @@ class _SkinSheetState extends State<_SkinSheet> {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        LayoutBuilder(
-          builder: (_, constraints) {
-            final fit =
-                constraints.maxWidth /
-                MediaQuery.textScalerOf(context).scale(SkinSheetTokens.choice);
-            // All of them, or some and half of the next, to show that there
-            // are more.
-            final shown = fit >= Skin.values.length
-                ? Skin.values.length
-                : math.max(1, (fit - 0.5).floor()) + 0.5;
-            final width = constraints.maxWidth / shown;
-            return SingleChildScrollView(
-              // Keeps its place while another tab is looked at.
-              key: const PageStorageKey('skins'),
-              scrollDirection: Axis.horizontal,
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  for (final skin in Skin.values)
-                    SizedBox(
-                      key: skin == _opened ? _openedKey : null,
-                      width: width,
-                      child: SheetChoice(
-                        name: skinName(l10n, skin),
-                        selected: skin == worn,
-                        locked: !_canWear(skin, now),
-                        onTap: () => _pick(skin),
-                        picture: (mark) => SkinCase(skin, mark: mark),
-                        note: switch (loanHoursLeft(
-                          skin,
-                          progress,
-                          now,
-                          pro: pro,
-                        )) {
-                          final hours? => ChoiceNote(l10n.skinHoursLeft(hours)),
-                          _ when _canWear(skin, now) => null,
-                          _ when skin.isPro => const ProBadge(),
-                          _ => ChoiceNote(
-                            mintMilestone.leftText(
-                              l10n,
-                              widget.store,
-                              dayKey(widget.clock()),
-                            ),
-                          ),
-                        },
-                      ),
+        ChoiceRow(
+          name: 'skins',
+          picked: worn.index,
+          choices: [
+            for (final skin in Skin.values)
+              SheetChoice(
+                name: skinName(l10n, skin),
+                selected: skin == worn,
+                locked: !_canWear(skin, now),
+                onTap: () => _pick(skin),
+                picture: (mark) => SkinCase(skin, mark: mark),
+                note: switch (loanHoursLeft(skin, progress, now, pro: pro)) {
+                  final hours? => ChoiceNote(l10n.skinHoursLeft(hours)),
+                  _ when _canWear(skin, now) => null,
+                  _ when skin.isPro => const ProBadge(),
+                  _ => ChoiceNote(
+                    skinMilestones[skin]!.leftText(
+                      l10n,
+                      widget.store,
+                      dayKey(widget.clock()),
                     ),
-                ],
+                  ),
+                },
               ),
-            );
-          },
+          ],
         ),
         if (wanted != null && !_canWear(wanted, now)) ...[
           const SizedBox(height: Space.sm),

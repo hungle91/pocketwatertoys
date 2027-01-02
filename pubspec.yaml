@@ -40,6 +40,7 @@ flutter:
   generate: true
   assets:
     - assets/images/
+    - assets/images/stickers/
     - assets/sounds/
 
 # The app only plays WAV, so SoLoud is built without the Ogg, Opus and FLAC

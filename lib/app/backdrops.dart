@@ -14,6 +14,8 @@ const backdropMilestones = {
   Backdrop.reef: Milestone(MilestoneKind.rounds, 3),
   Backdrop.pond: Milestone(MilestoneKind.stars, 16),
   Backdrop.sunset: Milestone(MilestoneKind.streak, 5),
+  Backdrop.jellyfish: Milestone(MilestoneKind.streak, 20),
+  Backdrop.castle: Milestone(MilestoneKind.rounds, 100),
 };
 
 bool isBackdropOpen(Backdrop backdrop, Store store) =>
@@ -39,6 +41,8 @@ String backdropName(AppLocalizations l10n, Backdrop backdrop) =>
       Backdrop.reef => l10n.backdropReef,
       Backdrop.pond => l10n.backdropPond,
       Backdrop.sunset => l10n.backdropSunset,
+      Backdrop.jellyfish => l10n.backdropJellyfish,
+      Backdrop.castle => l10n.backdropCastle,
     };
 
 /// A small window of a tank with [backdrop]: its lower part, where a picture

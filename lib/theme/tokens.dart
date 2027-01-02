@@ -98,6 +98,9 @@ abstract final class SkinColors {
   static const mintCase = Color(0xFF7ED6C1);
   static const mintButton = Color(0xFFFF9F43);
   static const mintRim = Color(0xFF8A3209);
+  static const skyCase = Color(0xFF8CC9FF);
+  static const skyButton = Color(0xFFFFE066);
+  static const skyRim = Color(0xFF1F5A8C);
   static const grapeCase = Color(0xFFB39DFF);
   static const grapeButton = Color(0xFFFFD23F);
   static const grapeRim = Color(0xFF5B3FB8);
@@ -126,6 +129,10 @@ abstract final class DecorTokens {
   static const dot = 4.2, dotStep = 26.0, firstDot = Offset(6, 8);
   static const star = 8.0, starStep = 38.0, firstStar = Offset(8, 12);
   static const stripe = 15.0;
+  static const waveLength = 44.0, waveHigh = 9.0;
+  static const waveThick = 7.0, waveStep = 24.0;
+  static const crown = 9.0, crownGem = 0.5, crownStep = 44.0;
+  static const firstCrown = Offset(10, 14);
 
   /// The print of a skin: half the size of its large shape, the small one as a
   /// share of it, and how far each is turned.
@@ -329,6 +336,16 @@ abstract final class ChallengeTokens {
   static const columns = 3;
 }
 
+/// The album of stickers.
+abstract final class AlbumTokens {
+  /// The least width of a sticker, at the normal text size: no name is broken.
+  /// There are as many in a row as fit, but never fewer than two.
+  static const sticker = 96.0;
+
+  /// How much of the shape of a sticker is seen before it opens.
+  static const locked = 0.45;
+}
+
 /// A medal. Its parts are shares of [bar], [line] or [shelf], which is how wide
 /// it is.
 abstract final class MedalTokens {
@@ -525,11 +542,13 @@ abstract final class TankTokens {
 
   /// The dark bands of a decor on a ring: half the angle of one between two
   /// symbols, and the share of the coloured band that one along its edge takes.
-  static const ringDecorGap = 0.11, ringDecorEdge = 0.3;
+  static const ringDecorGap = 0.11, ringDecorEdge = 0.3, ringDecorRail = 0.16;
 
   /// Those on a ball: the share of the radius that a dark rim takes, and half
-  /// the angle of a cap.
+  /// the angle of a cap; half the height of a belt, and the height of the waves
+  /// over the dark half, both as a share of the radius.
   static const ballDecorRim = 0.24, ballDecorCap = 0.93;
+  static const ballDecorBelt = 0.34, ballDecorWave = 0.3;
 
   /// A fish, along it from its middle towards the mouth: where its body ends
   /// at the back, where its tail fin grows out of the body and where it ends,
@@ -554,6 +573,9 @@ abstract final class TankTokens {
   static const fishDecorBehind = -0.13, fishDecorBefore = 0.27;
   static const fishDecorHalf = 0.055;
 
+  /// How far off its middle line its dark back and its dark belly start.
+  static const fishDecorSide = 0.05;
+
   /// The radius of the bend of a hook, how far above it the shape of a decor
   /// floats on the line, and half the size of that shape.
   static const hookBend = 0.09, floatLift = 0.55, floatDecorTop = 0.12;
@@ -566,6 +588,9 @@ abstract final class TankTokens {
   /// The dark parts of a decor on a coin: how far from its middle they are,
   /// to each side of the symbol, half their size, and the width of a dark rim.
   static const coinDecorX = 0.24, coinDecorHalf = 0.05, coinDecorRim = 0.035;
+
+  /// How far inside the edge of its face a dark ring is.
+  static const coinDecorInset = 0.055;
 
   /// A bank: the width of its walls, half the width and the depth of the
   /// mark of its slot, and the shape of a decor on its roof, half its size

@@ -677,7 +677,12 @@ void main() {
           ].join();
           expect(shape, contains('1'), reason: '${skin.name}, ${decor.name}');
           // The other decors look the same on every skin, so they add one each.
-          seen.add(shape);
+          // Not to the last pixel: the softest edges are lost in some colours.
+          int apart(String other) => [
+            for (var i = 0; i < shape.length; i++)
+              if (shape[i] != other[i]) i,
+          ].length;
+          if (!seen.any((other) => apart(other) < side)) seen.add(shape);
         }
       }
       expect(seen, hasLength(Skin.values.length + Decor.values.length - 1));

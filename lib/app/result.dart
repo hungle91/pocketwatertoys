@@ -10,7 +10,9 @@ import '../services/store.dart';
 import '../theme/backdrops.dart';
 import '../theme/decors.dart';
 import '../theme/skins.dart';
+import '../theme/stickers.dart';
 import '../theme/tokens.dart';
+import 'album.dart';
 import 'backdrops.dart';
 import 'challenges.dart';
 import 'clay.dart';
@@ -59,17 +61,21 @@ typedef RoundResult = ({
   );
 }
 
-/// The skin, the backdrops and the decors that milestones have opened.
+/// The skins, the backdrops and the decors that milestones have opened, and the
+/// stickers.
 Set<Enum> openLooks(Store store) => {
-  if (mintMilestone.isReached(store)) Skin.mint,
+  for (final MapEntry(key: skin, value: milestone) in skinMilestones.entries)
+    if (milestone.isReached(store)) skin,
   ...Backdrop.values.where((backdrop) => isBackdropOpen(backdrop, store)),
   ...Decor.values.where((decor) => isDecorOpen(decor, store)),
+  ...stickersOf(store),
 };
 
 String _openedText(AppLocalizations l10n, Enum look) => switch (look) {
   Skin() => l10n.skinOpened(skinName(l10n, look)),
   Backdrop() => l10n.backdropOpened(backdropName(l10n, look)),
   Decor() => l10n.decorOpened(decorName(l10n, look)),
+  Sticker() => l10n.stickerOpened(l10n.stickerName(look.name)),
   _ => throw ArgumentError.value(look),
 };
 

@@ -150,8 +150,10 @@ void main() {
   ))(AppColors.pieceSymbol);
 
   for (final toy in Toy.values) {
-    test('$toy: a decor only darkens a piece, around its symbol', () async {
-      for (var color = 0; color < AppColors.pieces.length; color++) {
+    // One test for each colour: Box2D has no room for all their worlds at once.
+    for (var color = 0; color < AppColors.pieces.length; color++) {
+      test('$toy, colour ${color + 1}: a decor only darkens a piece, around its '
+          'symbol', () async {
         final own = AppColors.pieces[color].computeLuminance();
         for (final angle in [0.0, 0.8]) {
           final plain = await brightness(
@@ -186,8 +188,8 @@ void main() {
             );
           }
         }
-      }
-    });
+      });
+    }
   }
 
   for (final (toy, decor) in [

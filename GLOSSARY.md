@@ -111,6 +111,10 @@ _Avoid_: hoa văn (chỉ là một phần của bộ), pattern, theme, phụ ki�
 Điều kiện mở một Backdrop, một Decor hoặc một Skin mãi mãi: số Round đã xong, tổng Star của các Challenge, hoặc Streak dài nhất từng đạt. Khác với mốc số Press để có 3 Star.
 _Avoid_: thành tựu, achievement, cấp độ
 
+**Sticker**:
+Một hình trong album, nhận được khi xong Tank Daily đúng ngày của nó. Tank thứ n mở Sticker thứ n, tính chung mọi Toy, theo thứ tự cố định. Không lưu riêng, suy ra từ các ngày đã xong. Archive không cho Sticker, và Sticker không mua được.
+_Avoid_: huy hiệu, thẻ bài, phần thưởng ngẫu nhiên, coin
+
 **Skin** (vỏ máy):
 Bộ màu vỏ và nút của một món, cùng hoa văn riêng của vỏ. Skin nào cũng dùng được cho Toy nào.
 _Avoid_: theme, case color
